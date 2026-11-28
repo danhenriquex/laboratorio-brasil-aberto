@@ -303,3 +303,30 @@ async fn letras_codificadas_no_caminho_casam_a_rota() {
         "nao-encontrado",
     );
 }
+
+/// Convergência do E8 (T046): o caminho é decodificado uma vez só. Um `%` solto seguido de um escape não
+/// forma um escape novo (`R%%34A` não vira `RJ`), como no E1 e no E7.
+#[tokio::test]
+async fn codificacao_dupla_no_caminho_e_400() {
+    let a = Ambiente::novo().await;
+    a.estados();
+    for (alvo, recebido) in [
+        ("/v1/ufs/R%%34A", "'R%4A'"),
+        ("/v1/ufs/%%35%32J", "'%52J'"),
+        ("/v1/ufs/R%%34A/municipios", "'R%4A'"),
+        ("/v1/municipios/%%333304557", "'%33304557'"),
+    ] {
+        let r = a.cru(alvo, &["X-Correlation-Id: dupla"]).await;
+        let p = conferir_problema(
+            r.status,
+            r.cabecalho("content-type"),
+            r.cabecalho("x-correlation-id"),
+            &r.corpo,
+            400,
+            "entrada-invalida",
+        );
+        let detalhe = p["detail"].as_str().unwrap();
+        assert!(detalhe.ends_with(recebido), "{alvo}: {detalhe}");
+    }
+    assert_eq!(a.ibge.total(), 0, "entrada inválida não consulta o IBGE");
+}
