@@ -113,6 +113,10 @@ async fn camada(State(topo): State<Topo>, req: Request, next: Next) -> Response 
 
 /// Decodifica no caminho os caracteres não reservados (letras, dígitos e `-._~`), que pela RFC 3986
 /// (§6.2.2.2) equivalem aos mesmos caracteres sem codificação. Os reservados, como `%2F`, ficam como estão.
+///
+/// O `%` que não inicia um escape válido vira `%25` na mesma passada (convergência do E8, T046). Sem isso, a
+/// normalização criaria escapes novos (`R%%34A` viraria `R%4A`), que o extrator `Path` decodificaria de novo
+/// (`RJ`): o caminho seria decodificado duas vezes. Como no `Ouvinte` do E7, o texto literal chega ao handler.
 pub fn normalizar_caminho(caminho: &str) -> Cow<'_, str> {
     let b = caminho.as_bytes();
     let hex = |c: u8| (c as char).to_digit(16).map(|d| d as u8);
@@ -131,6 +135,12 @@ pub fn normalizar_caminho(caminho: &str) -> Cow<'_, str> {
             Some(c) if c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~') => {
                 saida.get_or_insert_with(|| b[..i].to_vec()).push(c);
                 i += 3;
+            }
+            None if b[i] == b'%' => {
+                saida
+                    .get_or_insert_with(|| b[..i].to_vec())
+                    .extend_from_slice(b"%25");
+                i += 1;
             }
             _ => {
                 if let Some(s) = saida.as_mut() {
@@ -194,7 +204,10 @@ mod tests {
             ("/%2d%2E%5f%7E%30", "/-._~0"),
             ("/v1%2Fufs", "/v1%2Fufs"),
             ("/a%3Bb%25c%20d", "/a%3Bb%25c%20d"),
-            ("/%ZZ%7", "/%ZZ%7"),
+            ("/%ZZ%7", "/%25ZZ%257"),
+            ("/R%%34A", "/R%254A"),
+            ("/%%35%32J", "/%2552J"),
+            ("/%", "/%25"),
             ("/x%C3%A9", "/x%C3%A9"),
             ("/%2541", "/%2541"),
             ("/sem/nada", "/sem/nada"),
