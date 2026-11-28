@@ -23,9 +23,9 @@ As mesmas do E1: a API de localidades do IBGE e a [ficha da fonte](../../discove
 A partir da raiz do repositório, com o Rust 1.100 instalado pelo `rustup`:
 
 ```bash
-(cd experiments/rust/localidades && cargo clippy --all-targets -- -D warnings && cargo test)   # 74 testes
+(cd experiments/rust/localidades && cargo clippy --all-targets -- -D warnings && cargo test)   # 77 testes
 (cd experiments/rust/localidades && cargo build --release)
-contracts/localidades/verificacao/verificar.sh "experiments/rust/localidades/target/release/localidades"   # 82 cenários
+contracts/localidades/verificacao/verificar.sh "experiments/rust/localidades/target/release/localidades"   # 84 cenários
 specs/005-localidades-rust/medicao/medir.sh                                                     # comparação E1 × E4 × E7 × E8
 ```
 
@@ -91,6 +91,15 @@ Para cada lacuna achada nas convergências do E4 e do E7, se o mesmo comportamen
 - **SC-005, paridade de ordenação:** a ordem dos 645 municípios de SP e as buscas da suíte deram o mesmo resultado nas quatro.
 - **SC-006, lições anteriores:** as 8 têm registro (tabela acima).
 
+## Convergência
+O `/speckit-converge` rodou depois do fechamento. Ele comparou o E8 com o E1 em 94 pedidos crus fora da suíte, usando o E7 como desempate. Achou uma lacuna, corrigida na issue #103:
+- **T044 (LOW):** um caminho com letras codificadas, como `/v1/%75fs` (`%75` = `u`), dava 404 no E8 e 200 no E1, no E4 e no E7. Pela RFC 3986 (§6.2.2.2), os dois caminhos são equivalentes. O roteador do axum casa o caminho ainda codificado, e um `Router::layer` só roda depois da escolha da rota. A correção é um roteador externo sem rotas, cujo `fallback_service` é o roteador de verdade, com uma camada `map_request` que decodifica só os caracteres não reservados (letras, dígitos e `-._~`). O `%2F` e os outros reservados continuam codificados. Três testes novos fixam o comportamento (77 no total).
+- **T045:** como o E1, o E4 e o E7 já passavam, o caso entrou na suíte compartilhada como cenário novo (FR-002). A suíte agora tem **84 cenários**, e as quatro implementações passam em todos. A barra codificada (`%2F`) ficou de fora: o E1 a decodifica, e as outras três não. É uma divergência já registrada.
+
+As outras 9 diferenças em relação ao E1 eram iguais às do E7, que já tinha convergido: divergências registradas (barra no fim, `%2F`) ou peculiaridades do `int()` do Python, que aceita `1_0` e `２` e não tem limite de tamanho. A décima era só o número citado na mensagem de `itens` fora da faixa. Os 15 casos de configuração inválida deram mensagens idênticas às do E7.
+
+É mais um comportamento da pilha HTTP fora do contrato, da mesma família das 8 lições: a do Rust não decodifica o caminho antes de rotear, enquanto o Tomcat, o `net/http` e o Starlette decodificam.
+
 ## O que funcionou
 - **Uma pilha que não decide antes da aplicação:** o hyper entrega ao roteador tudo o que o contrato precisa tratar. Os *fallbacks* do axum e uma camada de topo bastaram, sem embrulhar a conexão.
 - **O compilador como revisor de concorrência:** o `Shared` exige resultado `Clone`, `Send` e `Sync`, e cada descuido virou erro de compilação, inclusive nos testes.
@@ -118,7 +127,7 @@ Para cada lacuna achada nas convergências do E4 e do E7, se o mesmo comportamen
 - [x] As condições de acesso foram verificadas (execução real em 2026-11-28)
 - [x] O dado foi consumido ou baixado (fixtures do E1 e execução real)
 - [x] A estrutura dos dados foi inspecionada (corpos idênticos aos das outras três)
-- [x] Os casos de erro foram testados (os 82 cenários e os 74 testes)
+- [x] Os casos de erro foram testados (os 84 cenários e os 77 testes)
 - [x] O resultado pode ser reproduzido (comandos acima e `medir.sh`)
 - [x] As limitações estão registradas
 - [x] A utilidade do experimento foi avaliada (abaixo)

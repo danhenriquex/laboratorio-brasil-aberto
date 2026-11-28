@@ -245,3 +245,36 @@ async fn accept_e_ignorado() {
         );
     }
 }
+
+/// Convergência do E8 (T044): letras, dígitos e `-._~` codificados no caminho equivalem aos mesmos caracteres
+/// sem codificação (RFC 3986, §6.2.2.2), como no E1, no E4 e no E7. O `%2F` e os outros reservados continuam
+/// codificados, e o caminho não casa a rota.
+#[tokio::test]
+async fn caracteres_nao_reservados_codificados_no_caminho() {
+    let endereco = apoio::servir(app()).await;
+    for alvo in ["/%68ealth", "/h%65%61lth", "/%68%45alth"] {
+        let r = apoio::pedido_cru(&endereco, "GET", alvo, &[]).await;
+        let esperado = if alvo == "/%68%45alth" { 404 } else { 200 };
+        assert_eq!(r.status, esperado, "{alvo}: {}", r.corpo);
+        if esperado == 200 {
+            assert_eq!(r.corpo, r#"{"status":"ok"}"#, "{alvo}");
+        }
+    }
+    for alvo in [
+        "/%2Fhealth",
+        "/health%3Bx",
+        "/%2e/health",
+        "/v1/%2E%2E/health",
+    ] {
+        let r =
+            apoio::pedido_cru(&endereco, "GET", alvo, &["X-Correlation-Id: codificado-1"]).await;
+        conferir_problema(
+            r.status,
+            r.cabecalho("content-type"),
+            r.cabecalho("x-correlation-id"),
+            &r.corpo,
+            404,
+            "nao-encontrado",
+        );
+    }
+}

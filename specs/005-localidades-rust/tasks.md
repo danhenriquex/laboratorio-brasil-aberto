@@ -228,3 +228,8 @@ Cada história acrescenta um grupo de cenários da suíte. A US5 fecha os 82 cen
 - Nenhum teste fala com a rede externa: o IBGE é sempre um servidor local dentro do teste ou o IBGE falso da suíte.
 - `cargo clippy --all-targets -- -D warnings` e `cargo fmt --check` sem saída fazem parte do "testes passam" de cada fase.
 - Se a implementação em Rust revelar um caso novo que a suíte não cobre, o cenário entra na suíte compartilhada e precisa passar nas outras três (FR-002).
+
+## Phase 10: Convergence
+
+- [X] T044 Decodificar, antes do roteamento, os caracteres não reservados codificados no caminho (`%41`–`%5A`, `%61`–`%7A`, `%30`–`%39`, `%2D`, `%2E`, `%5F`, `%7E`, RFC 3986 §6.2.2.2), mantendo `%2F` e os demais reservados como estão, para que `GET /v1/%75fs`, `/%68ealth`, `/v1/ufs/RJ/%6Dunicipios` e `/v1/u%66s/R%4A` respondam como o E1, o E4 e o E7 (200), e `/v1%2Fufs` continue 404. No axum, um `Router::layer` roda depois do roteamento, então a reescrita da URI precisa envolver o roteador por fora (em `R/src/lib.rs` e `R/src/main.rs`), com testes em `R/tests/base.rs` (pedido cru) per FR-001 e FR-002 (contradicts)
+- [X] T045 Acrescentar à suíte compartilhada (`contracts/localidades/verificacao/tests/`) um cenário com caracteres não reservados codificados no caminho (`/v1/%75fs` e `/v1/ufs/RJ/%6Dunicipios` → 200 com o mesmo corpo de `/v1/ufs` e de `/v1/ufs/RJ/municipios`; `/v1%2Fufs` → 404 em problem+json), e rodar a suíte inteira contra o E1, o E4, o E7 e o E8 per FR-002 (missing)
