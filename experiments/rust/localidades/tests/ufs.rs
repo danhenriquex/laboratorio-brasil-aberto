@@ -274,3 +274,32 @@ async fn json_sem_escape_html() {
     let r = a.get("/v1/ufs/RJ/municipios", &[]).await;
     assert!(r.corpo.contains(r#""nome":"A <&> B""#), "{}", r.corpo);
 }
+
+/// Convergência do E8 (T044): as rotas de dados também aceitam letras codificadas no caminho.
+#[tokio::test]
+async fn letras_codificadas_no_caminho_casam_a_rota() {
+    let a = Ambiente::novo().await;
+    a.estados();
+    a.rj();
+    let ufs = a.get("/v1/ufs", &[]).await.json()["dados"].clone();
+    let rj = a.get("/v1/ufs/RJ/municipios", &[]).await.json()["dados"].clone();
+    for (alvo, dados) in [
+        ("/v1/%75fs", &ufs),
+        ("/v1/u%66s", &ufs),
+        ("/v1/ufs/RJ/%6Dunicipios", &rj),
+        ("/v1/u%66s/R%4A/municipios", &rj),
+    ] {
+        let r = a.cru(alvo, &[]).await;
+        assert_eq!(r.status, 200, "{alvo}: {}", r.corpo);
+        assert_eq!(&r.json()["dados"], dados, "{alvo}");
+    }
+    let r = a.cru("/v1%2Fufs", &["X-Correlation-Id: barra"]).await;
+    conferir_problema(
+        r.status,
+        r.cabecalho("content-type"),
+        r.cabecalho("x-correlation-id"),
+        &r.corpo,
+        404,
+        "nao-encontrado",
+    );
+}
