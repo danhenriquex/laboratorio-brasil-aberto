@@ -124,3 +124,16 @@ def test_letras_codificadas_no_caminho_casam_a_rota(servico, caminho, rota, refe
     validar(r, "GET", rota)
     assert r.status_code == 200
     assert r.json()["dados"] == servico.get(referencia).json()["dados"]
+
+
+@pytest.mark.parametrize("caminho", ["/v1/ufs/R%%34A", "/v1/ufs/R%%34A/municipios", "/v1/municipios/%%333304557"])
+def test_codificacao_dupla_no_caminho_e_entrada_invalida(servico, caminho):
+    """Convergência do E8 (T047): o caminho é decodificado uma vez só. `R%%34A` é `R%4A` literal, e não `RJ`;
+    decodificar duas vezes aceitaria uma entrada inválida. A mensagem não é conferida: a do E4 vem do Tomcat."""
+    r = pedido_cru(servico, "GET", caminho, {"X-Correlation-Id": "dupla"})
+    assert r.status_code == 400
+    assert r.headers["content-type"].startswith("application/problem+json")
+    problema = r.json()
+    assert problema["type"] == "urn:brasil-aberto:problema:entrada-invalida"
+    assert problema["correlacao_id"] == "dupla"
+

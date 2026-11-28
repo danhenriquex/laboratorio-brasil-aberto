@@ -23,9 +23,9 @@ As mesmas do E1: a API de localidades do IBGE e a [ficha da fonte](../../discove
 A partir da raiz do repositório, com o Rust 1.100 instalado pelo `rustup`:
 
 ```bash
-(cd experiments/rust/localidades && cargo clippy --all-targets -- -D warnings && cargo test)   # 77 testes
+(cd experiments/rust/localidades && cargo clippy --all-targets -- -D warnings && cargo test)   # 78 testes
 (cd experiments/rust/localidades && cargo build --release)
-contracts/localidades/verificacao/verificar.sh "experiments/rust/localidades/target/release/localidades"   # 84 cenários
+contracts/localidades/verificacao/verificar.sh "experiments/rust/localidades/target/release/localidades"   # 87 cenários
 specs/005-localidades-rust/medicao/medir.sh                                                     # comparação E1 × E4 × E7 × E8
 ```
 
@@ -100,6 +100,12 @@ As outras 9 diferenças em relação ao E1 eram iguais às do E7, que já tinha 
 
 É mais um comportamento da pilha HTTP fora do contrato, da mesma família das 8 lições: a do Rust não decodifica o caminho antes de rotear, enquanto o Tomcat, o `net/http` e o Starlette decodificam.
 
+**Segunda convergência (issue #105):** a sonda, ampliada com 19 casos voltados à T044, achou uma regressão causada por ela:
+- **T046 (MEDIUM):** a normalização decodificava um escape logo depois de um `%` solto e formava um escape novo, que o extrator `Path` decodificava de novo. Era uma **decodificação dupla**: `/v1/ufs/R%%34A` virava `RJ` e devolvia os dados, e `/v1/municipios/%%333304557` virava `3304557`. O E1, o E4 e o E7 decodificam uma vez só e respondem 400. A correção troca, na mesma passada, o `%` que não inicia um escape válido por `%25`, como o `Ouvinte` do E7. Assim, a normalização nunca cria um escape, e o texto literal chega ao handler (`recebi 'R%4A'`, como no E1). Um teste de API e o teste de unidade da normalização fixam o caso (78 no total).
+- **T047:** o cenário entrou na suíte (**87 cenários**), conferindo só o status e o tipo do problema, porque a mensagem do E4 vem do Tomcat. As quatro implementações passam em todos, e o E8 sem a T046 falha nos 3 casos novos.
+
+A lição é sobre o próprio método: uma correção que mexe na decodificação precisa ser sondada com entradas que combinem a regra nova com as antigas.
+
 ## O que funcionou
 - **Uma pilha que não decide antes da aplicação:** o hyper entrega ao roteador tudo o que o contrato precisa tratar. Os *fallbacks* do axum e uma camada de topo bastaram, sem embrulhar a conexão.
 - **O compilador como revisor de concorrência:** o `Shared` exige resultado `Clone`, `Send` e `Sync`, e cada descuido virou erro de compilação, inclusive nos testes.
@@ -127,7 +133,7 @@ As outras 9 diferenças em relação ao E1 eram iguais às do E7, que já tinha 
 - [x] As condições de acesso foram verificadas (execução real em 2026-11-28)
 - [x] O dado foi consumido ou baixado (fixtures do E1 e execução real)
 - [x] A estrutura dos dados foi inspecionada (corpos idênticos aos das outras três)
-- [x] Os casos de erro foram testados (os 84 cenários e os 77 testes)
+- [x] Os casos de erro foram testados (os 87 cenários e os 78 testes)
 - [x] O resultado pode ser reproduzido (comandos acima e `medir.sh`)
 - [x] As limitações estão registradas
 - [x] A utilidade do experimento foi avaliada (abaixo)
