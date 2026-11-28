@@ -2,7 +2,7 @@
 
 import pytest
 
-from contrato import validar
+from contrato import pedido_cru, validar
 
 UFS = "/v1/ufs"
 UF = "/v1/ufs/{uf}"
@@ -110,3 +110,30 @@ def test_parametro_repetido_vale_o_ultimo(servico):
     assert r.status_code == 200
     assert r.json()["paginacao"]["itens"] == 20
     assert len(r.json()["dados"]) == 20
+
+
+@pytest.mark.parametrize("caminho,rota,referencia", [
+    ("/v1/%75fs", UFS, "/v1/ufs"),
+    ("/v1/u%66s/R%4A/%6Dunicipios", MUNICIPIOS, "/v1/ufs/RJ/municipios"),
+])
+def test_letras_codificadas_no_caminho_casam_a_rota(servico, caminho, rota, referencia):
+    """Convergência do E8 (T045): letras codificadas no caminho equivalem às mesmas letras sem codificação
+    (RFC 3986, §6.2.2.2). O E1, o E4 e o E7 já respondiam assim; o E8 dava 404. A barra codificada (`%2F`) fica
+    de fora: o E1 a decodifica e as outras três não, uma divergência já registrada."""
+    r = pedido_cru(servico, "GET", caminho)
+    validar(r, "GET", rota)
+    assert r.status_code == 200
+    assert r.json()["dados"] == servico.get(referencia).json()["dados"]
+
+
+@pytest.mark.parametrize("caminho", ["/v1/ufs/R%%34A", "/v1/ufs/R%%34A/municipios", "/v1/municipios/%%333304557"])
+def test_codificacao_dupla_no_caminho_e_entrada_invalida(servico, caminho):
+    """Convergência do E8 (T047): o caminho é decodificado uma vez só. `R%%34A` é `R%4A` literal, e não `RJ`;
+    decodificar duas vezes aceitaria uma entrada inválida. A mensagem não é conferida: a do E4 vem do Tomcat."""
+    r = pedido_cru(servico, "GET", caminho, {"X-Correlation-Id": "dupla"})
+    assert r.status_code == 400
+    assert r.headers["content-type"].startswith("application/problem+json")
+    problema = r.json()
+    assert problema["type"] == "urn:brasil-aberto:problema:entrada-invalida"
+    assert problema["correlacao_id"] == "dupla"
+
