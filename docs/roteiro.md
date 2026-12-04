@@ -13,8 +13,10 @@ Cada experimento é um ciclo do Spec Kit (specify, plan, tasks, implement) com u
 | E3 | Proposições da Câmara | Python | Paginação, filtros, normalização |
 | E5 | Simulador de crédito (SAC e Price) | Java | Modelagem de domínio, precisão decimal, Strategy |
 | E6 | Portal da Transparência | Python | Chave, limite de requisições, fila e backoff |
+| E9 | Indicadores de empresas abertas (CVM) | Python | Arquivos grandes, demonstrações financeiras, cálculo de indicadores com premissas explícitas |
+| E10 | Normas de trânsito (Planalto e LexML) | Python | Texto legal, vigência e alterações de uma norma, citação da fonte e "não encontrei" |
 
-O E4 foi antecipado para logo depois do E1 (2026-11-27), para comparar a ergonomia com o E1 ainda fresco. O E7 e o E8 entraram com a constituição 1.1.0 ([ADR 0002](adr/0002-go-e-rust-como-linguagens.md)) e vêm logo depois do E4, pelo mesmo motivo. O E7 foi concluído em 2026-11-28 ([RESULTS](../specs/004-localidades-go/RESULTS.md)): passou nos 82 cenários, com respostas idênticas às do E1 e do E4. O E8 foi concluído no mesmo dia ([RESULTS](../specs/005-localidades-rust/RESULTS.md)): passou nos 82 cenários, com respostas idênticas às das outras três. A ordem de execução é a da tabela.
+O E4 foi antecipado para logo depois do E1 (2026-11-27), para comparar a ergonomia com o E1 ainda fresco. O E7 e o E8 entraram com a constituição 1.1.0 ([ADR 0002](adr/0002-go-e-rust-como-linguagens.md)) e vêm logo depois do E4, pelo mesmo motivo. O E7 foi concluído em 2026-11-28 ([RESULTS](../specs/004-localidades-go/RESULTS.md)): passou nos 82 cenários, com respostas idênticas às do E1 e do E4. O E8 foi concluído no mesmo dia ([RESULTS](../specs/005-localidades-rust/RESULTS.md)): passou nos 82 cenários, com respostas idênticas às das outras três. Em 2026-12-04 entraram o E9 e o E10. O E9 compara os indicadores das empresas com a Selic e o IPCA do E2, então depende dele. Mostra dados e premissas, sem recomendar investimentos (Constituição VIII). O E10 cobre a pergunta 4, que nenhum experimento respondia, e vem antes do RAG, porque temas jurídicos pedem a norma e a vigência (Constituição VIII). As duas fontes ainda não têm ficha em `discovery/fichas/`, e a ficha é a primeira fase de cada um. A ordem de execução é a da tabela.
 
 Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 
