@@ -1,0 +1,484 @@
+openapi: 3.1.0
+info:
+  title: Serviço de séries do Banco Central (SGS) e expectativas de mercado (Focus)
+  version: 1.0.0
+  summary: Meta Selic, IPCA e expectativas de mercado, com procedência, a partir das APIs públicas do Banco Central.
+  description: |
+    Contrato do E2 do Laboratório Brasil Aberto.
+    Especificação: specs/006-series-bcb/spec.md. Decisões: specs/006-series-bcb/research.md.
+
+    - Códigos de série são texto. Datas são `AAAA-MM-DD`. Nas séries mensais, a data é o dia 1º do mês de referência.
+    - Valores são números exatamente como publicados pelo Banco Central. Zeros à direita não são preservados
+      (`4.0000` sai como `4.0`), porque o JSON não os distingue.
+    - Toda resposta com dados traz `meta` (procedência). `coletado_em` é o momento da consulta original à fonte;
+      quando a resposta usa várias consultas, é a mais antiga, e `consultas` lista cada uma.
+    - "Hoje" é a data em America/Sao_Paulo.
+    - Erros seguem `application/problem+json` (RFC 9457).
+    - Todo pedido aceita o cabeçalho `X-Correlation-Id`, e toda resposta o devolve.
+    - Licença dos dados: Open Data Commons Open Database License (ODbL), conforme as páginas dos conjuntos no portal
+      de dados abertos do Banco Central (para as séries 433 e 13522, por inferência: elas não têm página própria).
+    - Os dados são apresentados como publicados e não constituem recomendação de investimento (Constituição VIII).
+      O serviço não compara expectativas com valores realizados.
+servers:
+  - url: http://127.0.0.1:8002
+    description: execução local (SERIES_BCB_HOST e SERIES_BCB_PORTA)
+tags:
+  - name: indicadores
+  - name: series
+  - name: expectativas
+  - name: operacao
+
+paths:
+  /v1/indicadores/atuais:
+    get:
+      tags: [indicadores]
+      operationId: indicadoresAtuais
+      summary: A meta Selic mais recente e o IPCA acumulado em 12 meses mais recente, num único pedido.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Os dois indicadores, cada um com a sua data de referência.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaIndicadoresAtuais' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /v1/series:
+    get:
+      tags: [series]
+      operationId: listarSeries
+      summary: O catálogo de séries oferecidas. Não consulta a fonte.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As séries do catálogo, na ordem 432, 433, 13522.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaCatalogo' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /v1/series/{codigo}:
+    get:
+      tags: [series]
+      operationId: obterSerie
+      summary: Uma série do catálogo. Não consulta a fonte.
+      parameters:
+        - $ref: '#/components/parameters/CodigoSerie'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: A série pedida.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaSerie' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /v1/series/{codigo}/observacoes:
+    get:
+      tags: [series]
+      operationId: observacoesDaSerie
+      summary: Observações de uma série num período, em ordem cronológica.
+      description: |
+        - Sem `inicio` nem `fim`: do dia 1º do mesmo mês do ano anterior até hoje.
+        - Só `inicio`: até hoje. Só `fim`: a partir do dia 1º do mesmo mês do ano anterior a `fim`.
+        - Uma observação entra se `inicio ≤ data ≤ fim`.
+        - Períodos maiores que a janela da fonte são atendidos; o limite é de 30 anos por pedido
+          (SERIES_BCB_PERIODO_MAX_ANOS; mudar esse valor sai do contrato v1).
+        - Um período sem observações (por exemplo, no futuro) devolve lista vazia.
+        - Dias sem observação não são preenchidos nem interpolados.
+      parameters:
+        - $ref: '#/components/parameters/CodigoSerie'
+        - name: inicio
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          example: '2025-01-01'
+        - name: fim
+          in: query
+          required: false
+          schema: { type: string, format: date }
+          example: '2025-12-31'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As observações do período (pode ser lista vazia).
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaObservacoes' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /v1/expectativas:
+    get:
+      tags: [expectativas]
+      operationId: expectativasRecentes
+      summary: Expectativas de mercado mais recentes para a meta Selic e o IPCA (pesquisa Focus).
+      description: |
+        Mediana das expectativas das instituições credenciadas para o ano corrente e o seguinte, na data de pesquisa
+        mais recente publicada, com base nas expectativas informadas nos 30 dias anteriores (`baseCalculo = 0` na fonte).
+        Para a Selic, o valor é a estatística "para o ano de referência", nos termos da fonte; se ela representa o fim
+        do ano ou a média do ano não está documentado pela fonte. As expectativas não são combinadas com valores
+        realizados.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As expectativas da data de pesquisa mais recente.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaExpectativas' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /v1/expectativas/{indicador}:
+    get:
+      tags: [expectativas]
+      operationId: expectativasDoIndicador
+      summary: Expectativas mais recentes de um indicador (`selic` ou `ipca`).
+      parameters:
+        - name: indicador
+          in: path
+          required: true
+          description: '`selic` ou `ipca`. Outro valor responde 404 sem consultar a fonte.'
+          schema: { type: string }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As expectativas do indicador na data de pesquisa mais recente.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaExpectativas' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar. Nunca consulta o Banco Central.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `series_bcb_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota, por exemplo `/v1/series/{codigo}/observacoes`.
+        - `series_bcb_erros_total{tipo}`: contador; `tipo` é o final do URN do problema, por exemplo `fonte-lenta`.
+        - `series_bcb_cache_total{fonte,resultado}`: contador; `fonte` é `sgs` ou `expectativas`; `resultado` é `acerto`, `falta` ou `desatualizado`.
+        - `series_bcb_fonte_duracao_segundos{fonte}`: histograma das consultas às fontes.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+
+components:
+  parameters:
+    CodigoSerie:
+      name: codigo
+      in: path
+      required: true
+      description: Código da série no SGS (`432`, `433`, `13522`). Mal formado responde 400; fora do catálogo, 404.
+      schema: { type: string }
+      example: '432'
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Identificador de correlação. É aceito se tiver de 1 a 64 caracteres em [A-Za-z0-9._-]; caso contrário, o serviço gera um UUID v4.
+      schema: { type: string }
+
+  headers:
+    CorrelationId:
+      description: O identificador recebido ou o gerado pelo serviço.
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+
+  responses:
+    EntradaInvalida:
+      description: Parâmetro mal formado ou fora dos limites. A fonte não é consultada.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NaoEncontrado:
+      description: A série ou o indicador não estão no catálogo, ou a rota não existe.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroFonte:
+      description: A fonte está indisponível ou respondeu algo inesperado, e não havia cópia guardada para servir. O `detail` diz qual série falhou, quando é o caso.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    FonteLenta:
+      description: A fonte não respondeu dentro do prazo do pedido, e não havia cópia guardada para servir.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Falha inesperada do próprio serviço.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+  schemas:
+    CodigoSerie: { type: string, pattern: '^[0-9]{1,5}$' }
+    Data: { type: string, format: date, pattern: '^\d{4}-\d{2}-\d{2}$' }
+    Instante:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    Valor:
+      type: number
+      description: Valor exato como publicado pelo Banco Central.
+    Nome: { type: string, minLength: 1 }
+
+    SerieResumida:
+      type: object
+      required: [codigo, nome, unidade, periodicidade]
+      additionalProperties: false
+      properties:
+        codigo: { $ref: '#/components/schemas/CodigoSerie' }
+        nome: { $ref: '#/components/schemas/Nome' }
+        unidade: { $ref: '#/components/schemas/Nome' }
+        periodicidade: { type: string, enum: [diaria, mensal] }
+
+    Serie:
+      type: object
+      required: [codigo, nome, unidade, periodicidade, inicio, url_documentacao, verificacao]
+      additionalProperties: false
+      properties:
+        codigo: { $ref: '#/components/schemas/CodigoSerie' }
+        nome: { $ref: '#/components/schemas/Nome' }
+        unidade: { $ref: '#/components/schemas/Nome' }
+        periodicidade: { type: string, enum: [diaria, mensal] }
+        inicio: { $ref: '#/components/schemas/Data' }
+        url_documentacao: { type: string, format: uri }
+        verificacao:
+          type: string
+          enum: [confirmado, nao-verificado]
+          description: Grau de verificação do nome e da unidade na documentação oficial (Constituição III).
+
+    Observacao:
+      type: object
+      required: [data, valor]
+      additionalProperties: false
+      properties:
+        data: { $ref: '#/components/schemas/Data' }
+        valor: { $ref: '#/components/schemas/Valor' }
+
+    SerieObservada:
+      type: object
+      required: [serie, inicio, fim, observacoes]
+      additionalProperties: false
+      properties:
+        serie: { $ref: '#/components/schemas/SerieResumida' }
+        inicio: { $ref: '#/components/schemas/Data' }
+        fim: { $ref: '#/components/schemas/Data' }
+        observacoes:
+          type: array
+          items: { $ref: '#/components/schemas/Observacao' }
+
+    IndicadorAtual:
+      type: object
+      required: [serie, data_referencia, valor]
+      additionalProperties: false
+      properties:
+        serie: { $ref: '#/components/schemas/SerieResumida' }
+        data_referencia: { $ref: '#/components/schemas/Data' }
+        valor: { $ref: '#/components/schemas/Valor' }
+
+    IndicadoresAtuais:
+      type: object
+      required: [selic_meta, ipca_12_meses]
+      additionalProperties: false
+      properties:
+        selic_meta: { $ref: '#/components/schemas/IndicadorAtual' }
+        ipca_12_meses: { $ref: '#/components/schemas/IndicadorAtual' }
+
+    Indicador: { type: string, enum: [selic, ipca] }
+    AnoReferencia: { type: string, pattern: '^\d{4}$' }
+
+    Expectativa:
+      type: object
+      required: [indicador, ano_referencia, mediana, numero_respondentes]
+      additionalProperties: false
+      properties:
+        indicador: { $ref: '#/components/schemas/Indicador' }
+        ano_referencia: { $ref: '#/components/schemas/AnoReferencia' }
+        mediana: { $ref: '#/components/schemas/Valor' }
+        numero_respondentes: { type: [integer, 'null'], minimum: 0 }
+
+    ExpectativasRecentes:
+      type: object
+      required: [data_pesquisa, base_calculo, expectativas, ausentes]
+      additionalProperties: false
+      properties:
+        data_pesquisa: { $ref: '#/components/schemas/Data' }
+        base_calculo: { const: expectativas informadas nos 30 dias anteriores à data da pesquisa }
+        expectativas:
+          type: array
+          items: { $ref: '#/components/schemas/Expectativa' }
+        ausentes:
+          type: array
+          description: Pares indicador × ano pedidos que a fonte não publicou na data de pesquisa mais recente. Nenhum valor é estimado.
+          items:
+            type: object
+            required: [indicador, ano_referencia]
+            additionalProperties: false
+            properties:
+              indicador: { $ref: '#/components/schemas/Indicador' }
+              ano_referencia: { $ref: '#/components/schemas/AnoReferencia' }
+
+    Consulta:
+      type: object
+      required: [url_fonte, coletado_em, desatualizado]
+      additionalProperties: false
+      properties:
+        url_fonte: { type: string, format: uri }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado: { type: boolean }
+
+    Meta:
+      type: object
+      description: |
+        Procedência do dado (Constituição II, ADR 0001). Com várias consultas, `url_fonte` é a base da fonte,
+        `coletado_em` é a coleta mais antiga e `desatualizado` é verdadeiro se qualquer consulta for.
+      required: [fonte, url_fonte, url_documentacao, licenca, coletado_em, desatualizado, consultas]
+      additionalProperties: false
+      properties:
+        fonte:
+          type: string
+          enum:
+            - Banco Central do Brasil — SGS
+            - Banco Central do Brasil — Expectativas de Mercado (Focus)
+        url_fonte: { type: string, format: uri }
+        url_documentacao: { type: string, format: uri }
+        licenca: { const: ODbL }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: true somente quando uma cópia vencida foi servida porque a fonte falhou.
+        consultas:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Consulta' }
+
+    MetaCatalogo:
+      type: object
+      description: O catálogo não consulta a fonte; `verificado_em` é a data em que ele foi conferido.
+      required: [fonte, url_documentacao, licenca, verificado_em]
+      additionalProperties: false
+      properties:
+        fonte: { const: Banco Central do Brasil — SGS }
+        url_documentacao: { type: string, format: uri }
+        licenca: { const: ODbL }
+        verificado_em: { $ref: '#/components/schemas/Data' }
+
+    RespostaIndicadoresAtuais:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/IndicadoresAtuais' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    RespostaCatalogo:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items: { $ref: '#/components/schemas/Serie' }
+        meta: { $ref: '#/components/schemas/MetaCatalogo' }
+
+    RespostaSerie:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Serie' }
+        meta: { $ref: '#/components/schemas/MetaCatalogo' }
+
+    RespostaObservacoes:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/SerieObservada' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    RespostaExpectativas:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/ExpectativasRecentes' }
+        meta: { $ref: '#/components/schemas/Meta' }
+
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:fonte-indisponivel
+            - urn:brasil-aberto:problema:fonte-lenta
+            - urn:brasil-aberto:problema:resposta-inesperada-da-fonte
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 500, 502, 504] }
+        detail: { type: string, minLength: 1 }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
