@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Draft (ajustada no plano em 2026-12-13: SC-001, US1, US2, US3, FR-001, FR-005, FR-006 e Autor, a partir da sondagem; ver research R4, R5, R7 e R8)
 
 **Input**: User description: "E3 — Proposições da Câmara dos Deputados. Pergunta-guia (pergunta 3 do roteiro): 'em que fase está este projeto de lei e como cada partido votou?'. Um serviço que permite buscar proposições por tipo, número, ano, palavra-chave na ementa e autor, com paginação previsível; consultar a situação atual e o histórico de tramitação; e listar as votações, com o resultado, um resumo por partido (votos e orientação da bancada) e os votos individuais. Dados normalizados, fonte e data de coleta em toda resposta, limites da fonte escondidos, falhas previsíveis e dados pessoais mínimos (nome, partido, UF), respeitando o Ato da Mesa 45/2012." (escrito a partir de `docs/roteiro.md`, da ficha `discovery/fichas/camara-dados-abertos.md` e da ADR 0001)
 
@@ -20,7 +20,7 @@ Os consumidores do serviço são o desenvolvedor do laboratório e, mais tarde, 
 
 ### User Story 1 - Saber em que fase está uma proposição (Priority: P1)
 
-Como consumidor, informo uma proposição pela sua identificação usual (tipo, número e ano, como "PL 2630/2020") e recebo os dados dela (ementa, data de apresentação, autores) e a situação atual: a fase em que está, o órgão onde se encontra e o último andamento, com a data. Também posso pedir o histórico de tramitação em ordem cronológica.
+Como consumidor, encontro uma proposição pela sua identificação usual (tipo, número e ano, como "PL 2630/2020"), usando a busca da história 3, e com o identificador dela recebo os dados (ementa, data de apresentação, autores) e a situação atual: a fase em que está, o órgão onde se encontra e o último andamento, com a data. Também posso pedir o histórico de tramitação em ordem cronológica.
 
 **Why this priority**: É a primeira metade da pergunta-guia nº 3 e a consulta mais comum. Sozinha, já é um serviço útil para um agente de IA.
 
@@ -28,16 +28,17 @@ Como consumidor, informo uma proposição pela sua identificação usual (tipo, 
 
 **Acceptance Scenarios**:
 
-1. **Given** uma proposição existente, **When** o consumidor a pede por tipo, número e ano, **Then** recebe a identificação oficial dela (incluindo o identificador da fonte), a ementa, a data de apresentação, os autores e a situação atual (descrição da fase, órgão com sigla e nome, último andamento e a data dele), com a procedência.
+1. **Given** uma proposição existente, **When** o consumidor busca pelo tipo, número e ano e depois pede a proposição pelo identificador devolvido, **Then** recebe a identificação oficial dela (incluindo o identificador da fonte), a ementa, a data de apresentação, os autores e a situação atual (descrição da fase, órgão com sigla e nome, último andamento e a data dele), com a procedência.
 2. **Given** uma proposição existente, **When** o consumidor pede o histórico de tramitação, **Then** recebe todos os andamentos em ordem cronológica, cada um com data, órgão e descrição, sem repetições.
-3. **Given** uma identificação que não corresponde a nenhuma proposição, **When** o consumidor a pede, **Then** recebe um erro padronizado de "não encontrado".
+3. **Given** uma identificação que não corresponde a nenhuma proposição, **When** o consumidor a busca, **Then** recebe uma lista vazia; e um identificador inexistente recebe um erro padronizado de "não encontrado".
+5. **Given** uma identificação usual que corresponde a mais de uma proposição na fonte (como a PEC 45/2019, com dois registros), **When** o consumidor a busca, **Then** recebe todas as candidatas, cada uma com identificador, ementa e data de apresentação, e o serviço não escolhe uma em silêncio.
 4. **Given** uma proposição já arquivada ou transformada em norma, **When** o consumidor a pede, **Then** a situação atual diz isso como a fonte publica, sem interpretação.
 
 ---
 
 ### User Story 2 - Saber como cada partido votou (Priority: P1)
 
-Como consumidor, peço as votações de uma proposição e, para cada uma, recebo a data, o órgão (plenário ou comissão), o que foi votado, o resultado e um resumo por partido: quantos deputados votaram sim, não, abstenção e obstrução, quantos estavam ausentes quando a fonte informa, e a orientação da bancada quando houver.
+Como consumidor, peço as votações de uma proposição e, para cada uma, recebo a data, o órgão (plenário ou comissão), o que foi votado e o resultado. Para uma votação escolhida, recebo também um resumo por partido: quantos deputados votaram sim, não, abstenção e obstrução, quantos estavam ausentes quando a fonte informa, e a orientação da bancada quando houver.
 
 **Why this priority**: É a segunda metade da pergunta-guia nº 3. Junto com a história 1, responde à pergunta inteira.
 
@@ -45,17 +46,17 @@ Como consumidor, peço as votações de uma proposição e, para cada uma, receb
 
 **Acceptance Scenarios**:
 
-1. **Given** uma proposição com votações nominais, **When** o consumidor pede as votações, **Then** recebe cada votação com data, órgão, descrição do que foi votado, resultado e, por partido, as contagens de cada tipo de voto e a orientação da bancada, em ordem cronológica.
+1. **Given** uma proposição com votações nominais, **When** o consumidor pede as votações, **Then** recebe cada votação com data, órgão, descrição do que foi votado e resultado, em ordem cronológica; **and When** pede uma delas, **Then** recebe, por partido, as contagens de cada tipo de voto e a orientação da bancada quando a fonte a publica para o partido.
 2. **Given** uma votação nominal, **When** o consumidor soma as contagens de todos os partidos, **Then** o total é igual ao número de votos registrados pela fonte para aquela votação.
-3. **Given** uma votação simbólica (sem registro de votos individuais), **When** o consumidor pede as votações, **Then** recebe a votação com o resultado e a indicação explícita de que não há votos por partido, em vez de contagens zeradas.
+3. **Given** uma votação simbólica (sem registro de votos individuais), **When** o consumidor pede essa votação, **Then** recebe a votação com o resultado e a indicação explícita de que não há votos por partido, em vez de contagens zeradas.
 4. **Given** uma proposição sem nenhuma votação, **When** o consumidor pede as votações, **Then** recebe uma lista vazia, e não um erro.
-5. **Given** uma votação em que a fonte não publica a orientação de um partido, **When** o consumidor pede as votações, **Then** a orientação daquele partido vem ausente, e não inventada.
+5. **Given** uma votação em que a fonte não publica a orientação de um partido (por exemplo, porque ele orientou dentro de um bloco ou federação), **When** o consumidor pede essa votação, **Then** a orientação daquele partido vem ausente, e não inventada.
 
 ---
 
 ### User Story 3 - Buscar proposições (Priority: P2)
 
-Como consumidor, busco proposições por tipo, ano, palavra-chave na ementa e autor, combinando os filtros, e recebo uma lista paginada com a identificação, a ementa e a situação resumida de cada uma. A paginação segue a convenção do laboratório, seja qual for a da fonte.
+Como consumidor, busco proposições por tipo, ano, palavra-chave na ementa e autor, combinando os filtros, e recebo uma lista paginada com o identificador, a identificação usual, a ementa e a data de apresentação de cada uma. A situação atual fica no pedido da proposição (história 1). A paginação segue a convenção do laboratório, seja qual for a da fonte.
 
 **Why this priority**: É como o consumidor chega a uma proposição quando não sabe o número. É P2 porque as histórias 1 e 2 já respondem à pergunta-guia para quem sabe o que procura.
 
@@ -124,7 +125,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 ### Edge Cases
 
 - **Identificação mal formada** (tipo desconhecido, número não numérico, ano com dois dígitos ou no futuro): "entrada inválida", sem consultar a fonte.
-- **Mesma identificação para mais de uma proposição na fonte** (por exemplo, registros duplicados ou apensados): o serviço não escolhe uma em silêncio; o comportamento (erro, lista de candidatas ou regra documentada) é definido no plano a partir da fonte e documentado no contrato.
+- **Mesma identificação para mais de uma proposição na fonte** (a PEC 45/2019 tem dois registros): o serviço não escolhe uma em silêncio; a busca devolve todas as candidatas, e a proposição é pedida pelo identificador da fonte (research R4).
 - **Proposição apensada a outra**: a situação atual informa o apensamento, como a fonte publica, com a identificação da proposição principal quando disponível.
 - **Tipos com siglas diferentes ao longo do tempo** (por exemplo, a mesma espécie com sigla antiga e nova): o serviço aceita a sigla atual e documenta no contrato os tipos oferecidos.
 - **Partido que mudou de nome, se fundiu ou foi extinto**: o resumo por partido usa a sigla registrada na votação, na data da votação, e não a sigla atual do deputado.
@@ -133,7 +134,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 - **Votação com o mesmo deputado registrado duas vezes** ou com contagens da fonte que não fecham com os votos individuais: é "resposta inesperada da fonte", com o caso registrado para revisão, e não um número ajustado em silêncio.
 - **Tipos de voto além de sim, não, abstenção e obstrução** (por exemplo, "Art. 17", que registra o presidente da sessão): aparecem com o nome normalizado, sem serem descartados nem somados a outro tipo.
 - **Histórico de tramitação muito longo** (centenas de andamentos): vem inteiro, em ordem, sem lacunas entre as páginas da fonte.
-- **Busca com muitos resultados**: um limite documentado no contrato evita que um único pedido gere um número excessivo de consultas à fonte; acima dele, o consumidor recebe "entrada inválida" pedindo para refinar os filtros.
+- **Busca com muitos resultados**: o tamanho máximo de página documentado no contrato limita as consultas à fonte por pedido, seja qual for o total de resultados; o consumidor percorre as páginas (research R5).
 - **Dados alterados na fonte entre duas páginas de uma busca** (uma proposição nova muda a ordem): a ordem estável documentada minimiza o efeito, e o contrato registra que a paginação reflete a fonte no momento da coleta.
 - **Datas com e sem hora** (andamentos têm hora; apresentação, só data): devolvidas em formato padrão, sem inventar hora nem fuso que a fonte não informa.
 - **Vários pedidos ao mesmo tempo pelo mesmo dado ainda não guardado**: uma consulta à fonte, compartilhada, inclusive na falha (a lição do E1).
@@ -145,15 +146,15 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 
 #### Proposições e tramitação
 
-- **FR-001**: O serviço MUST devolver uma proposição a partir do tipo, número e ano, com o identificador da fonte, a ementa, a data de apresentação, os autores e a situação atual (fase, órgão com sigla e nome, último andamento e a data dele).
+- **FR-001**: O serviço MUST devolver uma proposição a partir do identificador da fonte, encontrado pela busca por tipo, número e ano (FR-011), com o identificador da fonte, a ementa, a data de apresentação, os autores e a situação atual (fase, órgão com sigla e nome, último andamento e a data dele).
 - **FR-002**: O serviço MUST devolver o histórico de tramitação de uma proposição, completo e em ordem cronológica, cada andamento com data, órgão e descrição.
 - **FR-003**: O serviço MUST oferecer um conjunto de tipos de proposição documentado no contrato, com no mínimo projeto de lei, projeto de lei complementar, proposta de emenda à Constituição, medida provisória e projeto de decreto legislativo.
 - **FR-004**: O serviço MUST NOT interpretar a situação de uma proposição (por exemplo, dizer que ela "vai ser aprovada" ou "está parada"); devolve a fase e os andamentos como a fonte publica, normalizados.
 
 #### Votações
 
-- **FR-005**: O serviço MUST devolver as votações de uma proposição em ordem cronológica, cada uma com data, órgão, descrição do que foi votado e resultado.
-- **FR-006**: Para cada votação nominal, o serviço MUST devolver um resumo por partido com a contagem de cada tipo de voto e a orientação da bancada, quando a fonte a publicar. As contagens MUST somar o total de votos registrados na votação.
+- **FR-005**: O serviço MUST devolver as votações de uma proposição em ordem cronológica, cada uma com identificador, data, órgão, descrição do que foi votado e resultado, e MUST devolver uma votação pelo seu identificador.
+- **FR-006**: Para uma votação nominal pedida pelo identificador, o serviço MUST devolver um resumo por partido com a contagem de cada tipo de voto e a orientação da bancada, quando a fonte a publicar. As contagens MUST somar o total de votos registrados na votação.
 - **FR-007**: O resumo por partido MUST usar o partido do deputado na data da votação, como registrado pela fonte.
 - **FR-008**: Orientações de blocos, governo, oposição, maioria e minoria MUST vir separadas das orientações de partido.
 - **FR-009**: Uma votação sem votos individuais (simbólica) MUST vir marcada como tal, sem contagens inventadas ou zeradas.
@@ -213,7 +214,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 - **Proposição**: identificador da fonte, tipo (sigla e nome), número, ano, ementa, data de apresentação, autores e situação atual.
 - **Situação atual**: descrição da fase, órgão (sigla e nome), último andamento e a data dele, e apensamento quando houver.
 - **Andamento (tramitação)**: data (com hora quando a fonte informa), órgão, descrição e sequência.
-- **Autor**: nome e tipo (deputado, comissão, Poder Executivo, Senado e outros); quando deputado, também identificador, partido e UF.
+- **Autor**: nome e tipo (deputado, comissão, Poder Executivo, Senado e outros), como a fonte publica; quando deputado, também o identificador. A fonte não informa partido e UF na autoria (research R8).
 - **Votação**: identificador da fonte, data, órgão, descrição do que foi votado, resultado, indicação de nominal ou simbólica, resumos por partido e orientações.
 - **Resumo por partido**: sigla do partido na data da votação, contagem de cada tipo de voto e orientação da bancada (quando houver).
 - **Orientação**: partido, bloco ou liderança, como a fonte publica, e a orientação dada.
@@ -225,7 +226,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 
 ### Measurable Outcomes
 
-- **SC-001**: A pergunta "em que fase está este projeto de lei e como cada partido votou?" é respondida com no máximo dois pedidos ao serviço (a proposição e as votações), com procedência.
+- **SC-001**: A pergunta "em que fase está este projeto de lei e como cada partido votou?" é respondida com no máximo quatro pedidos ao serviço, cada um usando um identificador da resposta anterior (identificar a proposição, a situação, as votações e uma votação), todos com procedência. (Eram dois na primeira versão; a identificação não única e o custo dos votos levaram a quatro, ver research R4 e R7.)
 - **SC-002**: Numa execução real com pelo menos 3 proposições conhecidas (incluindo uma com votação nominal em plenário), a situação atual, os andamentos e os resultados são idênticos aos publicados pela Câmara, em 100% dos itens comparados.
 - **SC-003**: Numa execução real, as contagens por partido de pelo menos uma votação nominal são idênticas às obtidas contando os votos individuais publicados pela fonte, e somam o total de votos da votação.
 - **SC-004**: Percorrendo todas as páginas de uma busca com tamanho de página diferente do da fonte, o consumidor recebe exatamente o mesmo conjunto de proposições da fonte, sem repetições nem faltas, conferido contra respostas gravadas.
@@ -244,7 +245,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar, acompanh
 - **Votações**: as que a fonte associa à proposição, em plenário e em comissões, com o órgão identificado.
 - **Validade da cópia**: 1 hora por padrão para situação, tramitação e votações recentes, porque a tramitação muda durante as sessões. Configurável. O plano pode adotar validade maior para dados que não mudam (votações encerradas).
 - **Prazo da fonte**: 10 segundos por pedido por padrão, como no E1 e no E2, para o conjunto das consultas que o pedido exigir.
-- **Autores**: devolvidos como a fonte publica, com os campos mínimos do FR-022 quando o autor for deputado.
+- **Autores**: devolvidos como a fonte publica (nome e tipo), com o identificador quando o autor for deputado.
 - **Sem interpretação política**: o serviço apresenta dados e não qualifica proposições, votos, partidos nem deputados (Constituição VIII). Nada de "fiel ao governo", "traiu a bancada" ou "polêmico".
 - **Dados pessoais**: nome parlamentar, partido e UF de deputados são dados de agentes públicos no exercício do mandato. O serviço não guarda dados pessoais além da cópia temporária das respostas e não registra nomes no log de pedidos.
 - **Convenções**: procedência, erros, paginação, versionamento e observabilidade seguem a ADR 0001.

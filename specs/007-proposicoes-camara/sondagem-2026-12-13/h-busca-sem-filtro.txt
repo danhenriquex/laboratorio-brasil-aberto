@@ -1,0 +1,12 @@
+HTTP/2 200 
+date: Sun, 13 Dec 2026 04:10:39 GMT
+content-type: application/json
+access-control-expose-headers: Link, X-Total-Count, X-Validation-Error
+vary: Origin,Access-Control-Request-Method,Access-Control-Request-Headers,Accept, Accept-Encoding
+x-total-count: 22274
+link: <https://dadosabertos.camara.leg.br/api/v2/proposicoes?itens=2>; rel="self",<https://dadosabertos.camara.leg.br/api/v2/proposicoes?pagina=2&itens=2>; rel="next",<https://dadosabertos.camara.leg.br/api/v2/proposicoes?pagina=1&itens=2>; rel="first",<https://dadosabertos.camara.leg.br/api/v2/proposicoes?pagina=11137&itens=2>; rel="last",
+cache-control: public, max-age=360
+retry-after: 30
+server: envoy
+x-envoy-upstream-service-time: 6333
+
