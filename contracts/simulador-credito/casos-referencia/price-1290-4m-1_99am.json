@@ -1,0 +1,82 @@
+{
+  "caso": "price-1290-4m-1_99am",
+  "origem": "Exemplo de 4 parcelas a 1,99% a.m. conferido na Calculadora do Cidadão (R10)",
+  "pedido": {
+    "valor": "1290.00",
+    "prazo_meses": 4,
+    "sistema": "price",
+    "data_contratacao": "2026-01-15",
+    "taxa": {
+      "forma": "informada",
+      "valor": "1.99",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "1.990000",
+    "taxa_anual": "26.675055",
+    "valor_financiado": "1290.00",
+    "valor_liberado": "1290.00",
+    "prazo_final_meses": 4,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-02-15",
+        "carencia": false,
+        "juros": "25.67",
+        "juros_pagos": "25.67",
+        "amortizacao": "313.03",
+        "seguro": "0.00",
+        "valor": "338.70",
+        "pagamento_extra": null,
+        "saldo": "976.97"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-03-15",
+        "carencia": false,
+        "juros": "19.44",
+        "juros_pagos": "19.44",
+        "amortizacao": "319.26",
+        "seguro": "0.00",
+        "valor": "338.70",
+        "pagamento_extra": null,
+        "saldo": "657.71"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-04-15",
+        "carencia": false,
+        "juros": "13.09",
+        "juros_pagos": "13.09",
+        "amortizacao": "325.61",
+        "seguro": "0.00",
+        "valor": "338.70",
+        "pagamento_extra": null,
+        "saldo": "332.10"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-05-15",
+        "carencia": false,
+        "juros": "6.61",
+        "juros_pagos": "6.61",
+        "amortizacao": "332.10",
+        "seguro": "0.00",
+        "valor": "338.71",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "1354.81",
+      "juros": "64.81",
+      "juros_incorporados": "0.00",
+      "amortizacao": "1290.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    }
+  }
+}

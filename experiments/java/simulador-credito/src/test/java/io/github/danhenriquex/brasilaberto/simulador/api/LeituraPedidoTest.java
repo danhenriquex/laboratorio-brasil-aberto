@@ -1,0 +1,156 @@
+package io.github.danhenriquex.brasilaberto.simulador.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
+import io.github.danhenriquex.brasilaberto.simulador.apoio.RelogioFalso;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.Periodo;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.Sistema;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.TaxaInformada;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.Tomador;
+import io.github.danhenriquex.brasilaberto.simulador.erros.EntradaInvalida;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** Leitura do corpo cru e validação de todos os campos antes do cálculo (FR-029, FR-031; data-model). */
+class LeituraPedidoTest {
+
+    private final LeitorPedido leitor = new LeitorPedido(new RelogioFalso());
+
+    static final String TAXA = "\"taxa\": {\"forma\": \"informada\", \"valor\": \"1.99\", \"periodo\": \"mensal\"}";
+
+    static String pedido(String extra) {
+        return "{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", " + TAXA + (extra.isEmpty() ? "" : ", " + extra) + "}";
+    }
+
+    private Map<String, String> erros(String corpo) {
+        EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class, () -> leitor.lerSimulacao(corpo));
+        assertThat(erro).as("devia recusar: " + corpo).isNotNull();
+        return erro.erros().stream().collect(Collectors.toMap(EntradaInvalida.Erro::campo, EntradaInvalida.Erro::mensagem, (a, b) -> a + " | " + b));
+    }
+
+    @Test
+    void pedidoMinimo() {
+        Pedido p = leitor.lerSimulacao(pedido(""));
+        assertThat(p.valor()).hasToString("1290.00");
+        assertThat(p.prazoMeses()).isEqualTo(4);
+        assertThat(p.sistema()).isEqualTo(Sistema.PRICE);
+        assertThat(p.tomador()).isEqualTo(Tomador.PESSOA_FISICA);
+        assertThat(p.dataContratacao()).isEqualTo(LocalDate.of(2026, 12, 13)); // hoje em São Paulo
+        assertThat(p.taxa()).isEqualTo(new TaxaInformada(new java.math.BigDecimal("1.99"), Periodo.MENSAL));
+        assertThat(p.tarifas()).isEmpty();
+        assertThat(p.pagamentosExtras()).isEmpty();
+    }
+
+    @Test
+    void numerosJsonLidosPeloTexto() {
+        Pedido p = leitor.lerSimulacao("{\"valor\": 1290.1, \"prazo_meses\": 4, \"sistema\": \"sac\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": 0.1, \"periodo\": \"mensal\"}}");
+        assertThat(p.valor()).hasToString("1290.10");
+        assertThat(((TaxaInformada) p.taxa()).valor()).hasToString("0.1");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "nada", "[1, 2]", "\"texto\"", "{\"valor\": ", "{\"valor\": \"1.00\", \"valor\": \"2.00\"}"})
+    void corpoIlegivel(String corpo) {
+        assertThat(erros(corpo)).containsKey("");
+    }
+
+    @Test
+    void todosOsCamposRecusadosVemJuntos() {
+        Map<String, String> e = erros("{\"valor\": \"-1\", \"prazo_meses\": 0, \"sistema\": \"xyz\", \"taxa\": {}}");
+        assertThat(e).containsOnlyKeys("valor", "prazo_meses", "sistema", "taxa");
+        assertThat(e.get("valor")).contains("100.00").contains("100000000.00");
+        assertThat(e.get("prazo_meses")).contains("1 a 600");
+        assertThat(e.get("sistema")).contains("sac").contains("price");
+        assertThat(e.get("taxa")).contains("informada");
+    }
+
+    @Test
+    void campoDesconhecidoERecusado() {
+        assertThat(erros(pedido("\"cpf\": \"123\""))).containsOnlyKeys("cpf");
+        assertThat(erros(pedido("\"taxa_extra\": 1"))).containsKey("taxa_extra");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "\"valor\": \"99.99\";valor", "\"valor\": \"100000000.01\";valor", "\"valor\": \"1.005\";valor",
+        "\"valor\": true;valor", "\"prazo_meses\": 601;prazo_meses", "\"prazo_meses\": 1.5;prazo_meses",
+        "\"prazo_meses\": \"12\";prazo_meses"})
+    void limitesDaUs1(String trecho, String campo) {
+        String corpo = "{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", " + TAXA + "}";
+        String chave = trecho.substring(0, trecho.indexOf(':'));
+        corpo = corpo.replaceFirst(java.util.regex.Pattern.quote(chave) + ": [^,]+", java.util.regex.Matcher.quoteReplacement(trecho));
+        assertThat(erros(corpo)).containsOnlyKeys(campo);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1999-12-31", "2027-12-14", "2026-02-30", "13/12/2026", "2026-1-1"})
+    void dataForaDaFaixa(String data) {
+        assertThat(erros(pedido("\"data_contratacao\": \"" + data + "\""))).containsOnlyKeys("data_contratacao");
+    }
+
+    @Test
+    void dataNosLimites() {
+        assertThat(leitor.lerSimulacao(pedido("\"data_contratacao\": \"2000-01-01\"")).dataContratacao()).isEqualTo("2000-01-01");
+        assertThat(leitor.lerSimulacao(pedido("\"data_contratacao\": \"2027-12-13\"")).dataContratacao()).isEqualTo("2027-12-13");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "{\"forma\": \"informada\", \"valor\": \"-0.1\", \"periodo\": \"mensal\"};taxa.valor",
+        "{\"forma\": \"informada\", \"valor\": \"30.000001\", \"periodo\": \"mensal\"};taxa.valor",
+        "{\"forma\": \"informada\", \"valor\": \"2300\", \"periodo\": \"anual\"};taxa.valor",
+        "{\"forma\": \"informada\", \"valor\": \"1.0000001\", \"periodo\": \"mensal\"};taxa.valor",
+        "{\"forma\": \"informada\", \"valor\": \"1\", \"periodo\": \"diario\"};taxa.periodo",
+        "{\"forma\": \"informada\", \"valor\": \"1\"};taxa.periodo",
+        "{\"forma\": \"informada\", \"valor\": \"1\", \"periodo\": \"mensal\", \"modalidade\": \"veiculos-pf\"};taxa.modalidade",
+        "{\"forma\": \"selic\", \"modalidade\": \"veiculos-pf\"};taxa.modalidade",
+        "{\"forma\": \"media_mercado\", \"modalidade\": \"xyz\"};taxa.modalidade",
+        "{\"forma\": \"media_mercado\", \"modalidade\": \"capital-giro-pj\"};taxa.modalidade",
+        "{\"forma\": \"cdi\"};taxa",
+        "\"1.99\";taxa"})
+    void regrasDaTaxa(String taxa, String campo) {
+        String corpo = "{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", \"taxa\": " + taxa + "}";
+        assertThat(erros(corpo)).containsOnlyKeys(campo);
+    }
+
+    @Test
+    void taxaNoLimite() {
+        leitor.lerSimulacao("{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": \"30\", \"periodo\": \"mensal\"}}");
+        leitor.lerSimulacao("{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": \"0\", \"periodo\": \"anual\"}}");
+    }
+
+    @Test
+    void modalidadeDeOutroTomadorERecusadaComMensagem() {
+        Map<String, String> e = erros("{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"media_mercado\", \"modalidade\": \"capital-giro-pj\"}}");
+        assertThat(e.get("taxa.modalidade")).contains("pessoa_juridica").contains("pessoa_fisica");
+        assertThat(erros("{\"valor\": \"1290.00\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"media_mercado\", \"modalidade\": \"xyz\"}}").get("taxa.modalidade")).contains("veiculos-pf");
+    }
+
+    @Test
+    void comparacaoNaoAceitaSistema() {
+        String corpo = "{\"valor\": \"1290.00\", \"prazo_meses\": 4, " + TAXA + "}";
+        assertThat(leitor.lerComparacao(corpo).sistema()).isNull();
+        EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class, () -> leitor.lerComparacao(pedido("")));
+        assertThat(erro.erros()).extracting(EntradaInvalida.Erro::campo).containsExactly("sistema");
+    }
+
+    @Test
+    void errosVemNaOrdemDosCampos() {
+        EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class,
+                () -> leitor.lerSimulacao("{\"prazo_meses\": 0, \"taxa\": {}}"));
+        assertThat(erro.erros()).extracting(EntradaInvalida.Erro::campo).isEqualTo(List.of("valor", "prazo_meses", "sistema", "taxa"));
+    }
+}

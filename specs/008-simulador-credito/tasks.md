@@ -48,18 +48,18 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
   - atribuir ao usuário (`gh issue edit --add-assignee @me`).
 
   Issue: [#112](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/112), criada em 2026-12-13 antes do `/speckit-implement`, já no board (In progress, P0, L).
-- [ ] T002 Instalar e confirmar o JDK (R1): `brew install --cask temurin@25` e `java -version` (deve mostrar 25). Se a instalação pedir senha ou falhar, parar e pedir ao usuário que a rode. Registrar a versão exata em `specs/008-simulador-credito/research.md`, seção "Decisões da implementação".
-- [ ] T003 Criar o projeto Maven em `P/`, espelhando o `E4/pom.xml` e o wrapper (`E4/mvnw`, `E4/mvnw.cmd`, `E4/.mvn/`):
+- [X] T002 Instalar e confirmar o JDK (R1): `brew install --cask temurin@25` e `java -version` (deve mostrar 25). Se a instalação pedir senha ou falhar, parar e pedir ao usuário que a rode. Registrar a versão exata em `specs/008-simulador-credito/research.md`, seção "Decisões da implementação".
+- [X] T003 Criar o projeto Maven em `P/`, espelhando o `E4/pom.xml` e o wrapper (`E4/mvnw`, `E4/mvnw.cmd`, `E4/.mvn/`):
   - `groupId` `io.github.danhenriquex.brasilaberto`, `artifactId` e `finalName` `simulador-credito`, versão `0.1.0`, `java.version` 25, pai `spring-boot-starter-parent` 4.1.3;
   - dependências do E4 (`webmvc`, `validation`, `actuator`, `micrometer-registry-prometheus`; testes `webmvc-test`, `actuator-test`, `wiremock-standalone` 3.13.2) mais, em teste, `com.networknt:json-schema-validator` e `com.fasterxml.jackson.dataformat:jackson-dataformat-yaml` (versões conferidas no Maven Central na hora e registradas em "Decisões da implementação");
   - `J/SimuladorApplication.java` com `main`;
   - rodar `./mvnw verify` uma vez com rede para baixar as dependências; depois disso, `./mvnw -o verify` deve passar.
-- [ ] T004 [P] Criar o gerador independente `CR/gerar_casos.py` (Python 3.11+, só biblioteca padrão: `decimal` com `getcontext().prec = 34`, `ROUND_HALF_UP` para dinheiro; R3, R15), que **não** compartilha código nem estrutura com o Java:
+- [X] T004 [P] Criar o gerador independente `CR/gerar_casos.py` (Python 3.11+, só biblioteca padrão: `decimal` com `getcontext().prec = 34`, `ROUND_HALF_UP` para dinheiro; R3, R15), que **não** compartilha código nem estrutura com o Java:
   - implementa as fórmulas do research R4 a R6 (Price, SAC, trechos, última parcela com `A = S`, taxa anual para mensal por equivalência composta, vencimentos com `k` meses a partir da contratação e último dia do mês quando o dia não existe);
   - escreve um JSON por caso em `CR/` (`{"pedido": {...}, "esperado": {"parcelas": [...], "totais": {...}}}`, com dinheiro como texto de 2 casas, como no contrato);
   - nesta fase, os casos sem custos, carência nem extras, **10 por sistema** (SC-001): `price-1290-4m-1_99am` (prestação `338.70`, a da Calculadora do Cidadão; R10), `sac-1290-4m-1_99am` (amortização `322.50`), taxa zero (`100000.00`, 12 meses: 11 × `8333.33` e a última `8333.37`), prazo de 1 mês, prazo de 600 meses, valor mínimo (`100.00`), valor máximo (`100000000.00`), taxa anual (`12` % a.a.), taxa alta (`30` % a.m.) e contratação em 31 de janeiro (vencimento em 28 ou 29 de fevereiro);
   - `CR/README.md` com as fórmulas, a origem de cada caso, a data (2026-12-13) e o comando para regenerar. Rodar o gerador e versionar os JSON.
-- [ ] T005 [P] Criar `P/README.md`: a pergunta do E5, os pré-requisitos (JDK 25, `uv` para o E2 e os casos), os comandos de teste e de execução, a tabela de rotas e as variáveis `SIMULADOR_CREDITO_*` (copiadas de `C/README.md`), o aviso da Constituição VIII e links para o quickstart, o contrato e a ADR 0003.
+- [X] T005 [P] Criar `P/README.md`: a pergunta do E5, os pré-requisitos (JDK 25, `uv` para o E2 e os casos), os comandos de teste e de execução, a tabela de rotas e as variáveis `SIMULADOR_CREDITO_*` (copiadas de `C/README.md`), o aviso da Constituição VIII e links para o quickstart, o contrato e a ADR 0003.
 
 ---
 
@@ -71,39 +71,39 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da fundação (escrever primeiro)
 
-- [ ] T006 [P] Criar o apoio de testes em `T/apoio/`, adaptado do `E4/src/test/.../apoio/`:
+- [X] T006 [P] Criar o apoio de testes em `T/apoio/`, adaptado do `E4/src/test/.../apoio/`:
   - `RelogioFalso` (instante inicial `2026-12-13T15:00:00.123Z`, "hoje" em `America/Sao_Paulo`, `avancar(segundos)`);
   - `Contrato.java`: carrega `C/openapi.yaml` com `jackson-dataformat-yaml`, monta os schemas de `components.schemas` num `JsonSchemaFactory` Draft 2020-12 (resolvendo `$ref` locais, `allOf` com `unevaluatedProperties: false` e `oneOf` com `type: 'null'`) e oferece `validarResposta(status, corpo, schema)` e `validarProblema(corpo)`;
   - `CasosReferencia.java`: lê os JSON de `CR/` a partir da raiz do repositório (sobe até achar `contracts/simulador-credito`);
   - bloqueio de rede: um `ProxySelector` padrão que recusa qualquer destino fora de `127.0.0.1`, `::1` e `localhost` nos testes, registrado numa extensão JUnit aplicada a todas as classes (como o `conftest.py` dos serviços Python).
-- [ ] T007 [P] Escrever `T/apoio/ContratoTest.java`: o `openapi.yaml` é carregado; um corpo de `RespostaSimulacao` sem `meta` é recusado; um `PedidoSimulacao` com um campo `cpf` a mais é recusado (FR-035); um `Dinheiro` `"1.5"` é recusado e `"1.50"` aceito.
-- [ ] T008 [P] Escrever `T/config/ConfiguracaoTest.java`, adaptado do E4:
+- [X] T007 [P] Escrever `T/apoio/ContratoTest.java`: o `openapi.yaml` é carregado; um corpo de `RespostaSimulacao` sem `meta` é recusado; um `PedidoSimulacao` com um campo `cpf` a mais é recusado (FR-035); um `Dinheiro` `"1.5"` é recusado e `"1.50"` aceito.
+- [X] T008 [P] Escrever `T/config/ConfiguracaoTest.java`, adaptado do E4:
   - os padrões do R14 e R13: `127.0.0.1`, `8005`, `http://127.0.0.1:8002`, `12`, `3600` e os limites de entrada;
   - a leitura de cada `SIMULADOR_CREDITO_*`, com a URL sem barra final;
   - a recusa, com mensagem que cita a variável e o valor, de `abc`, `0`, `-1`, `NaN`, `inf` e `infinity` em prazo e validade; de `ftp://x` na URL; de `abc` e `99999` na porta (regra da ADR 0001 sobre valores não finitos).
-- [ ] T009 [P] Escrever `T/dominio/NumerosTest.java` para `Dinheiro`, `Percentual` e `Matematica` (R3):
+- [X] T009 [P] Escrever `T/dominio/NumerosTest.java` para `Dinheiro`, `Percentual` e `Matematica` (R3):
   - `Dinheiro.ler`: `"100000.00"`, `"100000"`, `"0.1"` e o número JSON `100000.5` aceitos; `"1.005"`, `"abc"`, `""`, `"1e3"` e `"-0.001"` recusados com `EntradaInvalida`; o número JSON é lido pelo texto original, nunca por `double` (`0.1` sai `"0.10"`);
   - `Dinheiro.arredondar`: `0.005` → `0.01`, `0.004999` → `0.00`, `-0.005` → `-0.01` (`HALF_UP`); `formatar` sempre com 2 casas;
   - `Percentual.ler`: até 6 casas; `"1.0000001"` recusado; `formatar` com 6 casas;
   - `Matematica.raiz(x, n)`, `exp`, `ln` e `potencia(base, expoenteFracionario)` com 34 dígitos: `(1.12)^(1/12)` igual a `1.009488792934583...` nos 20 primeiros dígitos (valor conferido pelo `CR/gerar_casos.py`); `exp(ln(x)) = x` até 10⁻³⁰ para valores de 0,5 a 50; nenhum método aceita ou devolve `double`.
-- [ ] T010 [P] Escrever `T/api/LeituraPedidoTest.java` para a leitura do corpo cru (FR-029, FR-031):
+- [X] T010 [P] Escrever `T/api/LeituraPedidoTest.java` para a leitura do corpo cru (FR-029, FR-031):
   - corpo vazio, JSON inválido, raiz que não é objeto e campo desconhecido → `entrada-invalida` em problem+json, com `erros` não vazio;
   - **todos** os campos recusados vêm juntos: `{"valor":"-1","prazo_meses":0,"sistema":"xyz","taxa":{}}` → 4 itens em `erros`, com `campo` em notação de caminho (`valor`, `prazo_meses`, `sistema`, `taxa`);
   - a regra de cada campo da US1, citada do data-model: `valor` "de `100.00` a `100000000.00`; no máximo 2 casas"; `prazo_meses` "de 1 a 600"; `sistema` "`sac` \| `price`"; `data_contratacao` "de `2000-01-01` até hoje + 1 ano"; `taxa` "exatamente uma forma", `informada` com `valor` "≥ 0, até 6 casas" e `periodo` "`mensal` \| `anual`", e "a taxa mensal resultante ≤ 30%".
 
 ### Implementação da fundação
 
-- [ ] T011 [P] Implementar `J/config/Configuracao.java` (record com `host`, `porta`, `seriesUrl`, `prazoSeries`, `validade` e os limites do R13; `doAmbiente(Map<String,String>)` com as regras do T008, recusando não finitos antes de comparar) e copiar `J/config/Montagem.java` e o relógio do E4, adaptados. Os testes do T008 passam.
-- [ ] T012 [P] Copiar e adaptar os erros do E4 em `J/erros/`: `ErroDominio` e as subclasses `EntradaInvalida` (400, com a lista `erros` de `{campo, mensagem}`), `FonteIndisponivel` (502), `FonteLenta` (504), `RespostaInesperadaDaFonte` (502) e `ErroInterno` (500), com os URNs da ADR 0001. Os erros de fonte citam "o serviço de séries (E2)" no `detail` e nunca o corpo da resposta.
-- [ ] T013 Implementar `J/dominio/Dinheiro.java`, `J/dominio/Percentual.java` e `J/dominio/Matematica.java` (R3): `BigDecimal` em tudo, `MathContext.DECIMAL128` para taxas, raiz enésima por Newton, `exp` e `ln` por série com redução de argumento. Os testes do T009 passam.
-- [ ] T014 Implementar `J/api/LeitorPedido.java` (sem anotações de validação do Spring no corpo, para que todo erro saia como `entrada-invalida` em problem+json): lê o corpo como árvore Jackson com `USE_BIG_DECIMAL_FOR_FLOATS`, converte cada campo pelas regras do data-model e acumula **todos** os erros antes de lançar `EntradaInvalida`. Nesta fase, só os campos da US1 (`valor`, `prazo_meses`, `sistema`, `data_contratacao`, `taxa` informada); as histórias seguintes acrescentam os seus. Os testes do T010 passam.
-- [ ] T015 Implementar o esqueleto da API, adaptado do E4:
+- [X] T011 [P] Implementar `J/config/Configuracao.java` (record com `host`, `porta`, `seriesUrl`, `prazoSeries`, `validade` e os limites do R13; `doAmbiente(Map<String,String>)` com as regras do T008, recusando não finitos antes de comparar) e copiar `J/config/Montagem.java` e o relógio do E4, adaptados. Os testes do T008 passam.
+- [X] T012 [P] Copiar e adaptar os erros do E4 em `J/erros/`: `ErroDominio` e as subclasses `EntradaInvalida` (400, com a lista `erros` de `{campo, mensagem}`), `FonteIndisponivel` (502), `FonteLenta` (504), `RespostaInesperadaDaFonte` (502) e `ErroInterno` (500), com os URNs da ADR 0001. Os erros de fonte citam "o serviço de séries (E2)" no `detail` e nunca o corpo da resposta.
+- [X] T013 Implementar `J/dominio/Dinheiro.java`, `J/dominio/Percentual.java` e `J/dominio/Matematica.java` (R3): `BigDecimal` em tudo, `MathContext.DECIMAL128` para taxas, raiz enésima por Newton, `exp` e `ln` por série com redução de argumento. Os testes do T009 passam.
+- [X] T014 Implementar `J/api/LeitorPedido.java` (sem anotações de validação do Spring no corpo, para que todo erro saia como `entrada-invalida` em problem+json): lê o corpo como árvore Jackson com `USE_BIG_DECIMAL_FOR_FLOATS`, converte cada campo pelas regras do data-model e acumula **todos** os erros antes de lançar `EntradaInvalida`. Nesta fase, só os campos da US1 (`valor`, `prazo_meses`, `sistema`, `data_contratacao`, `taxa` informada); as histórias seguintes acrescentam os seus. Os testes do T010 passam.
+- [X] T015 Implementar o esqueleto da API, adaptado do E4:
   - `J/operacao/FiltroCorrelacao.java` ("de 1 a 64 caracteres em `[A-Za-z0-9._-]`", senão UUID v4, devolvido em toda resposta);
   - `J/api/TratadorDeErros.java`, que converte `ErroDominio`, corpo ilegível, rota inexistente, método não permitido (405), tipo de conteúdo não aceito e exceções inesperadas em `application/problem+json` com `correlacao_id` (e `erros` na entrada inválida);
   - `J/operacao/SaudeController.java` com `GET /health` → `{"status":"ok"}`;
   - os geradores automáticos de OpenAPI e os endpoints do actuator desligados, e a configuração do Tomcat e o `DespachanteSemEco` copiados do E4 (`E4/.../operacao/`), para que nenhum erro do contêiner saia fora do formato.
-- [ ] T016 Escrever `T/api/ApiBaseTest.java` com `MockMvc`: `/health` responde 200 sem nenhuma chamada ao WireMock; a correlação é devolvida quando válida e gerada quando ausente ou inválida; rota inexistente → 404 `nao-encontrado`; `GET /v1/simulacoes` → 405 em problem+json; `POST /v1/simulacoes` com `Content-Type: text/plain` → problem+json; `/v3/api-docs` e `/actuator` → 404. Todas as respostas validadas pelo `Contrato`.
-- [ ] T017 [P] Implementar `T/apoio/Invariantes.java`: dado o JSON de uma simulação, verifica as invariantes do data-model ("`amortizacao total = valor_financiado + juros_incorporados`", "o `saldo` da última parcela é `0.00`", "cada total é exatamente a soma da sua coluna", `valor = juros_pagos + amortizacao + seguro` em cada linha, vencimentos crescentes) e falha com a linha culpada.
+- [X] T016 Escrever `T/api/ApiBaseTest.java` com `MockMvc`: `/health` responde 200 sem nenhuma chamada ao WireMock; a correlação é devolvida quando válida e gerada quando ausente ou inválida; rota inexistente → 404 `nao-encontrado`; `GET /v1/simulacoes` → 405 em problem+json; `POST /v1/simulacoes` com `Content-Type: text/plain` → problem+json; `/v3/api-docs` e `/actuator` → 404. Todas as respostas validadas pelo `Contrato`.
+- [X] T017 [P] Implementar `T/apoio/Invariantes.java`: dado o JSON de uma simulação, verifica as invariantes do data-model ("`amortizacao total = valor_financiado + juros_incorporados`", "o `saldo` da última parcela é `0.00`", "cada total é exatamente a soma da sua coluna", `valor = juros_pagos + amortizacao + seguro` em cada linha, vencimentos crescentes) e falha com a linha culpada.
 
 **Checkpoint**: fundação pronta. Commit "E5: setup e fundação (T001–T017)".
 
