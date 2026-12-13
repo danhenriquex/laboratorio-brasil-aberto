@@ -1,0 +1,159 @@
+{
+  "caso": "price-2000-10m-30am",
+  "origem": "Taxa no limite (30% a.m.)",
+  "pedido": {
+    "valor": "2000.00",
+    "prazo_meses": 10,
+    "sistema": "price",
+    "data_contratacao": "2026-08-08",
+    "taxa": {
+      "forma": "informada",
+      "valor": "30",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "30.000000",
+    "taxa_anual": "2229.808512",
+    "valor_financiado": "2000.00",
+    "valor_liberado": "2000.00",
+    "prazo_final_meses": 10,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-09-08",
+        "carencia": false,
+        "juros": "600.00",
+        "juros_pagos": "600.00",
+        "amortizacao": "46.93",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1953.07"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-10-08",
+        "carencia": false,
+        "juros": "585.92",
+        "juros_pagos": "585.92",
+        "amortizacao": "61.01",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1892.06"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-11-08",
+        "carencia": false,
+        "juros": "567.62",
+        "juros_pagos": "567.62",
+        "amortizacao": "79.31",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1812.75"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-12-08",
+        "carencia": false,
+        "juros": "543.83",
+        "juros_pagos": "543.83",
+        "amortizacao": "103.10",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1709.65"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2027-01-08",
+        "carencia": false,
+        "juros": "512.90",
+        "juros_pagos": "512.90",
+        "amortizacao": "134.03",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1575.62"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2027-02-08",
+        "carencia": false,
+        "juros": "472.69",
+        "juros_pagos": "472.69",
+        "amortizacao": "174.24",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1401.38"
+      },
+      {
+        "numero": 7,
+        "vencimento": "2027-03-08",
+        "carencia": false,
+        "juros": "420.41",
+        "juros_pagos": "420.41",
+        "amortizacao": "226.52",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "1174.86"
+      },
+      {
+        "numero": 8,
+        "vencimento": "2027-04-08",
+        "carencia": false,
+        "juros": "352.46",
+        "juros_pagos": "352.46",
+        "amortizacao": "294.47",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "880.39"
+      },
+      {
+        "numero": 9,
+        "vencimento": "2027-05-08",
+        "carencia": false,
+        "juros": "264.12",
+        "juros_pagos": "264.12",
+        "amortizacao": "382.81",
+        "seguro": "0.00",
+        "valor": "646.93",
+        "pagamento_extra": null,
+        "saldo": "497.58"
+      },
+      {
+        "numero": 10,
+        "vencimento": "2027-06-08",
+        "carencia": false,
+        "juros": "149.27",
+        "juros_pagos": "149.27",
+        "amortizacao": "497.58",
+        "seguro": "0.00",
+        "valor": "646.85",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "6469.22",
+      "juros": "4469.22",
+      "juros_incorporados": "0.00",
+      "amortizacao": "2000.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    },
+    "cet": {
+      "anual": "2201.84",
+      "mensal_equivalente": "29.869216"
+    },
+    "economia_juros": null
+  }
+}

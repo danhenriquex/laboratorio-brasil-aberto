@@ -108,3 +108,14 @@ O E3 é o primeiro serviço sobre uma fonte **paginada, com identificadores pró
 - **Validade da cópia por recurso:** a ADR não fixa a validade, e o E3 a varia pelo dado. Votação encerrada (data anterior a hoje) vale 24 h, e o resto 1 h. A validade pode depender do próprio dado obtido (R10). O `meta` continua dizendo a coleta e se a cópia está desatualizada, então a variação não muda o contrato.
 
 Resultado completo: `specs/007-proposicoes-camara/RESULTS.md`.
+
+## Uso no E5 (Java, simulador de crédito, 2026-12-13)
+
+O E5 é o primeiro serviço do laboratório que **calcula em vez de repassar** (`contracts/simulador-credito/openapi.yaml`). As convenções valeram sem mudança: `{dados, meta}`, problem+json com `correlacao_id`, `X-Correlation-Id`, `/health` e `/metrics`. Quatro práticas novas, compatíveis com a ADR:
+
+- **A primeira rota POST, sem estado.** `POST /v1/simulacoes` e `POST /v1/simulacoes/comparacao` recebem um pedido em JSON e devolvem o cálculo, sem guardar nada. O POST vem do tamanho e da estrutura da entrada (tarifas, carência e até 120 pagamentos extras), não de uma escrita. A mesma entrada dá a mesma resposta, a menos de `meta.calculado_em` e da taxa de referência do dia. O `meta` do cálculo traz `calculado_em`, `versao_regras`, `premissas` (id e texto) e `aviso`, no lugar da procedência de uma fonte.
+- **Dinheiro e taxas como texto com casas fixas.** Dinheiro sai como `"338.70"` (2 casas), taxas em percentual como `"1.990000"` (6 casas) e o CET como `"28.36"`. A entrada aceita texto ou número JSON, sempre lido pelo texto. É o contraste com o E2, que publica números JSON exatos (o valor da fonte, sem transformação). No E5 o número é produzido pelo serviço, com arredondamento documentado (meio para cima nos centavos), e o texto deixa as casas explícitas para quem consome sem `BigDecimal`.
+- **`erros` com todos os campos na entrada inválida.** O 400 `entrada-invalida` ganha a extensão `erros: [{campo, mensagem}]`, com **todos** os campos recusados de uma vez, na ordem do pedido e com o caminho do campo (`tarifas[0].valor`, `pagamentos_extras[1].mes`). O `detail` continua resumindo. A validação termina antes de qualquer consulta a outro serviço.
+- **Procedência repassada de outro serviço do laboratório.** Quando a taxa vem da Selic ou de uma taxa média, `meta.taxa_referencia` repete a procedência dada pelo E2: fonte, `url_fonte` do SGS, licença, `coletado_em` da coleta original no Banco Central e `desatualizado`. Em `consultas`, ela acrescenta a URL do E2 consultada, a hora da consulta e se o E5 usou a própria cópia vencida. `desatualizado` é verdadeiro se o E2 **ou** o E5 serviram cópia vencida. Assim, a data que importa (a da coleta no Banco Central) atravessa os dois serviços sem se perder.
+
+Resultado completo: `specs/008-simulador-credito/RESULTS.md`.

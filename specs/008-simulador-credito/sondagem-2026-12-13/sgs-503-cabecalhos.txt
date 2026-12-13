@@ -1,0 +1,12 @@
+HTTP/2 503 
+date: Sun, 13 Dec 2026 16:28:25 GMT
+content-type: text/html
+pragma: no-cache
+cache-control: private, max-age=0, no-cache, no-store
+set-cookie: BIGipServer~cloud_p_as3~ocp~pool_cloud_443_p=254218668.47873.0000; path=/; Httponly; Secure
+set-cookie: BIGipServer~proxy-reverso-dmz_p_as3~proxy-reverso-dmz_p~pool_dmz-vs-cloud_443_p=4056945068.47873.0000; path=/; Httponly; Secure
+x-content-type-options: 'nosniff'
+set-cookie: TS01912a8f=012e4f88b3fa5e543992f25c0ff792e7dc4f8a3359ba5bc8834d48da73da49a48866cc416007bbb33b4dcd67b6316e4936f918be78; Path=/
+x-azure-ref: 20261213T162825Z-r1974fb9948fdtsghC1RIOaerw00000005cg000000003end
+x-cache: CONFIG_NOCACHE
+

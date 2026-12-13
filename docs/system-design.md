@@ -1,0 +1,83 @@
+# System design no laboratório
+
+Material de estudo que cresce com os experimentos. Cada conceito aparece com um exemplo do próprio repositório. As decisões ficam nas ADRs (`docs/adr/`); aqui fica a explicação.
+
+- **Versão visual:** a página "Monólito, modular e monorepo" no claude.ai (privada; https://claude.ai/artifact/EdMTWkcrYctaVtFcAzyJjy). Ela é gerada a partir deste arquivo: quando ele mudar, peça para atualizá-la.
+- **Como cresce:** no fechamento de cada experimento, o `RESULTS.md` registra o conceito exercitado, e este arquivo ganha a lição na seção "Diário por experimento".
+
+## 1. Repositório não é arquitetura
+
+Duas perguntas diferentes:
+
+- **Como o código roda?** Quantos processos sobem e como as partes conversam: monólito, monólito modular ou serviços independentes (microsserviços).
+- **Onde o código é guardado?** Num repositório só (monorepo) ou em vários (polyrepo).
+
+As respostas são independentes: dá para ter um monólito num monorepo, serviços num monorepo ou serviços espalhados em vários repositórios.
+
+**No laboratório:** é um monorepo de serviços independentes ([ADR 0003](adr/0003-servicos-independentes-num-monorepo.md)). Cada serviço roda no próprio processo, com porta, configuração, dados e cache próprios, e conversa com os outros só pela rede, pelo contrato em `contracts/`.
+
+## 2. As três formas de rodar o código
+
+| Aspecto | Monólito | Monólito modular | Serviços independentes |
+|---|---|---|---|
+| Unidade de deploy | uma | uma | uma por serviço |
+| Chamada entre partes | função, livre | função, só pela interface pública | rede (HTTP, fila) |
+| Falha de uma parte | pode derrubar tudo | pode derrubar tudo | fica isolada, se houver prazo, cache e erro tratado |
+| Dados | um banco compartilhado | um banco, cada módulo dono dos seus dados | cada serviço dono dos seus dados |
+| Consistência | transação única | transação única | eventual, entre serviços |
+| Linguagem | uma | uma | uma por serviço, se quiser |
+| Escala | tudo junto | tudo junto | cada serviço por si |
+| Custo para operar | baixo | baixo | alto: rede, observabilidade, versões de contrato |
+| Bom quando | começo, time pequeno, domínio incerto | domínio claro, um time, fronteiras sem rede | times, ritmos, linguagens ou cargas diferentes |
+
+- **Monólito:** uma aplicação, um deploy. As chamadas entre partes são rápidas e não falham por rede. O risco é virar uma "bola de lama", sem fronteiras, em que qualquer mudança mexe em tudo.
+- **Monólito modular:** ainda um processo, mas dividido em módulos por domínio. Cada módulo esconde o interior e expõe uma interface. A fronteira é imposta por convenção, pela linguagem (pacotes, visibilidade) ou por testes de arquitetura. Se um módulo precisar escalar sozinho, ele vira serviço com pouca dor.
+- **Serviços independentes:** cada domínio num processo próprio, com deploy, dados e linguagem próprios. Ganha isolamento de falha e liberdade de tecnologia; paga com latência, falhas parciais, dados duplicados e mais coisa para operar. "Microsserviços" é este modelo em escala, com times e deploys separados.
+
+Nenhuma é melhor em geral. A pergunta é qual problema justifica o custo. A constituição diz o mesmo (princípio X): separar em serviço exige uma razão.
+
+## 3. Monorepo
+
+Um monorepo guarda vários projetos num repositório só, sem dizer quantos processos rodam.
+
+- **O que dá:** uma mudança que toca a spec, o contrato e o código vai num commit e num PR; uma busca acha tudo; as regras (constituição, ADRs, templates) valem para todos.
+- **O que não dá:** isolamento. Nada impede um serviço de importar o código de outro, por isso a regra precisa ser escrita. No laboratório, ela está na constituição (princípio VI) e na ADR 0003: entre serviços se compartilha o contrato, nunca o código.
+- **O custo:** com o tempo, build e testes precisam saber o que mudou para não rodar tudo sempre. Com poucos serviços, isso ainda não pesa.
+
+## 4. O laboratório como estudo de caso
+
+Os sinais de que são serviços, e não módulos:
+
+- **Processos separados:** cada serviço sobe sozinho, com configuração própria (`SERIES_BCB_*`, `PROPOSICOES_CAMARA_*`), nas portas 8000, 8002 e 8003 (os serviços Python).
+- **Mesmo contrato em quatro linguagens:** o serviço de localidades existe em Python, Java, Go e Rust (E1, E4, E7 e E8). Isso só é possível porque a fronteira é o contrato, e não o código.
+- **Dados próprios:** cada serviço tem seu cache. O E5 não vai ler o cache do E2; vai perguntar pela rede.
+- **Resiliência obrigatória entre serviços:** o E5 precisa de prazo, cópia vencida e erro padronizado para quando o E2 cair. Num monólito modular, seria uma chamada de função.
+- **Código duplicado de propósito:** o `RESULTS.md` do E3 compara três cópias de cache, erros e correlação. É o preço clássico de serviços sem código compartilhado; a biblioteca comum em Python é uma decisão pendente, para uma ADR própria.
+
+**E se fosse um monólito modular?** Os três serviços Python poderiam ser um app só, com módulos `localidades`, `series` e `proposicoes`. Ganharia: um processo, um cache, um `/metrics`, nenhum código duplicado. Perderia: a queda da Câmara e do Banco Central passaria a dividir o mesmo processo, e as implementações em Java, Go e Rust não caberiam dentro dele.
+
+## 5. Perguntas para fixar
+
+1. Se o E5 chamasse o E2 por import de função, em vez de HTTP, quais requisitos do E5 (prazo, cópia vencida, erro "fonte indisponível") deixariam de fazer sentido?
+2. A biblioteca comum em Python acopla os serviços? Em que ela é diferente de compartilhar código entre o E5 (Java) e o E2?
+3. Quando o E5 precisar das taxas médias, quem deve mudar: o E2, que é dono dos dados do Banco Central, ou o E5? O que a resposta diz sobre "cada serviço é dono dos seus dados"?
+4. Se o laboratório fosse dividido em um repositório por linguagem, a arquitetura mudaria? O que ficaria mais difícil?
+
+## 6. Diário por experimento
+
+Uma entrada por experimento concluído: o conceito exercitado e a lição, com o link para o `RESULTS.md`.
+
+- **E1 a E3 (até 2026-12-13):** serviços independentes num monorepo, contrato como fronteira e resiliência a fontes externas (prazo, cache com validade, cópia vencida, consulta única por chave). Formalizado na [ADR 0003](adr/0003-servicos-independentes-num-monorepo.md).
+- **E5 (2026-12-13):** primeira comunicação entre serviços (E5 → E2) e modelagem de domínio com regras trocáveis. O E5 não fala com o Banco Central: pergunta ao E2, que é o dono dos dados. Quando faltaram as taxas médias, quem mudou foi o E2, só acrescentando ao catálogo, de forma compatível. O E5 trata o E2 como qualquer fonte externa: prazo, cópia guardada, consulta única por chave e correlação repassada. A procedência atravessa os dois serviços (a data da coleta no Banco Central chega ao consumidor do E5). No domínio, o motor pergunta a cada regra só o que é dela, e o domínio não conhece o Spring. Por isso a carência e os pagamentos extras entraram sem mudar o código existente. A lição: o custo de um domínio bem cortado está na orquestração das combinações (o IOF incorporado depende do cronograma, que depende do IOF), não nas regras. [RESULTS](../specs/008-simulador-credito/RESULTS.md).
+
+## 7. Glossário
+
+- **Monólito:** uma aplicação que roda e é implantada como uma unidade só.
+- **Monólito modular:** um monólito dividido em módulos por domínio, com fronteiras e interfaces explícitas.
+- **Microsserviços:** muitos serviços pequenos, cada um com deploy e dados próprios, que conversam pela rede.
+- **Monorepo:** vários projetos num repositório só. Escolha de organização, não de execução.
+- **Polyrepo:** um repositório por projeto ou serviço.
+- **Contrato:** a descrição pública de como falar com um serviço (aqui, OpenAPI). A única coisa que serviços compartilham.
+- **Acoplamento:** quanto uma mudança numa parte obriga a mudar outra.
+- **Dono dos dados:** o único serviço que lê e escreve um dado; os outros pedem a ele.
+- **Bola de lama:** monólito sem fronteiras, em que tudo depende de tudo.

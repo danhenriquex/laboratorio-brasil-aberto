@@ -36,5 +36,8 @@ Inclua os reais, anotando a data da coleta.
 - [ ] As limitações estão registradas
 - [ ] A utilidade do experimento foi avaliada
 
+## Conceito de system design exercitado
+Um ou dois conceitos que o experimento pôs em prática (por exemplo, comunicação entre serviços, paginação, cache) e a lição. A entrada correspondente vai para a seção "Diário por experimento" de `docs/system-design.md`.
+
 ## Decisões e próximos passos
 Liste os ADRs criados e o que merece outro experimento.
