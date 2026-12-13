@@ -57,7 +57,8 @@ O partido registrado no voto parece ser o da data da votação: **[inferido]**, 
 - **Consumir por API, baixar arquivos ou ingerir de forma agendada?** API para consultas pontuais (E3: paginação e filtros). Arquivos anuais em lote para votações e votos, se o volume pedir.
 - **Limitações e riscos:**
   - sem licença formal;
-  - lentidão grande e variável, que pede prazo generoso (o E3 usa 15 s, e a busca por autor ainda fica no limite);
+  - lentidão grande e variável, que pede prazo generoso (o E3 usa 15 s por pedido e 30 s para a busca por autor);
+  - filtro `autor` amplo: "Alessandro Vieira" devolveu 9.526 proposições de vários tipos;
   - identificação usual de proposição não única;
   - dados pessoais de parlamentares nos votos (`email`, `urlFoto`).
 - **Uso:** o E3 (`experiments/python/proposicoes-camara/`) consome a API; resultado em `specs/007-proposicoes-camara/RESULTS.md`.

@@ -103,3 +103,46 @@ def test_cenario_5_palavra_chave_codificada(pedir, mock_fonte):
     r = pedir("/v1/proposicoes?palavra_chave=notícia falsa", MODELO)
     assert r.status_code == 200 and rota.call_count == 1
     assert r.json()["paginacao"]["total"] == 8
+
+
+# --- prazo próprio da busca por autor (research.md, R14) ---
+
+URL_AUTOR = _url("autor=Alessandro%20Vieira", 1)
+
+
+def test_busca_por_autor_tem_prazo_proprio_maior(criar_cliente, mock_fonte):
+    from tests.conftest import resposta_camara
+    from tests.integration.conftest import atrasada
+
+    mock_fonte.get(URL_AUTOR).mock(side_effect=atrasada(resposta_camara("busca-pl-2630-2020.json", total=1), 0.4))
+    with criar_cliente(prazo_fonte_s=0.2, prazo_busca_autor_s=2) as c:
+        r = c.get("/v1/proposicoes?autor=Alessandro Vieira")
+    assert r.status_code == 200 and r.json()["paginacao"]["total"] == 1
+
+
+def test_outras_buscas_continuam_com_o_prazo_comum(criar_cliente, mock_fonte):
+    from tests.conftest import resposta_camara
+    from tests.integration.conftest import atrasada
+
+    mock_fonte.get(_url("siglaTipo=PL&ano=2020", 1)).mock(
+        side_effect=atrasada(resposta_camara("busca-pl-2020-pagina-1.json", total=4757), 0.4)
+    )
+    with criar_cliente(prazo_fonte_s=0.2, prazo_busca_autor_s=2) as c:
+        r = c.get("/v1/proposicoes?tipo=PL&ano=2020")
+    corpo = assert_problema(r, 504, "fonte-lenta")
+    assert "0.2 s" in corpo["detail"]
+
+
+def test_busca_por_autor_estoura_o_proprio_prazo(criar_cliente, mock_fonte):
+    import time
+
+    from tests.conftest import resposta_camara
+    from tests.integration.conftest import atrasada
+
+    mock_fonte.get(URL_AUTOR).mock(side_effect=atrasada(resposta_camara("busca-pl-2630-2020.json", total=1), 3))
+    with criar_cliente(prazo_fonte_s=0.2, prazo_busca_autor_s=0.5) as c:
+        inicio = time.monotonic()
+        r = c.get("/v1/proposicoes?autor=Alessandro Vieira")
+        duracao = time.monotonic() - inicio
+    corpo = assert_problema(r, 504, "fonte-lenta")
+    assert "0.5 s" in corpo["detail"] and duracao < 0.5 + 2

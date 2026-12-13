@@ -65,6 +65,7 @@ class ClienteCamara:
     ) -> None:
         self._base = config.url.rstrip("/")
         self._prazo_s = config.prazo_fonte_s
+        self._prazo_autor_s = config.prazo_busca_autor_s
         self._ao_medir = ao_medir
         self._ao_evento = ao_evento
         self._semaforo = asyncio.Semaphore(config.consultas_paralelas)
@@ -74,6 +75,10 @@ class ClienteCamara:
             transport=httpx.AsyncHTTPTransport(retries=0),
             follow_redirects=False,
         )
+
+    def prazo_da_busca(self, filtros: Filtros) -> float:
+        """A busca por autor tem prazo próprio, maior; as demais usam o prazo comum (research.md, R14)."""
+        return self._prazo_autor_s if filtros.autor is not None else self._prazo_s
 
     @property
     def base(self) -> str:
@@ -108,16 +113,17 @@ class ClienteCamara:
                 {"recurso": recurso, "caminho": urlsplit(url).path, "status": status},
             )
 
-    async def _buscar(self, recurso: str, url: str) -> tuple[httpx.Response, bytes]:
+    async def _buscar(self, recurso: str, url: str, prazo_s: float | None = None) -> tuple[httpx.Response, bytes]:
+        prazo_s = prazo_s or self._prazo_s
         async with self._semaforo:
             if (consultas := CONSULTAS.get()) is not None:
                 consultas.append(recurso)
             inicio = time.monotonic()
             try:
-                resposta = await self._http.get(url)
+                resposta = await self._http.get(url, timeout=prazo_s)
                 corpo = await resposta.aread()
             except httpx.TimeoutException:
-                raise FonteLenta(f"a Câmara não respondeu em {self._prazo_s:g} s") from None
+                raise FonteLenta(f"a Câmara não respondeu em {prazo_s:g} s") from None
             except httpx.TransportError:
                 raise FonteIndisponivel("não foi possível conectar à Câmara") from None
             finally:
@@ -125,8 +131,8 @@ class ClienteCamara:
                     self._ao_medir(recurso, time.monotonic() - inicio)
         return resposta, corpo
 
-    async def _dados(self, recurso: str, url: str) -> tuple[Any, httpx.Response]:
-        resposta, corpo = await self._buscar(recurso, url)
+    async def _dados(self, recurso: str, url: str, prazo_s: float | None = None) -> tuple[Any, httpx.Response]:
+        resposta, corpo = await self._buscar(recurso, url, prazo_s)
         status = resposta.status_code
         if status >= 500 or status == 429:
             raise FonteIndisponivel(f"a Câmara respondeu com status {status}")
@@ -160,7 +166,7 @@ class ClienteCamara:
     async def buscar(self, filtros: Filtros, pagina: int, itens: int = ITENS_DA_FONTE) -> tuple[tuple[list, int], str]:
         """Uma página da busca e o total (cabeçalho `X-Total-Count`, R5)."""
         url = self.url_busca(filtros, pagina, itens)
-        dados, resposta = await self._dados("busca", url)
+        dados, resposta = await self._dados("busca", url, self.prazo_da_busca(filtros))
         if not isinstance(dados, list):
             raise RespostaInesperada("a busca da Câmara respondeu algo que não é uma lista")
         total = resposta.headers.get("X-Total-Count", "")
