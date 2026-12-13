@@ -382,3 +382,9 @@ Um `/speckit-implement` faz todas as fases em sequência, com um commit por fase
 ### Timebox
 
 Três sessões curtas. Se o prazo apertar, a US5 é a primeira a sair. Ela fica registrada no `RESULTS.md` como não feita, e as tarefas T036 e T037 continuam abertas na issue.
+
+## Phase 10: Convergence
+
+- [X] T049 Documentar na descrição de `GET /v1/proposicoes` em `contracts/proposicoes-camara/openapi.yaml` o limite de consultas à fonte por pedido de busca (no máximo 2 páginas da Câmara, mais 1 consulta para o total quando a página pedida passa do fim), e revalidar o contrato per FR-015 (partial)
+- [X] T050 Documentar em `contracts/proposicoes-camara/openapi.yaml` (parâmetro `autor` e resposta `FonteLenta`) que a busca por autor tem prazo próprio, configurável por `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` (padrão 30 s), decidido na verificação real (research.md, "Decisões da implementação") per FR-026 (unrequested)
+- [X] T051 Registrar que o comportamento de `sequencia` repetida pedido no T020 e no T022 (502 `resposta-inesperada-da-fonte`) foi substituído pela decisão R8 de "Decisões da implementação" (andamentos mantidos como publicados), e confirmar que `P/tests/integration/test_api_tramitacao.py` cobre o novo comportamento com a fixture real `tramitacoes-2196833.json` per T020/T022 (contradicts)
