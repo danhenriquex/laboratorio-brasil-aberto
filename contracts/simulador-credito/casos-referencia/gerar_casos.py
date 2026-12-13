@@ -366,6 +366,33 @@ CASOS_CARENCIA = [
 ]
 
 
+def extra(mes: int, valor: str, efeito: str) -> dict:
+    return {"mes": mes, "valor": valor, "efeito": efeito}
+
+
+# (nome sem o sistema, argumentos de pedido(), contratação, extras, origem): pagamentos extras (SC-005, R4)
+CASOS_EXTRAS = [
+    ("extra-unico-reduzir-prazo", ("50000.00", 60, "1.2", "mensal"), "2026-02-15",
+     {"pagamentos_extras": [extra(12, "10000.00", "reduzir_prazo")]},
+     "Um extra depois da 12ª parcela que reduz o prazo (mantém o valor de referência)"),
+    ("extra-unico-reduzir-parcela", ("50000.00", 60, "1.2", "mensal"), "2026-02-15",
+     {"pagamentos_extras": [extra(12, "10000.00", "reduzir_parcela")]},
+     "O mesmo extra reduzindo a parcela: o valor de referência é recalculado sobre as 48 parcelas restantes"),
+    ("extras-varios-dois-efeitos", ("120000.00", 120, "0.95", "mensal"), "2026-05-10",
+     {"pagamentos_extras": [extra(6, "5000.00", "reduzir_parcela"), extra(24, "20000.00", "reduzir_prazo"),
+                            extra(60, "15000.00", "reduzir_parcela")]},
+     "Três extras com os dois efeitos na mesma simulação"),
+    ("extra-quita", ("20000.00", 36, "2", "mensal"), "2026-08-01",
+     {"pagamentos_extras": [extra(10, "50000.00", "reduzir_prazo")]},
+     "Extra maior que o saldo: quita a dívida depois da 10ª parcela, e a tabela termina ali"),
+    ("extras-carencia-iof-seguro", ("40000.00", 48, "1.6", "mensal"), "2026-03-31",
+     {"carencia": {"meses": 3, "juros": "incorporados"}, "iof": {"forma_pagamento": "a_vista"},
+      "seguro": {"tipo": "percentual_saldo", "valor": "0.04"},
+      "pagamentos_extras": [extra(8, "6000.00", "reduzir_parcela"), extra(20, "4000.00", "reduzir_prazo")]},
+     "Extras com carência, IOF à vista (sobre o cronograma sem extras) e seguro percentual do saldo"),
+]
+
+
 def escrever(nome: str, p: dict, origem: str) -> Path:
     caso = {"caso": nome, "origem": origem, "pedido": p, "esperado": cronograma(p)}
     arquivo = PASTA / f"{nome}.json"
@@ -381,7 +408,7 @@ def gerar() -> list[Path]:
     for nome, p, origem in CASOS_CUSTOS:
         escritos.append(escrever(nome, p, origem))
     for sistema in ("price", "sac"):
-        for nome, (valor, prazo, taxa, periodo), data, extras, origem in CASOS_CARENCIA:
+        for nome, (valor, prazo, taxa, periodo), data, extras, origem in CASOS_CARENCIA + CASOS_EXTRAS:
             escritos.append(escrever(f"{sistema}-{nome}", pedido(valor, prazo, taxa, periodo, sistema, data, **extras), origem))
     return escritos
 

@@ -238,4 +238,41 @@ class LeituraPedidoTest {
                 + ", \"carencia\": {\"meses\": 60, \"juros\": \"pagos\"}}");
         assertThat(longo.carencia().meses()).isEqualTo(60);
     }
+
+    // --- US6: pagamentos extras (T049, cenário 4) ---
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "\"pagamentos_extras\": [{\"mes\": 0, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].mes",
+        "\"pagamentos_extras\": [{\"mes\": 4, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].mes",
+        "\"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"0.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].valor",
+        "\"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"-10.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].valor",
+        "\"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"10.00\", \"efeito\": \"quitar\"}];pagamentos_extras[0].efeito",
+        "\"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"10.00\"}];pagamentos_extras[0].efeito",
+        "\"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\", \"data\": 1}];pagamentos_extras[0].data",
+        "\"pagamentos_extras\": [{\"mes\": 1, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}, {\"mes\": 1, \"valor\": \"5.00\", \"efeito\": \"reduzir_parcela\"}];pagamentos_extras[1].mes",
+        "\"pagamentos_extras\": {\"mes\": 1};pagamentos_extras",
+        "\"carencia\": {\"meses\": 2, \"juros\": \"pagos\"}, \"pagamentos_extras\": [{\"mes\": 2, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].mes",
+        "\"carencia\": {\"meses\": 2, \"juros\": \"pagos\"}, \"pagamentos_extras\": [{\"mes\": 6, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}];pagamentos_extras[0].mes"})
+    void regrasDosPagamentosExtras(String trecho, String campo) {
+        assertThat(erros(pedido(trecho))).containsOnlyKeys(campo);
+    }
+
+    @Test
+    void pagamentosExtrasNosLimites() {
+        Pedido p = leitor.lerSimulacao(pedido("\"carencia\": {\"meses\": 2, \"juros\": \"pagos\"}, \"pagamentos_extras\": ["
+                + "{\"mes\": 3, \"valor\": \"0.01\", \"efeito\": \"reduzir_prazo\"}, {\"mes\": 5, \"valor\": \"99999.99\", \"efeito\": \"reduzir_parcela\"}]"));
+        assertThat(p.pagamentosExtras()).extracting(Pedido.PagamentoExtraPedido::mes).containsExactly(3, 5);
+        String muitos = String.join(", ", java.util.stream.IntStream.rangeClosed(1, 121)
+                .mapToObj(m -> "{\"mes\": " + m + ", \"valor\": \"1.00\", \"efeito\": \"reduzir_prazo\"}").toList());
+        assertThat(erros("{\"valor\": \"1290.00\", \"prazo_meses\": 200, \"sistema\": \"sac\", " + TAXA
+                + ", \"pagamentos_extras\": [" + muitos + "]}")).containsOnlyKeys("pagamentos_extras");
+    }
+
+    @Test
+    void prazoDeUmMesNaoAceitaPagamentoExtra() {
+        assertThat(erros("{\"valor\": \"1290.00\", \"prazo_meses\": 1, \"sistema\": \"sac\", " + TAXA
+                + ", \"pagamentos_extras\": [{\"mes\": 1, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}]}"))
+                .containsOnlyKeys("pagamentos_extras[0].mes");
+    }
 }
