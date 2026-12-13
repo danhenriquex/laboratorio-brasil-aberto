@@ -2,7 +2,7 @@
 
 - **Domínio:** economia
 - **Documentação oficial:** https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom (página do conjunto, com os recursos JSON, CSV e SOAP)
-- **Última verificação:** 2026-11-25
+- **Última verificação:** 2026-12-13
 - **Acesso:** facil
 
 Marque cada campo com o grau de verificação: **[confirmado]** (documentação oficial ou observação direta do endpoint oficial), **[parcial]** (indício de terceiros) ou **[não verificado]**.
@@ -24,7 +24,8 @@ Marque cada campo com o grau de verificação: **[confirmado]** (documentação 
 | Licença e termos de uso? | Open Data Commons Open Database License (**ODbL**). | [confirmado] página do conjunto |
 | Como as entidades são identificadas? | A série, pelo código numérico (432 = "meta, definida pelo Copom, para a taxa Selic", % a.a., periodicidade diária). Cada registro tem `data` (texto `dd/mm/aaaa`) e `valor` (**texto**, não número). | [confirmado] código na documentação; campos e tipos na sondagem E0 |
 | Dados completos ou apenas amostra? | Completos, mas cada consulta fica limitada a uma janela de 10 anos. | [confirmado] |
-| Comportamento em indisponibilidade? | Só está documentado o erro para período acima de 10 anos; códigos HTTP e mensagens não estão documentados. | [parcial] |
+| Comportamento em indisponibilidade? | Documentado só o erro de período acima de 10 anos. Observado no E2: **406** (`{"error", "message", "syntax"}`) para período acima de 10 anos ou sem filtro de data, **só nas séries diárias** (a 433 e a 13522, mensais, aceitaram 15 anos); **404** `{"erro": {"statusCode": 404, "detail": "...Value(s) not found"}}` para período sem observações, em vez de lista vazia; em 2026-12-13 (03:24–03:30 UTC), **503** com página HTML do OpenShift e conexões que travavam por 15 s. | [confirmado] sondagem de 2026-12-05 e verificação real de 2026-12-13 (`specs/006-series-bcb/`) |
+| Séries usadas no E2 | **432** (meta Selic, % a.a., diária, desde 1999-03-05); **433** (IPCA, variação mensal, desde 1980-01-01); **13522** (IPCA acumulado em 12 meses, desde 1980-12-01). A 432 publica a meta diária **até a próxima reunião do Copom**: em 2026-12-13, `ultimos/1` devolveu 27/01/2027. | código, periodicidade e início [confirmado] por respostas reais; nome e unidade da 433 e da 13522 [não verificado] (a página de metadados recusa acesso automatizado) |
 | O dado identifica uma pessoa? | Não: são indicadores agregados. | [confirmado] |
 
 ## Resultado do teste de conectividade

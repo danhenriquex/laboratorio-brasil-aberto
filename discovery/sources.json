@@ -29,6 +29,19 @@
       "notes": "A série 432 é a meta Selic; confirme o código no catálogo do SGS. Conectividade e ausência de autenticação confirmadas pela sondagem do E0 em 2026-11-25 (discovery/reports/inventario-20261125T204235Z.json); licença e limites conforme a ficha discovery/fichas/bcb-sgs.md."
     },
     {
+      "id": "bcb-expectativas",
+      "name": "Banco Central - Expectativas de Mercado (pesquisa Focus, OData)",
+      "domain": "economia",
+      "docs_url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/documentacao",
+      "probe_url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?$top=1&$format=json",
+      "data_type": ["api"],
+      "access_hypothesis": "facil",
+      "auth": "nenhuma",
+      "verification": "confirmado",
+      "round": 1,
+      "notes": "Fonte das expectativas do E2 (história 5). Acesso anônimo, licença ODbL e formato confirmados pela sondagem de 2026-12-05 (specs/006-series-bcb/research.md, R8). A semântica da Selic anual não está documentada. Ficha: discovery/fichas/bcb-expectativas.md."
+    },
+    {
       "id": "bcb-ifdata",
       "name": "Banco Central - IFData (instituições financeiras)",
       "domain": "economia",
