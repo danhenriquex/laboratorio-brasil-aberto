@@ -394,3 +394,10 @@ Um `/speckit-implement` faz todas as fases em sequência, com um commit por fase
 ### Timebox
 
 Três sessões curtas. Se o prazo apertar, a US5 é a primeira a sair. Ela fica registrada no `RESULTS.md` como não feita, e as tarefas T035 a T040 continuam abertas na issue.
+
+---
+
+## Phase 10: Convergence
+
+- [X] T052 Registrar no `research.md` (seção "Decisões da implementação") que a consulta OData do `S/src/series_bcb/fonte_expectativas.py` é montada com `urllib.parse.quote` e espaços como `%20`, em vez do `httpx.QueryParams` previsto, e por quê (o `+` de formulário não é garantidamente lido como espaço pelo OData; a forma com `%20` foi confirmada contra o Olinda em 2026-12-13) per T038 (partial)
+- [X] T053 Alinhar `specs/006-series-bcb/RESULTS.md` e `specs/006-series-bcb/verificacao-real-2026-12-13.md` com o caso de borda "Selic entre reuniões do Copom" da spec (a pergunta "Selic atual" usa a observação mais recente e informa a data dela): tratar a data futura de `ultimos/1` da 432 como comportamento conforme a spec, com a explicação do achado, e não como decisão pendente per spec Edge Cases/Selic entre reuniões (partial)

@@ -45,7 +45,7 @@ A instabilidade acabou servindo de teste real dos caminhos de falha (SC-006, FR-
 | SC-009 | 4 medianas (Selic e IPCA × 2026 e 2027, pesquisa de 2026-12-04) contra a consulta OData do R8 | 4 de 4 idênticas, inclusive o número de respondentes |
 | SC-003 | 432 de 2000-01-01 a 2024-12-31 (resposta das 03:25:56) contra a soma das três consultas diretas por década (01/01/2000–31/12/2009, 01/01/2010–31/12/2019, 01/01/2020–31/12/2024), baixadas às 03:29:49, quando o SGS voltou | 9.132 = 9.132 observações, sem repetição, em ordem crescente; **idênticas valor a valor** |
 
-**Achado:** o `ultimos/1` da meta Selic (432) devolveu a data **27/01/2027**, no futuro. O SGS publica a meta diária até a próxima reunião do Copom, então a observação "mais recente" da série tem data futura. O serviço repassa a data como a fonte publica, e ela fica explícita em `data_referencia`. Já nas observações, os blocos são cortados no dia de hoje, então essas datas futuras não aparecem. Decidir se os "indicadores atuais" devem usar a observação de hoje em vez de `ultimos/1` fica como pendência no `RESULTS.md`.
+**Achado:** o `ultimos/1` da meta Selic (432) devolveu a data **27/01/2027**, no futuro. O SGS publica a meta diária até a próxima reunião do Copom, então a observação "mais recente" da série tem data futura. O serviço repassa a data como a fonte publica, e ela fica explícita em `data_referencia`. Já nas observações, os blocos são cortados no dia de hoje, então essas datas futuras não aparecem. Isso está conforme o caso de borda "Selic entre reuniões do Copom" da spec: a "Selic atual" usa a observação mais recente e informa a data dela.
 
 ## Medições (T047)
 

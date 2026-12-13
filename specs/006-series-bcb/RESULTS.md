@@ -88,7 +88,7 @@ GET /v1/indicadores/atuais com o SGS em 503  → 502 fonte-indisponivel
 
 - o 406 da janela de 10 anos vale só para as séries **diárias**; a 433 e a 13522 aceitam 15 anos;
 - um período vazio volta **404** com `{"erro": {"detail": "...Value(s) not found"}}`, e não lista vazia. As duas coisas contrariam a documentação;
-- **a meta Selic tem data no futuro:** `ultimos/1` da 432 devolveu `27/01/2027`, porque o SGS preenche a meta diária até a próxima reunião do Copom. Os "indicadores atuais" repassam essa data como a fonte publica;
+- **a meta Selic tem data no futuro:** `ultimos/1` da 432 devolveu `27/01/2027`, porque o SGS preenche a meta diária até a próxima reunião do Copom. Os "indicadores atuais" repassam essa data como a fonte publica, conforme o caso de borda "Selic entre reuniões do Copom" da spec (a observação mais recente, com a data dela);
 - **instabilidade real:** às 03:24–03:30 UTC de sábado, o SGS alternou entre 503 com HTML do OpenShift e conexões travadas por 15 s.
 
 **O que o OData ensinou:**
@@ -108,7 +108,7 @@ GET /v1/indicadores/atuais com o SGS em 503  → 502 fonte-indisponivel
 - **Nome e unidade da 433 e da 13522** continuam `nao-verificado` (T034). A página de metadados do SGS recusa acesso automatizado (403); falta conferir no navegador.
 - **Semântica da Selic anual** na Focus (fim do ano ou média do ano) não está documentada pela fonte.
 - **Licença da 433 e da 13522** é inferida (ODbL), porque elas não têm página própria no portal.
-- **Selic com data futura nos indicadores atuais:** decidir se `/v1/indicadores/atuais` deve usar a observação de hoje (do bloco corrente) em vez de `ultimos/1`. Hoje o serviço é fiel à fonte e explícito na data, mas "Selic atual" com data de 2027-01-27 pode confundir.
+- **Selic com data futura nos indicadores atuais:** `data_referencia` pode vir no futuro (2027-01-27 em 2026-12-13), porque o SGS publica a meta até a próxima reunião do Copom. É o comportamento da spec ("usa a observação mais recente e informa a data dela"). Um consumidor que espere "a data de hoje" precisa ler o campo.
 - **Duplicação com o E1 (R2):** `cache.py`, a correlação e o `problem+json` do `api.py`, `registro.py`, `metricas.py` e a configuração foram copiados e adaptados. São candidatos a uma biblioteca comum quando vier o terceiro serviço Python (provavelmente o E3).
 - O cache é por processo e em memória, como no E1 (Constituição X).
 
