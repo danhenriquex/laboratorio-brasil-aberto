@@ -54,13 +54,13 @@ public class Montagem {
     }
 
     @Bean
-    LeitorPedido leitorPedido(Clock relogio) {
-        return new LeitorPedido(relogio);
+    LeitorPedido leitorPedido(Clock relogio, Configuracao config) {
+        return new LeitorPedido(relogio, config.limites().paraDominio());
     }
 
     @Bean
-    Simulador simulador(Clock relogio, ClienteSeries clienteSeries, CacheTaxas cacheTaxas, Metricas metricas) {
-        var referencias = new TaxasReferencia(clienteSeries, cacheTaxas, (chave, resultado) -> {
+    Simulador simulador(Clock relogio, ClienteSeries clienteSeries, CacheTaxas cacheTaxas, Metricas metricas, Configuracao config) {
+        var referencias = new TaxasReferencia(clienteSeries, cacheTaxas, config.limites().paraDominio(), (chave, resultado) -> {
             metricas.registrarCache(chave, resultado);
             anotar(FiltroCorrelacao.ATRIBUTO_CACHE, resultado, false);
         });

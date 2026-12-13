@@ -46,6 +46,14 @@ Todos os comandos partem da raiz do repositório.
 | `SIMULADOR_CREDITO_SERIES_URL` | `http://127.0.0.1:8002` (o E2) |
 | `SIMULADOR_CREDITO_PRAZO_SERIES_S` | `12` |
 | `SIMULADOR_CREDITO_VALIDADE_S` | `3600` |
+| `SIMULADOR_CREDITO_VALOR_MIN` / `_VALOR_MAX` | `100.00` / `100000000.00` |
+| `SIMULADOR_CREDITO_PRAZO_MAX` | `600` (meses de amortização) |
+| `SIMULADOR_CREDITO_TAXA_MENSAL_MAX` | `30` (% ao mês; vale também para referência + spread) |
+| `SIMULADOR_CREDITO_CARENCIA_MAX` | `60` |
+| `SIMULADOR_CREDITO_TARIFAS_MAX` | `10` |
+| `SIMULADOR_CREDITO_EXTRAS_MAX` | `120` |
+
+Os limites de entrada são os padrões do R13 e podem ser trocados sem mudar o código (FR-030). Valores fora das faixas aceitas (por exemplo, valor mínimo maior que o máximo, prazo acima de 1200 meses ou taxa acima de 100% ao mês) impedem a partida, com a propriedade e o motivo. Os demais limites (valores de tarifa e de seguro, nome da tarifa, data de contratação, casas decimais) são fixos e estão no contrato.
 
 ## Aviso
 

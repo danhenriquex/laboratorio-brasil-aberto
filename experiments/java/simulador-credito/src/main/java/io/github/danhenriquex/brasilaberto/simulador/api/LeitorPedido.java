@@ -61,9 +61,16 @@ public final class LeitorPedido {
             "tomador", "iof", "seguro", "tarifas", "carencia", "pagamentos_extras");
 
     private final Clock relogio;
+    private final Limites limites;
 
     public LeitorPedido(Clock relogio) {
+        this(relogio, Limites.PADRAO);
+    }
+
+    /** {@code limites}: os da configuração (FR-030). */
+    public LeitorPedido(Clock relogio, Limites limites) {
         this.relogio = relogio;
+        this.limites = limites;
     }
 
     /** Pedido de {@code POST /v1/simulacoes}: {@code sistema} obrigatório. */
@@ -112,11 +119,11 @@ public final class LeitorPedido {
             desconhecidos(raiz, "", permitidos);
 
             BigDecimal valor = dinheiro(raiz.get("valor"), "valor", true);
-            if (valor != null && (valor.compareTo(Limites.VALOR_MIN) < 0 || valor.compareTo(Limites.VALOR_MAX) > 0)) {
-                erro("valor", "precisa estar entre 100.00 e 100000000.00");
+            if (valor != null && (valor.compareTo(limites.valorMin()) < 0 || valor.compareTo(limites.valorMax()) > 0)) {
+                erro("valor", "precisa estar entre " + Dinheiro.formatar(limites.valorMin()) + " e " + Dinheiro.formatar(limites.valorMax()));
                 valor = null;
             }
-            Integer prazo = inteiro(raiz.get("prazo_meses"), "prazo_meses", Limites.PRAZO_MIN, Limites.PRAZO_MAX, true);
+            Integer prazo = inteiro(raiz.get("prazo_meses"), "prazo_meses", Limites.PRAZO_MIN, limites.prazoMax(), true);
             Sistema sistema = comSistema ? enumeracao(raiz.get("sistema"), "sistema", Sistema.values(), Sistema::codigo, true) : null;
             LocalDate data = data(raiz.get("data_contratacao"));
             Tomador tomador = enumeracao(raiz.get("tomador"), "tomador", Tomador.values(), Tomador::codigo, false);
@@ -298,8 +305,8 @@ public final class LeitorPedido {
                     BigDecimal mensal = periodo == Periodo.MENSAL
                             ? Percentual.paraFracao(valor)
                             : Taxas.mensalDeAnual(Percentual.paraFracao(valor));
-                    if (mensal.compareTo(Limites.TAXA_MENSAL_MAX) > 0) {
-                        erro("taxa.valor", "a taxa mensal resultante passa do limite de 30% ao mês");
+                    if (mensal.compareTo(limites.taxaMensalMax()) > 0) {
+                        erro("taxa.valor", "a taxa mensal resultante passa do limite de " + limites.taxaMensalMaxTexto() + "% ao mês");
                         return null;
                     }
                     return new TaxaInformada(valor, periodo);
@@ -392,8 +399,8 @@ public final class LeitorPedido {
             if (ausente(no)) {
                 return List.of();
             }
-            if (!no.isArray() || no.size() > Limites.TARIFAS_MAX) {
-                erro("tarifas", "precisa ser uma lista de até " + Limites.TARIFAS_MAX + " tarifas");
+            if (!no.isArray() || no.size() > limites.tarifasMax()) {
+                erro("tarifas", "precisa ser uma lista de até " + limites.tarifasMax() + (limites.tarifasMax() == 1 ? " tarifa" : " tarifas"));
                 return null;
             }
             List<TarifaPedido> lista = new ArrayList<>();
@@ -434,7 +441,7 @@ public final class LeitorPedido {
             if (!objeto(no, "carencia", Set.of("meses", "juros"))) {
                 return null;
             }
-            Integer meses = inteiro(no.get("meses"), "carencia.meses", 1, Limites.CARENCIA_MAX, true);
+            Integer meses = inteiro(no.get("meses"), "carencia.meses", 1, limites.carenciaMax(), true);
             if (meses != null && prazo != null && meses >= prazo) {
                 erro("carencia.meses", "precisa ser menor que prazo_meses (" + prazo + ")");
                 meses = null;
@@ -447,8 +454,9 @@ public final class LeitorPedido {
             if (ausente(no)) {
                 return List.of();
             }
-            if (!no.isArray() || no.size() > Limites.EXTRAS_MAX) {
-                erro("pagamentos_extras", "precisa ser uma lista de até " + Limites.EXTRAS_MAX + " pagamentos");
+            if (!no.isArray() || no.size() > limites.extrasMax()) {
+                erro("pagamentos_extras", "precisa ser uma lista de até " + limites.extrasMax()
+                        + (limites.extrasMax() == 1 ? " pagamento" : " pagamentos"));
                 return null;
             }
             int c = carencia == null ? 0 : carencia.meses();

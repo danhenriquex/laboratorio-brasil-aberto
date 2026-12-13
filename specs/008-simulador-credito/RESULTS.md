@@ -56,7 +56,7 @@ Um teste confere por reflexão que `Sac` e `Price` não conhecem carência nem p
 
   Saem de `gerar_casos.py`. Regenerar não muda nenhum arquivo.
 - **Mudança compatível no E2** (ADR 0003, regra 4): 6 séries de taxa média entraram no catálogo, com nome, início e licença conferidos no portal de dados abertos do BCB. O contrato e o README foram atualizados, e há 2 fixtures e 4 testes novos (192 testes no E2).
-- **367 testes no E5**, todos sem rede: a resolução de nomes é bloqueada na JVM de teste, e só `localhost` resolve. O E2 é simulado com WireMock.
+- **388 testes no E5**, todos sem rede: a resolução de nomes é bloqueada na JVM de teste, e só `localhost` resolve. O E2 é simulado com WireMock.
 - **Sondagem do SGS** antes do plano, em [`sondagem-2026-12-13/`](sondagem-2026-12-13/README.md).
 - **Verificação real** em [`verificacao-real-2026-12-13.md`](verificacao-real-2026-12-13.md).
 
@@ -71,7 +71,7 @@ Um teste confere por reflexão que `Sac` e `Price` não conhecem carência nem p
 
 ```bash
 cd experiments/java/simulador-credito
-./mvnw verify                         # 367 testes, rede bloqueada; depois, ./mvnw -o verify
+./mvnw verify                         # 388 testes, rede bloqueada; depois, ./mvnw -o verify
 java -jar target/simulador-credito.jar   # http://127.0.0.1:8005
 # opcional, para Selic e taxas médias: (cd experiments/python/series-bcb && uv run series-bcb)
 ```
@@ -112,7 +112,7 @@ O exemplo de 4 parcelas da Calculadora do Cidadão (1.290,00 a 1,99% a.m.) dá a
 | SC-006 (p95 < 500 ms no pior caso) | **p95 25,4 ms** em 200 simulações de 660 linhas, com todos os custos e 120 extras |
 | SC-007 (E2 fora do ar) | taxa informada: 200; sem cópia: 502 em 57 ms; com cópia vencida: 200 com `desatualizado: true` |
 | SC-008 (premissas, versão, data e aviso; nenhuma recomendação) | conferido em todos os testes de API pelo contrato; teste com termos de recomendação proibidos |
-| SC-009 (suíte com a rede bloqueada) | 367 no E5 (`./mvnw -o verify`) e 192 no E2 |
+| SC-009 (suíte com a rede bloqueada) | 388 no E5 (`./mvnw -o verify`) e 192 no E2 |
 | SC-010 (primeira simulação em < 5 min) | 21 s do clone à primeira simulação, com repositório Maven vazio |
 | SC-011 (taxas de referência iguais às do SGS) | **7 de 7 idênticas** em valor e período (a Selic e as 6 modalidades) |
 
@@ -147,7 +147,7 @@ O exemplo de 4 parcelas da Calculadora do Cidadão (1.290,00 a 1,99% a.m.) dá a
 - **O indexador no imobiliário [não verificado].** A nota metodológica não diz se a TR ou o IPCA entram na taxa média. O serviço trata a taxa como juros prefixados, e a premissa `sem-correcao-monetaria` diz isso.
 - **O IOF incorporado e a base do IOF com juros incorporados na carência** são interpretações do serviço, declaradas nas premissas.
 - **Fora do escopo:** o Simples Nacional e as demais alíquotas especiais de IOF. O tipo `pessoa_juridica` é o regime geral.
-- **Fixos no código:** os limites de entrada e o catálogo de alíquotas. Uma mudança de norma pede uma versão nova (`versao_regras`).
+- **Fixo no código:** o catálogo de alíquotas do IOF. Uma mudança de norma pede uma versão nova (`versao_regras`). Os limites de entrada são configuráveis (`SIMULADOR_CREDITO_*`), com os padrões do R13.
 - **A comparação com a Calculadora do Cidadão cobre só a prestação da Price.** A calculadora não dá a tabela nem o SAC.
 
 ## Checklist de conclusão

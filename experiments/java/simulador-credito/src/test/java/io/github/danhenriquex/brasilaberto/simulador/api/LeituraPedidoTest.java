@@ -275,4 +275,32 @@ class LeituraPedidoTest {
                 + ", \"pagamentos_extras\": [{\"mes\": 1, \"valor\": \"10.00\", \"efeito\": \"reduzir_prazo\"}]}"))
                 .containsOnlyKeys("pagamentos_extras[0].mes");
     }
+
+    // --- Limites configurados (FR-030, T062) ---
+
+    @Test
+    void limitesTrocadosValemNaLeitura() {
+        var limites = new io.github.danhenriquex.brasilaberto.simulador.dominio.Limites(new java.math.BigDecimal("50.00"),
+                new java.math.BigDecimal("5000.00"), 12, new java.math.BigDecimal("0.05"), 2, 1, 1);
+        var restrito = new LeitorPedido(new RelogioFalso(), limites);
+        EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class, () -> restrito.lerSimulacao(
+                "{\"valor\": \"5000.01\", \"prazo_meses\": 13, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": \"5.1\", \"periodo\": \"mensal\"}, "
+                + "\"carencia\": {\"meses\": 3, \"juros\": \"pagos\"}, "
+                + "\"tarifas\": [{\"nome\": \"a\", \"valor\": \"1\", \"forma_pagamento\": \"a_vista\"}, {\"nome\": \"b\", \"valor\": \"1\", \"forma_pagamento\": \"a_vista\"}], "
+                + "\"pagamentos_extras\": [{\"mes\": 1, \"valor\": \"1\", \"efeito\": \"reduzir_prazo\"}, {\"mes\": 2, \"valor\": \"1\", \"efeito\": \"reduzir_prazo\"}]}"));
+        Map<String, String> e = erro.erros().stream().collect(Collectors.toMap(EntradaInvalida.Erro::campo, EntradaInvalida.Erro::mensagem));
+        assertThat(e).containsOnlyKeys("valor", "prazo_meses", "taxa.valor", "carencia.meses", "tarifas", "pagamentos_extras");
+        assertThat(e.get("valor")).contains("50.00").contains("5000.00");
+        assertThat(e.get("prazo_meses")).contains("12");
+        assertThat(e.get("taxa.valor")).contains("5% ao mês");
+        assertThat(e.get("tarifas")).contains("até 1 tarifa");
+        assertThat(e.get("pagamentos_extras")).contains("até 1 pagamento");
+
+        Pedido ok = restrito.lerSimulacao("{\"valor\": \"50.00\", \"prazo_meses\": 12, \"sistema\": \"sac\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": \"5\", \"periodo\": \"mensal\"}}");
+        assertThat(ok.prazoMeses()).isEqualTo(12);
+        // O padrão continua o do R13.
+        assertThat(leitor.lerSimulacao(pedido("\"carencia\": {\"meses\": 3, \"juros\": \"pagos\"}")).carencia().meses()).isEqualTo(3);
+    }
 }

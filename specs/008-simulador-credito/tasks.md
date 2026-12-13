@@ -391,3 +391,7 @@ Um `/speckit-implement` faz todas as fases em sequência, com um commit por fase
 ### Timebox
 
 Quatro sessões curtas. Se o prazo apertar, sai primeiro a US6 (pagamentos extras) e depois a US5 (carência). O que sair fica registrado no `RESULTS.md` como não feito, e as tarefas continuam abertas na issue.
+
+## Phase 11: Convergence
+
+- [X] T062 Tornar configuráveis sem alterar o código os limites de entrada (valor mínimo e máximo, prazo máximo, taxa mensal máxima, carência máxima, número de tarifas e de pagamentos extras), com as variáveis `SIMULADOR_CREDITO_*_MIN`/`_MAX` da tabela de configuração do research (R14) mapeadas em `J/config/Configuracao.java` com validação na partida, os padrões atuais de `J/dominio/Limites.java` e o `LeitorPedido` lendo os valores configurados; documentar no contrato que os limites são os padrões e podem ser trocados na configuração; testes em `T/config/ConfiguracaoTest.java` e `T/api/LeituraPedidoTest.java` com um limite trocado; corrigir a nota "Limites de entrada" em "Decisões da implementação" do `research.md` per FR-030, FR-039 (contradicts)
