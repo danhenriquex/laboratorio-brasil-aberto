@@ -223,14 +223,14 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US4
 
-- [ ] T032 [P] [US4] Escrever `S/tests/integration/test_api_catalogo.py`:
+- [X] T032 [P] [US4] Escrever `S/tests/integration/test_api_catalogo.py`:
   - cenário 1: `GET /v1/series` → 3 séries na ordem 432, 433, 13522, cada uma com `codigo`, `nome`, `unidade`, `periodicidade`, `inicio`, `url_documentacao` e `verificacao`; `meta` com `fonte`, `url_documentacao`, `licenca` e `verificado_em = "2026-12-05"`; nenhuma chamada à fonte;
   - `GET /v1/series/13522` → a série, com `verificacao = "nao-verificado"`;
   - cenário 2: `GET /v1/series/9999` e `GET /v1/series/9999/observacoes` → 404 `nao-encontrado`, sem consultar a fonte; `GET /v1/series/abc` e `GET /v1/series/abc/observacoes` → 400 `entrada-invalida`.
 
 ### Implementação da US4
 
-- [ ] T033 [US4] Expor `GET /v1/series` e `GET /v1/series/{codigo}` em `S/src/series_bcb/api.py`, a partir de `catalogo.py`, com o `MetaCatalogo` do data-model. Os testes do T032 passam.
+- [X] T033 [US4] Expor `GET /v1/series` e `GET /v1/series/{codigo}` em `S/src/series_bcb/api.py`, a partir de `catalogo.py`, com o `MetaCatalogo` do data-model. Os testes do T032 passam.
 - [ ] T034 [US4] Tentar confirmar o nome oficial e a unidade da 433 e da 13522 na página de metadados do SGS. O acesso automatizado deu 403 em 2026-12-05, então **pedir ao usuário** que confira no navegador (`https://www3.bcb.gov.br/sgspub/`, códigos 433 e 13522). Com a confirmação, atualizar `nome`, `unidade` e `verificacao` em `S/src/series_bcb/catalogo.py`, o R3 do `research.md` e a ficha `discovery/fichas/bcb-sgs.md`. Sem ela, manter `nao-verificado` e registrar a pendência no `RESULTS.md`. A tarefa não bloqueia as seguintes.
 
 **Checkpoint**: Commit "E2: US4, catálogo de séries (T032–T034)".
