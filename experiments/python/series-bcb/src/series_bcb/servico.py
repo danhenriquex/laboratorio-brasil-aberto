@@ -17,7 +17,7 @@ from series_bcb.cache import CacheComValidade, Entrada
 from series_bcb.catalogo import Serie
 from series_bcb.config import Configuracao
 from series_bcb.dominio import Consulta, Procedencia, validar_codigo, validar_periodo
-from series_bcb.erros import ErroDominio, FonteLenta
+from series_bcb.erros import ErroDominio, FonteLenta, NaoEncontrado, RespostaInesperada
 
 Buscar = Callable[[], Awaitable[tuple[Any, str]]]
 
@@ -155,3 +155,66 @@ class ServicoSeries:
                 url_documentacao=serie.url_documentacao,
             )
         return self._resultado(dados, entradas, serie.url_documentacao)
+
+
+# --- US5 ---
+
+FONTE_EXPECTATIVAS = "Banco Central do Brasil — Expectativas de Mercado (Focus)"
+URL_DOCUMENTACAO_EXPECTATIVAS = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/documentacao"
+BASE_CALCULO = "expectativas informadas nos 30 dias anteriores à data da pesquisa"
+# Ordem do contrato e nome do indicador na fonte.
+INDICADORES = {"selic": "Selic", "ipca": "IPCA"}
+
+
+class ServicoExpectativas:
+    """Medianas da pesquisa Focus para o ano corrente e o seguinte, sem comparação com valores realizados (FR-024)."""
+
+    def __init__(self, cliente, relogio, config: Configuracao, cache: CacheComValidade) -> None:
+        self._cliente = cliente
+        self._relogio = relogio
+        self._config = config
+        self._cache = cache
+
+    async def recentes(self, indicador: str | None = None) -> Resultado:
+        if indicador is not None and indicador not in INDICADORES:
+            raise NaoEncontrado(f"não há expectativas para {indicador!r}; os indicadores oferecidos são selic e ipca")
+        pedido = Pedido("expectativas:anuais", self._cliente.anuais, "expectativas")
+        try:
+            (entrada,) = await obter_no_prazo(self._cache, [pedido], self._config.prazo_fonte_s)
+        except ErroDominio as erro:
+            raise type(erro)(f"expectativas de mercado: {erro.detalhe}") from None
+        linhas = entrada.dados
+        if not linhas:
+            raise RespostaInesperada("expectativas de mercado: a fonte respondeu sem nenhuma linha")
+        data_pesquisa = max(linha.data for linha in linhas)
+        da_data = {}
+        for linha in linhas:
+            if linha.data != data_pesquisa:
+                continue
+            chave = (linha.indicador, linha.ano)
+            if chave in da_data:
+                raise RespostaInesperada("expectativas de mercado: a fonte repetiu um indicador e ano na mesma data")
+            da_data[chave] = linha
+
+        hoje = self._relogio.hoje_sp()
+        anos = [str(hoje.year), str(hoje.year + 1)]
+        expectativas, ausentes = [], []
+        for nome, na_fonte in INDICADORES.items():
+            if indicador is not None and nome != indicador:
+                continue
+            for ano in anos:
+                linha = da_data.get((na_fonte, ano))
+                if linha is None:
+                    ausentes.append({"indicador": nome, "ano_referencia": ano})
+                    continue
+                expectativas.append(
+                    {"indicador": nome, "ano_referencia": ano, "mediana": linha.mediana, "numero_respondentes": linha.respondentes}
+                )
+        dados = {"data_pesquisa": data_pesquisa, "base_calculo": BASE_CALCULO, "expectativas": expectativas, "ausentes": ausentes}
+        return Resultado(
+            dados=dados,
+            procedencia=Procedencia.de([entrada.consulta], url_base=self._cliente.url_anuais()),
+            fonte=FONTE_EXPECTATIVAS,
+            url_documentacao=URL_DOCUMENTACAO_EXPECTATIVAS,
+            caches=(("expectativas", entrada.resultado),),
+        )

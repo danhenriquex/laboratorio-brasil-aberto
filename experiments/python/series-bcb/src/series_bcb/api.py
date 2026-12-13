@@ -20,10 +20,11 @@ from series_bcb.cache import CacheComValidade
 from series_bcb.config import Configuracao
 from series_bcb.dominio import validar_codigo
 from series_bcb.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
+from series_bcb.fonte_expectativas import ClienteExpectativas
 from series_bcb.fonte_sgs import ClienteSGS
 from series_bcb.relogio import RelogioSistema
 from series_bcb.saida_json import RespostaJSON
-from series_bcb.servico import Resultado, ServicoSeries
+from series_bcb.servico import Resultado, ServicoExpectativas, ServicoSeries
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -73,7 +74,7 @@ def criar_app(
     config: Configuracao,
     *,
     cliente_sgs: ClienteSGS | None = None,
-    cliente_expectativas=None,
+    cliente_expectativas: ClienteExpectativas | None = None,
     relogio=None,
 ) -> FastAPI:
     relogio = relogio or RelogioSistema()
@@ -82,6 +83,7 @@ def criar_app(
     async def ciclo_de_vida(app: FastAPI):
         yield
         await app.state.cliente_sgs.fechar()
+        await app.state.cliente_expectativas.fechar()
 
     app = FastAPI(
         title="Serviço de séries do Banco Central",
@@ -93,7 +95,9 @@ def criar_app(
     app.state.config = config
     app.state.cliente_sgs = cliente_sgs or ClienteSGS(config)
     cache = CacheComValidade(relogio, config.validade_s)
+    app.state.cliente_expectativas = cliente_expectativas or ClienteExpectativas(config)
     servico = ServicoSeries(app.state.cliente_sgs, relogio, config, cache)
+    expectativas = ServicoExpectativas(app.state.cliente_expectativas, relogio, config, cache)
 
     @app.middleware("http")
     async def correlacao(request: Request, call_next):
@@ -137,6 +141,14 @@ def criar_app(
         # inicio e fim lidos crus da query: o erro sai como entrada-invalida do domínio, não do FastAPI
         q = request.query_params
         return envelope(await servico.observacoes(codigo, q.get("inicio"), q.get("fim")), request)
+
+    @app.get("/v1/expectativas")
+    async def expectativas_recentes(request: Request):
+        return envelope(await expectativas.recentes(), request)
+
+    @app.get("/v1/expectativas/{indicador}")
+    async def expectativas_do_indicador(indicador: str, request: Request):
+        return envelope(await expectativas.recentes(indicador), request)
 
     @app.get("/health")
     async def saude():
