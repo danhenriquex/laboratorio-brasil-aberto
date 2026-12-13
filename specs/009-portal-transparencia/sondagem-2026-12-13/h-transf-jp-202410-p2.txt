@@ -1,0 +1,19 @@
+GET https://api.portaldatransparencia.gov.br/api-de-dados/despesas/transferencias?mesAno=202410&codigoIbge=2507507&pagina=2
+chave: chave
+status: 200
+ms: 157
+
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: close
+Date: Sun, 13 Dec 2026 22:22:20 GMT
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000 ; includeSubDomains
+Cache-Control: public, max-age=7200, must-revalidate
+Vary: origin,access-control-request-method,access-control-request-headers,accept-encoding
+Set-Cookie: JSESSIONID=CBE579942AB41B1B2D64566712ECC83B; Path=/; Secure; HttpOnly
+X-Content-Type-Options: nosniff
+X-Cache: Miss from cloudfront
+Via: 1.1 e5f83f06bcd8825c6429386e4102acb0.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: FOR50-P6
+X-Amz-Cf-Id: 8tXBKIcg_sjzKlX3lHukO1674O7KlNe6viWf84-I--7u4dpu7S4GQQ==

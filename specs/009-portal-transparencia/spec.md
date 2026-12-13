@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft (esclarecida em 2026-12-13: escopo com transferências e benefícios sociais agregados; períodos atendidos como tarefas acompanhadas pelo consumidor)
+**Status**: Draft (ajustada no plano pela sondagem de 2026-12-13; esclarecida em 2026-12-13: escopo com transferências e benefícios sociais agregados; períodos atendidos como tarefas acompanhadas pelo consumidor)
 
 **Input**: User description: nenhuma além do comando. Decisões do usuário em 2026-12-13: (1) o escopo cobre as transferências e os benefícios sociais agregados por município; (2) um período é aceito como tarefa, e o consumidor acompanha o progresso até a série ficar pronta. A spec foi escrita a partir de `docs/roteiro.md` e de três outras fontes:
 - **Do roteiro:** o E6 é o "Portal da Transparência", em Python, e ensina "chave, limite de requisições, fila e backoff". A pergunta 5 do roteiro é "Quanto este município recebeu em transferências e como evoluiu?".
@@ -39,7 +39,7 @@ Como consumidor, informo o código IBGE de um município e um mês, e recebo o t
 2. **Given** um município sem nenhuma transferência publicada no mês, **When** o consumidor pede o mês, **Then** recebe total zero com a lista vazia e a indicação de que a fonte não publicou transferências para o mês, e não um erro.
 3. **Given** um mês cujas transferências ocupam várias páginas na fonte, **When** o consumidor pede o mês, **Then** recebe todas as transferências do mês, sem repetições nem faltas entre as páginas da fonte.
 4. **Given** um código IBGE mal formado ou um mês inválido (mês 13, ano com dois dígitos, mês futuro), **When** o consumidor pede, **Then** recebe "entrada inválida" com a explicação de cada campo recusado, sem consultar a fonte.
-5. **Given** um código IBGE bem formado que a fonte não reconhece, **When** o consumidor pede, **Then** recebe um erro padronizado de "não encontrado", se a fonte permitir distinguir esse caso do caso sem transferências. Se não permitir, recebe o comportamento do cenário 2, e o contrato documenta essa limitação.
+5. **Given** um código IBGE bem formado que a fonte não reconhece, **When** o consumidor pede, **Then** recebe o comportamento do cenário 2, e o contrato documenta essa limitação. A sondagem de 2026-12-13 mostrou que a fonte responde igual (200, lista vazia) a município inexistente, mês sem transferência e mês não publicado, então não dá para devolver "não encontrado".
 
 ---
 
@@ -165,7 +165,7 @@ Como desenvolvedor do laboratório, verifico se o serviço está no ar e se tem 
 - **Dado revisado pela fonte depois de publicado**: a validade da cópia limita por quanto tempo o serviço devolve o valor antigo. O contrato documenta que o dado reflete a fonte na data de coleta.
 - **Mês recente ainda não publicado** pela fonte, que publica com defasagem: aparece como mês sem transferências publicadas, e o contrato registra a defasagem observada na ficha. A fonte não permite distinguir "não publicado ainda" de "não houve transferência", e o serviço não inventa essa distinção.
 - **Tipos de transferência novos ou fora do vocabulário conhecido**: aparecem com o nome como a fonte publica, marcados como não reconhecidos, sem serem descartados nem somados a outro tipo.
-- **Transferências constitucionais** (como o Fundo de Participação dos Municípios): a documentação lida não diz se estão na rota de transferências. A sondagem do plano confirma. Se não estiverem, o contrato e as premissas dizem com clareza o que o total cobre e o que fica de fora.
+- **Transferências constitucionais** (como o Fundo de Participação dos Municípios): a sondagem de 2026-12-13 confirmou que estão na rota, no tipo "Constitucionais e Royalties" (FPM, FUNDEB, royalties, ITR, CIDE). O contrato e as premissas dizem o que o total cobre e o que fica de fora.
 - **Transferências ao estado, a entidades ou a pessoas no município**: o contrato define quais favorecidos entram no total do município, conforme a fonte permite filtrar, e as premissas dizem isso.
 - **Vários pedidos ao mesmo tempo pelo mesmo mês ainda não guardado**: uma consulta à fonte, compartilhada, inclusive na falha (a lição do E1). Isso também economiza a cota de requisições.
 - **Limite da fonte excedido por outro uso da mesma chave**, fora do serviço: o serviço recebe "limite excedido" sem ter passado do próprio limite e reage com o backoff da US3.
