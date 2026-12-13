@@ -36,7 +36,7 @@ from proposicoes_camara.dominio import (
 )
 from proposicoes_camara.erros import ErroDominio, FonteLenta, NaoEncontrado, RespostaInesperada
 from proposicoes_camara.paginas import paginacao, paginas_da_fonte, recortar
-from proposicoes_camara.resumo import resumir
+from proposicoes_camara.resumo import resumir, votos_individuais
 
 Buscar = Callable[[], Awaitable[tuple[Any, str]]]
 
@@ -415,3 +415,14 @@ class ServicoVotacoes(_Servico):
         resumo = montar(f"votos da votação {id_}", resumir, votos.dados, orientacoes.dados)
         votacao.update(resumo)
         return self._resultado(votacao, [entrada_votacao, votos, orientacoes, orgao], [pedido_votacao, *pedidos])
+
+    async def votos(self, id_texto: str) -> Resultado:
+        """Reaproveita a cópia `votos:{id}` do detalhe. A validade longa só vale se a votação já estiver guardada
+        (é ela que traz a data); senão, 1 h, sem uma consulta a mais só para decidir a validade."""
+        id_ = validar_id_votacao(id_texto)
+        votacao = self._cache.guardada(f"votacao:{id_}")
+        validade = self._validade_da_votacao(votacao.get("data") if isinstance(votacao, dict) else None)
+        pedido = self._pedido_votos(id_, validade)
+        entradas = await self._obter([pedido], self._limite())
+        votos = montar(pedido.parte, votos_individuais, entradas[0].dados)
+        return self._resultado({"votacao_id": id_, "nominal": bool(votos), "votos": votos}, entradas, [pedido])

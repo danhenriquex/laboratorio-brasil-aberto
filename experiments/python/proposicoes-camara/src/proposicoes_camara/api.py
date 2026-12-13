@@ -141,6 +141,12 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
     async def obter_votacao(id: str, request: Request):
         return envelope(await votacoes.votacao(id), request)
 
+    # --- US5 ---
+
+    @app.get("/v1/votacoes/{id}/votos")
+    async def votos_da_votacao(id: str, request: Request):
+        return envelope(await votacoes.votos(id), request)
+
     @app.get("/health")
     async def saude():
         return {"status": "ok"}
