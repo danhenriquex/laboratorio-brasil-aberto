@@ -144,3 +144,23 @@ def test_limite_de_periodo_configuravel(criar_cliente, mock_fontes):
         corpo = assert_problema(c.get("/v1/series/432/observacoes?inicio=2020-01-01&fim=2024-01-01"), 400, "entrada-invalida")
     assert "limite de 1 ano por pedido" in corpo["detail"]
 
+
+
+def test_taxa_media_mensal_com_data_do_dia_primeiro(pedir, mock_fontes):
+    rota = mock_fontes.get(url_bloco("20749", "01/01/2020", "05/12/2026")).mock(
+        return_value=fixture_resp("sgs-20749-periodo.json")
+    )
+    r = pedir("/v1/series/20749/observacoes", MODELO)
+    assert r.status_code == 200 and rota.call_count == 1
+    dados = r.json()["dados"]
+    assert dados["serie"]["unidade"] == "% a.a." and dados["serie"]["periodicidade"] == "mensal"
+    assert dados["observacoes"] == [{"data": "2026-09-01", "valor": 26.18}, {"data": "2026-10-01", "valor": 26.32}]
+
+
+def test_observacoes_fora_de_ordem_saem_em_ordem_cronologica(pedir, mock_fontes):
+    """O SGS devolveu 25497 e 25498 em ordem decrescente na sondagem do E5 (2026-12-13)."""
+    mock_fontes.get(url_bloco("20749", "01/01/2020", "05/12/2026")).mock(
+        return_value=fixture_resp("sgs-20749-desordenado.json")
+    )
+    datas = [o["data"] for o in pedir("/v1/series/20749/observacoes", MODELO).json()["dados"]["observacoes"]]
+    assert datas == ["2026-09-01", "2026-10-01"]

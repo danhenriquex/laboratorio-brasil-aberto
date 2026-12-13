@@ -13,6 +13,10 @@ public final class Modalidades {
 
     public static final LocalDate VERIFICADO_EM = LocalDate.of(2026, 12, 13);
     public static final String SERIE_SELIC = "432";
+    /** Todas as séries oferecidas são publicadas ao ano (R11). */
+    public static final String UNIDADE = "% a.a.";
+    /** Nome, unidade e periodicidade conferidos no portal de dados abertos do BCB em {@link #VERIFICADO_EM}. */
+    public static final String VERIFICACAO = "confirmado";
 
     public enum Tipo {
         SELIC("selic"), MEDIA_MERCADO("media_mercado");

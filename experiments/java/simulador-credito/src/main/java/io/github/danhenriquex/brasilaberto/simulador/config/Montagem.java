@@ -3,9 +3,13 @@ package io.github.danhenriquex.brasilaberto.simulador.config;
 import io.github.danhenriquex.brasilaberto.simulador.api.LeitorPedido;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.ResolvedorTaxa;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Simulador;
-import io.github.danhenriquex.brasilaberto.simulador.erros.ErroInterno;
 import io.github.danhenriquex.brasilaberto.simulador.operacao.DespachanteSemEco;
+import io.github.danhenriquex.brasilaberto.simulador.taxas.CacheTaxas;
+import io.github.danhenriquex.brasilaberto.simulador.taxas.ClienteSeries;
+import io.github.danhenriquex.brasilaberto.simulador.taxas.TaxasReferencia;
 import java.time.Clock;
+import java.time.Duration;
+import java.util.function.LongSupplier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,16 +31,27 @@ public class Montagem {
     }
 
     @Bean
+    LongSupplier monotonico() {
+        return System::nanoTime;
+    }
+
+    @Bean
+    CacheTaxas cacheTaxas(Clock relogio, LongSupplier monotonico, Configuracao config) {
+        return new CacheTaxas(relogio, monotonico, Duration.ofMillis(Math.round(config.validadeS() * 1000)));
+    }
+
+    @Bean
+    ClienteSeries clienteSeries(Configuracao config) {
+        return new ClienteSeries(config.seriesUrl(), Duration.ofMillis(Math.round(config.prazoSeriesS() * 1000)));
+    }
+
+    @Bean
     LeitorPedido leitorPedido(Clock relogio) {
         return new LeitorPedido(relogio);
     }
 
     @Bean
-    Simulador simulador(Clock relogio) {
-        // As taxas de referência (Selic e taxas médias, pelo E2) entram na US4.
-        ResolvedorTaxa resolvedor = new ResolvedorTaxa((taxa, tomador, correlacao) -> {
-            throw new ErroInterno("taxa de referência ainda não disponível");
-        });
-        return new Simulador(resolvedor, relogio);
+    Simulador simulador(Clock relogio, ClienteSeries clienteSeries, CacheTaxas cacheTaxas) {
+        return new Simulador(new ResolvedorTaxa(new TaxasReferencia(clienteSeries, cacheTaxas)), relogio);
     }
 }

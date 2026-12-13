@@ -15,6 +15,12 @@ public final class RelogioFalso extends Clock implements LongSupplier {
     private Instant agora = INICIO;
     private long nanos = 1_000_000_000_000L;
 
+    /** Volta ao início (o contexto do Spring, e com ele este relógio, é compartilhado entre as classes de teste). */
+    public void reiniciar() {
+        agora = INICIO;
+        nanos = 1_000_000_000_000L;
+    }
+
     public void avancar(Duration duracao) {
         agora = agora.plus(duracao);
         nanos += duracao.toNanos();
