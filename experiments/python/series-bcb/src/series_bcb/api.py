@@ -15,10 +15,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from series_bcb.cache import CacheComValidade
 from series_bcb.config import Configuracao
 from series_bcb.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from series_bcb.fonte_sgs import ClienteSGS
 from series_bcb.relogio import RelogioSistema
+from series_bcb.saida_json import RespostaJSON
+from series_bcb.servico import Resultado, ServicoSeries
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -43,6 +46,11 @@ def problema(erro: ErroDominio, correlacao_id: str) -> JSONResponse:
         },
         headers={CABECALHO_CORRELACAO: correlacao_id},
     )
+
+
+def envelope(resultado: Resultado, request: Request) -> RespostaJSON:
+    request.state.caches = resultado.caches
+    return RespostaJSON({"dados": resultado.dados, "meta": resultado.meta()})
 
 
 def _correlacao(request: Request) -> str:
@@ -72,6 +80,8 @@ def criar_app(
     )
     app.state.config = config
     app.state.cliente_sgs = cliente_sgs or ClienteSGS(config)
+    cache = CacheComValidade(relogio, config.validade_s)
+    servico = ServicoSeries(app.state.cliente_sgs, relogio, config, cache)
 
     @app.middleware("http")
     async def correlacao(request: Request, call_next):
@@ -96,6 +106,10 @@ def criar_app(
         if erro.status_code in (404, 405):
             return problema(NaoEncontrado(f"a rota {request.method} {request.url.path} não existe"), _correlacao(request))
         return problema(ErroInterno("erro interno do serviço"), _correlacao(request))
+
+    @app.get("/v1/indicadores/atuais")
+    async def indicadores_atuais(request: Request):
+        return envelope(await servico.indicadores_atuais(), request)
 
     @app.get("/health")
     async def saude():
