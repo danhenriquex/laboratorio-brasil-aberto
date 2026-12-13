@@ -8,7 +8,11 @@ import java.util.regex.Pattern;
 public final class Dinheiro {
 
     public static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
+    /** Casas aceitas no máximo (a saída sempre tem 2). */
+    public static final int CASAS = 2;
     private static final Pattern TEXTO = Pattern.compile("-?\\d{1,12}(\\.\\d{1,2})?");
+
+    private static final String[] EXEMPLOS = {"1234", "1234.5", "1234.50"};
 
     private Dinheiro() {}
 
@@ -18,16 +22,27 @@ public final class Dinheiro {
 
     /** Lê o texto decimal de um valor em reais, com até 2 casas. */
     public static BigDecimal ler(String texto) {
-        if (texto == null || !TEXTO.matcher(texto).matches()) {
-            throw new IllegalArgumentException("precisa ser um valor em reais com até 2 casas decimais, como \"1234.50\"");
+        return ler(texto, CASAS);
+    }
+
+    /** Lê o texto decimal de um valor em reais, com até {@code casas} casas (0 a 2). */
+    public static BigDecimal ler(String texto, int casas) {
+        if (texto == null || !TEXTO.matcher(texto).matches() || Casas.doTexto(texto) > casas) {
+            throw new IllegalArgumentException("precisa ser um valor em reais com " + Casas.descrever(casas)
+                    + ", como \"" + EXEMPLOS[casas] + "\"");
         }
         return new BigDecimal(texto).setScale(2);
     }
 
     /** Lê um número JSON já convertido pelo texto original (nunca por double), com até 2 casas. */
     public static BigDecimal ler(BigDecimal numero) {
-        if (numero.scale() > 2 && numero.stripTrailingZeros().scale() > 2) {
-            throw new IllegalArgumentException("precisa ter no máximo 2 casas decimais");
+        return ler(numero, CASAS);
+    }
+
+    /** Lê um número JSON já convertido pelo texto original, com até {@code casas} casas (0 a 2). */
+    public static BigDecimal ler(BigDecimal numero, int casas) {
+        if (Casas.doNumero(numero) > casas) {
+            throw new IllegalArgumentException(Casas.excesso(casas));
         }
         if (numero.abs().compareTo(new BigDecimal("1e12")) >= 0) {
             throw new IllegalArgumentException("precisa ter no máximo 12 dígitos antes da vírgula");

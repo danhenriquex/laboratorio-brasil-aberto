@@ -8,22 +8,35 @@ import java.util.regex.Pattern;
 public final class Percentual {
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
+    /** Casas aceitas no máximo (a saída sempre tem 6). */
+    public static final int CASAS = 6;
     private static final Pattern TEXTO = Pattern.compile("-?\\d{1,5}(\\.\\d{1,6})?");
 
     private Percentual() {}
 
     /** Lê o texto de uma taxa em percentual, com até 6 casas. */
     public static BigDecimal ler(String texto) {
-        if (texto == null || !TEXTO.matcher(texto).matches()) {
-            throw new IllegalArgumentException("precisa ser uma taxa em percentual com até 6 casas decimais, como \"1.99\"");
+        return ler(texto, CASAS);
+    }
+
+    /** Lê o texto de uma taxa em percentual, com até {@code casas} casas (0 a 6). */
+    public static BigDecimal ler(String texto, int casas) {
+        if (texto == null || !TEXTO.matcher(texto).matches() || Casas.doTexto(texto) > casas) {
+            throw new IllegalArgumentException("precisa ser uma taxa em percentual com " + Casas.descrever(casas)
+                    + ", como \"" + (casas == 0 ? "2" : casas == 1 ? "1.9" : "1.99") + "\"");
         }
         return new BigDecimal(texto);
     }
 
     /** Lê um número JSON já convertido pelo texto original, com até 6 casas. */
     public static BigDecimal ler(BigDecimal numero) {
-        if (numero.scale() > 6 && numero.stripTrailingZeros().scale() > 6) {
-            throw new IllegalArgumentException("precisa ter no máximo 6 casas decimais");
+        return ler(numero, CASAS);
+    }
+
+    /** Lê um número JSON já convertido pelo texto original, com até {@code casas} casas (0 a 6). */
+    public static BigDecimal ler(BigDecimal numero, int casas) {
+        if (Casas.doNumero(numero) > casas) {
+            throw new IllegalArgumentException(Casas.excesso(casas));
         }
         if (numero.abs().compareTo(new BigDecimal("100000")) >= 0) {
             throw new IllegalArgumentException("precisa ter no máximo 5 dígitos antes da vírgula");

@@ -281,7 +281,7 @@ class LeituraPedidoTest {
     @Test
     void limitesTrocadosValemNaLeitura() {
         var limites = new io.github.danhenriquex.brasilaberto.simulador.dominio.Limites(new java.math.BigDecimal("50.00"),
-                new java.math.BigDecimal("5000.00"), 12, new java.math.BigDecimal("0.05"), 2, 1, 1);
+                new java.math.BigDecimal("5000.00"), 12, new java.math.BigDecimal("0.05"), 2, 1, 1, 2, 6);
         var restrito = new LeitorPedido(new RelogioFalso(), limites);
         EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class, () -> restrito.lerSimulacao(
                 "{\"valor\": \"5000.01\", \"prazo_meses\": 13, \"sistema\": \"price\", "
@@ -302,5 +302,45 @@ class LeituraPedidoTest {
         assertThat(ok.prazoMeses()).isEqualTo(12);
         // O padrão continua o do R13.
         assertThat(leitor.lerSimulacao(pedido("\"carencia\": {\"meses\": 3, \"juros\": \"pagos\"}")).carencia().meses()).isEqualTo(3);
+    }
+
+    // --- Casas decimais configuradas (FR-030, T063) ---
+
+    private static LeitorPedido comCasas(int dinheiro, int taxa) {
+        var p = io.github.danhenriquex.brasilaberto.simulador.dominio.Limites.PADRAO;
+        return new LeitorPedido(new RelogioFalso(), new io.github.danhenriquex.brasilaberto.simulador.dominio.Limites(
+                p.valorMin(), p.valorMax(), p.prazoMax(), p.taxaMensalMax(), p.carenciaMax(), p.tarifasMax(), p.extrasMax(),
+                dinheiro, taxa));
+    }
+
+    private static Map<String, String> errosDe(LeitorPedido leitor, String corpo) {
+        EntradaInvalida erro = catchThrowableOfType(EntradaInvalida.class, () -> leitor.lerSimulacao(corpo));
+        assertThat(erro).as("devia recusar: " + corpo).isNotNull();
+        return erro.erros().stream().collect(Collectors.toMap(EntradaInvalida.Erro::campo, EntradaInvalida.Erro::mensagem));
+    }
+
+    @Test
+    void casasTrocadasValemNaLeitura() {
+        var inteiro = comCasas(0, 2);
+        Map<String, String> e = errosDe(inteiro, "{\"valor\": \"1290.50\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": \"1.995\", \"periodo\": \"mensal\"}, "
+                + "\"tarifas\": [{\"nome\": \"a\", \"valor\": 10.5, \"forma_pagamento\": \"a_vista\"}], "
+                + "\"seguro\": {\"tipo\": \"percentual_saldo\", \"valor\": 0.035}}");
+        assertThat(e).containsOnlyKeys("valor", "taxa.valor", "tarifas[0].valor", "seguro.valor");
+        assertThat(e.get("valor")).isEqualTo("precisa ser um valor em reais com nenhuma casa decimal, como \"1234\"");
+        assertThat(e.get("taxa.valor")).isEqualTo("precisa ser uma taxa em percentual com até 2 casas decimais, como \"1.99\"");
+        assertThat(e.get("tarifas[0].valor")).isEqualTo("não pode ter casas decimais");
+        assertThat(e.get("seguro.valor")).isEqualTo("precisa ter no máximo 2 casas decimais");
+
+        // Dentro das casas aceitas, o pedido passa; o número JSON 10.0 não usa casas.
+        Pedido ok = inteiro.lerSimulacao("{\"valor\": \"1290\", \"prazo_meses\": 4, \"sistema\": \"price\", "
+                + "\"taxa\": {\"forma\": \"informada\", \"valor\": 1.99, \"periodo\": \"mensal\"}, "
+                + "\"tarifas\": [{\"nome\": \"a\", \"valor\": 10.0, \"forma_pagamento\": \"a_vista\"}]}");
+        assertThat(ok.valor()).hasToString("1290.00");
+
+        assertThat(errosDe(comCasas(1, 1), pedido("")).get("taxa.valor"))
+                .isEqualTo("precisa ser uma taxa em percentual com até 1 casa decimal, como \"1.9\"");
+        // O padrão continua o do R13: dinheiro com 2 casas, taxas com 6.
+        assertThat(leitor.lerSimulacao(pedido("\"seguro\": {\"tipo\": \"percentual_saldo\", \"valor\": \"0.035125\"}"))).isNotNull();
     }
 }

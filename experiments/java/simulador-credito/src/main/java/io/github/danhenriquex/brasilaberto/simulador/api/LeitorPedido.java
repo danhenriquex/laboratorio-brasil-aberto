@@ -184,10 +184,10 @@ public final class LeitorPedido {
             }
             try {
                 if (no.isString()) {
-                    return Dinheiro.ler(no.stringValue());
+                    return Dinheiro.ler(no.stringValue(), limites.casasDinheiro());
                 }
                 if (no.isNumber()) {
-                    return Dinheiro.ler(no.decimalValue());
+                    return Dinheiro.ler(no.decimalValue(), limites.casasDinheiro());
                 }
                 erro(campo, "precisa ser um valor em reais, como \"1234.50\"");
             } catch (IllegalArgumentException | ArithmeticException e) {
@@ -205,10 +205,10 @@ public final class LeitorPedido {
             }
             try {
                 if (no.isString()) {
-                    return Percentual.ler(no.stringValue());
+                    return Percentual.ler(no.stringValue(), limites.casasTaxa());
                 }
                 if (no.isNumber()) {
-                    return Percentual.ler(no.decimalValue());
+                    return Percentual.ler(no.decimalValue(), limites.casasTaxa());
                 }
                 erro(campo, "precisa ser uma taxa em percentual, como \"1.99\"");
             } catch (IllegalArgumentException | ArithmeticException e) {

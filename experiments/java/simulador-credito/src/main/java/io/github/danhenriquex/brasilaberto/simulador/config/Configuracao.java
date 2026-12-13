@@ -41,9 +41,10 @@ public record Configuracao(
 
     /**
      * Limites de entrada do FR-030 ({@code SIMULADOR_CREDITO_VALOR_MIN}, {@code _VALOR_MAX}, {@code _PRAZO_MAX},
-     * {@code _TAXA_MENSAL_MAX} em % ao mês, {@code _CARENCIA_MAX}, {@code _TARIFAS_MAX} e {@code _EXTRAS_MAX}), com
-     * os padrões do R13. As faixas aceitas cabem no formato do contrato (dinheiro até 12 dígitos inteiros e
-     * 2 casas; taxa com até 6 casas).
+     * {@code _TAXA_MENSAL_MAX} em % ao mês, {@code _CARENCIA_MAX}, {@code _TARIFAS_MAX}, {@code _EXTRAS_MAX},
+     * {@code _CASAS_DINHEIRO} e {@code _CASAS_TAXA}), com os padrões do R13. As faixas aceitas cabem no formato do
+     * contrato (dinheiro até 12 dígitos inteiros e 2 casas; taxa com até 6 casas): as casas aceitas na entrada só
+     * podem diminuir, porque a saída mantém as casas fixas do R12.
      */
     public record LimitesEntrada(
             @NotNull @DecimalMin(value = "0.01", message = "precisa ser de pelo menos 0.01")
@@ -56,16 +57,24 @@ public record Configuracao(
             @Digits(integer = 3, fraction = 6, message = "precisa ter até 6 casas decimais") BigDecimal taxaMensalMax,
             @Min(value = 1, message = "precisa estar entre 1 e 120") @Max(value = 120, message = "precisa estar entre 1 e 120") int carenciaMax,
             @Min(value = 0, message = "precisa estar entre 0 e 100") @Max(value = 100, message = "precisa estar entre 0 e 100") int tarifasMax,
-            @Min(value = 0, message = "precisa estar entre 0 e 1200") @Max(value = 1200, message = "precisa estar entre 0 e 1200") int extrasMax) {
+            @Min(value = 0, message = "precisa estar entre 0 e 1200") @Max(value = 1200, message = "precisa estar entre 0 e 1200") int extrasMax,
+            @Min(value = 0, message = "precisa estar entre 0 e 2") @Max(value = 2, message = "precisa estar entre 0 e 2") int casasDinheiro,
+            @Min(value = 0, message = "precisa estar entre 0 e 6") @Max(value = 6, message = "precisa estar entre 0 e 6") int casasTaxa) {
 
         @AssertTrue(message = "o valor mínimo (SIMULADOR_CREDITO_VALOR_MIN) precisa ser no máximo o valor máximo (SIMULADOR_CREDITO_VALOR_MAX)")
         public boolean isFaixaDeValor() {
             return valorMin == null || valorMax == null || valorMin.compareTo(valorMax) <= 0;
         }
 
+        @AssertTrue(message = "os valores mínimo e máximo (SIMULADOR_CREDITO_VALOR_MIN e _VALOR_MAX) precisam caber nas casas aceitas (SIMULADOR_CREDITO_CASAS_DINHEIRO)")
+        public boolean isValoresNasCasas() {
+            return valorMin == null || valorMax == null
+                    || Math.max(valorMin.stripTrailingZeros().scale(), valorMax.stripTrailingZeros().scale()) <= casasDinheiro;
+        }
+
         public Limites paraDominio() {
             return new Limites(valorMin.setScale(2), valorMax.setScale(2), prazoMax, Percentual.paraFracao(taxaMensalMax),
-                    carenciaMax, tarifasMax, extrasMax);
+                    carenciaMax, tarifasMax, extrasMax, casasDinheiro, casasTaxa);
         }
     }
 }

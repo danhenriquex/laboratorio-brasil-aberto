@@ -49,7 +49,8 @@ class ConfiguracaoTest {
                         "SIMULADOR_CREDITO_VALOR_MIN=50.00", "SIMULADOR_CREDITO_VALOR_MAX=5000.00",
                         "SIMULADOR_CREDITO_PRAZO_MAX=12", "SIMULADOR_CREDITO_TAXA_MENSAL_MAX=5",
                         "SIMULADOR_CREDITO_CARENCIA_MAX=2", "SIMULADOR_CREDITO_TARIFAS_MAX=1",
-                        "SIMULADOR_CREDITO_EXTRAS_MAX=3")
+                        "SIMULADOR_CREDITO_EXTRAS_MAX=3", "SIMULADOR_CREDITO_CASAS_DINHEIRO=0",
+                        "SIMULADOR_CREDITO_CASAS_TAXA=4")
                 .run(ctx -> {
                     var l = ctx.getBean(Configuracao.class).limites().paraDominio();
                     assertThat(l.valorMin()).isEqualByComparingTo("50.00");
@@ -59,6 +60,8 @@ class ConfiguracaoTest {
                     assertThat(l.carenciaMax()).isEqualTo(2);
                     assertThat(l.tarifasMax()).isEqualTo(1);
                     assertThat(l.extrasMax()).isEqualTo(3);
+                    assertThat(l.casasDinheiro()).isZero();
+                    assertThat(l.casasTaxa()).isEqualTo(4);
                 });
     }
 
@@ -72,7 +75,10 @@ class ConfiguracaoTest {
         "SIMULADOR_CREDITO_TAXA_MENSAL_MAX=1.0000001",
         "SIMULADOR_CREDITO_CARENCIA_MAX=0", "SIMULADOR_CREDITO_CARENCIA_MAX=121",
         "SIMULADOR_CREDITO_TARIFAS_MAX=-1", "SIMULADOR_CREDITO_TARIFAS_MAX=101",
-        "SIMULADOR_CREDITO_EXTRAS_MAX=-1", "SIMULADOR_CREDITO_EXTRAS_MAX=1201"})
+        "SIMULADOR_CREDITO_EXTRAS_MAX=-1", "SIMULADOR_CREDITO_EXTRAS_MAX=1201",
+        "SIMULADOR_CREDITO_CASAS_DINHEIRO=-1", "SIMULADOR_CREDITO_CASAS_DINHEIRO=3",
+        "SIMULADOR_CREDITO_CASAS_TAXA=-1", "SIMULADOR_CREDITO_CASAS_TAXA=7",
+        "SIMULADOR_CREDITO_CASAS_DINHEIRO=1;SIMULADOR_CREDITO_VALOR_MIN=100.25"})
     void limitesInvalidosImpedemAPartida(String propriedades) {
         runner.withSystemProperties(propriedades.split(";")).run(ctx -> {
             assertThat(ctx).hasFailed();
