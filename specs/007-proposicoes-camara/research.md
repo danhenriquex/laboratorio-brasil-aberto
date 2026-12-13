@@ -210,3 +210,11 @@ O rótulo `rota` usa o modelo da rota (ADR 0001). O registro tem uma linha JSON 
 ## Pendências para a ficha da fonte
 
 A ficha `discovery/fichas/camara-dados-abertos.md` ganha, no fechamento, os endereços e comportamentos acima como **[confirmado]**: o máximo de 100 itens, o `X-Total-Count`, a tramitação e os votos sem paginação, o 400 em HTML, a identificação não única e o partido da época no voto como **[inferido]**.
+
+## Decisões da implementação
+
+Registradas durante o `/speckit-implement` em 2026-12-13. Complementam o plano sem mudar o contrato.
+
+- **R7, ordem das consultas do detalhe de uma votação:** a votação é consultada primeiro, e só depois votos, orientações e órgão, em paralelo. O R7 previa as três primeiras em paralelo, mas a validade da cópia de votos e orientações depende da data da votação (24 h se encerrada, R10), que só a própria votação traz. Custa uma ida e volta a mais (cerca de 0,4 s na sondagem) na primeira consulta, e nenhuma depois. O total continua em 4 consultas.
+- **R7, `objeto` no detalhe:** `/votacoes/{id}` não traz `proposicaoObjeto`; só a lista `/proposicoes/{id}/votacoes` traz. No detalhe, `objeto` vem nulo. O contrato já descreve o campo como "quando a Câmara a informa".
+- **R9, "S.PART.":** a votação `2310837-8` tem um deputado com `siglaPartido` "S.PART." (sem partido). Ele entra no resumo com essa sigla, como publicada.

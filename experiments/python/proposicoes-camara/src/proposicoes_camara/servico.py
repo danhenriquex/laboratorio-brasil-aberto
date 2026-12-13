@@ -23,12 +23,16 @@ from proposicoes_camara.dominio import (
     deputado_id_da_uri,
     id_da_uri,
     inteiro_obrigatorio,
+    ler_data,
     ler_data_hora,
+    ler_resultado,
     texto_obrigatorio,
     texto_ou_nulo,
     validar_id_proposicao,
+    validar_id_votacao,
 )
 from proposicoes_camara.erros import ErroDominio, FonteLenta, NaoEncontrado, RespostaInesperada
+from proposicoes_camara.resumo import resumir
 
 Buscar = Callable[[], Awaitable[tuple[Any, str]]]
 
@@ -268,3 +272,94 @@ class ServicoProposicoes(_Servico):
         pedido = Pedido(f"tramitacao:{id_}", lambda: self._cliente.tramitacoes(id_), "tramitacao", parte)
         entradas = await self._obter([pedido], self._limite())
         return self._resultado(montar(parte, _andamentos, entradas[0].dados), entradas, [pedido])
+
+
+# --- US2 ---
+
+
+def _votacao_resumo(item: Mapping[str, Any]) -> dict[str, Any]:
+    registro = item.get("dataHoraRegistro")
+    return {
+        "id": validar_id_votacao_da_fonte(item.get("id")),
+        "data": ler_data(item.get("data")),
+        "data_hora_registro": None if registro is None else ler_data_hora(registro),
+        "orgao_sigla": texto_obrigatorio(item, "siglaOrgao"),
+        "descricao": texto_ou_nulo(item.get("descricao")) or "",
+        "resultado": ler_resultado(item.get("aprovacao")),
+        # O detalhe de uma votação (/votacoes/{id}) não traz `proposicaoObjeto`; só a lista da proposição traz.
+        "objeto": texto_ou_nulo(item.get("proposicaoObjeto")),
+    }
+
+
+def validar_id_votacao_da_fonte(valor: Any) -> str:
+    if not isinstance(valor, str):
+        raise RespostaInesperada("uma votação veio sem identificador")
+    try:
+        return validar_id_votacao(valor)
+    except ErroDominio:
+        raise RespostaInesperada("uma votação veio com identificador fora do formato") from None
+
+
+def _votacoes(itens: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    votacoes = [_votacao_resumo(item) for item in itens]
+    return sorted(votacoes, key=lambda v: (v["data"], v["data_hora_registro"] or "", v["id"]))
+
+
+def _id_do_orgao(votacao: Mapping[str, Any]) -> int:
+    id_orgao = votacao.get("idOrgao")
+    if isinstance(id_orgao, int) and not isinstance(id_orgao, bool) and id_orgao > 0:
+        return id_orgao
+    return id_da_uri(votacao.get("uriOrgao"))
+
+
+class ServicoVotacoes(_Servico):
+    def _validade_da_votacao(self, data: Any) -> float:
+        """Votação encerrada (data anterior a hoje) não muda: validade longa (research.md, R10)."""
+        hoje = self._relogio.hoje_sp().isoformat()
+        encerrada = isinstance(data, str) and data < hoje
+        return self._config.validade_longa_s if encerrada else self._config.validade_s
+
+    def _pedido_votos(self, id_: str, validade: float) -> Pedido:
+        return Pedido(f"votos:{id_}", lambda: self._cliente.votos(id_), "votos", f"votos da votação {id_}", validade)
+
+    async def da_proposicao(self, id_texto: str) -> Resultado:
+        id_ = validar_id_proposicao(id_texto)
+        parte = f"votações da proposição {id_}"
+        pedido = Pedido(f"votacoes:{id_}", lambda: self._cliente.votacoes_da_proposicao(id_), "votacoes", parte)
+        entradas = await self._obter([pedido], self._limite())
+        return self._resultado(montar(parte, _votacoes, entradas[0].dados), entradas, [pedido])
+
+    async def votacao(self, id_texto: str) -> Resultado:
+        """A votação primeiro (a data decide a validade); depois votos, orientações e órgão em paralelo."""
+        id_ = validar_id_votacao(id_texto)
+        limite = self._limite()
+        parte = f"votação {id_}"
+        pedido_votacao = Pedido(
+            f"votacao:{id_}",
+            lambda: self._cliente.votacao(id_),
+            "votacao",
+            parte,
+            lambda dados: self._validade_da_votacao(dados.get("data") if isinstance(dados, dict) else None),
+        )
+        (entrada_votacao,) = await self._obter([pedido_votacao], limite)
+        dados = entrada_votacao.dados
+        validade = self._validade_da_votacao(dados.get("data"))
+        id_orgao = montar(parte, _id_do_orgao, dados)
+        pedidos = [
+            self._pedido_votos(id_, validade),
+            Pedido(
+                f"orientacoes:{id_}",
+                lambda: self._cliente.orientacoes(id_),
+                "orientacoes",
+                f"orientações da votação {id_}",
+                validade,
+            ),
+            self._pedido_orgao(id_orgao),
+        ]
+        votos, orientacoes, orgao = await self._obter(pedidos, limite)
+
+        votacao = montar(parte, _votacao_resumo, dados)
+        votacao["orgao"] = montar(parte, _orgao, orgao.dados)
+        resumo = montar(f"votos da votação {id_}", resumir, votos.dados, orientacoes.dados)
+        votacao.update(resumo)
+        return self._resultado(votacao, [entrada_votacao, votos, orientacoes, orgao], [pedido_votacao, *pedidos])
