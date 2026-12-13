@@ -1,0 +1,643 @@
+openapi: 3.1.0
+info:
+  title: Simulador de crédito (SAC e Price)
+  version: 1.0.0
+  summary: Tabelas de financiamento em SAC e Price, com IOF, seguro, tarifas, CET, carência e pagamentos extras.
+  description: |
+    Contrato do E5 do Laboratório Brasil Aberto.
+    Especificação: specs/008-simulador-credito/spec.md. Decisões: specs/008-simulador-credito/research.md.
+    Modelo de dados: specs/008-simulador-credito/data-model.md.
+
+    - **É uma simulação.** Os valores de uma operação real dependem da instituição e do contrato. O serviço não oferece
+      crédito, não recomenda um sistema, um prazo, a contratação ou a antecipação de pagamentos, e não compara ofertas
+      reais (Constituição VIII). Toda resposta traz as premissas do cálculo e este aviso.
+    - **Dinheiro e taxas são texto decimal** com casas fixas: dinheiro com 2 casas (`"1234.50"`), taxas em percentual
+      com 6 casas (`"1.000000"`), CET anual com 2 casas. Na entrada, também são aceitos números JSON, lidos pelo texto,
+      sem passar por ponto flutuante. Mais casas que o permitido é `entrada-invalida`.
+    - **Arredondamento:** cada valor em dinheiro é arredondado para centavos quando nasce, meio para cima (`HALF_UP`).
+      A diferença de centavos de cada trecho vai só para a última parcela do trecho. O CET segue a NBR 5891
+      (meio para o par), como pede a Resolução CMN nº 4.881/2020.
+    - **Datas** são `AAAA-MM-DD`. O vencimento da parcela k é a contratação mais k meses (último dia do mês quando o dia
+      não existe). Os juros de cada parcela são de um mês; os dias corridos só entram no IOF e no CET.
+    - **Taxa de referência:** a meta Selic ou a taxa média de mercado de uma modalidade, publicadas pelo Banco Central e
+      obtidas do serviço de séries do laboratório (E2). Nenhuma delas é a taxa que o consumidor obteria numa operação
+      real, e a simulação não aplica correção monetária (TR, IPCA ou outro indexador).
+    - **Procedência:** `meta.calculado_em` (UTC), `meta.versao_regras`, `meta.premissas` e, quando há taxa de
+      referência, `meta.taxa_referencia` com a fonte e a data de coleta da consulta original.
+    - O serviço não pede nem registra dados que identifiquem quem simula (Constituição VII).
+    - Erros seguem `application/problem+json` (RFC 9457). Todo pedido aceita `X-Correlation-Id`, e toda resposta o
+      devolve; o serviço o repassa ao E2.
+    - "Hoje" é a data em America/Sao_Paulo.
+servers:
+  - url: http://127.0.0.1:8005
+    description: execução local (SIMULADOR_CREDITO_HOST e SIMULADOR_CREDITO_PORTA)
+tags:
+  - name: simulacao
+  - name: catalogos
+  - name: operacao
+
+paths:
+  /v1/simulacoes:
+    post:
+      tags: [simulacao]
+      operationId: simular
+      summary: Simula um financiamento em SAC ou Price e devolve a tabela completa.
+      description: |
+        Calcula; não guarda nada. Duas chamadas iguais dão a mesma resposta, salvo `calculado_em` e a taxa de
+        referência, quando ela mudar na fonte. Só consulta o E2 quando `taxa.forma` é `selic` ou `media_mercado`.
+        Todas as entradas são validadas antes do cálculo e antes de qualquer consulta; o erro lista todos os campos
+        recusados.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoSimulacao' }
+            examples:
+              price:
+                summary: Price, taxa informada, sem custos
+                value: { valor: "100000.00", prazo_meses: 12, sistema: price, taxa: { forma: informada, valor: "1", periodo: mensal } }
+              veiculo:
+                summary: SAC, taxa média de veículos mais 2 p.p., IOF incorporado e uma tarifa
+                value:
+                  valor: "60000.00"
+                  prazo_meses: 48
+                  sistema: sac
+                  data_contratacao: "2026-12-13"
+                  taxa: { forma: media_mercado, modalidade: veiculos-pf, spread: "2" }
+                  iof: { forma_pagamento: incorporado }
+                  tarifas: [{ nome: Tarifa de cadastro, valor: "800.00", forma_pagamento: incorporada }]
+      responses:
+        '200':
+          description: A simulação.
+          headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaSimulacao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+        '502': { $ref: '#/components/responses/FonteFalhou' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+
+  /v1/simulacoes/comparacao:
+    post:
+      tags: [simulacao]
+      operationId: comparar
+      summary: Simula SAC e Price com a mesma entrada e devolve os resumos e as diferenças.
+      description: |
+        O corpo é o mesmo de `POST /v1/simulacoes`, sem `sistema`. Cada resumo é idêntico ao da simulação isolada do
+        mesmo sistema. As diferenças são sempre `price − sac`. A resposta não diz qual sistema é melhor.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoComparacao' }
+      responses:
+        '200':
+          description: A comparação.
+          headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaComparacao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+        '502': { $ref: '#/components/responses/FonteFalhou' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+
+  /v1/modalidades:
+    get:
+      tags: [catalogos]
+      operationId: modalidades
+      summary: As taxas de referência oferecidas (a Selic e as modalidades de taxa média). Não consulta o E2.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: O catálogo.
+          headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaModalidades' }
+
+  /v1/iof/aliquotas:
+    get:
+      tags: [catalogos]
+      operationId: aliquotasIof
+      summary: Os períodos de alíquota de IOF que o serviço conhece, e os que ele não oferece. Não consulta nada.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: A tabela de alíquotas.
+          headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaAliquotas' }
+
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar. Nunca consulta o E2.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `simulador_credito_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota.
+        - `simulador_credito_erros_total{tipo}`: contador; `tipo` é o final do URN do problema.
+        - `simulador_credito_calculo_segundos{rota}`: histograma do tempo de cálculo, sem a consulta ao E2.
+        - `simulador_credito_cache_total{chave,resultado}`: contador; `chave` é `selic` ou `serie`; `resultado` é
+          `acerto`, `falta` ou `desatualizado`.
+        - `simulador_credito_series_duracao_segundos`: histograma das consultas ao E2.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: De 1 a 64 caracteres em `[A-Za-z0-9._-]`. Ausente ou inválido, o serviço gera um UUID v4.
+      schema: { type: string }
+
+  headers:
+    CorrelationId:
+      description: O identificador de correlação do pedido.
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+
+  responses:
+    EntradaInvalida:
+      description: Entrada inválida. `erros` lista todos os campos recusados. Nenhum cálculo nem consulta foi feito.
+      headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemaEntrada' }
+    FonteFalhou:
+      description: |
+        O serviço de séries (E2) falhou ao fornecer a taxa de referência e não havia cópia guardada:
+        `fonte-indisponivel` (E2 fora do ar ou com erro) ou `resposta-inesperada-da-fonte` (resposta fora do formato,
+        ou série fora do catálogo do E2). Só acontece com `taxa.forma` `selic` ou `media_mercado`.
+      headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    FonteLenta:
+      description: O serviço de séries não respondeu dentro do prazo (`SIMULADOR_CREDITO_PRAZO_SERIES_S`, padrão 12 s) e não havia cópia guardada.
+      headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Erro que o serviço não previu (por exemplo, o IOF incorporado não convergiu).
+      headers: { X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+  schemas:
+    Dinheiro:
+      type: string
+      pattern: '^-?\d{1,12}\.\d{2}$'
+      description: Reais com 2 casas, como texto.
+    DinheiroEntrada:
+      description: Reais com até 2 casas, como texto ou número JSON (lido pelo texto).
+      oneOf:
+        - { type: string, pattern: '^\d{1,12}(\.\d{1,2})?$' }
+        - { type: number }
+    Percentual:
+      type: string
+      pattern: '^-?\d{1,5}\.\d{6}$'
+      description: Taxa em percentual com 6 casas, como texto.
+    PercentualEntrada:
+      description: Taxa em percentual com até 6 casas, como texto ou número JSON.
+      oneOf:
+        - { type: string, pattern: '^-?\d{1,5}(\.\d{1,6})?$' }
+        - { type: number }
+    Data:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+    Instante:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+
+    PedidoBase:
+      type: object
+      required: [valor, prazo_meses, taxa]
+      properties:
+        valor:
+          $ref: '#/components/schemas/DinheiroEntrada'
+          description: Valor desejado (o que o tomador quer receber), de 100.00 a 100000000.00.
+        prazo_meses: { type: integer, minimum: 1, maximum: 600, description: Meses de amortização, sem a carência. }
+        data_contratacao: { $ref: '#/components/schemas/Data' }
+        taxa: { $ref: '#/components/schemas/TaxaPedido' }
+        tomador: { enum: [pessoa_fisica, pessoa_juridica], default: pessoa_fisica }
+        iof: { $ref: '#/components/schemas/IofPedido' }
+        seguro: { $ref: '#/components/schemas/SeguroPedido' }
+        tarifas: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/TarifaPedido' } }
+        carencia: { $ref: '#/components/schemas/CarenciaPedido' }
+        pagamentos_extras: { type: array, maxItems: 120, items: { $ref: '#/components/schemas/PagamentoExtraPedido' } }
+
+    PedidoSimulacao:
+      allOf:
+        - $ref: '#/components/schemas/PedidoBase'
+        - type: object
+          required: [sistema]
+          properties:
+            sistema: { enum: [sac, price] }
+      unevaluatedProperties: false
+
+    PedidoComparacao:
+      allOf:
+        - $ref: '#/components/schemas/PedidoBase'
+      unevaluatedProperties: false
+
+    TaxaPedido:
+      description: Exatamente uma das três formas (FR-020).
+      oneOf:
+        - type: object
+          required: [forma, valor, periodo]
+          additionalProperties: false
+          properties:
+            forma: { const: informada }
+            valor: { $ref: '#/components/schemas/PercentualEntrada' }
+            periodo: { enum: [mensal, anual] }
+        - type: object
+          required: [forma]
+          additionalProperties: false
+          properties:
+            forma: { const: selic }
+            spread: { $ref: '#/components/schemas/PercentualEntrada', description: Pontos percentuais ao ano; pode ser negativo. }
+        - type: object
+          required: [forma, modalidade]
+          additionalProperties: false
+          properties:
+            forma: { const: media_mercado }
+            modalidade: { type: string, description: 'Um `id` de `GET /v1/modalidades`.' }
+            spread: { $ref: '#/components/schemas/PercentualEntrada', description: Pontos percentuais ao ano; pode ser negativo. }
+
+    IofPedido:
+      type: object
+      additionalProperties: false
+      properties:
+        forma_pagamento: { enum: [a_vista, incorporado] }
+        isento: { type: boolean, default: false, description: 'Isenção declarada pelo consumidor, não verificada (ex.: habitação, art. 9º, I, do Decreto 6.306/2007).' }
+
+    SeguroPedido:
+      type: object
+      required: [tipo, valor]
+      additionalProperties: false
+      properties:
+        tipo: { enum: [fixo, percentual_saldo] }
+        valor:
+          description: Dinheiro por mês (fixo) ou percentual do saldo ao mês (percentual_saldo).
+          oneOf:
+            - { $ref: '#/components/schemas/DinheiroEntrada' }
+            - { $ref: '#/components/schemas/PercentualEntrada' }
+
+    TarifaPedido:
+      type: object
+      required: [nome, valor, forma_pagamento]
+      additionalProperties: false
+      properties:
+        nome: { type: string, minLength: 1, maxLength: 60 }
+        valor: { $ref: '#/components/schemas/DinheiroEntrada' }
+        forma_pagamento: { enum: [a_vista, incorporada] }
+
+    CarenciaPedido:
+      type: object
+      required: [meses, juros]
+      additionalProperties: false
+      properties:
+        meses: { type: integer, minimum: 1, maximum: 60 }
+        juros: { enum: [pagos, incorporados] }
+
+    PagamentoExtraPedido:
+      type: object
+      required: [mes, valor, efeito]
+      additionalProperties: false
+      properties:
+        mes: { type: integer, minimum: 1, description: Número da parcela depois da qual o pagamento é feito. }
+        valor: { $ref: '#/components/schemas/DinheiroEntrada' }
+        efeito: { enum: [reduzir_prazo, reduzir_parcela] }
+
+    RespostaSimulacao:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Simulacao' }
+        meta: { $ref: '#/components/schemas/MetaCalculo' }
+
+    Simulacao:
+      type: object
+      required: [sistema, taxa, valor_desejado, valor_financiado, valor_liberado, iof, tarifas, parcelas, prazo_final_meses, totais, cet, economia_juros]
+      additionalProperties: false
+      properties:
+        sistema: { enum: [sac, price] }
+        taxa: { $ref: '#/components/schemas/TaxaUsada' }
+        valor_desejado: { $ref: '#/components/schemas/Dinheiro' }
+        valor_financiado: { $ref: '#/components/schemas/Dinheiro' }
+        valor_liberado: { $ref: '#/components/schemas/Dinheiro' }
+        iof: { oneOf: [{ $ref: '#/components/schemas/IofCalculado' }, { type: 'null' }] }
+        tarifas:
+          type: array
+          items:
+            type: object
+            required: [nome, valor, forma_pagamento]
+            additionalProperties: false
+            properties:
+              nome: { type: string }
+              valor: { $ref: '#/components/schemas/Dinheiro' }
+              forma_pagamento: { enum: [a_vista, incorporada] }
+        parcelas: { type: array, minItems: 1, items: { $ref: '#/components/schemas/Parcela' } }
+        prazo_final_meses: { type: integer, minimum: 1 }
+        totais: { $ref: '#/components/schemas/Totais' }
+        cet: { $ref: '#/components/schemas/Cet' }
+        economia_juros: { oneOf: [{ $ref: '#/components/schemas/Dinheiro' }, { type: 'null' }], description: Só com pagamentos extras. }
+
+    Parcela:
+      type: object
+      required: [numero, vencimento, carencia, juros, juros_pagos, amortizacao, seguro, valor, pagamento_extra, saldo]
+      additionalProperties: false
+      properties:
+        numero: { type: integer, minimum: 1 }
+        vencimento: { $ref: '#/components/schemas/Data' }
+        carencia: { type: boolean }
+        juros: { $ref: '#/components/schemas/Dinheiro' }
+        juros_pagos: { $ref: '#/components/schemas/Dinheiro' }
+        amortizacao: { $ref: '#/components/schemas/Dinheiro' }
+        seguro: { $ref: '#/components/schemas/Dinheiro' }
+        valor: { $ref: '#/components/schemas/Dinheiro' }
+        pagamento_extra: { oneOf: [{ $ref: '#/components/schemas/Dinheiro' }, { type: 'null' }] }
+        saldo: { $ref: '#/components/schemas/Dinheiro' }
+
+    Totais:
+      type: object
+      required: [valor_pago, juros, juros_incorporados, amortizacao, seguro, tarifas, iof, pagamentos_extras]
+      additionalProperties: false
+      properties:
+        valor_pago: { $ref: '#/components/schemas/Dinheiro' }
+        juros: { $ref: '#/components/schemas/Dinheiro' }
+        juros_incorporados: { $ref: '#/components/schemas/Dinheiro' }
+        amortizacao: { $ref: '#/components/schemas/Dinheiro' }
+        seguro: { $ref: '#/components/schemas/Dinheiro' }
+        tarifas: { $ref: '#/components/schemas/Dinheiro' }
+        iof: { $ref: '#/components/schemas/Dinheiro' }
+        pagamentos_extras: { $ref: '#/components/schemas/Dinheiro' }
+
+    TaxaUsada:
+      type: object
+      required: [forma, mensal, anual, referencia, spread]
+      additionalProperties: false
+      properties:
+        forma: { enum: [informada, selic, media_mercado] }
+        mensal: { $ref: '#/components/schemas/Percentual' }
+        anual: { $ref: '#/components/schemas/Percentual' }
+        spread: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }] }
+        referencia:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [tipo, modalidade, serie, nome_serie, valor, data_referencia]
+              additionalProperties: false
+              properties:
+                tipo: { enum: [selic, media_mercado] }
+                modalidade:
+                  oneOf:
+                    - type: 'null'
+                    - type: object
+                      required: [id, nome]
+                      additionalProperties: false
+                      properties: { id: { type: string }, nome: { type: string } }
+                serie: { type: string, pattern: '^\d{1,5}$' }
+                nome_serie: { type: string }
+                valor: { $ref: '#/components/schemas/Percentual' }
+                data_referencia: { $ref: '#/components/schemas/Data' }
+
+    IofCalculado:
+      type: object
+      required: [isento, isencao_declarada, forma_pagamento, aliquota_diaria, aliquota_adicional, diario, adicional, total, norma, vigencia]
+      additionalProperties: false
+      properties:
+        isento: { type: boolean }
+        isencao_declarada: { type: boolean }
+        forma_pagamento: { oneOf: [{ enum: [a_vista, incorporado] }, { type: 'null' }] }
+        aliquota_diaria: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }] }
+        aliquota_adicional: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }] }
+        diario: { $ref: '#/components/schemas/Dinheiro' }
+        adicional: { $ref: '#/components/schemas/Dinheiro' }
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        norma: { type: string, minLength: 1 }
+        vigencia:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [inicio, fim]
+              additionalProperties: false
+              properties:
+                inicio: { $ref: '#/components/schemas/Data' }
+                fim: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+
+    Cet:
+      type: object
+      required: [anual, mensal_equivalente, motivo, norma]
+      additionalProperties: false
+      properties:
+        anual: { oneOf: [{ type: string, pattern: '^\d{1,7}\.\d{2}$' }, { type: 'null' }], description: '% a.a., 2 casas, NBR 5891.' }
+        mensal_equivalente: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }], description: Derivado do anual; não é o número da norma. }
+        motivo: { oneOf: [{ type: string }, { type: 'null' }], description: Só quando o CET não pôde ser calculado (FR-018). }
+        norma: { const: 'Resolução CMN nº 4.881/2020, art. 4º' }
+
+    RespostaComparacao:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: object
+          required: [sac, price, diferencas]
+          additionalProperties: false
+          properties:
+            sac: { $ref: '#/components/schemas/ResumoSistema' }
+            price: { $ref: '#/components/schemas/ResumoSistema' }
+            diferencas:
+              type: object
+              required: [valor_pago, juros]
+              additionalProperties: false
+              description: Sempre price − sac.
+              properties:
+                valor_pago: { $ref: '#/components/schemas/Dinheiro' }
+                juros: { $ref: '#/components/schemas/Dinheiro' }
+        meta: { $ref: '#/components/schemas/MetaCalculo' }
+
+    ResumoSistema:
+      type: object
+      required: [primeira_parcela, ultima_parcela, maior_parcela, valor_pago, juros, cet_anual, prazo_final_meses]
+      additionalProperties: false
+      properties:
+        primeira_parcela: { $ref: '#/components/schemas/Dinheiro' }
+        ultima_parcela: { $ref: '#/components/schemas/Dinheiro' }
+        maior_parcela: { $ref: '#/components/schemas/Dinheiro' }
+        valor_pago: { $ref: '#/components/schemas/Dinheiro' }
+        juros: { $ref: '#/components/schemas/Dinheiro' }
+        cet_anual: { oneOf: [{ type: string, pattern: '^\d{1,7}\.\d{2}$' }, { type: 'null' }] }
+        prazo_final_meses: { type: integer, minimum: 1 }
+
+    MetaCalculo:
+      type: object
+      required: [calculado_em, versao_regras, premissas, aviso, taxa_referencia]
+      additionalProperties: false
+      properties:
+        calculado_em: { $ref: '#/components/schemas/Instante' }
+        versao_regras: { $ref: '#/components/schemas/Data' }
+        premissas:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, texto]
+            additionalProperties: false
+            properties:
+              id: { type: string, pattern: '^[a-z0-9-]+$' }
+              texto: { type: string, minLength: 1 }
+        aviso: { type: string, minLength: 1 }
+        taxa_referencia:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/ProcedenciaTaxa'
+
+    ProcedenciaTaxa:
+      type: object
+      description: Repete a procedência dada pelo E2, com a consulta do E5 ao E2. `desatualizado` é verdadeiro se o E2 serviu cópia vencida ou se o E5 usou a própria cópia vencida.
+      required: [fonte, url_fonte, url_documentacao, licenca, coletado_em, desatualizado, consultas]
+      additionalProperties: false
+      properties:
+        fonte: { type: string }
+        url_fonte: { type: string, format: uri }
+        url_documentacao: { type: string, format: uri }
+        licenca: { type: string }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado: { type: boolean }
+        consultas:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [url, coletado_em, desatualizado]
+            additionalProperties: false
+            properties:
+              url: { type: string, format: uri, description: URL do E2 consultada. }
+              coletado_em: { $ref: '#/components/schemas/Instante' }
+              desatualizado: { type: boolean }
+
+    RespostaModalidades:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items:
+            type: object
+            required: [id, nome, tipo, tomador, serie, unidade, verificacao, url_documentacao]
+            additionalProperties: false
+            properties:
+              id: { type: string }
+              nome: { type: string }
+              tipo: { enum: [selic, media_mercado] }
+              tomador: { oneOf: [{ enum: [pessoa_fisica, pessoa_juridica] }, { type: 'null' }] }
+              serie: { type: string, pattern: '^\d{1,5}$' }
+              unidade: { const: '% a.a.' }
+              verificacao: { enum: [confirmado, parcial, nao-verificado] }
+              url_documentacao: { type: string, format: uri }
+        meta: { $ref: '#/components/schemas/MetaCatalogo' }
+
+    RespostaAliquotas:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items:
+            type: object
+            required: [tomador, inicio, fim, oferecido, diaria, adicional, teto_dias, norma, verificacao, motivo]
+            additionalProperties: false
+            properties:
+              tomador: { enum: [pessoa_fisica, pessoa_juridica] }
+              inicio: { $ref: '#/components/schemas/Data' }
+              fim: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+              oferecido: { type: boolean }
+              diaria: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }] }
+              adicional: { oneOf: [{ $ref: '#/components/schemas/Percentual' }, { type: 'null' }] }
+              teto_dias: { oneOf: [{ const: 365 }, { type: 'null' }] }
+              norma: { type: string }
+              verificacao: { enum: [confirmado, parcial, nao-verificado] }
+              motivo: { oneOf: [{ type: string }, { type: 'null' }], description: Por que o período não é oferecido. }
+        meta: { $ref: '#/components/schemas/MetaCatalogo' }
+
+    MetaCatalogo:
+      type: object
+      required: [verificado_em, fontes]
+      additionalProperties: false
+      properties:
+        verificado_em: { $ref: '#/components/schemas/Data' }
+        fontes: { type: array, minItems: 1, items: { type: string, format: uri } }
+
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:fonte-indisponivel
+            - urn:brasil-aberto:problema:fonte-lenta
+            - urn:brasil-aberto:problema:resposta-inesperada-da-fonte
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 405, 500, 502, 504] }
+        detail: { type: string, minLength: 1 }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+
+    ProblemaEntrada:
+      allOf:
+        - $ref: '#/components/schemas/Problema'
+        - type: object
+          required: [erros]
+          properties:
+            erros:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [campo, mensagem]
+                additionalProperties: false
+                properties:
+                  campo: { type: string, description: 'Caminho do campo, por exemplo `tarifas[2].valor`.' }
+                  mensagem: { type: string, minLength: 1 }
