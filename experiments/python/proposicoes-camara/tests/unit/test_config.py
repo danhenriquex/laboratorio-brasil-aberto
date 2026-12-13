@@ -9,6 +9,7 @@ def test_padroes():
     c = Configuracao.do_ambiente({})
     assert (c.host, c.porta, c.url) == ("127.0.0.1", 8003, "https://dadosabertos.camara.leg.br/api/v2")
     assert (c.prazo_fonte_s, c.validade_s, c.validade_longa_s, c.consultas_paralelas) == (15, 3600, 86400, 4)
+    assert c.prazo_busca_autor_s == 30
 
 
 def test_leitura_das_variaveis():
@@ -17,6 +18,7 @@ def test_leitura_das_variaveis():
         PREFIXO + "PORTA": "9000",
         PREFIXO + "URL": "http://127.0.0.1:9/api/v2/",
         PREFIXO + "PRAZO_FONTE_S": "2.5",
+        PREFIXO + "PRAZO_BUSCA_AUTOR_S": "45",
         PREFIXO + "VALIDADE_S": "60",
         PREFIXO + "VALIDADE_LONGA_S": "120",
         PREFIXO + "CONSULTAS_PARALELAS": "2",
@@ -24,9 +26,10 @@ def test_leitura_das_variaveis():
     c = Configuracao.do_ambiente(env)
     assert (c.host, c.porta, c.url) == ("0.0.0.0", 9000, "http://127.0.0.1:9/api/v2")
     assert (c.prazo_fonte_s, c.validade_s, c.validade_longa_s, c.consultas_paralelas) == (2.5, 60, 120, 2)
+    assert c.prazo_busca_autor_s == 45
 
 
-@pytest.mark.parametrize("variavel", ["PRAZO_FONTE_S", "VALIDADE_S", "VALIDADE_LONGA_S"])
+@pytest.mark.parametrize("variavel", ["PRAZO_FONTE_S", "PRAZO_BUSCA_AUTOR_S", "VALIDADE_S", "VALIDADE_LONGA_S"])
 @pytest.mark.parametrize("valor", ["abc", "0", "-1", "NaN", "inf", "infinity"])
 def test_decimais_invalidos(variavel, valor):
     with pytest.raises(ValueError) as erro:

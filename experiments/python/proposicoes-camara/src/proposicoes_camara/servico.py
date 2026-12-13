@@ -140,11 +140,11 @@ class _Servico:
         self._config = config
         self._cache = cache
 
-    def _limite(self) -> float:
-        return asyncio.get_running_loop().time() + self._config.prazo_fonte_s
+    def _limite(self, prazo_s: float | None = None) -> float:
+        return asyncio.get_running_loop().time() + (prazo_s or self._config.prazo_fonte_s)
 
-    async def _obter(self, pedidos: Sequence[Pedido], limite: float) -> list[Entrada]:
-        return await obter_no_prazo(self._cache, pedidos, limite, self._config.prazo_fonte_s)
+    async def _obter(self, pedidos: Sequence[Pedido], limite: float, prazo_s: float | None = None) -> list[Entrada]:
+        return await obter_no_prazo(self._cache, pedidos, limite, prazo_s or self._config.prazo_fonte_s)
 
     def _resultado(self, dados: Any, entradas: Sequence[Entrada], pedidos: Sequence[Pedido], **extra: Any) -> Resultado:
         return Resultado(
@@ -293,10 +293,11 @@ class ServicoBusca(_Servico):
     async def buscar(self, params: Mapping[str, str]) -> Resultado:
         """Valida antes de consultar (FR-024); páginas da fonte em paralelo, cada uma com sua cópia (R5)."""
         filtros = validar_filtros(params, self._relogio.hoje_sp())
-        limite = self._limite()
+        prazo_s = self._cliente.prazo_da_busca(filtros)
+        limite = self._limite(prazo_s)
         numeros = paginas_da_fonte(filtros.pagina, filtros.itens)
         pedidos = [self._pedido_pagina(filtros, n) for n in numeros]
-        entradas = await self._obter(pedidos, limite)
+        entradas = await self._obter(pedidos, limite, prazo_s)
         paginas_obtidas = [montar(p.parte, _pagina_da_busca, e.dados) for p, e in zip(pedidos, entradas, strict=True)]
         itens_fonte = recortar([itens for itens, _ in paginas_obtidas], numeros[0], filtros.pagina, filtros.itens)
         total = paginas_obtidas[0][1]
@@ -309,7 +310,7 @@ class ServicoBusca(_Servico):
                 "busca",
                 "total da busca",
             )
-            (entrada_total,) = await self._obter([pedido_total], limite)
+            (entrada_total,) = await self._obter([pedido_total], limite, prazo_s)
             total = montar(pedido_total.parte, _pagina_da_busca, entrada_total.dados)[1]
             pedidos, entradas = [*pedidos, pedido_total], [*entradas, entrada_total]
 

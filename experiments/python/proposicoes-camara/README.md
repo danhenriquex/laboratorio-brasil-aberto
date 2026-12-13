@@ -46,6 +46,7 @@ curl -s localhost:8003/v1/votacoes/2310837-8                           # o resum
 | `PROPOSICOES_CAMARA_PORTA` | `8003` |
 | `PROPOSICOES_CAMARA_URL` | `https://dadosabertos.camara.leg.br/api/v2` |
 | `PROPOSICOES_CAMARA_PRAZO_FONTE_S` | `15` (por pedido, somando todas as consultas que ele dispara) |
+| `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` | `30` (só a busca por autor, a consulta mais lenta da Câmara) |
 | `PROPOSICOES_CAMARA_VALIDADE_S` | `3600` |
 | `PROPOSICOES_CAMARA_VALIDADE_LONGA_S` | `86400` (votações encerradas e órgãos) |
 | `PROPOSICOES_CAMARA_CONSULTAS_PARALELAS` | `4` |

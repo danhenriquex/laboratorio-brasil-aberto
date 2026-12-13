@@ -41,7 +41,7 @@ Nomes e siglas que mudam: o partido no voto é o registrado na votação e é re
 
   Emails e fotos foram retirados das fixtures de votos.
 - Sondagem real antes do plano (30 chamadas), em `sondagem-2026-12-13/`.
-- 236 testes, todos sem rede.
+- 247 testes, todos sem rede.
 - Verificação real em [`verificacao-real-2026-12-13.md`](verificacao-real-2026-12-13.md).
 
 ## Fontes e documentação oficial
@@ -55,7 +55,7 @@ Nomes e siglas que mudam: o partido no voto é o registrado na votação e é re
 ```bash
 cd experiments/python/proposicoes-camara
 uv sync
-uv run pytest                  # 236 testes, rede bloqueada
+uv run pytest                  # 247 testes, rede bloqueada
 uv run proposicoes-camara      # http://127.0.0.1:8003
 curl -s 'localhost:8003/v1/proposicoes?tipo=PL&numero=2630&ano=2020'
 ```
@@ -76,8 +76,9 @@ GET /v1/votacoes/2196833-373  → 200, 4 consultas
 
 GET /v1/proposicoes?tipo=PL&ano=2020&pagina=999  → 200, dados [], paginacao.total 4757 (não 0)
 
-GET /v1/proposicoes?autor=Alessandro%20Vieira  → 504 fonte-lenta em 15,0 s
+GET /v1/proposicoes?autor=Alessandro%20Vieira  → 504 fonte-lenta em 15,0 s, com o prazo comum
   "busca, página 1 da Câmara: a Câmara não respondeu em 15 s"
+  com o prazo próprio de 30 s → 200 em 13,8 s (total 9526); repetido → 3 ms
 ```
 
 ## Critérios de sucesso
@@ -90,8 +91,8 @@ GET /v1/proposicoes?autor=Alessandro%20Vieira  → 504 fonte-lenta em 15,0 s
 | SC-004 | páginas de outro tamanho dão o mesmo conjunto | testes com fixtures; real: PEC de 2019, 116 ids com `itens = 30`, iguais em ordem às páginas de 100 | ✅ |
 | SC-005 | fonte e coleta em 100%; nenhum dado pessoal além do permitido | `meta` obrigatório no contrato; nenhum `email` ou `urlFoto` nas respostas nem nos registros | ✅ |
 | SC-006 | p95 < 500 ms com o dado guardado; zero consultas extras | p95 de 0,9 ms (proposição), 1,6 ms (votação) e 1,4 ms (busca); `coletado_em` repetido e contagem de chamadas nos testes | ✅ |
-| SC-007 | erro ou cópia em até prazo + 2 s | fonte inexistente: 502 em 2 a 4 ms; fonte lenta de verdade: 504 em 15,0 s | ✅ |
-| SC-008 | suíte passa com rede bloqueada | 236 testes; `conftest.py` recusa conexões fora do loopback | ✅ |
+| SC-007 | erro ou cópia em até prazo + 2 s | fonte inexistente: 502 em 2 a 4 ms; fonte lenta de verdade: 504 em 15,0 s; prazo próprio da busca por autor testado (504 em prazo + 2 s) | ✅ |
+| SC-008 | suíte passa com rede bloqueada | 247 testes; `conftest.py` recusa conexões fora do loopback | ✅ |
 | SC-009 | clone → primeira resposta < 5 min | 2,8 s (cache do `uv` aquecido) | ✅ |
 
 ## O que funcionou
@@ -115,7 +116,7 @@ GET /v1/proposicoes?autor=Alessandro%20Vieira  → 504 fonte-lenta em 15,0 s
 - **tramitação e votos vêm sem paginação**, em listas inteiras;
 - **as orientações são por partido ou por bloco** (`codTipoLideranca` P ou B), e a de um bloco não diz como cada partido dele orientou;
 - **`sequencia` não é única na tramitação:** a PEC 45/2019 tem 5 sequências repetidas em andamentos diferentes. A regra do plano tratava isso como resposta inesperada, e só a verificação real mostrou o erro (research.md, "Decisões da implementação");
-- **lentidão grande e variável:** a busca por autor levou 10,4 s na sondagem e 14,6 s na verificação, e uma votação passou de 15 s. Com isso, a busca por autor deu 504 nas duas tentativas.
+- **lentidão grande e variável:** a busca por autor levou 10,4 s na sondagem e 14,6 s na verificação, e uma votação passou de 15 s. Com isso, a busca por autor deu 504 nas duas tentativas. A busca ganhou então um prazo próprio de 30 s, e a nova tentativa respondeu 200 em 13,8 s.
 
 **Ferramentas:**
 
@@ -124,7 +125,7 @@ GET /v1/proposicoes?autor=Alessandro%20Vieira  → 504 fonte-lenta em 15,0 s
 
 ## Limitações e pendências
 
-- **Busca por autor no limite do prazo:** com 15 s, ela falha na prática quando a Câmara está lenta. A decidir: prazo maior só para essa busca, ou documentar a limitação.
+- **Busca por autor lenta e ampla:** a Câmara leva de 10 a 15 s para responder, e o filtro devolve milhares de resultados de vários tipos (9.526 para "Alessandro Vieira"). O serviço dá 30 s a essa busca, e a primeira resposta fica guardada por 1 h. Se a Câmara passar de 30 s, a resposta é 504.
 - **Partido da época no voto:** **[inferido]**. A fonte não diz se `siglaPartido` no voto é o partido na data da votação, embora os dados indiquem que sim.
 - **Limite de taxa da Câmara:** **[não verificado]**; nenhuma resposta 429 foi vista.
 - **Apensamento:** a situação não traz a proposição principal quando a proposição está apensada (R8).
@@ -182,5 +183,4 @@ Métricas e erros ficam parametrizados pelo prefixo e pelos rótulos. A bibliote
 - **Decisões da implementação:** registradas no fim do [research.md](research.md), inclusive a correção da `sequencia` repetida.
 - **Próximos:**
   - uma ADR sobre a biblioteca comum Python;
-  - decidir o prazo da busca por autor;
   - o agente de IA da pergunta-guia 3 pode usar este serviço.

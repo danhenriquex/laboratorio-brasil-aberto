@@ -24,7 +24,7 @@ Serviço rodando localmente (`uv run proposicoes-camara`, porta 8003) contra a A
 | `/v1/proposicoes?tipo=XYZ` | 400 | 3 ms | 0 | `entrada-invalida`, lista os tipos aceitos |
 | `/v1/proposicoes/999999999` | 404 | 304 ms | 2 | `nao-encontrado` |
 | `/v1/votacoes/abc` | 400 | 3 ms | 0 | `entrada-invalida` |
-| `/v1/proposicoes?autor=Alessandro%20Vieira` | **504** | 15008 ms | 1 | `fonte-lenta`; repetido: 504 de novo (ver achado 2) |
+| `/v1/proposicoes?autor=Alessandro%20Vieira` | **504** | 15008 ms | 1 | `fonte-lenta`; repetido: 504 de novo (ver achado 2). Com o prazo próprio de 30 s: 200 em 13,8 s |
 | `/health` com `X-Correlation-Id: teste-1` | 200 | — | 0 | o cabeçalho volta igual |
 | `/metrics` | 200 | — | 0 | pedidos por modelo de rota, cache por recurso, histogramas de duração e de consultas por pedido |
 
@@ -63,6 +63,6 @@ Meta < 500 ms: **atendida** com folga.
 ## 4. Achados
 
 1. **`sequencia` não é única na tramitação.** A PEC 45/2019 tem 368 andamentos e 363 sequências; as sequências 67, 120, 215, 230 e 242 aparecem duas vezes, com despachos ou horários diferentes. A regra do plano ("sequência repetida é `resposta-inesperada-da-fonte`") fazia o serviço responder 502 para a tramitação de uma das proposições da pergunta-guia. **Corrigido**: os andamentos são mantidos como publicados (research.md, "Decisões da implementação"; nova fixture real `tramitacoes-2196833.json`).
-2. **A busca por autor fica no limite do prazo.** A Câmara levou 14,6 s para responder a busca por "Alessandro Vieira" quando chamada direto (10,4 s na sondagem). Com o prazo de 15 s, o serviço respondeu 504 nas duas tentativas. O comportamento é o previsto (FR-026), mas na prática a busca por autor não funciona no horário medido. Pendência: aumentar `PROPOSICOES_CAMARA_PRAZO_FONTE_S` só para a busca por autor, ou documentar a limitação.
+2. **A busca por autor fica no limite do prazo.** A Câmara levou 14,6 s para responder a busca por "Alessandro Vieira" quando chamada direto (10,4 s na sondagem). Com o prazo de 15 s, o serviço respondeu 504 nas duas tentativas. O comportamento é o previsto (FR-026), mas na prática a busca por autor não funciona no horário medido. **Resolvido** com um prazo próprio de 30 s para a busca por autor (`PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S`). Conferido em seguida contra a fonte real: 200 em 13,8 s, e a repetição, da cópia guardada, em 3 ms. Observação: "Alessandro Vieira" devolveu 9.526 resultados, com emendas (`EMS`) e documentos (`DOC`). O filtro `autor` da Câmara é amplo, e o serviço o repassa como está.
 3. **Lentidão variável em outros recursos.** O detalhe da votação `2447439-8` deu 504 na primeira tentativa, porque a própria votação passou de 15 s. A consulta compartilhada continuou em segundo plano (`shield`) e ficou guardada, e a tentativa seguinte respondeu 200 em 10,8 s. Uma chamada direta à busca de PEC de 2019 passou de 60 s nesse mesmo intervalo. A fonte oscilou bastante durante a madrugada.
 4. **O portal mostra o partido e a UF do autor** ("Senado Federal - Alessandro Vieira - CIDADANIA/SE", "Baleia Rossi - MDB/SP"); a API de autores não. Continua pendente (R8).

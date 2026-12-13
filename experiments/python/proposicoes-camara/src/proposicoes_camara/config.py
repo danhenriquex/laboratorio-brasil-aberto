@@ -21,6 +21,8 @@ class Configuracao:
     porta: int = 8003
     url: str = URL_PADRAO
     prazo_fonte_s: float = 15.0
+    # A busca por autor é a consulta mais lenta da Câmara (10,4 s e 14,6 s medidos): prazo próprio (research.md, R14).
+    prazo_busca_autor_s: float = 30.0
     validade_s: float = 3600.0
     validade_longa_s: float = 86400.0
     consultas_paralelas: int = 4
@@ -73,6 +75,7 @@ class Configuracao:
             porta=inteiro("PORTA", padrao.porta, 1, 65535),
             url=url("URL", padrao.url),
             prazo_fonte_s=decimal_positivo("PRAZO_FONTE_S", padrao.prazo_fonte_s),
+            prazo_busca_autor_s=decimal_positivo("PRAZO_BUSCA_AUTOR_S", padrao.prazo_busca_autor_s),
             validade_s=decimal_positivo("VALIDADE_S", padrao.validade_s),
             validade_longa_s=decimal_positivo("VALIDADE_LONGA_S", padrao.validade_longa_s),
             consultas_paralelas=inteiro("CONSULTAS_PARALELAS", padrao.consultas_paralelas, 1),

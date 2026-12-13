@@ -217,3 +217,20 @@ def test_no_maximo_n_consultas_ao_mesmo_tempo(mock):
 
     rodar(cenario())
     assert maximo == 2
+
+
+@pytest.mark.parametrize("params,prazo", [({"autor": "Alessandro Vieira"}, 30.0), ({"tipo": "PL", "ano": "2020"}, 15.0)])
+def test_tempo_limite_do_http_segue_o_prazo_da_busca(params, prazo):
+    """Sem isto, o httpx cortaria a busca por autor no prazo comum, mesmo com o prazo do pedido maior."""
+    cliente = ClienteCamara(Configuracao())
+    filtros = validar_filtros(params, date(2026, 12, 13))
+    vistos = []
+
+    def responder(request):
+        vistos.append(request.extensions["timeout"]["read"])
+        return resposta_camara("busca-pl-2630-2020.json", total=1)
+
+    with respx.mock(assert_all_mocked=True) as roteador:
+        roteador.get(url__startswith=f"{CAMARA}/proposicoes?").mock(side_effect=responder)
+        rodar(cliente.buscar(filtros, 1))
+    assert cliente.prazo_da_busca(filtros) == prazo and vistos == [prazo]
