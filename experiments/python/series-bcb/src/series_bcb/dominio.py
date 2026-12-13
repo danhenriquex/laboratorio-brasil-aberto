@@ -106,5 +106,6 @@ def validar_periodo(inicio: str | None, fim: str | None, hoje: date, max_anos: i
     if inicio_d > fim_d:
         raise EntradaInvalida(f"inicio ({inicio_d.isoformat()}) é posterior a fim ({fim_d.isoformat()})")
     if inicio_d < _anos_antes(fim_d, max_anos):
-        raise EntradaInvalida(f"o período pedido passa do limite de {max_anos} anos por pedido")
+        unidade = "ano" if max_anos == 1 else "anos"
+        raise EntradaInvalida(f"o período pedido passa do limite de {max_anos} {unidade} por pedido")
     return inicio_d, fim_d

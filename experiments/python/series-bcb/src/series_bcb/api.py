@@ -111,6 +111,12 @@ def criar_app(
     async def indicadores_atuais(request: Request):
         return envelope(await servico.indicadores_atuais(), request)
 
+    @app.get("/v1/series/{codigo}/observacoes")
+    async def observacoes(codigo: str, request: Request):
+        # inicio e fim lidos crus da query: o erro sai como entrada-invalida do domínio, não do FastAPI
+        q = request.query_params
+        return envelope(await servico.observacoes(codigo, q.get("inicio"), q.get("fim")), request)
+
     @app.get("/health")
     async def saude():
         return {"status": "ok"}
