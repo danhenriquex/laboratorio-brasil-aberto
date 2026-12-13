@@ -1,0 +1,12 @@
+HTTP/2 200 
+date: Sun, 13 Dec 2026 04:11:25 GMT
+content-type: application/json
+access-control-expose-headers: Link, X-Total-Count, X-Validation-Error
+vary: Origin,Access-Control-Request-Method,Access-Control-Request-Headers,Accept, Accept-Encoding
+x-total-count: 2
+link: <https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&numero=45&ano=2019>; rel="self",<https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&numero=45&ano=2019&pagina=1&itens=15>; rel="first",<https://dadosabertos.camara.leg.br/api/v2/proposicoes?siglaTipo=PEC&numero=45&ano=2019&pagina=1&itens=15>; rel="last",
+cache-control: public, max-age=360
+retry-after: 30
+server: envoy
+x-envoy-upstream-service-time: 19
+
