@@ -68,7 +68,7 @@ Os sinais de que são serviços, e não módulos:
 Uma entrada por experimento concluído: o conceito exercitado e a lição, com o link para o `RESULTS.md`.
 
 - **E1 a E3 (até 2026-12-13):** serviços independentes num monorepo, contrato como fronteira e resiliência a fontes externas (prazo, cache com validade, cópia vencida, consulta única por chave). Formalizado na [ADR 0003](adr/0003-servicos-independentes-num-monorepo.md).
-- **E5 (em andamento):** primeira comunicação entre serviços (E5 → E2) e modelagem de domínio com regras trocáveis.
+- **E5 (2026-12-13):** primeira comunicação entre serviços (E5 → E2) e modelagem de domínio com regras trocáveis. O E5 não fala com o Banco Central: pergunta ao E2, que é o dono dos dados. Quando faltaram as taxas médias, quem mudou foi o E2, só acrescentando ao catálogo, de forma compatível. O E5 trata o E2 como qualquer fonte externa: prazo, cópia guardada, consulta única por chave e correlação repassada. A procedência atravessa os dois serviços (a data da coleta no Banco Central chega ao consumidor do E5). No domínio, o motor pergunta a cada regra só o que é dela, e o domínio não conhece o Spring. Por isso a carência e os pagamentos extras entraram sem mudar o código existente. A lição: o custo de um domínio bem cortado está na orquestração das combinações (o IOF incorporado depende do cronograma, que depende do IOF), não nas regras. [RESULTS](../specs/008-simulador-credito/RESULTS.md).
 
 ## 7. Glossário
 
