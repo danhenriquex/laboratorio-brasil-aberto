@@ -230,7 +230,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US4
 
-- [ ] T034 [P] [US4] Escrever `P/tests/integration/test_api_falhas.py`, para `/v1/proposicoes/{id}`, `/v1/votacoes/{id}` e `/v1/proposicoes?tipo=PL&ano=2020&itens=30&pagina=4`:
+- [X] T034 [P] [US4] Escrever `P/tests/integration/test_api_falhas.py`, para `/v1/proposicoes/{id}`, `/v1/votacoes/{id}` e `/v1/proposicoes?tipo=PL&ano=2020&itens=30&pagina=4`:
   - cenário 1: o segundo pedido igual, dentro da validade, não consulta a fonte e repete o `coletado_em`;
   - cenário 2: 503 sem cópia → 502 `fonte-indisponivel`; fonte que não responde (rota `respx` que espera além do prazo, com prazo de teste de 0,2 s) → 504 `fonte-lenta` em menos de prazo + 2 s;
   - cenário 3: cópia vencida e fonte fora do ar → 200 com `desatualizado: true` no `meta` e na `consulta` afetada, e o `coletado_em` original;
@@ -243,7 +243,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US4
 
-- [ ] T035 [US4] Ajustar `P/src/proposicoes_camara/servico.py` e `P/src/proposicoes_camara/cache.py` para que os comportamentos do T034 passem, reaproveitando as "Decisões da implementação" do E2: limite único por pedido com `asyncio.timeout_at`; cópia vencida servida por chave quando o limite estoura; consulta compartilhada protegida por `shield`; e, quando mais de uma parte falha, o tipo da primeira falha com o `detail` juntando todas. Registrar no `research.md` (seção "Decisões da implementação") o que divergir do plano.
+- [X] T035 [US4] Ajustar `P/src/proposicoes_camara/servico.py` e `P/src/proposicoes_camara/cache.py` para que os comportamentos do T034 passem, reaproveitando as "Decisões da implementação" do E2: limite único por pedido com `asyncio.timeout_at`; cópia vencida servida por chave quando o limite estoura; consulta compartilhada protegida por `shield`; e, quando mais de uma parte falha, o tipo da primeira falha com o `detail` juntando todas. Registrar no `research.md` (seção "Decisões da implementação") o que divergir do plano.
 
 **Checkpoint**: Commit "E3: US4, falhas e cópia guardada (T034–T035)".
 
