@@ -309,29 +309,29 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
-- [ ] T045 Rodar a suíte inteira com a rede bloqueada (o `conftest.py` já bloqueia) e confirmar que passa (SC-007). Rodar também `validar_contrato()` e um `uv run python -m compileall -q S/src`.
-- [ ] T046 Execução real (com rede), seguindo o passo 3 do `quickstart.md`: registrar em `specs/006-series-bcb/verificacao-real-AAAA-MM-DD.md` cada pedido, o status e o tempo. Comparar valor a valor:
+- [X] T045 Rodar a suíte inteira com a rede bloqueada (o `conftest.py` já bloqueia) e confirmar que passa (SC-007). Rodar também `validar_contrato()` e um `uv run python -m compileall -q S/src`.
+- [X] T046 Execução real (com rede), seguindo o passo 3 do `quickstart.md`: registrar em `specs/006-series-bcb/verificacao-real-AAAA-MM-DD.md` cada pedido, o status e o tempo. Comparar valor a valor:
   - os indicadores atuais com `ultimos/1` da 432 e da 13522 (SC-002);
   - as observações de um mês da 433 com a consulta direta ao SGS (SC-002);
   - as medianas com a consulta OData do R8 (SC-009);
   - a contagem de 2000-01-01 a 2024-12-31 da 432 com a soma das três consultas diretas por década (SC-003).
-- [ ] T047 Medir, no mesmo arquivo:
+- [X] T047 Medir, no mesmo arquivo:
   - p95 de 200 pedidos com o dado guardado em `/v1/indicadores/atuais` e em `/v1/series/432/observacoes` de 25 anos (SC-005, meta < 500 ms);
   - o tempo do clone limpo à primeira resposta, seguindo o passo 5 do quickstart (SC-008, meta < 5 min);
   - o passo 4 do quickstart, com a fonte inexistente (SC-006).
-- [ ] T048 [P] Criar `specs/006-series-bcb/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T048 [P] Criar `specs/006-series-bcb/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta à pergunta do experimento, os critérios SC-001 a SC-009 com o resultado medido e as dificuldades;
   - o que o SGS ensinou: o 406 só nas séries diárias e o 404 para período vazio, que contrariam a documentação;
   - o que o OData ensinou: `$top` conta linhas, erros em `/* */` e o host interno no `@odata.context`;
   - as pendências: nome e unidade da 433 e da 13522 se o T034 não fechar, semântica da Selic anual e licença inferida;
   - a duplicação de código com o E1 (R2), como candidata a biblioteca comum no E3;
   - o checklist de conclusão da constituição.
-- [ ] T049 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E2", com:
+- [X] T049 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E2", com:
   - a extensão `consultas` no `meta` e a regra da coleta mais antiga (R9);
   - o `MetaCatalogo` para dados que não vêm de consulta;
   - números exatos como `number`, com verificação de ida e volta (R6);
   - verificação do contrato nos próprios testes quando há uma só implementação (R11).
-- [ ] T050 [P] Atualizar `docs/roteiro.md`: o E2 como concluído, com o link para o `RESULTS.md`, e a linha do E2 citando as expectativas Focus como a lição de OData. Atualizar `discovery/fichas/bcb-sgs.md` com o comportamento do 406 e do 404 observado em 2026-12-05 e os códigos 433 e 13522.
+- [X] T050 [P] Atualizar `docs/roteiro.md`: o E2 como concluído, com o link para o `RESULTS.md`, e a linha do E2 citando as expectativas Focus como a lição de OData. Atualizar `discovery/fichas/bcb-sgs.md` com o comportamento do 406 e do 404 observado em 2026-12-05 e os códigos 433 e 13522.
 - [ ] T051 Sincronizar a issue do E2 no board com este arquivo, marcando os checkboxes. Entregar ao usuário o título e a descrição do PR único para a `develop`, com `Closes #<issue do E2>`, sem atribuição. Commit "E2: fechamento (T045–T051)". O `/speckit-converge` roda antes da entrega do PR.
 
 ---
