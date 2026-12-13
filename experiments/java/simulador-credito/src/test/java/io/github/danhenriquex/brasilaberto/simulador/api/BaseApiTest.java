@@ -3,6 +3,7 @@ package io.github.danhenriquex.brasilaberto.simulador.api;
 import io.github.danhenriquex.brasilaberto.simulador.apoio.RelogioFalso;
 import io.github.danhenriquex.brasilaberto.simulador.apoio.SeriesSimulado;
 import io.github.danhenriquex.brasilaberto.simulador.operacao.FiltroCorrelacao;
+import io.github.danhenriquex.brasilaberto.simulador.taxas.CacheTaxas;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
@@ -49,6 +50,12 @@ abstract class BaseApiTest {
     @Autowired
     FiltroCorrelacao filtro;
 
+    @Autowired
+    RelogioFalso relogio;
+
+    @Autowired
+    CacheTaxas cacheTaxas;
+
     @LocalServerPort
     int porta;
 
@@ -57,6 +64,8 @@ abstract class BaseApiTest {
     @BeforeEach
     void montarBase() {
         E2.limpar();
+        relogio.reiniciar();
+        cacheTaxas.limpar();
         mvc = MockMvcBuilders.webAppContextSetup(contexto).addFilters(filtro).build();
     }
 }

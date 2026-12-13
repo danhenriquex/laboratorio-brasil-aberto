@@ -1,6 +1,7 @@
 package io.github.danhenriquex.brasilaberto.simulador.api;
 
 import io.github.danhenriquex.brasilaberto.simulador.dominio.AliquotasIof;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Modalidades;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Percentual;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -12,6 +13,23 @@ import org.springframework.web.bind.annotation.RestController;
 /** Catálogos fixos, conferidos em 2026-12-13. Não consultam nada. */
 @RestController
 public class CatalogosController {
+
+    @GetMapping("/v1/modalidades")
+    public Map<String, Object> modalidades() {
+        List<Map<String, Object>> dados = Modalidades.TODAS.stream().map(m -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", m.id());
+            item.put("nome", m.nome());
+            item.put("tipo", m.tipo().codigo());
+            item.put("tomador", m.tomador() == null ? null : m.tomador().codigo());
+            item.put("serie", m.serie());
+            item.put("unidade", Modalidades.UNIDADE);
+            item.put("verificacao", Modalidades.VERIFICACAO);
+            item.put("url_documentacao", m.urlDocumentacao());
+            return item;
+        }).toList();
+        return catalogo(dados, Modalidades.VERIFICADO_EM, Modalidades.TODAS.stream().map(Modalidades.Modalidade::urlDocumentacao).toList());
+    }
 
     @GetMapping("/v1/iof/aliquotas")
     public Map<String, Object> aliquotas() {
