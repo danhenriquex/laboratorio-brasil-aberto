@@ -4,6 +4,8 @@ Este projeto é um laboratório pessoal para explorar o Brasil por meio de dados
 
 Fluxo de trabalho: explorar → coletar → entender → experimentar → comparar → decidir.
 
+O produto que nasce dessas decisões, em produção, fica em outro repositório (ADR 0004). Daqui ele leva conhecimento, não código.
+
 ## Core Principles
 
 ### I. Fontes oficiais primeiro
@@ -34,15 +36,16 @@ Apresente fontes, premissas e limites. Distinga o texto da lei, a orientação d
 Chaves, tokens e credenciais ficam em variáveis de ambiente ou em arquivos `.env` que nunca são versionados. Segredos não passam por argumentos de ferramentas nem por prompts de modelos.
 
 ### X. Simplicidade
-Não adicione infraestrutura complexa antes de existir necessidade comprovada. Prefira um repositório único com serviços independentes em pastas separadas. Separar em serviço exige uma razão: linguagem diferente, ciclo de dados diferente, restrição da fonte ou isolamento de falha.
+Não adicione infraestrutura complexa antes de existir necessidade comprovada. Prefira um repositório único com serviços independentes em pastas separadas. Separar em serviço exige uma razão: linguagem diferente, ciclo de dados diferente, restrição da fonte ou isolamento de falha. Infraestrutura de produção (deploy, nuvem, imagens para implantação, infraestrutura como código) não entra neste repositório: pertence ao produto (ADR 0004).
 
 ## Additional Constraints
 
 - **Linguagens:** Python 3.11+, Java 25 (LTS, confirmado no E4), Go e Rust. Para Go e Rust, vale a versão estável vigente, confirmada na documentação oficial no início de cada experimento e registrada no plano. TypeScript fica fora do escopo.
-- **Linguagem nova entra por experimento:** a primeira vez de uma linguagem no projeto é um experimento com pergunta, timebox e `RESULTS.md`, de preferência reimplementando um serviço que já tem contrato e suíte de caixa-preta, para comparar com a mesma régua. Um serviço permanente numa linguagem só existe com necessidade comprovada (princípio X).
+- **Linguagem nova entra por experimento:** a primeira vez de uma linguagem no projeto é um experimento com pergunta, timebox e `RESULTS.md`, de preferência reimplementando um serviço que já tem contrato e suíte de caixa-preta, para comparar com a mesma régua. Nenhum serviço daqui é permanente: a stack do produto é decidida à parte (ADR 0004).
 - **Padrões de serviço:** endpoints `/health` e `/metrics`, versionamento no caminho (`/v1/...`), paginação e filtros com convenção única, cabeçalho de correlação entre serviços.
 - **Dados:** registre licença e termos de uso de cada fonte. Dados acessíveis publicamente não são necessariamente livres de restrições.
 - **Ordem de construção:** entender as fontes, estabelecer os serviços, só então construir chatbot e RAG.
+- **Laboratório e produto:** nenhum experimento se gradua dentro deste repositório. O que passa para o produto são as fichas, os contratos, as fixtures, os casos de referência e as ADRs de padrão (ADR 0004).
 
 ## Development Workflow
 
@@ -56,4 +59,4 @@ Não adicione infraestrutura complexa antes de existir necessidade comprovada. P
 
 Esta constituição prevalece sobre outras práticas do projeto. Alterações exigem registro da razão (em ADR quando afetarem a arquitetura) e atualização da versão abaixo. Complexidade adicional deve ser justificada contra o princípio X.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-14 | **Last Amended**: 2026-11-27
+**Version**: 1.2.0 | **Ratified**: 2026-11-14 | **Last Amended**: 2026-12-13

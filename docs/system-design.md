@@ -56,6 +56,8 @@ Os sinais de que são serviços, e não módulos:
 
 **E se fosse um monólito modular?** Os três serviços Python poderiam ser um app só, com módulos `localidades`, `series` e `proposicoes`. Ganharia: um processo, um cache, um `/metrics`, nenhum código duplicado. Perderia: a queda da Câmara e do Banco Central passaria a dividir o mesmo processo, e as implementações em Java, Go e Rust não caberiam dentro dele.
 
+**E o produto?** O monólito modular é a arquitetura do produto, que vai para produção no GCP num repositório próprio ([ADR 0004](adr/0004-laboratorio-e-produto-em-repositorios-separados.md)). Não há contradição com o laboratório: os dois respondem a necessidades diferentes. O laboratório precisa comparar linguagens e isolar experimentos, e serviços independentes servem a isso. O produto precisa de uma stack só (Python), de dados ingeridos e servidos de um lugar e de pouca coisa para operar, e o monólito modular serve a isso. A mesma pergunta ("monólito ou serviços?") tem respostas diferentes porque as razões são diferentes. É a regra do princípio X aplicada duas vezes.
+
 ## 5. Perguntas para fixar
 
 1. Se o E5 chamasse o E2 por import de função, em vez de HTTP, quais requisitos do E5 (prazo, cópia vencida, erro "fonte indisponível") deixariam de fazer sentido?
