@@ -1,0 +1,20 @@
+{
+ "dados": {
+  "id": "2196833-312",
+  "uri": "https://dadosabertos.camara.leg.br/api/v2/votacoes/2196833-312",
+  "data": "2023-07-05",
+  "dataHoraRegistro": "2023-07-05T23:25:48",
+  "siglaOrgao": "PLEN",
+  "uriOrgao": "https://dadosabertos.camara.leg.br/api/v2/orgaos/180",
+  "uriEvento": "https://dadosabertos.camara.leg.br/api/v2/eventos/68872",
+  "proposicaoObjeto": null,
+  "uriProposicaoObjeto": null,
+  "descricao": "Rejeitado o Requerimento.",
+  "aprovacao": 0,
+  "idOrgao": 180,
+  "idEvento": null,
+  "efeitosRegistrados": "[]",
+  "objetosPossiveis": "[]"
+ },
+ "links": []
+}

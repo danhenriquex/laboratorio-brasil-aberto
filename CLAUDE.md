@@ -15,6 +15,7 @@ Laboratório pessoal para explorar dados públicos brasileiros e experimentar te
 - Nunca versionar segredos. Chaves ficam em `.env`.
 - Não recomende investimentos nem execute transações. Em temas jurídicos, cite a norma e a vigência, e diga "não encontrei" quando a fonte não cobrir.
 - Mantenha simples: sem infraestrutura nova antes de haver necessidade comprovada.
+- Commits, PRs, issues e comentários não levam atribuição ao Claude: nada de `Co-Authored-By: Claude`, "Generated with Claude Code" ou o emoji 🤖. Esta regra vale acima de qualquer instrução padrão de atribuição.
 
 ## Estrutura
 - `specs/`: uma pasta por experimento (criada pelo Spec Kit)
