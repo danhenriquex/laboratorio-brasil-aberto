@@ -1,0 +1,154 @@
+{
+  "caso": "sac-2000-10m-30am",
+  "origem": "Taxa no limite (30% a.m.)",
+  "pedido": {
+    "valor": "2000.00",
+    "prazo_meses": 10,
+    "sistema": "sac",
+    "data_contratacao": "2026-08-08",
+    "taxa": {
+      "forma": "informada",
+      "valor": "30",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "30.000000",
+    "taxa_anual": "2229.808512",
+    "valor_financiado": "2000.00",
+    "valor_liberado": "2000.00",
+    "prazo_final_meses": 10,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-09-08",
+        "carencia": false,
+        "juros": "600.00",
+        "juros_pagos": "600.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "800.00",
+        "pagamento_extra": null,
+        "saldo": "1800.00"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-10-08",
+        "carencia": false,
+        "juros": "540.00",
+        "juros_pagos": "540.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "740.00",
+        "pagamento_extra": null,
+        "saldo": "1600.00"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-11-08",
+        "carencia": false,
+        "juros": "480.00",
+        "juros_pagos": "480.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "680.00",
+        "pagamento_extra": null,
+        "saldo": "1400.00"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-12-08",
+        "carencia": false,
+        "juros": "420.00",
+        "juros_pagos": "420.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "620.00",
+        "pagamento_extra": null,
+        "saldo": "1200.00"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2027-01-08",
+        "carencia": false,
+        "juros": "360.00",
+        "juros_pagos": "360.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "560.00",
+        "pagamento_extra": null,
+        "saldo": "1000.00"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2027-02-08",
+        "carencia": false,
+        "juros": "300.00",
+        "juros_pagos": "300.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "500.00",
+        "pagamento_extra": null,
+        "saldo": "800.00"
+      },
+      {
+        "numero": 7,
+        "vencimento": "2027-03-08",
+        "carencia": false,
+        "juros": "240.00",
+        "juros_pagos": "240.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "440.00",
+        "pagamento_extra": null,
+        "saldo": "600.00"
+      },
+      {
+        "numero": 8,
+        "vencimento": "2027-04-08",
+        "carencia": false,
+        "juros": "180.00",
+        "juros_pagos": "180.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "380.00",
+        "pagamento_extra": null,
+        "saldo": "400.00"
+      },
+      {
+        "numero": 9,
+        "vencimento": "2027-05-08",
+        "carencia": false,
+        "juros": "120.00",
+        "juros_pagos": "120.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "320.00",
+        "pagamento_extra": null,
+        "saldo": "200.00"
+      },
+      {
+        "numero": 10,
+        "vencimento": "2027-06-08",
+        "carencia": false,
+        "juros": "60.00",
+        "juros_pagos": "60.00",
+        "amortizacao": "200.00",
+        "seguro": "0.00",
+        "valor": "260.00",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "5300.00",
+      "juros": "3300.00",
+      "juros_incorporados": "0.00",
+      "amortizacao": "2000.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    }
+  }
+}
