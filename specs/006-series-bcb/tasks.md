@@ -135,7 +135,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US1
 
-- [ ] T021 [P] [US1] Escrever `S/tests/integration/test_api_indicadores.py`:
+- [X] T021 [P] [US1] Escrever `S/tests/integration/test_api_indicadores.py`:
   - cenário 1: os dois indicadores, com `serie` resumida, `data_referencia` (`2026-12-05` e `2026-10-01`), `valor` numérico exato, `meta.fonte = "Banco Central do Brasil — SGS"`, `meta.licenca = "ODbL"`, `meta.url_fonte` = base do SGS, duas `consultas` com a URL de `ultimos/1` de cada série e `coletado_em` igual ao do relógio falso;
   - cenário 2: com a 13522 devolvendo o mês de setembro, a resposta traz `2026-09-01`, sem estimar outubro;
   - cenário 3: com a 13522 respondendo 503 e sem cópia → 502 `fonte-indisponivel`, com "13522" e "IPCA acumulado em 12 meses" no `detail`; com a 432 respondendo HTML → 502 `resposta-inesperada-da-fonte` citando a 432;
@@ -144,8 +144,8 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US1
 
-- [ ] T022 [US1] Implementar em `S/src/series_bcb/servico.py` (sem importar FastAPI) `ServicoSeries.indicadores_atuais()`: obtém `sgs:432:ultimo` e `sgs:13522:ultimo` pelo cache, em paralelo com `asyncio.gather`, dentro de `asyncio.timeout(prazo_fonte_s)` (estourou → `FonteLenta` com as séries pendentes no detalhe). Uma falha leva o código e o nome da série (FR-013). Devolve os dois indicadores e a `Procedencia` combinada (R9).
-- [ ] T023 [US1] Expor `GET /v1/indicadores/atuais` em `S/src/series_bcb/api.py`, com o envelope `{dados: {selic_meta, ipca_12_meses}, meta}` e a `RespostaJSON`. Os testes do T021 passam.
+- [X] T022 [US1] Implementar em `S/src/series_bcb/servico.py` (sem importar FastAPI) `ServicoSeries.indicadores_atuais()`: obtém `sgs:432:ultimo` e `sgs:13522:ultimo` pelo cache, em paralelo com `asyncio.gather`, dentro de `asyncio.timeout(prazo_fonte_s)` (estourou → `FonteLenta` com as séries pendentes no detalhe). Uma falha leva o código e o nome da série (FR-013). Devolve os dois indicadores e a `Procedencia` combinada (R9).
+- [X] T023 [US1] Expor `GET /v1/indicadores/atuais` em `S/src/series_bcb/api.py`, com o envelope `{dados: {selic_meta, ipca_12_meses}, meta}` e a `RespostaJSON`. Os testes do T021 passam.
 
 **Checkpoint**: MVP. A pergunta-guia nº 1 é respondida. Commit "E2: US1, Selic atual e inflação em 12 meses (T021–T023)".
 

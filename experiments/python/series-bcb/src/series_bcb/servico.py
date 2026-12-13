@@ -1,0 +1,121 @@
+"""Casos de uso do serviço. Não importa FastAPI (portas e adaptadores).
+
+Todas as consultas de um pedido correm em paralelo, dentro de um único prazo (research.md, R4). Quando o prazo
+estoura, uma chave com cópia vencida é servida como desatualizada; as demais viram "fonte lenta".
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Callable, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from series_bcb import catalogo
+from series_bcb.cache import CacheComValidade, Entrada
+from series_bcb.catalogo import Serie
+from series_bcb.config import Configuracao
+from series_bcb.dominio import Procedencia
+from series_bcb.erros import ErroDominio, FonteLenta
+
+Buscar = Callable[[], Awaitable[tuple[Any, str]]]
+
+
+@dataclass(frozen=True)
+class Pedido:
+    """Uma chave da cópia guardada a obter, com a fonte (para as métricas) e a série (para os erros, FR-013)."""
+
+    chave: str
+    buscar: Buscar
+    fonte: str
+    serie: Serie | None = None
+
+
+@dataclass(frozen=True)
+class Resultado:
+    dados: Any
+    procedencia: Procedencia
+    fonte: str
+    url_documentacao: str
+    caches: tuple[tuple[str, str], ...] = field(default=())  # (fonte, acerto | falta | desatualizado)
+
+    def meta(self) -> dict[str, Any]:
+        p = self.procedencia
+        return {
+            "fonte": self.fonte,
+            "url_fonte": p.url_fonte,
+            "url_documentacao": self.url_documentacao,
+            "licenca": catalogo.LICENCA,
+            "coletado_em": p.coletado_em,
+            "desatualizado": p.desatualizado,
+            "consultas": [
+                {"url_fonte": c.url_fonte, "coletado_em": c.coletado_em, "desatualizado": c.desatualizado}
+                for c in p.consultas
+            ],
+        }
+
+
+async def obter_no_prazo(cache: CacheComValidade, pedidos: Sequence[Pedido], prazo_s: float) -> list[Entrada]:
+    """Obtém as chaves em paralelo, num único prazo. Uma falha cita a série; várias falhas citam todas."""
+    limite = asyncio.get_running_loop().time() + prazo_s
+
+    async def um(pedido: Pedido) -> Entrada:
+        erro: ErroDominio
+        try:
+            async with asyncio.timeout_at(limite):
+                return await cache.obter(pedido.chave, pedido.buscar)
+        except TimeoutError:
+            if (vencida := cache.vencida(pedido.chave)) is not None:
+                return vencida
+            erro = FonteLenta(f"a fonte não respondeu dentro do prazo de {prazo_s:g} s")
+        except ErroDominio as e:
+            erro = e
+        if pedido.serie is not None:
+            erro = erro.da_serie(pedido.serie.codigo, pedido.serie.nome)
+        raise erro
+
+    resultados = await asyncio.gather(*(um(p) for p in pedidos), return_exceptions=True)
+    erros = [r for r in resultados if isinstance(r, BaseException)]
+    if not erros:
+        return list(resultados)  # type: ignore[arg-type]
+    for erro in erros:
+        if not isinstance(erro, ErroDominio):
+            raise erro
+    if len(erros) == 1:
+        raise erros[0]
+    primeiro = erros[0]
+    combinado = type(primeiro)("; ".join(e.detalhe for e in erros))  # type: ignore[union-attr]
+    raise combinado
+
+
+class ServicoSeries:
+    def __init__(self, sgs, relogio, config: Configuracao, cache: CacheComValidade) -> None:
+        self._sgs = sgs
+        self._relogio = relogio
+        self._config = config
+        self._cache = cache
+
+    def _resultado(self, dados: Any, entradas: Sequence[Entrada], url_documentacao: str) -> Resultado:
+        return Resultado(
+            dados=dados,
+            procedencia=Procedencia.de([e.consulta for e in entradas], url_base=self._sgs.base),
+            fonte=catalogo.FONTE,
+            url_documentacao=url_documentacao,
+            caches=tuple(("sgs", e.resultado) for e in entradas),
+        )
+
+    # --- US1 ---
+
+    async def indicadores_atuais(self) -> Resultado:
+        selic, ipca = catalogo.buscar("432"), catalogo.buscar("13522")
+        pedidos = [
+            Pedido(f"sgs:{s.codigo}:ultimo", lambda c=s.codigo: self._sgs.ultimo(c), "sgs", s) for s in (selic, ipca)
+        ]
+        entradas = await obter_no_prazo(self._cache, pedidos, self._config.prazo_fonte_s)
+
+        def indicador(serie: Serie, entrada: Entrada) -> dict[str, Any]:
+            observacao = entrada.dados
+            return {"serie": serie.resumida(), "data_referencia": observacao.data, "valor": observacao.valor}
+
+        dados = {"selic_meta": indicador(selic, entradas[0]), "ipca_12_meses": indicador(ipca, entradas[1])}
+        return self._resultado(dados, entradas, catalogo.URL_DOCUMENTACAO)
