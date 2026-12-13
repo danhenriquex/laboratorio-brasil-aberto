@@ -304,28 +304,28 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
-- [ ] T055 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-009): `./mvnw -o verify` no E5 e `uv run pytest` no E2. Regenerar os casos de referência e confirmar que o `git diff -- contracts/simulador-credito/casos-referencia` sai vazio. Validar `C/openapi.yaml` e `contracts/series-bcb/openapi.yaml` com `openapi-spec-validator`.
-- [ ] T056 Execução real, seguindo os passos 3 a 5 do `quickstart.md`, com o E2 no ar. Registrar em `specs/008-simulador-credito/verificacao-real-AAAA-MM-DD.md` cada pedido, o status e o tempo. Comparar:
+- [X] T055 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-009): `./mvnw -o verify` no E5 e `uv run pytest` no E2. Regenerar os casos de referência e confirmar que o `git diff -- contracts/simulador-credito/casos-referencia` sai vazio. Validar `C/openapi.yaml` e `contracts/series-bcb/openapi.yaml` com `openapi-spec-validator`.
+- [X] T056 Execução real, seguindo os passos 3 a 5 do `quickstart.md`, com o E2 no ar. Registrar em `specs/008-simulador-credito/verificacao-real-AAAA-MM-DD.md` cada pedido, o status e o tempo. Comparar:
   - a Selic e a taxa média de cada modalidade usadas com o último valor da série no SGS, com o mesmo período de referência (SC-011), com no máximo uma consulta por série e 3 s entre consultas (a lição da sondagem, R11);
   - 5 casos de Price com a Calculadora do Cidadão, à mão, com a prestação de cada um (SC-002);
   - o E2 parado: a taxa informada segue respondendo, e a Selic sai com erro ou cópia vencida (SC-007).
 
   Se o SGS recusar as consultas (o bloqueio da sondagem), registrar e repetir em outro horário, sem insistir.
-- [ ] T057 Medir, no mesmo arquivo: o p95 de 200 simulações com o prazo máximo (600 meses), carência de 60 meses, todos os custos e 120 pagamentos extras, com a taxa informada (SC-006, meta < 500 ms); e o tempo do clone limpo à primeira simulação, com o JDK já instalado (SC-010, meta < 5 min).
-- [ ] T058 [P] Criar `specs/008-simulador-credito/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T057 Medir, no mesmo arquivo: o p95 de 200 simulações com o prazo máximo (600 meses), carência de 60 meses, todos os custos e 120 pagamentos extras, com a taxa informada (SC-006, meta < 500 ms); e o tempo do clone limpo à primeira simulação, com o JDK já instalado (SC-010, meta < 5 min).
+- [X] T058 [P] Criar `specs/008-simulador-credito/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta à pergunta do experimento (o que a modelagem custou e o que devolveu quando as regras se combinaram), os critérios SC-001 a SC-011 com o resultado medido e as dificuldades;
   - o que as normas e as fontes ensinaram: o IOF de PJ em 2025, a norma do CET que mudou, a falta de regra para o IOF incorporado, a precisão do FR-017 pelo calendário e o SGS (recusa com 200, ordem não garantida, bloqueio);
   - a seção "Conceito de system design exercitado": a primeira comunicação entre serviços (E5 → E2), o dono dos dados e a modelagem de domínio com regras trocáveis;
   - as pendências: o mérito da ADC 96 [parcial], o indexador no imobiliário [não verificado], o IOF incorporado como interpretação e o Simples Nacional fora do escopo;
   - o checklist de conclusão da constituição.
-- [ ] T059 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E5": a primeira rota POST (cálculo sem estado), dinheiro e taxas como texto com casas fixas (o contraste com os números exatos do E2), `erros` com todos os campos na entrada inválida, e a procedência repassada de outro serviço do laboratório (`meta.taxa_referencia`).
-- [ ] T060 [P] Atualizar a documentação do laboratório:
+- [X] T059 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E5": a primeira rota POST (cálculo sem estado), dinheiro e taxas como texto com casas fixas (o contraste com os números exatos do E2), `erros` com todos os campos na entrada inválida, e a procedência repassada de outro serviço do laboratório (`meta.taxa_referencia`).
+- [X] T060 [P] Atualizar a documentação do laboratório:
   - `docs/system-design.md`: trocar "E5 (em andamento)" do "Diário por experimento" pela lição do E5, com o link para o `RESULTS.md`;
   - `docs/roteiro.md`: o E5 concluído, com o link para o `RESULTS.md`;
   - `discovery/fichas/bcb-sgs.md`: as séries de taxa média e os comportamentos da sondagem (recusa com 200 e HTML, `ultimos/N` sem ordem garantida, bloqueio por volume) com o grau de verificação e "Última verificação" 2026-12-13; e `discovery/sources.json`, se a ficha mudar algum campo da entrada.
 
   Ao terminar, oferecer ao usuário a atualização da página "Monólito, modular e monorepo" a partir do `docs/system-design.md`.
-- [ ] T061 Sincronizar a issue do E5 no board com este arquivo, marcando os checkboxes. Entregar ao usuário o título e a descrição do PR único para a `develop`, no formato do PR #111 do E3, com `Closes #<issue do E5>`, **sem nenhuma atribuição ao Claude**. Commit "E5: fechamento (T055–T061)". O `/speckit-converge` roda antes da entrega do PR.
+- [X] T061 Sincronizar a issue do E5 no board com este arquivo, marcando os checkboxes. Entregar ao usuário o título e a descrição do PR único para a `develop`, no formato do PR #111 do E3, com `Closes #<issue do E5>`, **sem nenhuma atribuição ao Claude**. Commit "E5: fechamento (T055–T061)". O `/speckit-converge` roda antes da entrega do PR.
 
 ---
 

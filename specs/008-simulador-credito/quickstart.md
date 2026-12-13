@@ -4,7 +4,7 @@ Guia de validação ponta a ponta. Rotas e formatos estão no [contrato](../../c
 
 ## Pré-requisitos
 
-- **JDK 25** (Temurin). Em 2026-12-13 a máquina local não tinha JDK: `brew install --cask temurin@25` e depois `java -version`, que deve mostrar 25.
+- **JDK 25** (Temurin). Em 2026-12-13 ele foi instalado pelo SDKMAN (`sdk install java 25.0.1-tem`), sem senha de administrador; com o Homebrew, `brew install --cask temurin@25` pede senha. `java -version` deve mostrar 25. Se o `java` não estiver no PATH do terminal, use `export JAVA_HOME=$HOME/.sdkman/candidates/java/current`.
 - **`uv`**, para o E2 e para o gerador de casos de referência.
 - Rede só para a execução real (passo 4). Os testes não usam rede.
 
