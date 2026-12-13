@@ -159,7 +159,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US2
 
-- [ ] T024 [P] [US2] Escrever `S/tests/unit/test_blocos.py`:
+- [X] T024 [P] [US2] Escrever `S/tests/unit/test_blocos.py`:
   - `blocos(inicio, fim, hoje)` para 2000-01-01..2024-12-31 com hoje 2026-12-05 → anos iniciais `[2000, 2010, 2020]`;
   - o intervalo consultado de cada bloco é de `AAA0-01-01` até o menor entre `AAA9-12-31` e hoje (bloco 2020 → até `2026-12-05`);
   - um período inteiro no futuro → nenhum bloco;
@@ -168,7 +168,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
   - nenhum bloco passa de 10 anos (diferença menor que 10 anos entre início e fim consultados);
   - `recortar(observacoes, inicio, fim)` mantém `inicio ≤ data ≤ fim`;
   - `juntar` de blocos adjacentes não repete datas e mantém a ordem.
-- [ ] T025 [P] [US2] Escrever `S/tests/integration/test_api_observacoes.py`:
+- [X] T025 [P] [US2] Escrever `S/tests/integration/test_api_observacoes.py`:
   - cenário 1: `433` de `2024-01-01` a `2024-03-31` → 3 observações (`0.42`, `0.83`, `0.16`) com datas `2024-01-01`, `2024-02-01` e `2024-03-01`, `serie` resumida, `inicio` e `fim` ecoados;
   - cenário 2: `432` de `2000-01-01` a `2024-12-31` → todas as datas de 2000-01-01 a 2024-12-31 que as fixtures trazem, sem repetição, em ordem crescente, com `meta.consultas` de 3 itens, e cada bloco pedido com `dataInicial`/`dataFinal` exatos;
   - cenário 3: um período no futuro (`2030-01-01` a `2030-12-31`) → `observacoes: []` e nenhuma chamada à fonte; um bloco que a fonte responde com 404 `Value(s) not found` → lista vazia; um período antes do início da série → só o que existe;
@@ -178,9 +178,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US2
 
-- [ ] T026 [US2] Implementar `S/src/series_bcb/blocos.py` (`blocos`, `recortar` e `juntar`) com as regras do data-model, seção "Blocos". Os testes do T024 passam.
-- [ ] T027 [US2] Implementar `ServicoSeries.observacoes(codigo, inicio, fim)` em `S/src/series_bcb/servico.py`: valida código e período antes de qualquer consulta (FR-012), busca a série no catálogo, obtém os blocos pelo cache (`sgs:{codigo}:{ano_inicial}`) em paralelo dentro do prazo do pedido, junta, recorta e devolve a `SerieObservada` com a `Procedencia` combinada.
-- [ ] T028 [US2] Expor `GET /v1/series/{codigo}/observacoes` em `S/src/series_bcb/api.py`, lendo `inicio` e `fim` crus da *query* (sem validação automática do FastAPI, para que o erro saia como `entrada-invalida` em problem+json). Os testes do T025 passam.
+- [X] T026 [US2] Implementar `S/src/series_bcb/blocos.py` (`blocos`, `recortar` e `juntar`) com as regras do data-model, seção "Blocos". Os testes do T024 passam.
+- [X] T027 [US2] Implementar `ServicoSeries.observacoes(codigo, inicio, fim)` em `S/src/series_bcb/servico.py`: valida código e período antes de qualquer consulta (FR-012), busca a série no catálogo, obtém os blocos pelo cache (`sgs:{codigo}:{ano_inicial}`) em paralelo dentro do prazo do pedido, junta, recorta e devolve a `SerieObservada` com a `Procedencia` combinada.
+- [X] T028 [US2] Expor `GET /v1/series/{codigo}/observacoes` em `S/src/series_bcb/api.py`, lendo `inicio` e `fim` crus da *query* (sem validação automática do FastAPI, para que o erro saia como `entrada-invalida` em problem+json). Os testes do T025 passam.
 
 **Checkpoint**: Commit "E2: US2, valores de uma série num período (T024–T028)".
 

@@ -12,10 +12,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from series_bcb import catalogo
+from series_bcb.blocos import blocos, juntar, recortar
 from series_bcb.cache import CacheComValidade, Entrada
 from series_bcb.catalogo import Serie
 from series_bcb.config import Configuracao
-from series_bcb.dominio import Procedencia
+from series_bcb.dominio import Consulta, Procedencia, validar_codigo, validar_periodo
 from series_bcb.erros import ErroDominio, FonteLenta
 
 Buscar = Callable[[], Awaitable[tuple[Any, str]]]
@@ -119,3 +120,38 @@ class ServicoSeries:
 
         dados = {"selic_meta": indicador(selic, entradas[0]), "ipca_12_meses": indicador(ipca, entradas[1])}
         return self._resultado(dados, entradas, catalogo.URL_DOCUMENTACAO)
+
+    # --- US2 ---
+
+    async def observacoes(self, codigo: str, inicio: str | None, fim: str | None) -> Resultado:
+        """Valida tudo antes de consultar (FR-012); obtém os blocos em paralelo, junta e recorta (R5)."""
+        validar_codigo(codigo)
+        hoje = self._relogio.hoje_sp()
+        inicio_d, fim_d = validar_periodo(inicio, fim, hoje, self._config.periodo_max_anos)
+        serie = catalogo.buscar(codigo)
+        selecionados = blocos(inicio_d, fim_d, hoje)
+        pedidos = [
+            Pedido(b.chave(codigo), lambda b=b: self._sgs.periodo(codigo, b.inicio, b.fim), "sgs", serie)
+            for b in selecionados
+        ]
+        entradas = await obter_no_prazo(self._cache, pedidos, self._config.prazo_fonte_s)
+        dados = {
+            "serie": serie.resumida(),
+            "inicio": inicio_d,
+            "fim": fim_d,
+            "observacoes": [
+                {"data": o.data, "valor": o.valor}
+                for o in recortar(juntar([e.dados for e in entradas]), inicio_d, fim_d)
+            ],
+        }
+        if not entradas:
+            # Período inteiro depois de hoje: nada a consultar (R5). O contrato pede ao menos uma consulta no meta;
+            # ela informa a consulta que o período corresponderia e o momento da resposta (research.md, R5).
+            consulta = Consulta(self._sgs.url_periodo(codigo, inicio_d, fim_d), self._relogio.agora())
+            return Resultado(
+                dados=dados,
+                procedencia=Procedencia.de([consulta], url_base=self._sgs.base),
+                fonte=catalogo.FONTE,
+                url_documentacao=serie.url_documentacao,
+            )
+        return self._resultado(dados, entradas, serie.url_documentacao)
