@@ -20,6 +20,8 @@ O E4 foi antecipado para logo depois do E1 (2026-11-27), para comparar a ergonom
 
 Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 
+**Laboratório e produto ([ADR 0004](adr/0004-laboratorio-e-produto-em-repositorios-separados.md), 2026-12-13).** Este repositório é o laboratório. O produto, em produção no GCP, terá repositório próprio, em Python e como monólito modular. A ordem é: terminar os experimentos que faltam (E6, E9 e E10), fazer uma fase de arquitetura (requisitos não funcionais, estimativas, diagramas e as ADRs do produto) e só então criar o repositório do produto. Ainda falta decidir, na fase de arquitetura, se a ingestão agendada, o MCP e o RAG são experimentados aqui ou já nascem no produto.
+
 **Ideia em aberto: dbt com DuckDB (anotada em 2026-12-05).** Usar o dbt para a etapa de transformação (o T da ETL), sobre o DuckDB, um banco num arquivo local, sem servidor, para não criar infraestrutura (Constituição X). O dbt não extrai nem agenda: a extração continua em Python. Em troca, traz testes nos dados, linhagem, documentação gerada e checagem de dado velho (*source freshness*), que reforça a regra de fonte e data de coleta. O E2 não precisa disso, porque as séries são consultadas na hora e são pequenas. Os candidatos são o E9, em que cada indicador vira um modelo SQL com a premissa, o teste e a documentação juntos, e a ingestão agendada. A ideia entra como um experimento com pergunta, timebox e `RESULTS.md`, por exemplo: "dbt + DuckDB compensam, contra pandas puro, para transformar os dados da CVM em indicadores?". Pode ser o próprio E9 ou um experimento de ingestão logo antes dele. Decide-se no specify do E9.
 
 ## Regras

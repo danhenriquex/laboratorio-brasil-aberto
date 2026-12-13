@@ -1,6 +1,6 @@
 # ADR 0003: Serviços independentes num monorepo
 
-- **Status:** aceita
+- **Status:** aceita. A menção a `services/` na regra 2 foi substituída pela [ADR 0004](0004-laboratorio-e-produto-em-repositorios-separados.md): nenhum experimento se gradua dentro deste repositório.
 - **Data:** 2026-12-13
 - **Experimento de origem:** E1 a E3, que já seguiam este modelo sem registro, e E5 (`specs/008-simulador-credito/`), o primeiro serviço que chama outro pela rede.
 
