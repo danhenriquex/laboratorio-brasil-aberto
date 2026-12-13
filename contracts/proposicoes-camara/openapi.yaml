@@ -44,6 +44,9 @@ paths:
         - A busca por palavra-chave é feita pela Câmara na ementa e nas palavras-chave da proposição, sem diferenciar
           maiúsculas nem acentos.
         - Uma página além do fim devolve lista vazia, com o total correto.
+        - Limite de consultas à Câmara por pedido: no máximo 2 páginas de 100 da fonte (uma página de até 100 itens
+          cobre no máximo duas páginas da Câmara), mais 1 consulta de 1 item para o total quando a página pedida passa
+          do fim. Cada consulta feita aparece em `meta.consultas`.
         - A situação atual não vem na busca; peça a proposição pelo `id`.
       parameters:
         - name: tipo
@@ -67,7 +70,10 @@ paths:
         - name: autor
           in: query
           required: false
-          description: Nome do autor, como a Câmara o registra.
+          description: |
+            Nome do autor, como a Câmara o registra. A busca por autor é a consulta mais lenta da Câmara (10 a 15 s
+            medidos) e tem prazo próprio, maior que o dos demais pedidos (`PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S`,
+            padrão 30 s).
           schema: { type: string, minLength: 1, maxLength: 100 }
         - $ref: '#/components/parameters/Pagina'
         - $ref: '#/components/parameters/Itens'
@@ -298,7 +304,10 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     FonteLenta:
-      description: A Câmara não respondeu dentro do prazo do pedido, e não havia cópia guardada para servir.
+      description: |
+        A Câmara não respondeu dentro do prazo do pedido, e não havia cópia guardada para servir. O prazo é
+        `PROPOSICOES_CAMARA_PRAZO_FONTE_S` (padrão 15 s), exceto na busca por autor, que usa
+        `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` (padrão 30 s).
       headers:
         X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
       content:
