@@ -280,7 +280,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US6
 
-- [ ] T038 [P] [US6] Escrever `P/tests/integration/test_api_operacao.py`:
+- [X] T038 [P] [US6] Escrever `P/tests/integration/test_api_operacao.py`:
   - cenário 1: `/health` imediato, sem consulta;
   - cenário 2: depois de uma falta e um acerto em `/v1/votacoes/2310837-8` e um 502, `/metrics` mostra `proposicoes_camara_pedidos_total{rota="/v1/votacoes/{id}",status="200"} 2`, `proposicoes_camara_cache_total{recurso="votos",resultado="falta"} 1` e `{...resultado="acerto"} 1`, `proposicoes_camara_erros_total{tipo="fonte-indisponivel"} 1`, `proposicoes_camara_fonte_duracao_segundos_count{recurso="votos"}` ≥ 1 e `proposicoes_camara_consultas_por_pedido_count` ≥ 1, com o rótulo `rota` igual ao modelo, e não ao caminho real;
   - cenário 3: o `X-Correlation-Id` enviado volta na resposta e aparece na linha JSON do registro; sem ele, um UUID gerado aparece nos dois;
@@ -288,9 +288,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US6
 
-- [ ] T039 [P] [US6] Implementar `P/src/proposicoes_camara/metricas.py`, adaptado do E2, com os nomes e rótulos do contrato (`/metrics`), o histograma `proposicoes_camara_consultas_por_pedido` e um registro próprio (`CollectorRegistry`).
-- [ ] T040 [P] [US6] Implementar `P/src/proposicoes_camara/registro.py`, adaptado do E2: uma linha JSON por pedido (método, modelo da rota, status, duração, correlação e número de consultas), sem IP e sem corpo de resposta, e o evento de "resposta que o serviço não deveria provocar" (4xx da fonte).
-- [ ] T041 [US6] Ligar métricas e registro em `P/src/proposicoes_camara/api.py` (middleware de medição, observador de duração no cliente, resultado do cache por recurso e contagem de consultas por pedido) e expor `GET /metrics`. Os testes do T038 passam.
+- [X] T039 [P] [US6] Implementar `P/src/proposicoes_camara/metricas.py`, adaptado do E2, com os nomes e rótulos do contrato (`/metrics`), o histograma `proposicoes_camara_consultas_por_pedido` e um registro próprio (`CollectorRegistry`).
+- [X] T040 [P] [US6] Implementar `P/src/proposicoes_camara/registro.py`, adaptado do E2: uma linha JSON por pedido (método, modelo da rota, status, duração, correlação e número de consultas), sem IP e sem corpo de resposta, e o evento de "resposta que o serviço não deveria provocar" (4xx da fonte).
+- [X] T041 [US6] Ligar métricas e registro em `P/src/proposicoes_camara/api.py` (middleware de medição, observador de duração no cliente, resultado do cache por recurso e contagem de consultas por pedido) e expor `GET /metrics`. Os testes do T038 passam.
 
 **Checkpoint**: Commit "E3: US6, saúde, métricas e correlação (T038–T041)".
 

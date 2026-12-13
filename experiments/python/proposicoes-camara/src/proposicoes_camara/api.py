@@ -7,18 +7,22 @@ o OpenAPI automático do FastAPI fica desligado para não existirem dois contrat
 from __future__ import annotations
 
 import re
+import time
 import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
 
+from proposicoes_camara import registro
 from proposicoes_camara.cache import CacheComValidade
 from proposicoes_camara.config import Configuracao
 from proposicoes_camara.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
-from proposicoes_camara.fonte_camara import ClienteCamara
+from proposicoes_camara.fonte_camara import CONSULTAS, ClienteCamara
+from proposicoes_camara.metricas import Metricas
 from proposicoes_camara.relogio import RelogioSistema
 from proposicoes_camara.servico import Resultado, ServicoBusca, ServicoProposicoes, ServicoVotacoes
 
@@ -80,23 +84,58 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
         redoc_url=None,
         lifespan=ciclo_de_vida,
     )
+    metricas = Metricas()
+    registro.configurar()
     app.state.config = config
-    app.state.cliente = cliente or ClienteCamara(config)
+    app.state.metricas = metricas
+    app.state.cliente = cliente or ClienteCamara(
+        config, ao_medir=metricas.observar_fonte, ao_evento=registro.registrar_evento
+    )
     cache = CacheComValidade(relogio, config.validade_s)
     app.state.cache = cache
     proposicoes = ServicoProposicoes(app.state.cliente, relogio, config, cache)
     votacoes = ServicoVotacoes(app.state.cliente, relogio, config, cache)
     busca = ServicoBusca(app.state.cliente, relogio, config, cache)
 
+    def modelo_da_rota(request: Request) -> str:
+        """Modelo da rota (/v1/votacoes/{id}), para não multiplicar séries de métricas."""
+        for rota in app.router.routes:
+            correspondencia, _ = rota.matches(request.scope)
+            if correspondencia == Match.FULL:
+                return getattr(rota, "path", "nao-encontrado")
+        return "nao-encontrado"
+
     @app.middleware("http")
-    async def correlacao(request: Request, call_next):
+    async def correlacao_e_medicao(request: Request, call_next):
+        inicio = time.monotonic()
         request.state.correlacao_id = correlacao_de(request.headers.get(CABECALHO_CORRELACAO))
+        marcador_correlacao = registro.CORRELACAO.set(request.state.correlacao_id)
+        consultas: list[str] = []
+        marcador_consultas = CONSULTAS.set(consultas)
         try:
             resposta = await call_next(request)
         except Exception:  # falha não tratada vira 500 sem detalhes internos (FR-025)
             request.state.erro_tipo = ErroInterno.tipo
             resposta = problema(ErroInterno("erro interno do serviço"), request.state.correlacao_id)
+        finally:
+            CONSULTAS.reset(marcador_consultas)
+            registro.CORRELACAO.reset(marcador_correlacao)
         resposta.headers[CABECALHO_CORRELACAO] = request.state.correlacao_id
+
+        rota = modelo_da_rota(request)
+        caches = getattr(request.state, "caches", ())
+        metricas.registrar_pedido(
+            rota, resposta.status_code, getattr(request.state, "erro_tipo", None), caches, len(consultas)
+        )
+        registro.registrar_pedido(
+            correlacao_id=request.state.correlacao_id,
+            metodo=request.method,
+            rota=rota,
+            status=resposta.status_code,
+            duracao_ms=(time.monotonic() - inicio) * 1000,
+            caches=caches,
+            consultas=len(consultas),
+        )
         return resposta
 
     @app.exception_handler(ErroDominio)
@@ -150,5 +189,10 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
     @app.get("/health")
     async def saude():
         return {"status": "ok"}
+
+    @app.get("/metrics")
+    async def exportar_metricas():
+        conteudo, tipo = metricas.exportar()
+        return Response(content=conteudo, media_type=tipo)
 
     return app
