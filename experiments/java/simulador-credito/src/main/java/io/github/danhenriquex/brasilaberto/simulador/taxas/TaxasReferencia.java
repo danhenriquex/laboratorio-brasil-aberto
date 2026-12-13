@@ -15,6 +15,7 @@ import io.github.danhenriquex.brasilaberto.simulador.erros.EntradaInvalida;
 import io.github.danhenriquex.brasilaberto.simulador.erros.ErroInterno;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * A Selic e as taxas médias de mercado, pedidas ao E2 com cópia guardada (R7, R11). O spread entra na taxa
@@ -24,10 +25,17 @@ public class TaxasReferencia implements ResolvedorTaxa.TaxasReferencia {
 
     private final ClienteSeries cliente;
     private final CacheTaxas cache;
+    private final BiConsumer<String, String> aoUsarCache;
 
     public TaxasReferencia(ClienteSeries cliente, CacheTaxas cache) {
+        this(cliente, cache, (chave, resultado) -> {});
+    }
+
+    /** {@code aoUsarCache} recebe a chave ({@code selic} ou {@code serie}) e o resultado (acerto, falta ou desatualizado). */
+    public TaxasReferencia(ClienteSeries cliente, CacheTaxas cache, BiConsumer<String, String> aoUsarCache) {
         this.cliente = cliente;
         this.cache = cache;
+        this.aoUsarCache = aoUsarCache;
     }
 
     @Override
@@ -55,6 +63,7 @@ public class TaxasReferencia implements ResolvedorTaxa.TaxasReferencia {
             default -> throw new ErroInterno("forma de taxa sem referência: " + taxa);
         }
 
+        aoUsarCache.accept(taxa instanceof TaxaSelic ? "selic" : "serie", entrada.resultado());
         ClienteSeries.Leitura leitura = entrada.dados();
         BigDecimal anualPercentual = leitura.valor().add(spread);
         if (anualPercentual.signum() < 0) {

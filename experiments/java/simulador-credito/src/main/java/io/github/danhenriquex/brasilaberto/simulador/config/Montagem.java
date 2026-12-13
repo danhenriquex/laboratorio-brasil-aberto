@@ -4,6 +4,8 @@ import io.github.danhenriquex.brasilaberto.simulador.api.LeitorPedido;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.ResolvedorTaxa;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Simulador;
 import io.github.danhenriquex.brasilaberto.simulador.operacao.DespachanteSemEco;
+import io.github.danhenriquex.brasilaberto.simulador.operacao.FiltroCorrelacao;
+import io.github.danhenriquex.brasilaberto.simulador.operacao.Metricas;
 import io.github.danhenriquex.brasilaberto.simulador.taxas.CacheTaxas;
 import io.github.danhenriquex.brasilaberto.simulador.taxas.ClienteSeries;
 import io.github.danhenriquex.brasilaberto.simulador.taxas.TaxasReferencia;
@@ -13,6 +15,8 @@ import java.util.function.LongSupplier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 /** Liga as peças. O domínio não conhece o Spring; só este arquivo e as camadas api e operacao. */
 @Configuration
@@ -41,8 +45,12 @@ public class Montagem {
     }
 
     @Bean
-    ClienteSeries clienteSeries(Configuracao config) {
-        return new ClienteSeries(config.seriesUrl(), Duration.ofMillis(Math.round(config.prazoSeriesS() * 1000)));
+    ClienteSeries clienteSeries(Configuracao config, Metricas metricas) {
+        return new ClienteSeries(config.seriesUrl(), Duration.ofMillis(Math.round(config.prazoSeriesS() * 1000)),
+                (recurso, segundos) -> {
+                    metricas.observarSeries(segundos);
+                    anotar(FiltroCorrelacao.ATRIBUTO_SERIES_S, segundos, true);
+                });
     }
 
     @Bean
@@ -51,7 +59,27 @@ public class Montagem {
     }
 
     @Bean
-    Simulador simulador(Clock relogio, ClienteSeries clienteSeries, CacheTaxas cacheTaxas) {
-        return new Simulador(new ResolvedorTaxa(new TaxasReferencia(clienteSeries, cacheTaxas)), relogio);
+    Simulador simulador(Clock relogio, ClienteSeries clienteSeries, CacheTaxas cacheTaxas, Metricas metricas) {
+        var referencias = new TaxasReferencia(clienteSeries, cacheTaxas, (chave, resultado) -> {
+            metricas.registrarCache(chave, resultado);
+            anotar(FiltroCorrelacao.ATRIBUTO_CACHE, resultado, false);
+        });
+        return new Simulador(new ResolvedorTaxa(referencias), relogio, (operacao, segundos) -> {
+            metricas.observarCalculo(Simulador.COMPARACAO.equals(operacao) ? "/v1/simulacoes/comparacao" : "/v1/simulacoes", segundos);
+            anotar(FiltroCorrelacao.ATRIBUTO_CALCULO_S, segundos, false);
+        });
+    }
+
+    /** Anota no pedido HTTP em curso, para a linha do registro (somando, no caso das durações do E2). */
+    private static void anotar(String atributo, Object valor, boolean somar) {
+        RequestAttributes atributos = RequestContextHolder.getRequestAttributes();
+        if (atributos == null) {
+            return;
+        }
+        Object anterior = atributos.getAttribute(atributo, RequestAttributes.SCOPE_REQUEST);
+        if (somar && anterior instanceof Double soma && valor instanceof Double novo) {
+            valor = soma + novo;
+        }
+        atributos.setAttribute(atributo, valor, RequestAttributes.SCOPE_REQUEST);
     }
 }
