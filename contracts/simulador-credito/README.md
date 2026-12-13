@@ -28,8 +28,10 @@ Contrato v1 do serviço do E5 ([spec](../../specs/008-simulador-credito/spec.md)
 | `SIMULADOR_CREDITO_CARENCIA_MAX` | `60` |
 | `SIMULADOR_CREDITO_TARIFAS_MAX` | `10` |
 | `SIMULADOR_CREDITO_EXTRAS_MAX` | `120` |
+| `SIMULADOR_CREDITO_CASAS_DINHEIRO` | `2` (casas aceitas nos valores em reais, de 0 a 2) |
+| `SIMULADOR_CREDITO_CASAS_TAXA` | `6` (casas aceitas nas taxas e percentuais, de 0 a 6) |
 
-Os limites de entrada são os padrões do R13 e podem ser trocados sem mudar o código (FR-030). Valores fora das faixas aceitas (por exemplo, valor mínimo maior que o máximo, prazo acima de 1200 meses ou taxa acima de 100% ao mês) impedem a partida, com a propriedade e o motivo. Os demais limites (valores de tarifa e de seguro, nome da tarifa, data de contratação, casas decimais) são fixos e estão no contrato.
+Os limites de entrada são os padrões do R13 e podem ser trocados sem mudar o código (FR-030). Valores fora das faixas aceitas (por exemplo, valor mínimo maior que o máximo, prazo acima de 1200 meses ou taxa acima de 100% ao mês) impedem a partida, com a propriedade e o motivo. As casas decimais aceitas na entrada só podem diminuir: a resposta mantém sempre 2 casas no dinheiro e 6 nas taxas. Os demais limites (valores de tarifa e de seguro, nome da tarifa, data de contratação) são fixos e estão no contrato.
 
 Nenhuma credencial é necessária. Para usar a Selic ou as taxas médias, o E2 precisa estar no ar (`uv run series-bcb`, em `experiments/python/series-bcb`).
 
