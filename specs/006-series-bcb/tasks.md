@@ -285,7 +285,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US6
 
-- [ ] T041 [P] [US6] Escrever `S/tests/integration/test_api_operacao.py`:
+- [X] T041 [P] [US6] Escrever `S/tests/integration/test_api_operacao.py`:
   - depois de um pedido de indicadores (falta), outro igual (acerto) e um de expectativas com a fonte fora (erro), `/metrics` mostra:
     - `series_bcb_pedidos_total{rota="/v1/indicadores/atuais",status="200"} 2.0`;
     - `series_bcb_cache_total{fonte="sgs",resultado="falta"}` e `{...,resultado="acerto"}`;
@@ -297,9 +297,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US6
 
-- [ ] T042 [P] [US6] Implementar `S/src/series_bcb/metricas.py`, adaptado do E1, com os nomes e rótulos do contrato (`/metrics`) e um registro próprio (`CollectorRegistry`), para que os testes não compartilhem contadores.
-- [ ] T043 [P] [US6] Implementar `S/src/series_bcb/registro.py`, adaptado do E1: uma linha JSON por pedido e o evento de "resposta que o serviço não deveria provocar".
-- [ ] T044 [US6] Ligar métricas e registro em `S/src/series_bcb/api.py` (middleware de medição, observador de duração nos dois clientes e resultado do cache por fonte) e expor `GET /metrics`. Os testes do T041 passam.
+- [X] T042 [P] [US6] Implementar `S/src/series_bcb/metricas.py`, adaptado do E1, com os nomes e rótulos do contrato (`/metrics`) e um registro próprio (`CollectorRegistry`), para que os testes não compartilhem contadores.
+- [X] T043 [P] [US6] Implementar `S/src/series_bcb/registro.py`, adaptado do E1: uma linha JSON por pedido e o evento de "resposta que o serviço não deveria provocar".
+- [X] T044 [US6] Ligar métricas e registro em `S/src/series_bcb/api.py` (middleware de medição, observador de duração nos dois clientes e resultado do cache por fonte) e expor `GET /metrics`. Os testes do T041 passam.
 
 **Checkpoint**: Commit "E2: US6, saúde, métricas e correlação (T041–T044)".
 
