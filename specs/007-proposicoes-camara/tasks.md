@@ -257,7 +257,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US5
 
-- [ ] T036 [P] [US5] Escrever `P/tests/integration/test_api_votos.py`:
+- [X] T036 [P] [US5] Escrever `P/tests/integration/test_api_votos.py`:
   - cenário 1: 491 votos, cada um com exatamente `deputado_id`, `nome`, `partido`, `uf`, `voto` e `voto_fonte`, em ordem de "`nome`, depois `deputado_id`"; nenhum `deputado_id` repetido;
   - a resposta inteira, serializada, não contém `email`, `urlFoto`, `@camara.leg.br` nem `bandep` (FR-022), mesmo quando a fixture servida contém esses campos;
   - cenário 2: `votos-vazio.json` → `nominal: false` e `votos: []`;
@@ -266,7 +266,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US5
 
-- [ ] T037 [US5] Implementar `ServicoVotacoes.votos(id)` em `P/src/proposicoes_camara/servico.py` (reaproveitando a chave `votos:{id}` e a validade da US2; quando a votação ainda não está em cache, a validade é a de 1 h) e expor `GET /v1/votacoes/{id}/votos` em `P/src/proposicoes_camara/api.py`. Os testes do T036 passam.
+- [X] T037 [US5] Implementar `ServicoVotacoes.votos(id)` em `P/src/proposicoes_camara/servico.py` (reaproveitando a chave `votos:{id}` e a validade da US2; quando a votação ainda não está em cache, a validade é a de 1 h) e expor `GET /v1/votacoes/{id}/votos` em `P/src/proposicoes_camara/api.py`. Os testes do T036 passam.
 
 **Checkpoint**: Commit "E3: US5, votos individuais (T036–T037)".
 
