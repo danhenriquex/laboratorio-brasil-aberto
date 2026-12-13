@@ -1,0 +1,1005 @@
+{
+ "dados": [
+  {
+   "id": 2236506,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236506",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9000,
+   "ano": 2020,
+   "ementa": "Proposição sintética 1 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236507,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236507",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9001,
+   "ano": 2020,
+   "ementa": "Proposição sintética 2 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236508,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236508",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9002,
+   "ano": 2020,
+   "ementa": "Proposição sintética 3 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236509,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236509",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9003,
+   "ano": 2020,
+   "ementa": "Proposição sintética 4 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236510,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236510",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9004,
+   "ano": 2020,
+   "ementa": "Proposição sintética 5 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236511,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236511",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9005,
+   "ano": 2020,
+   "ementa": "Proposição sintética 6 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236512,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236512",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9006,
+   "ano": 2020,
+   "ementa": "Proposição sintética 7 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236513,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236513",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9007,
+   "ano": 2020,
+   "ementa": "Proposição sintética 8 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236514,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236514",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9008,
+   "ano": 2020,
+   "ementa": "Proposição sintética 9 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236515,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236515",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9009,
+   "ano": 2020,
+   "ementa": "Proposição sintética 10 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236516,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236516",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9010,
+   "ano": 2020,
+   "ementa": "Proposição sintética 11 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236517,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236517",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9011,
+   "ano": 2020,
+   "ementa": "Proposição sintética 12 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236518,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236518",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9012,
+   "ano": 2020,
+   "ementa": "Proposição sintética 13 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236519,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236519",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9013,
+   "ano": 2020,
+   "ementa": "Proposição sintética 14 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236520,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236520",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9014,
+   "ano": 2020,
+   "ementa": "Proposição sintética 15 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236521,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236521",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9015,
+   "ano": 2020,
+   "ementa": "Proposição sintética 16 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236522,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236522",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9016,
+   "ano": 2020,
+   "ementa": "Proposição sintética 17 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236523,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236523",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9017,
+   "ano": 2020,
+   "ementa": "Proposição sintética 18 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236524,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236524",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9018,
+   "ano": 2020,
+   "ementa": "Proposição sintética 19 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236525,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236525",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9019,
+   "ano": 2020,
+   "ementa": "Proposição sintética 20 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236526,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236526",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9020,
+   "ano": 2020,
+   "ementa": "Proposição sintética 21 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236527,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236527",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9021,
+   "ano": 2020,
+   "ementa": "Proposição sintética 22 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236528,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236528",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9022,
+   "ano": 2020,
+   "ementa": "Proposição sintética 23 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236529,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236529",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9023,
+   "ano": 2020,
+   "ementa": "Proposição sintética 24 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236530,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236530",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9024,
+   "ano": 2020,
+   "ementa": "Proposição sintética 25 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236531,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236531",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9025,
+   "ano": 2020,
+   "ementa": "Proposição sintética 26 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236532,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236532",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9026,
+   "ano": 2020,
+   "ementa": "Proposição sintética 27 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236533,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236533",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9027,
+   "ano": 2020,
+   "ementa": "Proposição sintética 28 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236534,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236534",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9028,
+   "ano": 2020,
+   "ementa": "Proposição sintética 29 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236535,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236535",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9029,
+   "ano": 2020,
+   "ementa": "Proposição sintética 30 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236536,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236536",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9030,
+   "ano": 2020,
+   "ementa": "Proposição sintética 31 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236537,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236537",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9031,
+   "ano": 2020,
+   "ementa": "Proposição sintética 32 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236538,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236538",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9032,
+   "ano": 2020,
+   "ementa": "Proposição sintética 33 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236539,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236539",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9033,
+   "ano": 2020,
+   "ementa": "Proposição sintética 34 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236540,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236540",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9034,
+   "ano": 2020,
+   "ementa": "Proposição sintética 35 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236541,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236541",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9035,
+   "ano": 2020,
+   "ementa": "Proposição sintética 36 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236542,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236542",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9036,
+   "ano": 2020,
+   "ementa": "Proposição sintética 37 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236543,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236543",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9037,
+   "ano": 2020,
+   "ementa": "Proposição sintética 38 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236544,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236544",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9038,
+   "ano": 2020,
+   "ementa": "Proposição sintética 39 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236545,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236545",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9039,
+   "ano": 2020,
+   "ementa": "Proposição sintética 40 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236546,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236546",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9040,
+   "ano": 2020,
+   "ementa": "Proposição sintética 41 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236547,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236547",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9041,
+   "ano": 2020,
+   "ementa": "Proposição sintética 42 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236548,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236548",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9042,
+   "ano": 2020,
+   "ementa": "Proposição sintética 43 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236549,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236549",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9043,
+   "ano": 2020,
+   "ementa": "Proposição sintética 44 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236550,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236550",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9044,
+   "ano": 2020,
+   "ementa": "Proposição sintética 45 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236551,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236551",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9045,
+   "ano": 2020,
+   "ementa": "Proposição sintética 46 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236552,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236552",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9046,
+   "ano": 2020,
+   "ementa": "Proposição sintética 47 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236553,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236553",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9047,
+   "ano": 2020,
+   "ementa": "Proposição sintética 48 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236554,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236554",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9048,
+   "ano": 2020,
+   "ementa": "Proposição sintética 49 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236555,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236555",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9049,
+   "ano": 2020,
+   "ementa": "Proposição sintética 50 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236556,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236556",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9050,
+   "ano": 2020,
+   "ementa": "Proposição sintética 51 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236557,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236557",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9051,
+   "ano": 2020,
+   "ementa": "Proposição sintética 52 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236558,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236558",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9052,
+   "ano": 2020,
+   "ementa": "Proposição sintética 53 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236559,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236559",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9053,
+   "ano": 2020,
+   "ementa": "Proposição sintética 54 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236560,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236560",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9054,
+   "ano": 2020,
+   "ementa": "Proposição sintética 55 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236561,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236561",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9055,
+   "ano": 2020,
+   "ementa": "Proposição sintética 56 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236562,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236562",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9056,
+   "ano": 2020,
+   "ementa": "Proposição sintética 57 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236563,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236563",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9057,
+   "ano": 2020,
+   "ementa": "Proposição sintética 58 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236564,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236564",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9058,
+   "ano": 2020,
+   "ementa": "Proposição sintética 59 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236565,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236565",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9059,
+   "ano": 2020,
+   "ementa": "Proposição sintética 60 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236566,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236566",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9060,
+   "ano": 2020,
+   "ementa": "Proposição sintética 61 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236567,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236567",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9061,
+   "ano": 2020,
+   "ementa": "Proposição sintética 62 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236568,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236568",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9062,
+   "ano": 2020,
+   "ementa": "Proposição sintética 63 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236569,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236569",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9063,
+   "ano": 2020,
+   "ementa": "Proposição sintética 64 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236570,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236570",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9064,
+   "ano": 2020,
+   "ementa": "Proposição sintética 65 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236571,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236571",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9065,
+   "ano": 2020,
+   "ementa": "Proposição sintética 66 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236572,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236572",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9066,
+   "ano": 2020,
+   "ementa": "Proposição sintética 67 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236573,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236573",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9067,
+   "ano": 2020,
+   "ementa": "Proposição sintética 68 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236574,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236574",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9068,
+   "ano": 2020,
+   "ementa": "Proposição sintética 69 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236575,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236575",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9069,
+   "ano": 2020,
+   "ementa": "Proposição sintética 70 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236576,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236576",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9070,
+   "ano": 2020,
+   "ementa": "Proposição sintética 71 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236577,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236577",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9071,
+   "ano": 2020,
+   "ementa": "Proposição sintética 72 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236578,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236578",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9072,
+   "ano": 2020,
+   "ementa": "Proposição sintética 73 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236579,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236579",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9073,
+   "ano": 2020,
+   "ementa": "Proposição sintética 74 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236580,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236580",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9074,
+   "ano": 2020,
+   "ementa": "Proposição sintética 75 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236581,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236581",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9075,
+   "ano": 2020,
+   "ementa": "Proposição sintética 76 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236582,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236582",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9076,
+   "ano": 2020,
+   "ementa": "Proposição sintética 77 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236583,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236583",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9077,
+   "ano": 2020,
+   "ementa": "Proposição sintética 78 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236584,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236584",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9078,
+   "ano": 2020,
+   "ementa": "Proposição sintética 79 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236585,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236585",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9079,
+   "ano": 2020,
+   "ementa": "Proposição sintética 80 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236586,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236586",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9080,
+   "ano": 2020,
+   "ementa": "Proposição sintética 81 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236587,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236587",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9081,
+   "ano": 2020,
+   "ementa": "Proposição sintética 82 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236588,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236588",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9082,
+   "ano": 2020,
+   "ementa": "Proposição sintética 83 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236589,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236589",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9083,
+   "ano": 2020,
+   "ementa": "Proposição sintética 84 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236590,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236590",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9084,
+   "ano": 2020,
+   "ementa": "Proposição sintética 85 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236591,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236591",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9085,
+   "ano": 2020,
+   "ementa": "Proposição sintética 86 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236592,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236592",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9086,
+   "ano": 2020,
+   "ementa": "Proposição sintética 87 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236593,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236593",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9087,
+   "ano": 2020,
+   "ementa": "Proposição sintética 88 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236594,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236594",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9088,
+   "ano": 2020,
+   "ementa": "Proposição sintética 89 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236595,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236595",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9089,
+   "ano": 2020,
+   "ementa": "Proposição sintética 90 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236596,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236596",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9090,
+   "ano": 2020,
+   "ementa": "Proposição sintética 91 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236597,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236597",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9091,
+   "ano": 2020,
+   "ementa": "Proposição sintética 92 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236598,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236598",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9092,
+   "ano": 2020,
+   "ementa": "Proposição sintética 93 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236599,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236599",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9093,
+   "ano": 2020,
+   "ementa": "Proposição sintética 94 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236600,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236600",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9094,
+   "ano": 2020,
+   "ementa": "Proposição sintética 95 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236601,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236601",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9095,
+   "ano": 2020,
+   "ementa": "Proposição sintética 96 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236602,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236602",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9096,
+   "ano": 2020,
+   "ementa": "Proposição sintética 97 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236603,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236603",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9097,
+   "ano": 2020,
+   "ementa": "Proposição sintética 98 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236604,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236604",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9098,
+   "ano": 2020,
+   "ementa": "Proposição sintética 99 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  },
+  {
+   "id": 2236605,
+   "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2236605",
+   "siglaTipo": "PL",
+   "codTipo": 139,
+   "numero": 9099,
+   "ano": 2020,
+   "ementa": "Proposição sintética 100 da página 2.",
+   "dataApresentacao": "2020-02-04T20:31"
+  }
+ ],
+ "links": []
+}

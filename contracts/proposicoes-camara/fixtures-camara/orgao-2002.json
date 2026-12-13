@@ -1,0 +1,21 @@
+{
+ "dados": {
+  "id": 2002,
+  "uri": "https://dadosabertos.camara.leg.br/api/v2/orgaos/2002",
+  "sigla": "CCTI",
+  "nome": "Comissão de Ciência, Tecnologia e Inovação",
+  "apelido": "Comissão de Ciência, Tecnologia e Inovação",
+  "codTipoOrgao": 26,
+  "tipoOrgao": "Plenário Virtual",
+  "nomePublicacao": "Plenário",
+  "nomeResumido": "Plenário",
+  "dataInicio": "2020-03-20T00:00",
+  "dataInstalacao": "2020-03-20T00:00",
+  "dataFim": null,
+  "dataFimOriginal": null,
+  "casa": "",
+  "sala": "Plenário da Câmara dos Deputados",
+  "urlWebsite": null
+ },
+ "links": []
+}
