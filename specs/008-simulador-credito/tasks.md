@@ -287,14 +287,14 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Independent Test**: fazer simulações válidas, inválidas e com a Selic (acerto, falta e desatualizado), consultar `/metrics` e conferir as contagens; enviar um `X-Correlation-Id` e achá-lo na resposta, no registro e no pedido recebido pelo WireMock.
 
-- [ ] T051 [P] [US7] Escrever `T/operacao/OperacaoTest.java`:
+- [X] T051 [P] [US7] Escrever `T/operacao/OperacaoTest.java`:
   - cenário 1: `/health` imediato, sem chamada ao WireMock;
   - cenário 2: depois de 2 simulações com a Selic (uma falta e um acerto), uma entrada inválida e um 502 do E2, `/metrics` mostra `simulador_credito_pedidos_total{rota="/v1/simulacoes",status="200"} 2`, `simulador_credito_cache_total{chave="selic",resultado="falta"} 1` e `{...resultado="acerto"} 1`, `simulador_credito_erros_total{tipo="entrada-invalida"} 1`, `simulador_credito_calculo_segundos_count{rota="/v1/simulacoes"}` ≥ 2 e `simulador_credito_series_duracao_segundos_count` ≥ 1;
   - cenário 3: o `X-Correlation-Id` enviado volta na resposta, aparece na linha JSON do registro e chega ao WireMock no pedido ao E2; sem ele, o UUID gerado aparece nos três;
   - a linha do registro não contém o valor simulado, a taxa, os nomes de tarifas nem o IP (FR-035).
-- [ ] T052 [P] [US7] Implementar `J/operacao/Metricas.java` e `J/operacao/MetricasController.java`, adaptados do E4, com os nomes e rótulos do contrato (`/metrics`) e o rótulo `rota` igual ao modelo.
-- [ ] T053 [P] [US7] Implementar `J/operacao/RegistroPedidos.java`, adaptado do E4: uma linha JSON por pedido (método, modelo da rota, status, duração, correlação, tempo de cálculo e se houve consulta ao E2), sem IP, sem corpo e sem valores do pedido.
-- [ ] T054 [US7] Ligar métricas e registro na aplicação (filtro de medição, tempo de cálculo no `Simulador`, resultado do cache por chave e duração das consultas no `ClienteSeries`). Os testes do T051 passam.
+- [X] T052 [P] [US7] Implementar `J/operacao/Metricas.java` e `J/operacao/MetricasController.java`, adaptados do E4, com os nomes e rótulos do contrato (`/metrics`) e o rótulo `rota` igual ao modelo.
+- [X] T053 [P] [US7] Implementar `J/operacao/RegistroPedidos.java`, adaptado do E4: uma linha JSON por pedido (método, modelo da rota, status, duração, correlação, tempo de cálculo e se houve consulta ao E2), sem IP, sem corpo e sem valores do pedido.
+- [X] T054 [US7] Ligar métricas e registro na aplicação (filtro de medição, tempo de cálculo no `Simulador`, resultado do cache por chave e duração das consultas no `ClienteSeries`). Os testes do T051 passam.
 
 **Checkpoint**: Commit "E5: US7, saúde, métricas e correlação (T051–T054)".
 

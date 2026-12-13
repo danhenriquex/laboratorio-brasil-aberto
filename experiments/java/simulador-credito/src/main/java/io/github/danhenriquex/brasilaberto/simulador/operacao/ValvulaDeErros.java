@@ -19,6 +19,13 @@ public class ValvulaDeErros extends ErrorReportValve {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    /** O Tomcat cria a válvula pela classe (construtor sem argumentos), então as métricas chegam por aqui. */
+    private static volatile Metricas metricas;
+
+    public static void usarMetricas(Metricas instancia) {
+        metricas = instancia;
+    }
+
     @Override
     protected void report(Request pedido, Response resposta, Throwable erro) {
         int status = resposta.getStatus();
@@ -49,5 +56,10 @@ public class ValvulaDeErros extends ErrorReportValve {
         } catch (IOException | IllegalStateException e) {
             // a conexão pode já ter sido fechada; nada a fazer
         }
+        if (metricas != null) {
+            metricas.registrarPedido("nao-encontrado", statusContrato, tipo);
+        }
+        RegistroPedidos.registrar(correlacao, pedido.getMethod(), "nao-encontrado", statusContrato, 0,
+                new RegistroPedidos.Atendimento(null, null, null));
     }
 }

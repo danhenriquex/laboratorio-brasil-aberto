@@ -20,8 +20,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConfiguracaoTomcat implements WebServerFactoryCustomizer<TomcatServletWebServerFactory>, Ordered {
 
+    private final Metricas metricas;
+
+    public ConfiguracaoTomcat(Metricas metricas) {
+        this.metricas = metricas;
+    }
+
     @Override
     public void customize(TomcatServletWebServerFactory fabrica) {
+        ValvulaDeErros.usarMetricas(metricas);
         fabrica.addConnectorCustomizers(conector -> conector.setAllowTrace(true));
         fabrica.addContextCustomizers(contexto -> {
             if (contexto.getParent() instanceof StandardHost host) {

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.ObjDoubleConsumer;
 
 /**
  * Monta a simulação: resolve a taxa (pedindo ao E2 quando é de referência), calcula o cronograma, os custos, o
@@ -22,28 +23,49 @@ import java.util.Set;
  */
 public final class Simulador {
 
+    /** Nomes das operações medidas, passados ao {@code aoCalcular}. */
+    public static final String SIMULACAO = "simulacao";
+    public static final String COMPARACAO = "comparacao";
+
     private final ResolvedorTaxa resolvedor;
     private final Clock relogio;
+    private final ObjDoubleConsumer<String> aoCalcular;
 
     public Simulador(ResolvedorTaxa resolvedor, Clock relogio) {
+        this(resolvedor, relogio, (operacao, segundos) -> {});
+    }
+
+    /** {@code aoCalcular} recebe a operação e o tempo de cálculo em segundos, sem a resolução da taxa (E2). */
+    public Simulador(ResolvedorTaxa resolvedor, Clock relogio, ObjDoubleConsumer<String> aoCalcular) {
         this.resolvedor = resolvedor;
         this.relogio = relogio;
+        this.aoCalcular = aoCalcular;
     }
 
     public Simulacao.Resultado simular(Pedido pedido, String correlacao) {
         TaxaUsada taxa = resolvedor.resolver(pedido.taxa(), pedido.tomador(), correlacao);
-        Set<Premissa> premissas = new LinkedHashSet<>();
-        Simulacao simulacao = calcular(pedido, taxa, premissas);
-        return new Simulacao.Resultado(simulacao, meta(pedido, taxa, premissas));
+        long inicio = System.nanoTime();
+        try {
+            Set<Premissa> premissas = new LinkedHashSet<>();
+            Simulacao simulacao = calcular(pedido, taxa, premissas);
+            return new Simulacao.Resultado(simulacao, meta(pedido, taxa, premissas));
+        } finally {
+            aoCalcular.accept(SIMULACAO, (System.nanoTime() - inicio) / 1e9);
+        }
     }
 
     /** SAC e Price com a mesma taxa, resolvida uma vez só (FR-010). */
     public Simulacao.Comparacao comparar(Pedido pedido, String correlacao) {
         TaxaUsada taxa = resolvedor.resolver(pedido.taxa(), pedido.tomador(), correlacao);
-        Set<Premissa> premissas = new LinkedHashSet<>();
-        Simulacao sac = calcular(pedido.comSistema(Sistema.SAC), taxa, premissas);
-        Simulacao price = calcular(pedido.comSistema(Sistema.PRICE), taxa, premissas);
-        return new Simulacao.Comparacao(sac, price, meta(pedido, taxa, premissas));
+        long inicio = System.nanoTime();
+        try {
+            Set<Premissa> premissas = new LinkedHashSet<>();
+            Simulacao sac = calcular(pedido.comSistema(Sistema.SAC), taxa, premissas);
+            Simulacao price = calcular(pedido.comSistema(Sistema.PRICE), taxa, premissas);
+            return new Simulacao.Comparacao(sac, price, meta(pedido, taxa, premissas));
+        } finally {
+            aoCalcular.accept(COMPARACAO, (System.nanoTime() - inicio) / 1e9);
+        }
     }
 
     private Simulacao.Meta meta(Pedido pedido, TaxaUsada taxa, Set<Premissa> usadas) {
