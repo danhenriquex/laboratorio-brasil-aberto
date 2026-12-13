@@ -24,6 +24,7 @@ Regenerar não deve mudar nenhum arquivo (`git diff` vazio). Se mudar, as regras
 - **IOF (R8):** diário = `Σ A_k × proporção × alíquota diária × min(dias_k, 365)`, arredondado uma vez; adicional = `round(F × 0,38%)`. A soma usa o cronograma sem pagamentos extras. Com juros da carência incorporados, a proporção é `F / saldo no fim da carência`; sem isso, 1. Com o IOF incorporado, `F = desejado + tarifas incorporadas + IOF(F)`, por ponto fixo em centavos (até 50 voltas). Alíquotas: pessoa física 0,0082% ao dia desde 2022-01-01; pessoa jurídica 0,0041% de 2022-01-01 a 2025-05-22 e 0,0082% desde 2025-07-16; adicional de 0,38%.
 - **CET (R9):** bisseção de 0 a 100.000% a.a., até o intervalo ficar abaixo de 10⁻¹⁴, com `Σ FC_j / (1+x)^(dias_j/365) = valor liberado` e a potência fracionária do `decimal`; anual com 2 casas meio para o par, e mensal equivalente com 6 casas. O Java desconta de outro jeito (um fator diário elevado aos intervalos), e a conferência entre os dois é o objetivo.
 - **Carência (R4, R5):** nos `c` primeiros meses não há amortização. Com juros pagos, a parcela é `J + seguro` e o saldo não muda; com juros incorporados, `J` soma ao saldo e a parcela é só o seguro. A amortização começa no mês `c + 1`, sobre o saldo do fim da carência, com `prazo_meses` parcelas.
+- **Pagamentos extras (R4):** o extra do mês `k` é pago junto com a parcela `k` e abate o saldo (no máximo o saldo; se zerar, a tabela termina ali). Com `reduzir_prazo`, o valor de referência (prestação Price ou amortização SAC) continua o mesmo, e a tabela acaba antes; com `reduzir_parcela`, o valor de referência é recalculado sobre o novo saldo com as parcelas que faltam.
 - **Economia de juros:** juros pagos da mesma simulação sem pagamentos extras menos os juros pagos desta.
 - **Vencimentos (R5):** a parcela `k` vence na data de contratação mais `k` meses, sempre contados da contratação; quando o dia não existe no mês, vale o último dia do mês.
 
@@ -66,4 +67,12 @@ Os casos de carência (SC-005) existem nos dois sistemas (`price-*` e `sac-*`):
 | `carencia-3m-incorporados-iof-seguro` | 15.000,00 | 24 | 2,5% a.m. | 2026-06-30 | 3 meses, juros incorporados | IOF incorporado (base pela parte de principal) e seguro de 0,05% do saldo também na carência |
 | `carencia-1m-pagos-iof-seguro-fixo` | 9.000,00 | 12 | 12% a.a. | 2026-12-13 | 1 mês, juros pagos | IOF à vista e seguro fixo |
 
-A fase seguinte do E5 acrescenta casos com pagamentos extras (US6).
+Os casos de pagamentos extras (SC-005) também existem nos dois sistemas:
+
+| Cenário | Valor | Prazo | Taxa | Contratação | Extras | Origem |
+|---|---|---|---|---|---|---|
+| `extra-unico-reduzir-prazo` | 50.000,00 | 60 | 1,2% a.m. | 2026-02-15 | 10.000,00 no mês 12, reduzir prazo | O prazo final cai; o valor de referência não muda |
+| `extra-unico-reduzir-parcela` | 50.000,00 | 60 | 1,2% a.m. | 2026-02-15 | 10.000,00 no mês 12, reduzir parcela | O mesmo extra recalculando o valor de referência sobre 48 parcelas |
+| `extras-varios-dois-efeitos` | 120.000,00 | 120 | 0,95% a.m. | 2026-05-10 | meses 6, 24 e 60, os dois efeitos | Vários extras na mesma simulação |
+| `extra-quita` | 20.000,00 | 36 | 2% a.m. | 2026-08-01 | 50.000,00 no mês 10 | O extra passa do saldo: quita, e a tabela termina na 10ª parcela |
+| `extras-carencia-iof-seguro` | 40.000,00 | 48 | 1,6% a.m. | 2026-03-31 | meses 8 e 20 | Carência de 3 meses incorporada, IOF à vista sobre o cronograma sem extras e seguro de 0,04% do saldo |

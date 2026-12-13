@@ -265,8 +265,8 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Independent Test**: com os casos de pagamentos extras de `CR/`, conferir a tabela recalculada, o prazo final, a quitação e a economia de juros.
 
-- [ ] T048 [US6] Estender `CR/gerar_casos.py` com pagamentos extras (R4: reduzir prazo mantém o valor de referência; reduzir parcela recalcula o valor de referência sobre o novo saldo com as parcelas restantes): pelo menos **3 casos por sistema** (SC-005), com um extra, com vários (os dois efeitos na mesma simulação) e com um que quita o saldo; um deles com IOF, carência e seguro.
-- [ ] T049 [P] [US6] Escrever `T/dominio/PagamentosExtrasTest.java` e estender `T/api/LeituraPedidoTest.java`:
+- [X] T048 [US6] Estender `CR/gerar_casos.py` com pagamentos extras (R4: reduzir prazo mantém o valor de referência; reduzir parcela recalcula o valor de referência sobre o novo saldo com as parcelas restantes): pelo menos **3 casos por sistema** (SC-005), com um extra, com vários (os dois efeitos na mesma simulação) e com um que quita o saldo; um deles com IOF, carência e seguro.
+- [X] T049 [P] [US6] Escrever `T/dominio/PagamentosExtrasTest.java` e estender `T/api/LeituraPedidoTest.java`:
   - os casos de pagamentos extras de `CR/` batem linha a linha, com `prazo_final_meses` e `economia_juros`;
   - cenário 1: um extra no mês 12 com `reduzir_prazo` → saldo cai pelo extra depois da parcela 12 e `prazo_final_meses` menor;
   - cenário 2: o mesmo com `reduzir_parcela` → mesmo prazo, parcelas seguintes recalculadas;
@@ -275,7 +275,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
   - cenário 5: `economia_juros` = juros da mesma simulação sem extras − juros desta; nenhuma frase de recomendação;
   - cenário 6: o IOF é o do cronograma original (premissa `iof-pagamentos-extras`) e o CET usa o fluxo efetivo;
   - as classes `Sac` e `Price` não mudam nesta fase (FR-008), conferido como no T046.
-- [ ] T050 [US6] Implementar `J/dominio/PagamentosExtras.java` e ligá-lo ao `MotorCronograma` (novo trecho a cada extra com redução de parcela; quitação), ao `Simulador` (`economia_juros` rodando o motor sem os extras) e ao `LeitorPedido`; acrescentar a premissa `pagamentos-extras`. Os testes do T049 passam.
+- [X] T050 [US6] Implementar `J/dominio/PagamentosExtras.java` e ligá-lo ao `MotorCronograma` (novo trecho a cada extra com redução de parcela; quitação), ao `Simulador` (`economia_juros` rodando o motor sem os extras) e ao `LeitorPedido`; acrescentar a premissa `pagamentos-extras`. Os testes do T049 passam.
 
 **Checkpoint**: Commit "E5: US6, pagamentos extras (T048–T050)".
 
