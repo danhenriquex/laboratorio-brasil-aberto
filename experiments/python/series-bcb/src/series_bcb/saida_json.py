@@ -13,7 +13,7 @@ from typing import Any
 
 from fastapi.responses import JSONResponse
 
-from series_bcb.erros import RespostaInesperada
+from series_bcb.dominio import numero_exato
 
 
 def formatar_momento(momento: datetime) -> str:
@@ -21,17 +21,10 @@ def formatar_momento(momento: datetime) -> str:
     return momento.strftime("%Y-%m-%dT%H:%M:%S.") + f"{momento.microsecond // 1000:03d}Z"
 
 
-def _numero(valor: Decimal) -> float:
-    convertido = float(valor)
-    if Decimal(repr(convertido)) != valor:
-        raise RespostaInesperada("a fonte publicou um número que não pode ser representado exatamente")
-    return convertido
-
-
 def para_json(objeto: Any) -> Any:
     """Converte Decimal, date e datetime, recursivamente, nos tipos que o JSON representa."""
     if isinstance(objeto, Decimal):
-        return _numero(objeto)
+        return numero_exato(objeto)
     if isinstance(objeto, datetime):  # antes de date: datetime é subclasse de date
         return formatar_momento(objeto)
     if isinstance(objeto, date):
