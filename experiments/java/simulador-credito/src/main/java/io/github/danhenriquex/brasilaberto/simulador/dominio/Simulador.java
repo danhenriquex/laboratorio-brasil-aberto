@@ -1,10 +1,14 @@
 package io.github.danhenriquex.brasilaberto.simulador.dominio;
 
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.FormaPagamento;
+import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.IofPedido;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.Sistema;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.TaxaInformada;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Pedido.TaxaSelic;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Premissas.Premissa;
 import io.github.danhenriquex.brasilaberto.simulador.dominio.Simulacao.Totais;
+import io.github.danhenriquex.brasilaberto.simulador.erros.EntradaInvalida;
+import io.github.danhenriquex.brasilaberto.simulador.erros.ErroInterno;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.ArrayList;
@@ -63,18 +67,106 @@ public final class Simulador {
     }
 
     private Simulacao calcular(Pedido pedido, TaxaUsada taxa, Set<Premissa> premissas) {
-        BigDecimal financiado = pedido.valor();
-        BigDecimal liberado = pedido.valor();
-        Cronograma cronograma = MotorCronograma.calcular(new MotorCronograma.Entrada(sistema(pedido.sistema()), financiado,
-                taxa.mensal(), pedido.prazoMeses(), pedido.dataContratacao(), Carencia.de(pedido.carencia()),
-                new PagamentosExtras(pedido.pagamentosExtras()), Seguro.de(pedido.seguro())));
-        if (cronograma.linhas().size() < pedido.mesesCarencia() + pedido.prazoMeses() && pedido.pagamentosExtras().isEmpty()) {
+        BigDecimal desejado = pedido.valor();
+        BigDecimal incorporadas = somaTarifas(pedido, FormaPagamento.INCORPORADO);
+        BigDecimal aVista = somaTarifas(pedido, FormaPagamento.A_VISTA);
+        Carencia carencia = Carencia.de(pedido.carencia());
+        Seguro seguro = Seguro.de(pedido.seguro());
+        PagamentosExtras extras = new PagamentosExtras(pedido.pagamentosExtras());
+
+        BigDecimal financiado = desejado.add(incorporadas);
+        Simulacao.IofCalculado iof = null;
+        BigDecimal iofTotal = Dinheiro.ZERO;
+        BigDecimal iofVista = Dinheiro.ZERO;
+        IofPedido pedidoIof = pedido.iof();
+        if (pedidoIof != null && pedidoIof.isento()) {
+            iof = new Simulacao.IofCalculado(true, true, pedidoIof.formaPagamento(), null, null, Dinheiro.ZERO, Dinheiro.ZERO,
+                    Dinheiro.ZERO, Iof.NORMA_ISENCAO, null);
+            premissas.add(Premissas.IOF_ISENCAO);
+        } else if (pedidoIof != null) {
+            AliquotasIof.Periodo periodo = AliquotasIof.vigente(pedido.tomador(), pedido.dataContratacao())
+                    .filter(AliquotasIof.Periodo::oferecido)
+                    .orElseThrow(() -> new ErroInterno("período de IOF não oferecido passou pela validação"));
+            if (pedidoIof.formaPagamento() == FormaPagamento.INCORPORADO) {
+                financiado = financiadoComIof(pedido, taxa, desejado.add(incorporadas), carencia, seguro, periodo);
+                premissas.add(Premissas.IOF_INCORPORADO);
+            }
+            Iof.Partes partes = Iof.sobre(entrada(pedido, taxa, financiado, carencia, PagamentosExtras.NENHUM, seguro), periodo);
+            iofTotal = partes.total();
+            if (pedidoIof.formaPagamento() == FormaPagamento.A_VISTA) {
+                iofVista = iofTotal;
+            }
+            iof = new Simulacao.IofCalculado(false, false, pedidoIof.formaPagamento(), periodo.diaria(), periodo.adicional(),
+                    partes.diario(), partes.adicional(), iofTotal, periodo.norma(), periodo);
+            premissas.add(Premissas.IOF_CALCULO);
+            if (pedido.tomador() == Pedido.Tomador.PESSOA_JURIDICA) {
+                premissas.add(Premissas.IOF_PJ);
+            }
+            if (carencia.meses() > 0 && carencia.incorporaJuros()) {
+                premissas.add(Premissas.IOF_CARENCIA);
+            }
+            if (!extras.vazio()) {
+                premissas.add(Premissas.IOF_EXTRAS);
+            }
+        }
+        BigDecimal liberado = desejado.subtract(aVista).subtract(iofVista);
+        if (liberado.signum() <= 0) {
+            throw new EntradaInvalida("valor", "o IOF à vista e as tarifas à vista consomem todo o valor desejado; "
+                    + "o valor liberado seria " + Dinheiro.formatar(liberado));
+        }
+
+        Cronograma cronograma = MotorCronograma.calcular(entrada(pedido, taxa, financiado, carencia, extras, seguro));
+        if (cronograma.linhas().size() < pedido.mesesCarencia() + pedido.prazoMeses() && extras.vazio()) {
             premissas.add(Premissas.PRAZO_ENCURTADO);
         }
+        if (pedido.seguro() != null) {
+            premissas.add(Premissas.SEGURO);
+        }
+        if (!pedido.tarifas().isEmpty()) {
+            premissas.add(Premissas.TARIFAS);
+        }
+        if (carencia.meses() > 0) {
+            premissas.add(Premissas.CARENCIA);
+        }
+        BigDecimal economia = null;
+        if (!extras.vazio()) {
+            premissas.add(Premissas.PAGAMENTOS_EXTRAS);
+            Cronograma semExtras = MotorCronograma.calcular(entrada(pedido, taxa, financiado, carencia, PagamentosExtras.NENHUM, seguro));
+            economia = semExtras.soma(Cronograma.Linha::jurosPagos).subtract(cronograma.soma(Cronograma.Linha::jurosPagos));
+        }
         Cet.Resultado cet = Cet.calcular(liberado, pedido.dataContratacao(), cronograma);
-        Totais totais = totais(cronograma, Dinheiro.ZERO, Dinheiro.ZERO, Dinheiro.ZERO, Dinheiro.ZERO);
-        return new Simulacao(pedido.sistema(), taxa, pedido.valor(), financiado, liberado, null, pedido.tarifas(),
-                cronograma, totais, cet, null);
+        Totais totais = totais(cronograma, incorporadas.add(aVista), aVista, iofTotal, iofVista);
+        return new Simulacao(pedido.sistema(), taxa, desejado, financiado, liberado, iof, pedido.tarifas(), cronograma,
+                totais, cet, economia);
+    }
+
+    /**
+     * IOF incorporado (R8): o valor financiado é o desejado mais as tarifas incorporadas mais o IOF sobre o próprio
+     * valor financiado, resolvido por ponto fixo em centavos.
+     */
+    private static BigDecimal financiadoComIof(Pedido pedido, TaxaUsada taxa, BigDecimal semIof, Carencia carencia,
+            Seguro seguro, AliquotasIof.Periodo periodo) {
+        BigDecimal financiado = semIof;
+        for (int n = 0; n < Iof.ITERACOES_MAX; n++) {
+            Iof.Partes partes = Iof.sobre(entrada(pedido, taxa, financiado, carencia, PagamentosExtras.NENHUM, seguro), periodo);
+            BigDecimal novo = semIof.add(partes.total());
+            if (novo.compareTo(financiado) == 0) {
+                return financiado;
+            }
+            financiado = novo;
+        }
+        throw new ErroInterno("o IOF incorporado não convergiu em " + Iof.ITERACOES_MAX + " iterações");
+    }
+
+    private static MotorCronograma.Entrada entrada(Pedido pedido, TaxaUsada taxa, BigDecimal financiado, Carencia carencia,
+            PagamentosExtras extras, Seguro seguro) {
+        return new MotorCronograma.Entrada(sistema(pedido.sistema()), financiado, taxa.mensal(), pedido.prazoMeses(),
+                pedido.dataContratacao(), carencia, extras, seguro);
+    }
+
+    private static BigDecimal somaTarifas(Pedido pedido, FormaPagamento forma) {
+        return pedido.tarifas().stream().filter(t -> t.formaPagamento() == forma).map(Pedido.TarifaPedido::valor)
+                .reduce(Dinheiro.ZERO, BigDecimal::add);
     }
 
     static Totais totais(Cronograma c, BigDecimal tarifas, BigDecimal tarifasVista, BigDecimal iof, BigDecimal iofVista) {

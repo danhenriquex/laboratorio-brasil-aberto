@@ -153,4 +153,63 @@ class LeituraPedidoTest {
                 () -> leitor.lerSimulacao("{\"prazo_meses\": 0, \"taxa\": {}}"));
         assertThat(erro.erros()).extracting(EntradaInvalida.Erro::campo).isEqualTo(List.of("valor", "prazo_meses", "sistema", "taxa"));
     }
+
+    // --- US3: tomador, IOF, seguro e tarifas (T030) ---
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "\"tomador\": \"empresa\";tomador",
+        "\"iof\": {};iof.forma_pagamento",
+        "\"iof\": {\"forma_pagamento\": \"parcelado\"};iof.forma_pagamento",
+        "\"iof\": {\"forma_pagamento\": \"a_vista\", \"isento\": \"sim\"};iof.isento",
+        "\"iof\": {\"forma_pagamento\": \"a_vista\", \"aliquota\": 1};iof.aliquota",
+        "\"iof\": \"a_vista\";iof",
+        "\"seguro\": {\"tipo\": \"vida\", \"valor\": \"1\"};seguro.tipo",
+        "\"seguro\": {\"tipo\": \"fixo\", \"valor\": \"0.00\"};seguro.valor",
+        "\"seguro\": {\"tipo\": \"fixo\", \"valor\": \"100000.01\"};seguro.valor",
+        "\"seguro\": {\"tipo\": \"percentual_saldo\", \"valor\": \"5.000001\"};seguro.valor",
+        "\"seguro\": {\"tipo\": \"percentual_saldo\", \"valor\": \"0\"};seguro.valor",
+        "\"seguro\": {\"tipo\": \"fixo\"};seguro.valor",
+        "\"tarifas\": {};tarifas",
+        "\"tarifas\": [{\"nome\": \"   \", \"valor\": \"10\", \"forma_pagamento\": \"a_vista\"}];tarifas[0].nome",
+        "\"tarifas\": [{\"nome\": \"x\", \"valor\": \"0\", \"forma_pagamento\": \"a_vista\"}];tarifas[0].valor",
+        "\"tarifas\": [{\"nome\": \"x\", \"valor\": \"1000000.01\", \"forma_pagamento\": \"a_vista\"}];tarifas[0].valor",
+        "\"tarifas\": [{\"nome\": \"x\", \"valor\": \"10\", \"forma_pagamento\": \"incorporado\"}];tarifas[0].forma_pagamento",
+        "\"tarifas\": [{\"nome\": \"x\", \"valor\": \"10\", \"forma_pagamento\": \"a_vista\", \"id\": 1}];tarifas[0].id",
+        "\"tarifas\": [{\"nome\": \"x\", \"valor\": \"1290.00\", \"forma_pagamento\": \"a_vista\"}];tarifas"})
+    void regrasDosCustos(String trecho, String campo) {
+        assertThat(erros(pedido(trecho))).containsOnlyKeys(campo);
+    }
+
+    @Test
+    void nomeDaTarifaComMaisDe60CaracteresERecusado() {
+        String nome = "x".repeat(61);
+        assertThat(erros(pedido("\"tarifas\": [{\"nome\": \"" + nome + "\", \"valor\": \"10\", \"forma_pagamento\": \"a_vista\"}]")))
+                .containsOnlyKeys("tarifas[0].nome");
+        Pedido p = leitor.lerSimulacao(pedido("\"tarifas\": [{\"nome\": \"  Cadastro  \", \"valor\": \"10\", \"forma_pagamento\": \"a_vista\"}, "
+                + "{\"nome\": \"Cadastro\", \"valor\": \"5\", \"forma_pagamento\": \"incorporada\"}]"));
+        assertThat(p.tarifas()).extracting(Pedido.TarifaPedido::nome).containsExactly("Cadastro", "Cadastro");
+    }
+
+    @Test
+    void maisDeDezTarifasERecusado() {
+        String tarifa = "{\"nome\": \"t\", \"valor\": \"1\", \"forma_pagamento\": \"incorporada\"}";
+        assertThat(erros(pedido("\"tarifas\": [" + String.join(", ", java.util.Collections.nCopies(11, tarifa)) + "]"))).containsOnlyKeys("tarifas");
+    }
+
+    @Test
+    void iofIsentoNaoPedeFormaNemData() {
+        Pedido p = leitor.lerSimulacao(pedido("\"iof\": {\"isento\": true}, \"data_contratacao\": \"2010-01-01\""));
+        assertThat(p.iof().isento()).isTrue();
+    }
+
+    @Test
+    void iofForaDoPeriodoCobertoOuNaoOferecido() {
+        assertThat(erros(pedido("\"iof\": {\"forma_pagamento\": \"a_vista\"}, \"data_contratacao\": \"2021-06-01\"")).get("data_contratacao"))
+                .contains("2022-01-01");
+        assertThat(erros(pedido("\"iof\": {\"forma_pagamento\": \"a_vista\"}, \"tomador\": \"pessoa_juridica\", "
+                + "\"data_contratacao\": \"2025-06-15\"")).get("data_contratacao")).contains("não é oferecido");
+        // sem IOF, a mesma data é aceita
+        leitor.lerSimulacao(pedido("\"tomador\": \"pessoa_juridica\", \"data_contratacao\": \"2025-06-15\""));
+    }
 }

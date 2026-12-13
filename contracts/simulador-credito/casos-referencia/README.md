@@ -19,6 +19,11 @@ Regenerar não deve mudar nenhum arquivo (`git diff` vazio). Se mudar, as regras
 - **SAC (R4):** amortização `A = round(S/n)`, juros `J = round(S·i)` e parcela `A + J`.
 - **Última parcela (R4):** `A = S`, o saldo restante, e a parcela é `A + J`. É a única linha que absorve a diferença de centavos.
 - **A amortização nunca passa do saldo:** quando a alcança antes do prazo (centavos arredondados para cima num prazo longo, ou um pagamento extra), a tabela termina ali.
+- **Seguro (R4):** fixo, ou percentual do saldo antes da parcela, arredondado; pago também na carência.
+- **Tarifas:** as à vista saem do valor liberado; as incorporadas entram no valor financiado.
+- **IOF (R8):** diário = `Σ A_k × proporção × alíquota diária × min(dias_k, 365)`, arredondado uma vez; adicional = `round(F × 0,38%)`. A soma usa o cronograma sem pagamentos extras. Com juros da carência incorporados, a proporção é `F / saldo no fim da carência`; sem isso, 1. Com o IOF incorporado, `F = desejado + tarifas incorporadas + IOF(F)`, por ponto fixo em centavos (até 50 voltas). Alíquotas: pessoa física 0,0082% ao dia desde 2022-01-01; pessoa jurídica 0,0041% de 2022-01-01 a 2025-05-22 e 0,0082% desde 2025-07-16; adicional de 0,38%.
+- **CET (R9):** bisseção de 0 a 100.000% a.a., até o intervalo ficar abaixo de 10⁻¹⁴, com `Σ FC_j / (1+x)^(dias_j/365) = valor liberado` e a potência fracionária do `decimal`; anual com 2 casas meio para o par, e mensal equivalente com 6 casas. O Java desconta de outro jeito (um fator diário elevado aos intervalos), e a conferência entre os dois é o objetivo.
+- **Economia de juros:** juros pagos da mesma simulação sem pagamentos extras menos os juros pagos desta.
 - **Vencimentos (R5):** a parcela `k` vence na data de contratação mais `k` meses, sempre contados da contratação; quando o dia não existe no mês, vale o último dia do mês.
 
 ## Casos
@@ -39,4 +44,16 @@ Os cenários abaixo existem nos dois sistemas (`price-*` e `sac-*`). Os 10 prime
 | `123456_78-37m-2_345678am` | 123.456,78 | 37 | 2,345678% a.m. | 2025-10-31 | Todas as casas permitidas |
 | `100-600m-0am` | 100,00 | 600 | 0 | 2026-09-15 | A amortização arredondada (0,17) zera o saldo na parcela 589 |
 
-As fases seguintes do E5 acrescentam casos com IOF, seguro, tarifas e CET (US3), carência (US5) e pagamentos extras (US6).
+Todo caso traz o CET esperado (`cet.anual` e `cet.mensal_equivalente`). Os casos abaixo cobrem IOF, seguro e tarifas (SC-003); o nome do arquivo diz o sistema.
+
+| Arquivo | Valor | Prazo | Taxa | Contratação | Origem |
+|---|---|---|---|---|---|
+| `price-custos-pf-iof-a-vista-24m` | 20.000,00 | 24 | 1,5% a.m. | 2026-03-10 | Pessoa física, IOF à vista; o prazo passa do teto de 365 dias |
+| `sac-custos-pf-iof-incorporado-tarifa` | 60.000,00 | 48 | 2,1% a.m. | 2026-12-13 | IOF incorporado (ponto fixo) e tarifa de cadastro incorporada |
+| `price-custos-pj-2024` | 150.000,00 | 36 | 1,2% a.m. | 2024-06-10 | Pessoa jurídica em 2024 (0,0041% ao dia) |
+| `sac-custos-pj-2026` | 150.000,00 | 36 | 1,2% a.m. | 2026-02-10 | Pessoa jurídica em 2026 (0,0082% ao dia), IOF incorporado |
+| `price-custos-seguro-percentual-tarifa-a-vista` | 250.000,00 | 120 | 0,85% a.m. | 2025-08-20 | Seguro de 0,03% do saldo, tarifa e IOF à vista |
+| `sac-custos-seguro-fixo-iof-isento` | 300.000,00 | 360 | 0,75% a.m. | 2026-05-05 | Seguro fixo e IOF isento por declaração |
+| `price-custos-curto-todos` | 8.000,00 | 12 | 3,5% a.m. | 2026-11-30 | IOF incorporado, seguro fixo e tarifas à vista e incorporada |
+
+As fases seguintes do E5 acrescentam casos com carência (US5) e pagamentos extras (US6).

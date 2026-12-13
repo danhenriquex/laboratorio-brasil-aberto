@@ -61,20 +61,44 @@ def referencia_trecho(sistema: str, saldo: Decimal, i: Decimal, n: int) -> Decim
     return dinheiro(saldo * i / (UM - (UM + i) ** -n))
 
 
-def cronograma(pedido: dict) -> dict:
-    """Tabela sem custos, carência nem pagamentos extras (US1)."""
+def tabela(pedido: dict, i: Decimal, financiado: Decimal, com_extras: bool = True) -> list[dict]:
+    """Parcelas com valores Decimal: carência, amortização, seguro e pagamentos extras (R4, R5)."""
     sistema = pedido["sistema"]
     n = pedido["prazo_meses"]
     inicio = date.fromisoformat(pedido["data_contratacao"])
-    i = taxa_mensal(pedido["taxa"]["valor"], pedido["taxa"]["periodo"])
-    saldo = Decimal(pedido["valor"])
-    financiado = saldo
-    ref = referencia_trecho(sistema, saldo, i, n)
+    carencia = pedido.get("carencia") or {"meses": 0, "juros": "pagos"}
+    c = carencia["meses"]
+    extras = {e["mes"]: e for e in pedido.get("pagamentos_extras", [])} if com_extras else {}
+    seguro = pedido.get("seguro")
 
-    parcelas = []
-    for k in range(1, n + 1):
+    def seguro_do_mes(saldo_antes: Decimal) -> Decimal:
+        if not seguro:
+            return Decimal("0.00")
+        if seguro["tipo"] == "fixo":
+            return Decimal(seguro["valor"])
+        return dinheiro(saldo_antes * Decimal(seguro["valor"]) / CEM)
+
+    linhas = []
+    saldo = financiado
+    for k in range(1, c + 1):
         juros = dinheiro(saldo * i)
-        if k == n:
+        seg = seguro_do_mes(saldo)
+        if carencia["juros"] == "incorporados":
+            saldo += juros
+            pagos = Decimal("0.00")
+        else:
+            pagos = juros
+        linhas.append(dict(numero=k, vencimento=somar_meses(inicio, k), carencia=True, juros=juros, juros_pagos=pagos,
+                           amortizacao=Decimal("0.00"), seguro=seg, valor=pagos + seg, pagamento_extra=None, saldo=saldo))
+
+    ultima = c + n
+    ref = referencia_trecho(sistema, saldo, i, n)
+    k = c
+    while saldo > 0 and k < ultima:
+        k += 1
+        juros = dinheiro(saldo * i)
+        seg = seguro_do_mes(saldo)
+        if k == ultima:
             amortizacao = saldo
         elif sistema == "price":
             amortizacao = ref - juros
@@ -83,54 +107,186 @@ def cronograma(pedido: dict) -> dict:
         # A amortização nunca passa do saldo; se o alcança antes do prazo, a tabela termina ali.
         amortizacao = min(amortizacao, saldo)
         saldo -= amortizacao
-        parcelas.append(
-            {
-                "numero": k,
-                "vencimento": somar_meses(inicio, k).isoformat(),
-                "carencia": False,
-                "juros": texto_dinheiro(juros),
-                "juros_pagos": texto_dinheiro(juros),
-                "amortizacao": texto_dinheiro(amortizacao),
-                "seguro": "0.00",
-                "valor": texto_dinheiro(juros + amortizacao),
-                "pagamento_extra": None,
-                "saldo": texto_dinheiro(saldo),
-            }
-        )
-        if saldo == 0:
-            break
+        extra = None
+        if saldo > 0 and k in extras:
+            extra = min(Decimal(extras[k]["valor"]), saldo)
+            saldo -= extra
+            if saldo > 0 and extras[k]["efeito"] == "reduzir_parcela":
+                ref = referencia_trecho(sistema, saldo, i, ultima - k)
+        linhas.append(dict(numero=k, vencimento=somar_meses(inicio, k), carencia=False, juros=juros, juros_pagos=juros,
+                           amortizacao=amortizacao, seguro=seg, valor=juros + amortizacao + seg, pagamento_extra=extra,
+                           saldo=saldo))
+    return linhas
+
+
+# Alíquotas de IOF (Decreto 6.306/2007, art. 7º; research R8): (tomador, início, fim, diária %, adicional %, norma)
+ALIQUOTAS = [
+    ("pessoa_fisica", date(2022, 1, 1), None, "0.0082", "0.38",
+     'Decreto nº 6.306/2007, art. 7º, I, "b", 2 (redação do Decreto nº 8.392/2015), § 1º (teto de 365 dias) e § 15 (adicional)'),
+    ("pessoa_juridica", date(2022, 1, 1), date(2025, 5, 22), "0.0041", "0.38",
+     'Decreto nº 6.306/2007, art. 7º, I, "b", 1 (redação anterior a 2025), § 1º e § 15'),
+    ("pessoa_juridica", date(2025, 7, 16), None, "0.0082", "0.38",
+     'Decreto nº 6.306/2007, art. 7º, I, "b", 1 (redação do Decreto nº 12.499/2025, validade restabelecida na ADC 96 do STF, mérito pendente), § 1º e § 15'),
+]
+
+
+NORMA_ISENCAO = ("Decreto nº 6.306/2007: isenção ou alíquota zero declarada no pedido e não verificada "
+                 "(exemplos: art. 9º, I, habitação; art. 8º, XXVI, motocicleta de pessoa física)")
+
+
+def aliquota(tomador: str, data: date):
+    for t, ini, fim, diaria, adicional, norma in ALIQUOTAS:
+        if t == tomador and ini <= data and (fim is None or data <= fim):
+            return ini, fim, Decimal(diaria), Decimal(adicional), norma
+    raise ValueError(f"sem alíquota para {tomador} em {data}")
+
+
+def iof_sobre(pedido: dict, i: Decimal, financiado: Decimal) -> tuple[Decimal, Decimal]:
+    """IOF diário (arredondado uma vez) e adicional, sobre o cronograma sem pagamentos extras (R8)."""
+    inicio = date.fromisoformat(pedido["data_contratacao"])
+    _, _, diaria, adicional, _ = aliquota(pedido.get("tomador", "pessoa_fisica"), inicio)
+    linhas = tabela(pedido, i, financiado, com_extras=False)
+    carencia = pedido.get("carencia")
+    proporcao = UM
+    if carencia and carencia["juros"] == "incorporados":
+        saldo_fim_carencia = linhas[carencia["meses"] - 1]["saldo"]
+        proporcao = financiado / saldo_fim_carencia
+    soma = Decimal(0)
+    for l in linhas:
+        if l["carencia"]:
+            continue
+        dias = min((l["vencimento"] - inicio).days, 365)
+        soma += l["amortizacao"] * proporcao * diaria / CEM * dias
+    return dinheiro(soma), dinheiro(financiado * adicional / CEM)
+
+
+def cet(liberado: Decimal, inicio: date, linhas: list[dict]) -> Decimal | None:
+    """CET anual (fração) pela Res. CMN 4.881/2020, art. 4º, por bisseção com potências fracionárias (R9)."""
+    fluxo: dict[int, Decimal] = {}
+    for l in linhas:
+        dias = (l["vencimento"] - inicio).days
+        fluxo[dias] = fluxo.get(dias, Decimal(0)) + l["valor"] + (l["pagamento_extra"] or 0)
+
+    def presente(x: Decimal) -> Decimal:
+        return sum(v / (UM + x) ** (Decimal(d) / Decimal(365)) for d, v in fluxo.items())
+
+    if presente(Decimal(0)) == liberado:
+        return Decimal(0)
+    baixo, alto = Decimal(0), UM
+    while presente(alto) > liberado:
+        baixo, alto = alto, alto * 2
+    while alto - baixo > Decimal("1e-14"):
+        meio = (baixo + alto) / 2
+        if presente(meio) > liberado:
+            baixo = meio
+        else:
+            alto = meio
+    return (baixo + alto) / 2
+
+
+def cronograma(pedido: dict) -> dict:
+    """O resultado esperado de POST /v1/simulacoes para o pedido."""
+    i = taxa_mensal(pedido["taxa"]["valor"], pedido["taxa"]["periodo"])
+    desejado = Decimal(pedido["valor"])
+    tarifas = pedido.get("tarifas", [])
+    incorporadas = sum((Decimal(t["valor"]) for t in tarifas if t["forma_pagamento"] == "incorporada"), Decimal("0.00"))
+    a_vista = sum((Decimal(t["valor"]) for t in tarifas if t["forma_pagamento"] == "a_vista"), Decimal("0.00"))
+    pedido_iof = pedido.get("iof")
+    inicio = date.fromisoformat(pedido["data_contratacao"])
+
+    financiado = desejado + incorporadas
+    iof_total = Decimal("0.00")
+    iof = None
+    if pedido_iof and pedido_iof.get("isento"):
+        iof = {"isento": True, "isencao_declarada": True, "forma_pagamento": pedido_iof.get("forma_pagamento"),
+               "aliquota_diaria": None, "aliquota_adicional": None, "diario": "0.00", "adicional": "0.00",
+               "total": "0.00", "norma": NORMA_ISENCAO, "vigencia": None}
+    elif pedido_iof:
+        if pedido_iof["forma_pagamento"] == "incorporado":
+            # ponto fixo em centavos: F = desejado + tarifas incorporadas + IOF(F)
+            for _ in range(50):
+                diario, adicional = iof_sobre(pedido, i, financiado)
+                novo = desejado + incorporadas + diario + adicional
+                if novo == financiado:
+                    break
+                financiado = novo
+            else:
+                raise RuntimeError("IOF incorporado não convergiu")
+        diario, adicional = iof_sobre(pedido, i, financiado)
+        iof_total = diario + adicional
+        ini, fim, aliq_d, aliq_a, norma = aliquota(pedido.get("tomador", "pessoa_fisica"), inicio)
+        iof = {"isento": False, "isencao_declarada": False, "forma_pagamento": pedido_iof["forma_pagamento"],
+               "aliquota_diaria": texto_percentual(aliq_d / CEM), "aliquota_adicional": texto_percentual(aliq_a / CEM),
+               "diario": texto_dinheiro(diario), "adicional": texto_dinheiro(adicional), "total": texto_dinheiro(iof_total),
+               "norma": norma, "vigencia": {"inicio": ini.isoformat(), "fim": fim.isoformat() if fim else None}}
+    iof_vista = iof_total if pedido_iof and not pedido_iof.get("isento") and pedido_iof["forma_pagamento"] == "a_vista" else Decimal("0.00")
+    liberado = desejado - a_vista - iof_vista
+
+    linhas = tabela(pedido, i, financiado)
+    taxa_cet = cet(liberado, inicio, linhas)
 
     def soma(campo: str) -> Decimal:
-        return sum((Decimal(p[campo]) for p in parcelas), Decimal("0.00"))
+        return sum((l[campo] or Decimal(0) for l in linhas), Decimal("0.00"))
 
-    return {
+    extras = soma("pagamento_extra")
+    economia = None
+    if pedido.get("pagamentos_extras"):
+        sem = tabela(pedido, i, financiado, com_extras=False)
+        economia = sum((l["juros_pagos"] for l in sem), Decimal("0.00")) - soma("juros_pagos")
+
+    parcelas = [
+        {
+            "numero": l["numero"],
+            "vencimento": l["vencimento"].isoformat(),
+            "carencia": l["carencia"],
+            "juros": texto_dinheiro(l["juros"]),
+            "juros_pagos": texto_dinheiro(l["juros_pagos"]),
+            "amortizacao": texto_dinheiro(l["amortizacao"]),
+            "seguro": texto_dinheiro(l["seguro"]),
+            "valor": texto_dinheiro(l["valor"]),
+            "pagamento_extra": None if l["pagamento_extra"] is None else texto_dinheiro(l["pagamento_extra"]),
+            "saldo": texto_dinheiro(l["saldo"]),
+        }
+        for l in linhas
+    ]
+    esperado = {
         "taxa_mensal": texto_percentual(i),
         "taxa_anual": texto_percentual((UM + i) ** 12 - UM),
         "valor_financiado": texto_dinheiro(financiado),
-        "valor_liberado": texto_dinheiro(financiado),
+        "valor_liberado": texto_dinheiro(liberado),
         "prazo_final_meses": len(parcelas),
         "parcelas": parcelas,
         "totais": {
-            "valor_pago": texto_dinheiro(soma("valor")),
+            "valor_pago": texto_dinheiro(soma("valor") + extras + a_vista + iof_vista),
             "juros": texto_dinheiro(soma("juros_pagos")),
-            "juros_incorporados": "0.00",
-            "amortizacao": texto_dinheiro(soma("amortizacao")),
-            "seguro": "0.00",
-            "tarifas": "0.00",
-            "iof": "0.00",
-            "pagamentos_extras": "0.00",
+            "juros_incorporados": texto_dinheiro(soma("juros") - soma("juros_pagos")),
+            "amortizacao": texto_dinheiro(soma("amortizacao") + extras),
+            "seguro": texto_dinheiro(soma("seguro")),
+            "tarifas": texto_dinheiro(incorporadas + a_vista),
+            "iof": texto_dinheiro(iof_total),
+            "pagamentos_extras": texto_dinheiro(extras),
         },
+        "cet": {
+            "anual": f"{(taxa_cet * CEM).quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN):.2f}",
+            "mensal_equivalente": texto_percentual((UM + taxa_cet) ** (UM / Decimal(12)) - UM),
+        },
+        "economia_juros": None if economia is None else texto_dinheiro(economia),
     }
+    if iof is not None:
+        esperado["iof"] = iof
+    return esperado
 
 
-def pedido(valor: str, prazo: int, taxa: str, periodo: str, sistema: str, data: str) -> dict:
-    return {
+def pedido(valor: str, prazo: int, taxa: str, periodo: str, sistema: str, data: str, **extras) -> dict:
+    p = {
         "valor": valor,
         "prazo_meses": prazo,
         "sistema": sistema,
         "data_contratacao": data,
         "taxa": {"forma": "informada", "valor": taxa, "periodo": periodo},
     }
+    p.update(extras)
+    return p
 
 
 # (nome, valor, prazo, taxa, período, data de contratação, origem)
@@ -154,15 +310,57 @@ CASOS_BASICOS = [
 ]
 
 
+TARIFA_CADASTRO = {"nome": "Tarifa de cadastro", "valor": "800.00", "forma_pagamento": "incorporada"}
+
+# (nome do arquivo, pedido, origem): IOF, seguro, tarifas e CET (SC-003)
+CASOS_CUSTOS = [
+    ("price-custos-pf-iof-a-vista-24m",
+     pedido("20000.00", 24, "1.5", "mensal", "price", "2026-03-10", iof={"forma_pagamento": "a_vista"}),
+     "Pessoa física, IOF à vista; o prazo passa do teto de 365 dias por parcela"),
+    ("sac-custos-pf-iof-incorporado-tarifa",
+     pedido("60000.00", 48, "2.1", "mensal", "sac", "2026-12-13", iof={"forma_pagamento": "incorporado"},
+            tarifas=[TARIFA_CADASTRO]),
+     "Pessoa física, IOF incorporado (ponto fixo) e uma tarifa incorporada"),
+    ("price-custos-pj-2024",
+     pedido("150000.00", 36, "1.2", "mensal", "price", "2024-06-10", tomador="pessoa_juridica",
+            iof={"forma_pagamento": "a_vista"}),
+     "Pessoa jurídica em 2024: alíquota diária de 0,0041%"),
+    ("sac-custos-pj-2026",
+     pedido("150000.00", 36, "1.2", "mensal", "sac", "2026-02-10", tomador="pessoa_juridica",
+            iof={"forma_pagamento": "incorporado"}),
+     "Pessoa jurídica em 2026: alíquota diária de 0,0082% (Decreto 12.499/2025)"),
+    ("price-custos-seguro-percentual-tarifa-a-vista",
+     pedido("250000.00", 120, "0.85", "mensal", "price", "2025-08-20", iof={"forma_pagamento": "a_vista"},
+            seguro={"tipo": "percentual_saldo", "valor": "0.03"},
+            tarifas=[{"nome": "Avaliação do imóvel", "valor": "1500.00", "forma_pagamento": "a_vista"}]),
+     "Seguro percentual do saldo, tarifa à vista e IOF à vista"),
+    ("sac-custos-seguro-fixo-iof-isento",
+     pedido("300000.00", 360, "0.75", "mensal", "sac", "2026-05-05", iof={"isento": True},
+            seguro={"tipo": "fixo", "valor": "45.90"}),
+     "Seguro fixo e IOF isento por declaração (habitação, art. 9º, I)"),
+    ("price-custos-curto-todos",
+     pedido("8000.00", 12, "3.5", "mensal", "price", "2026-11-30", iof={"forma_pagamento": "incorporado"},
+            seguro={"tipo": "fixo", "valor": "12.50"},
+            tarifas=[{"nome": "Tarifa de cadastro", "valor": "350.00", "forma_pagamento": "a_vista"},
+                     {"nome": "Registro", "valor": "120.00", "forma_pagamento": "incorporada"}]),
+     "Prazo curto com IOF incorporado, seguro fixo e tarifas à vista e incorporada; vencimentos em fins de mês"),
+]
+
+
+def escrever(nome: str, p: dict, origem: str) -> Path:
+    caso = {"caso": nome, "origem": origem, "pedido": p, "esperado": cronograma(p)}
+    arquivo = PASTA / f"{nome}.json"
+    arquivo.write_text(json.dumps(caso, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return arquivo
+
+
 def gerar() -> list[Path]:
     escritos = []
     for sistema in ("price", "sac"):
         for nome, valor, prazo, taxa, periodo, data, origem in CASOS_BASICOS:
-            p = pedido(valor, prazo, taxa, periodo, sistema, data)
-            caso = {"caso": f"{sistema}-{nome}", "origem": origem, "pedido": p, "esperado": cronograma(p)}
-            arquivo = PASTA / f"{sistema}-{nome}.json"
-            arquivo.write_text(json.dumps(caso, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            escritos.append(arquivo)
+            escritos.append(escrever(f"{sistema}-{nome}", pedido(valor, prazo, taxa, periodo, sistema, data), origem))
+    for nome, p, origem in CASOS_CUSTOS:
+        escritos.append(escrever(nome, p, origem))
     return escritos
 
 

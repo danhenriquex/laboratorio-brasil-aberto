@@ -59,8 +59,17 @@ class MotorCronogramaTest {
         assertThat(parcelas.size()).as("número de parcelas").isEqualTo(esperadas.size());
         assertThat(dados.get("totais")).as("totais").isEqualTo(esperado.get("totais"));
         for (String campo : List.of("iof", "cet", "economia_juros")) {
-            if (esperado.has(campo)) {
-                assertThat(dados.get(campo)).as(campo).isEqualTo(esperado.get(campo));
+            if (!esperado.has(campo)) {
+                continue;
+            }
+            JsonNode valor = esperado.get(campo);
+            if (valor.isObject()) {
+                // só os campos que o gerador calcula (o "cet" esperado não traz motivo nem norma)
+                for (String nome : valor.propertyNames()) {
+                    assertThat(dados.get(campo).get(nome)).as(campo + "." + nome).isEqualTo(valor.get(nome));
+                }
+            } else {
+                assertThat(dados.get(campo)).as(campo).isEqualTo(valor);
             }
         }
     }

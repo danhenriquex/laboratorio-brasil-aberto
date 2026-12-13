@@ -123,7 +123,7 @@ A pergunta do experimento é como combinar sistemas de amortização, custos, ca
   - o fluxo inclui as parcelas da carência e os pagamentos extras (FR-025, US6);
   - também se mostra o **CET mensal equivalente** (`(1+CET)^(1/12) − 1`), com a nota de que ele é derivado e não é o número da norma.
 - **Unicidade (FR-018):** o fluxo tem uma entrada (`FC_0 > 0`) seguida só de saídas, então tem exatamente uma raiz positiva (regra de sinais de Descartes). O único caso sem solução é `FC_0 ≤ 0` (tarifas e IOF à vista que consomem todo o crédito). Ele é recusado antes do cálculo como `entrada-invalida`, e o FR-018 fica como guarda: se a bisseção não achar a raiz, o CET sai `null` com o motivo.
-- **FR-017 (sem custos, CET = taxa):** a norma conta os dias corridos, e a simulação conta meses (R5). Sem custos, o CET anual difere de `(1+i)^12 − 1` só pelo calendário. A diferença é pequena em prazos longos e grande num prazo de 1 mês que começa em fevereiro. A "precisão documentada" do FR-017 fica assim: com prazos múltiplos de 12 meses e taxas de até 3% a.m., a diferença é de no máximo **0,10 ponto percentual ao ano**. Os testes verificam esse limite, e o caso de 1 mês aparece no contrato como exemplo do efeito do calendário. Se o limite não se confirmar nos testes, o valor medido substitui o 0,10 aqui, na seção "Decisões da implementação".
+- **FR-017 (sem custos, CET = taxa):** a norma conta os dias corridos, e a simulação conta meses (R5). Sem custos, o CET anual difere de `(1+i)^12 − 1` só pelo calendário. A diferença é pequena em prazos longos e grande num prazo de 1 mês que começa em fevereiro. A "precisão documentada" do FR-017 fica assim: com prazos múltiplos de 12 meses e taxas de até 3% a.m., a diferença é de no máximo **0,24 ponto percentual ao ano**, o valor medido na implementação (o plano estimava 0,10; ver "Decisões da implementação"). Os testes verificam esse limite.
 
 ## R10. Calculadora do Cidadão
 
@@ -220,3 +220,14 @@ Registradas durante o `/speckit-implement`, em 2026-12-13.
 - **Página de links do actuator:** com todos os endpoints desligados, o Spring ainda servia `GET /actuator` com a lista de links (vazia). O E5 desliga essa página (`management.endpoints.web.discovery.enabled=false`), e o teste de rotas inexistentes cobre o caminho. O E4 tem o mesmo comportamento e não o testa; fica como pendência do E4.
 - **Limites de entrada (R13):** ficam fixos no código (`Limites.java`), sem variáveis `SIMULADOR_CREDITO_*_MAX/_MIN`. Nenhum caso de uso pediu outros limites, e torná-los configuráveis seria configuração sem necessidade (Constituição X).
 - **Páginas das séries no portal de dados abertos:** o nome de cada página é o título da série cortado em 100 caracteres (por exemplo, `20749-taxa-media-de-juros-das-operacoes-de-credito-com-recursos-livres---pessoas-fisicas---aquisica`). Os nomes foram conferidos com uma consulta à API de busca do portal (`dadosabertos.bcb.gov.br/api/3/action/package_search`) em 2026-12-13, e não montados à mão.
+- **Precisão do FR-017 (T029):** o limite estimado de 0,10 p.p. não se confirmou. Sem custos, com R$ 100.000,00, prazos de 12, 24, 60, 120 e 360 meses, taxas de 0,5%, 1%, 2% e 3% a.m., contratação nos dias 1, 15 e 28 de janeiro de 2026 e os dois sistemas, a maior diferença entre o CET anual e `(1+i)^12 − 1` foi:
+
+  | Prazo | 0,5% a.m. | 1% a.m. | 2% a.m. | 3% a.m. |
+  |---|---|---|---|---|
+  | 12 meses | 0,022 | 0,057 | 0,136 | 0,234 |
+  | 24 meses | 0,012 | 0,027 | 0,076 | 0,134 |
+  | 60 meses | 0,002 | 0,007 | 0,026 | 0,054 |
+  | 120 meses | 0,002 | 0,003 | 0,006 | 0,024 |
+  | 360 meses | 0,008 | 0,003 | 0,004 | 0,014 |
+
+  A diferença cresce com a taxa e cai com o prazo: num prazo curto, o fevereiro de 28 dias pesa mais, e quanto maior a taxa, mais um dia a menos muda o desconto. O pior caso (SAC de 12 meses a 3% a.m., começando em 1º de janeiro) deu 0,234 p.p., e o limite documentado passou a ser **0,24 p.p. a.a.** (R9 e `CetTest`).

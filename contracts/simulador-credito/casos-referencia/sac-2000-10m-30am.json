@@ -149,6 +149,11 @@
       "tarifas": "0.00",
       "iof": "0.00",
       "pagamentos_extras": "0.00"
-    }
+    },
+    "cet": {
+      "anual": "2193.19",
+      "mensal_equivalente": "29.828471"
+    },
+    "economia_juros": null
   }
 }
