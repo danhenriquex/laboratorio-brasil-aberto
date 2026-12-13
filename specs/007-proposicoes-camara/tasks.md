@@ -162,14 +162,14 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US2
 
-- [ ] T024 [P] [US2] Escrever `P/tests/unit/test_resumo.py` para `P/src/proposicoes_camara/resumo.py`:
+- [X] T024 [P] [US2] Escrever `P/tests/unit/test_resumo.py` para `P/src/proposicoes_camara/resumo.py`:
   - com `votos-2310837-8.json`: `total_votos` 431; a soma de todas as contagens do resumo é 431 (invariante do data-model); há exatamente 1 `artigo_17`; os partidos saem em ordem alfabética "sem diferenciar maiúsculas" (`PCdoB` entre `PATRIOTA` e `PDT`);
   - com `votos-2196833-373.json`: 491 votos, 375 `sim`, 113 `nao` e 3 `abstencao`; 21 partidos; `PL` com 92 votos;
   - com `orientacoes-2196833-373.json`: só `NOVO` (`liberado`) e `PL` (`nao`) têm `orientacao` no resumo, porque são as únicas com `codTipoLideranca = P`; os demais partidos ficam com `orientacao: null`, mesmo os que estão em federações ou blocos (R7);
   - a lista de orientações tem as 10 entradas, com `tipo` `partido` para `P` e `bloco_federacao_ou_lideranca` para `B`, e `nome` como publicado (inclusive "Bl UniPpFdrPsdbCid...");
   - `votos-tipo-desconhecido.json` → contado em `outro`; `votos-deputado-repetido.json` → `RespostaInesperada`; `orientacoes-tipo-lideranca-desconhecido.json` → `RespostaInesperada`;
   - votos vazios → `nominal = False`, `total_votos = None` e `resumo_por_partido = None`.
-- [ ] T025 [P] [US2] Escrever `P/tests/integration/test_api_votacoes.py`:
+- [X] T025 [P] [US2] Escrever `P/tests/integration/test_api_votacoes.py`:
   - lista do PL 2630/2020 (`votacoes-2256735.json`): 4 votações em ordem `(data, data_hora_registro, id)`; `2310837-8` com `objeto` "REQ 2721/2021", `orgao_sigla` `PLEN` e `resultado` `aprovada`; `2256735-128` com `objeto: null`; `meta` com 1 consulta;
   - cenário 4: uma proposição com lista vazia → `dados: []`, sem erro;
   - detalhe `2310837-8`: `nominal: true`, `total_votos` 431, `orgao` `{id: 180, sigla: "PLEN", nome: "Plenário"}`, resumo e orientações como no T024, e `meta` com 4 `consultas` (votação, votos, orientações e órgão);
@@ -180,11 +180,11 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US2
 
-- [ ] T026 [US2] Implementar `P/src/proposicoes_camara/resumo.py`: `resumir(votos, orientacoes)` com as regras do T024 e do data-model (`ResumoPartido` com `votos` "objeto com `sim`, `nao`, `abstencao`, `obstrucao`, `artigo_17` e `outro` (inteiros ≥ 0)", `total` e `orientacao` "só quando há orientação com `codTipoLideranca = P` e a mesma sigla"). Os testes do T024 passam.
-- [ ] T027 [US2] Implementar em `P/src/proposicoes_camara/servico.py`:
+- [X] T026 [US2] Implementar `P/src/proposicoes_camara/resumo.py`: `resumir(votos, orientacoes)` com as regras do T024 e do data-model (`ResumoPartido` com `votos` "objeto com `sim`, `nao`, `abstencao`, `obstrucao`, `artigo_17` e `outro` (inteiros ≥ 0)", `total` e `orientacao` "só quando há orientação com `codTipoLideranca = P` e a mesma sigla"). Os testes do T024 passam.
+- [X] T027 [US2] Implementar em `P/src/proposicoes_camara/servico.py`:
   - `ServicoVotacoes.da_proposicao(id)`: `votacoes:{id}` pelo cache, cada item como `VotacaoResumo` (`objeto` de `proposicaoObjeto`; os campos em texto com representação Python, como `efeitosRegistrados`, são ignorados), em ordem;
   - `ServicoVotacoes.votacao(id)`: `votacao:{id}`, `votos:{id}` e `orientacoes:{id}` em paralelo, depois `orgao:{idOrgao}`; a validade é a longa (24 h) "se `data` < hoje; senão 1 h" e para o órgão; monta `Votacao` com `resumir`.
-- [ ] T028 [US2] Expor `GET /v1/proposicoes/{id}/votacoes` e `GET /v1/votacoes/{id}` em `P/src/proposicoes_camara/api.py`. Os testes do T025 passam.
+- [X] T028 [US2] Expor `GET /v1/proposicoes/{id}/votacoes` e `GET /v1/votacoes/{id}` em `P/src/proposicoes_camara/api.py`. Os testes do T025 passam.
 
 **Checkpoint**: a pergunta-guia nº 3 é respondida por inteiro. Commit "E3: US2, votações e resumo por partido (T024–T028)".
 

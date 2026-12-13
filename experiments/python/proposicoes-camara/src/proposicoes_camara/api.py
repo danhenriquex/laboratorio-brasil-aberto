@@ -20,7 +20,7 @@ from proposicoes_camara.config import Configuracao
 from proposicoes_camara.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from proposicoes_camara.fonte_camara import ClienteCamara
 from proposicoes_camara.relogio import RelogioSistema
-from proposicoes_camara.servico import Resultado, ServicoProposicoes
+from proposicoes_camara.servico import Resultado, ServicoProposicoes, ServicoVotacoes
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -85,6 +85,7 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
     cache = CacheComValidade(relogio, config.validade_s)
     app.state.cache = cache
     proposicoes = ServicoProposicoes(app.state.cliente, relogio, config, cache)
+    votacoes = ServicoVotacoes(app.state.cliente, relogio, config, cache)
 
     @app.middleware("http")
     async def correlacao(request: Request, call_next):
@@ -121,6 +122,16 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
     @app.get("/v1/proposicoes/{id}/tramitacao")
     async def tramitacao(id: str, request: Request):
         return envelope(await proposicoes.tramitacao(id), request)
+
+    # --- US2 ---
+
+    @app.get("/v1/proposicoes/{id}/votacoes")
+    async def votacoes_da_proposicao(id: str, request: Request):
+        return envelope(await votacoes.da_proposicao(id), request)
+
+    @app.get("/v1/votacoes/{id}")
+    async def obter_votacao(id: str, request: Request):
+        return envelope(await votacoes.votacao(id), request)
 
     @app.get("/health")
     async def saude():
