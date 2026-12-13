@@ -388,3 +388,7 @@ Três sessões curtas. Se o prazo apertar, a US5 é a primeira a sair. Ela fica 
 - [X] T049 Documentar na descrição de `GET /v1/proposicoes` em `contracts/proposicoes-camara/openapi.yaml` o limite de consultas à fonte por pedido de busca (no máximo 2 páginas da Câmara, mais 1 consulta para o total quando a página pedida passa do fim), e revalidar o contrato per FR-015 (partial)
 - [X] T050 Documentar em `contracts/proposicoes-camara/openapi.yaml` (parâmetro `autor` e resposta `FonteLenta`) que a busca por autor tem prazo próprio, configurável por `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` (padrão 30 s), decidido na verificação real (research.md, "Decisões da implementação") per FR-026 (unrequested)
 - [X] T051 Registrar que o comportamento de `sequencia` repetida pedido no T020 e no T022 (502 `resposta-inesperada-da-fonte`) foi substituído pela decisão R8 de "Decisões da implementação" (andamentos mantidos como publicados), e confirmar que `P/tests/integration/test_api_tramitacao.py` cobre o novo comportamento com a fixture real `tramitacoes-2196833.json` per T020/T022 (contradicts)
+
+## Phase 11: Convergence
+
+- [X] T052 Acrescentar `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` (padrão `30`, só a busca por autor, pedido e consulta) à tabela de configuração de `contracts/proposicoes-camara/README.md`, logo depois de `PROPOSICOES_CAMARA_PRAZO_FONTE_S`, para que ela volte a ser a fonte da tabela copiada em `P/README.md` (T004) e bata com o R14 do `research.md` per FR-034 (partial)
