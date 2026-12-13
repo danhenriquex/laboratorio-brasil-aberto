@@ -80,6 +80,8 @@ def cronograma(pedido: dict) -> dict:
             amortizacao = ref - juros
         else:
             amortizacao = ref
+        # A amortização nunca passa do saldo; se o alcança antes do prazo, a tabela termina ali.
+        amortizacao = min(amortizacao, saldo)
         saldo -= amortizacao
         parcelas.append(
             {
@@ -95,6 +97,8 @@ def cronograma(pedido: dict) -> dict:
                 "saldo": texto_dinheiro(saldo),
             }
         )
+        if saldo == 0:
+            break
 
     def soma(campo: str) -> Decimal:
         return sum((Decimal(p[campo]) for p in parcelas), Decimal("0.00"))
@@ -131,6 +135,8 @@ def pedido(valor: str, prazo: int, taxa: str, periodo: str, sistema: str, data: 
 
 # (nome, valor, prazo, taxa, período, data de contratação, origem)
 CASOS_BASICOS = [
+    ("100-600m-0am", "100.00", 600, "0", "mensal", "2026-09-15",
+     "Valor mínimo no prazo máximo: a amortização arredondada alcança o saldo antes do prazo, e a tabela termina ali"),
     ("1290-4m-1_99am", "1290.00", 4, "1.99", "mensal", "2026-01-15",
      "Exemplo de 4 parcelas a 1,99% a.m. conferido na Calculadora do Cidadão (R10)"),
     ("100000-12m-taxa-zero", "100000.00", 12, "0", "mensal", "2026-03-10",

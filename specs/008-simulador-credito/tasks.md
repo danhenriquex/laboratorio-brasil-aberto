@@ -117,9 +117,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US1
 
-- [ ] T018 [P] [US1] Escrever `T/dominio/MotorCronogramaTest.java` (Java puro, sem Spring): para cada caso de `CR/` sem custos, carência nem extras, o cronograma do motor é **idêntico** ao esperado (número, vencimento, juros, amortização, valor e saldo de cada parcela, e os totais); no Price, `juros + amortizacao` é igual em todas as parcelas, exceto a última; no SAC, `amortizacao` é igual em todas, exceto a última (FR-004); a taxa anual informada aparece convertida em `TaxaUsada.mensal` com 6 casas.
-- [ ] T019 [P] [US1] Escrever `T/dominio/PropriedadesTest.java`: 2.000 entradas geradas com `java.util.random.RandomGenerator` e semente fixa (valor de `100.00` a `100000000.00`, prazo de 1 a 600, taxa de 0 a 30% a.m. com até 6 casas, os dois sistemas), cada uma passando por `Invariantes` (SC-004). A semente e o número de casos ficam em constantes, citados no nome do teste.
-- [ ] T020 [P] [US1] Escrever `T/api/ApiSimulacaoTest.java`:
+- [X] T018 [P] [US1] Escrever `T/dominio/MotorCronogramaTest.java` (Java puro, sem Spring): para cada caso de `CR/` sem custos, carência nem extras, o cronograma do motor é **idêntico** ao esperado (número, vencimento, juros, amortização, valor e saldo de cada parcela, e os totais); no Price, `juros + amortizacao` é igual em todas as parcelas, exceto a última; no SAC, `amortizacao` é igual em todas, exceto a última (FR-004); a taxa anual informada aparece convertida em `TaxaUsada.mensal` com 6 casas.
+- [X] T019 [P] [US1] Escrever `T/dominio/PropriedadesTest.java`: 2.000 entradas geradas com `java.util.random.RandomGenerator` e semente fixa (valor de `100.00` a `100000000.00`, prazo de 1 a 600, taxa de 0 a 30% a.m. com até 6 casas, os dois sistemas), cada uma passando por `Invariantes` (SC-004). A semente e o número de casos ficam em constantes, citados no nome do teste.
+- [X] T020 [P] [US1] Escrever `T/api/ApiSimulacaoTest.java`:
   - cenário 1: o Price de `1290.00`, 4 meses, `1.99` % a.m. → 4 parcelas, a prestação `"338.70"`, saldo final `"0.00"`;
   - cenário 2: o mesmo em SAC → amortização `"322.50"` e parcelas decrescentes;
   - cenário 3: as invariantes em todas as respostas;
@@ -131,10 +131,10 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US1
 
-- [ ] T021 [US1] Implementar em `J/dominio/` (sem Spring) a interface `SistemaAmortizacao` e as classes `Sac` e `Price` com as fórmulas do R4 (valor de referência do trecho; amortização da parcela a partir dos juros; `i = 0` no Price como `round(S/n)`), e `Taxa` com a conversão do R6.
-- [ ] T022 [US1] Implementar `J/dominio/MotorCronograma.java`: percorre os meses, calcula vencimentos (R5), juros `round(S·i)`, amortização e saldo, e fecha cada trecho com `A = S` na última parcela. Nesta fase, um único trecho; o motor já recebe as regras de carência e de pagamentos extras como interfaces com implementação "nenhuma", para que a US5 e a US6 só acrescentem classes (FR-008). Os testes do T018 e do T019 passam.
-- [ ] T023 [US1] Implementar `J/dominio/Premissas.java` (lista fixa de `{id, texto}` por regra usada, com `versao_regras` e o `aviso` do FR-033) e `J/dominio/Simulador.java` (monta `Simulacao` e `Totais` a partir do pedido lido e do cronograma; `iof`, `seguro`, `tarifas`, `cet` e `economia_juros` ficam nulos ou zerados até as suas histórias, com o `cet` calculado na US3).
-- [ ] T024 [US1] Expor `POST /v1/simulacoes` em `J/api/SimulacoesController.java`, lendo o corpo cru com o `LeitorPedido` e escrevendo dinheiro e taxas como texto (R12). Os testes do T020 passam.
+- [X] T021 [US1] Implementar em `J/dominio/` (sem Spring) a interface `SistemaAmortizacao` e as classes `Sac` e `Price` com as fórmulas do R4 (valor de referência do trecho; amortização da parcela a partir dos juros; `i = 0` no Price como `round(S/n)`), e `Taxa` com a conversão do R6.
+- [X] T022 [US1] Implementar `J/dominio/MotorCronograma.java`: percorre os meses, calcula vencimentos (R5), juros `round(S·i)`, amortização e saldo, e fecha cada trecho com `A = S` na última parcela. Nesta fase, um único trecho; o motor já recebe as regras de carência e de pagamentos extras como interfaces com implementação "nenhuma", para que a US5 e a US6 só acrescentem classes (FR-008). Os testes do T018 e do T019 passam.
+- [X] T023 [US1] Implementar `J/dominio/Premissas.java` (lista fixa de `{id, texto}` por regra usada, com `versao_regras` e o `aviso` do FR-033) e `J/dominio/Simulador.java` (monta `Simulacao` e `Totais` a partir do pedido lido e do cronograma; `iof`, `seguro`, `tarifas`, `cet` e `economia_juros` ficam nulos ou zerados até as suas histórias, com o `cet` calculado na US3).
+- [X] T024 [US1] Expor `POST /v1/simulacoes` em `J/api/SimulacoesController.java`, lendo o corpo cru com o `LeitorPedido` e escrevendo dinheiro e taxas como texto (R12). Os testes do T020 passam.
 
 **Checkpoint**: MVP. A simulação básica sai com procedência e premissas. Commit "E5: US1, simulação em SAC e Price (T018–T024)".
 
