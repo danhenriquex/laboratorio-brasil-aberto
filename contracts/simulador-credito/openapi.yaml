@@ -28,6 +28,10 @@ info:
     - Erros seguem `application/problem+json` (RFC 9457). Todo pedido aceita `X-Correlation-Id`, e toda resposta o
       devolve; o serviço o repassa ao E2.
     - "Hoje" é a data em America/Sao_Paulo.
+    - **Limites de entrada:** os máximos e mínimos de valor, prazo, taxa mensal, carência, número de tarifas e de
+      pagamentos extras indicados nos schemas são os **padrões**; a instalação pode trocá-los pela configuração
+      (`SIMULADOR_CREDITO_VALOR_MIN`, `_VALOR_MAX`, `_PRAZO_MAX`, `_TAXA_MENSAL_MAX`, `_CARENCIA_MAX`, `_TARIFAS_MAX`,
+      `_EXTRAS_MAX`), e o erro de entrada inválida cita o limite em vigor.
 servers:
   - url: http://127.0.0.1:8005
     description: execução local (SIMULADOR_CREDITO_HOST e SIMULADOR_CREDITO_PORTA)

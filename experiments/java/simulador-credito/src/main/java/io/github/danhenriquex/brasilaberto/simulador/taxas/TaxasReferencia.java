@@ -25,16 +25,21 @@ public class TaxasReferencia implements ResolvedorTaxa.TaxasReferencia {
 
     private final ClienteSeries cliente;
     private final CacheTaxas cache;
+    private final Limites limites;
     private final BiConsumer<String, String> aoUsarCache;
 
     public TaxasReferencia(ClienteSeries cliente, CacheTaxas cache) {
-        this(cliente, cache, (chave, resultado) -> {});
+        this(cliente, cache, Limites.PADRAO, (chave, resultado) -> {});
     }
 
-    /** {@code aoUsarCache} recebe a chave ({@code selic} ou {@code serie}) e o resultado (acerto, falta ou desatualizado). */
-    public TaxasReferencia(ClienteSeries cliente, CacheTaxas cache, BiConsumer<String, String> aoUsarCache) {
+    /**
+     * {@code limites}: os da configuração (a taxa mensal máxima vale também para referência + spread).
+     * {@code aoUsarCache} recebe a chave ({@code selic} ou {@code serie}) e o resultado (acerto, falta ou desatualizado).
+     */
+    public TaxasReferencia(ClienteSeries cliente, CacheTaxas cache, Limites limites, BiConsumer<String, String> aoUsarCache) {
         this.cliente = cliente;
         this.cache = cache;
+        this.limites = limites;
         this.aoUsarCache = aoUsarCache;
     }
 
@@ -72,8 +77,9 @@ public class TaxasReferencia implements ResolvedorTaxa.TaxasReferencia {
         }
         BigDecimal anual = Percentual.paraFracao(anualPercentual);
         BigDecimal mensal = Taxas.mensalDeAnual(anual);
-        if (mensal.compareTo(Limites.TAXA_MENSAL_MAX) > 0) {
-            throw new EntradaInvalida("taxa.spread", "a taxa de referência somada ao spread passa do limite de 30% ao mês");
+        if (mensal.compareTo(limites.taxaMensalMax()) > 0) {
+            throw new EntradaInvalida("taxa.spread", "a taxa de referência somada ao spread passa do limite de "
+                    + limites.taxaMensalMaxTexto() + "% ao mês");
         }
 
         var referencia = new TaxaUsada.Referencia(modalidade.tipo(), modalidade, modalidade.serie(), leitura.nomeSerie(),
