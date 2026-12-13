@@ -212,4 +212,30 @@ class LeituraPedidoTest {
         // sem IOF, a mesma data é aceita
         leitor.lerSimulacao(pedido("\"tomador\": \"pessoa_juridica\", \"data_contratacao\": \"2025-06-15\""));
     }
+
+    // --- US5: carência (T046, cenário 3) ---
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "\"carencia\": {\"meses\": 0, \"juros\": \"pagos\"};carencia.meses",
+        "\"carencia\": {\"meses\": 61, \"juros\": \"pagos\"};carencia.meses",
+        "\"carencia\": {\"meses\": 4, \"juros\": \"pagos\"};carencia.meses",
+        "\"carencia\": {\"meses\": 2, \"juros\": \"capitalizados\"};carencia.juros",
+        "\"carencia\": {\"meses\": 2};carencia.juros",
+        "\"carencia\": {\"juros\": \"pagos\"};carencia.meses",
+        "\"carencia\": {\"meses\": 1.5, \"juros\": \"pagos\"};carencia.meses",
+        "\"carencia\": {\"meses\": 2, \"juros\": \"pagos\", \"tipo\": 1};carencia.tipo",
+        "\"carencia\": 3;carencia"})
+    void regrasDaCarencia(String trecho, String campo) {
+        assertThat(erros(pedido(trecho))).containsOnlyKeys(campo);
+    }
+
+    @Test
+    void carenciaNosLimites() {
+        Pedido p = leitor.lerSimulacao(pedido("\"carencia\": {\"meses\": 3, \"juros\": \"incorporados\"}"));
+        assertThat(p.carencia()).isEqualTo(new Pedido.CarenciaPedido(3, Pedido.JurosCarencia.INCORPORADOS));
+        Pedido longo = leitor.lerSimulacao("{\"valor\": \"1290.00\", \"prazo_meses\": 120, \"sistema\": \"sac\", " + TAXA
+                + ", \"carencia\": {\"meses\": 60, \"juros\": \"pagos\"}}");
+        assertThat(longo.carencia().meses()).isEqualTo(60);
+    }
 }

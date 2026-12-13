@@ -347,6 +347,25 @@ CASOS_CUSTOS = [
 ]
 
 
+# (nome sem o sistema, argumentos de pedido(), extras, origem): carência nos dois sistemas (SC-005, R5)
+CASOS_CARENCIA = [
+    ("carencia-6m-pagos", ("30000.00", 36, "1.8", "mensal"), "2026-04-15",
+     {"carencia": {"meses": 6, "juros": "pagos"}},
+     "Carência de 6 meses com juros pagos: o saldo fica igual ao financiado até a 7ª parcela"),
+    ("carencia-12m-incorporados", ("200000.00", 240, "0.9", "mensal"), "2026-01-20",
+     {"carencia": {"meses": 12, "juros": "incorporados"}},
+     "Carência de 12 meses com juros incorporados: o saldo cresce, e a amortização começa sobre ele"),
+    ("carencia-3m-incorporados-iof-seguro", ("15000.00", 24, "2.5", "mensal"), "2026-06-30",
+     {"carencia": {"meses": 3, "juros": "incorporados"}, "iof": {"forma_pagamento": "incorporado"},
+      "seguro": {"tipo": "percentual_saldo", "valor": "0.05"}},
+     "Juros incorporados com IOF incorporado (base pela parte de principal) e seguro percentual cobrado também na carência"),
+    ("carencia-1m-pagos-iof-seguro-fixo", ("9000.00", 12, "12", "anual"), "2026-12-13",
+     {"carencia": {"meses": 1, "juros": "pagos"}, "iof": {"forma_pagamento": "a_vista"},
+      "seguro": {"tipo": "fixo", "valor": "9.90"}},
+     "Carência de 1 mês com juros pagos, IOF à vista e seguro fixo; taxa anual"),
+]
+
+
 def escrever(nome: str, p: dict, origem: str) -> Path:
     caso = {"caso": nome, "origem": origem, "pedido": p, "esperado": cronograma(p)}
     arquivo = PASTA / f"{nome}.json"
@@ -361,6 +380,9 @@ def gerar() -> list[Path]:
             escritos.append(escrever(f"{sistema}-{nome}", pedido(valor, prazo, taxa, periodo, sistema, data), origem))
     for nome, p, origem in CASOS_CUSTOS:
         escritos.append(escrever(nome, p, origem))
+    for sistema in ("price", "sac"):
+        for nome, (valor, prazo, taxa, periodo), data, extras, origem in CASOS_CARENCIA:
+            escritos.append(escrever(f"{sistema}-{nome}", pedido(valor, prazo, taxa, periodo, sistema, data, **extras), origem))
     return escritos
 
 

@@ -245,15 +245,15 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Independent Test**: com os casos de carência de `CR/`, conferir as linhas da carência, o saldo no fim dela, o saldo final zero e o CET.
 
-- [ ] T045 [US5] Estender `CR/gerar_casos.py` com carência (R4, R5, R8): pelo menos **3 casos por sistema** (SC-005), com juros pagos e incorporados, um deles com IOF e seguro (a base do IOF com a parte de principal; o seguro também na carência).
-- [ ] T046 [P] [US5] Escrever `T/dominio/CarenciaTest.java` e estender `T/api/LeituraPedidoTest.java`:
+- [X] T045 [US5] Estender `CR/gerar_casos.py` com carência (R4, R5, R8): pelo menos **3 casos por sistema** (SC-005), com juros pagos e incorporados, um deles com IOF e seguro (a base do IOF com a parte de principal; o seguro também na carência).
+- [X] T046 [P] [US5] Escrever `T/dominio/CarenciaTest.java` e estender `T/api/LeituraPedidoTest.java`:
   - os casos de carência de `CR/` batem linha a linha;
   - cenário 1: 6 meses com juros pagos → 6 linhas com `carencia: true`, `amortizacao` `"0.00"` e saldo igual ao valor financiado; amortização da 7ª à 6+n;
   - cenário 2: juros incorporados → `juros_pagos` `"0.00"`, saldo crescente e `totais.juros_incorporados` igual à soma dos juros da carência;
   - cenário 3: `carencia.meses` "de 1 a 60; menor que `prazo_meses`" e `juros` "`pagos` \| `incorporados`": 0, 61, igual ao prazo e modalidade desconhecida → 400;
   - cenário 4: o CET considera as parcelas da carência;
   - as classes `Sac` e `Price` não mudam nesta fase (FR-008): o teste confere que nenhuma delas conhece `Carencia` (por reflexão sobre os campos e os parâmetros dos métodos).
-- [ ] T047 [US5] Implementar `J/dominio/Carencia.java` e ligá-la ao `MotorCronograma` (os primeiros `c` meses; juros pagos ou somados ao saldo; o trecho de amortização começa no mês `c+1` sobre o saldo do fim da carência), ao `Iof` (a parte de principal) e ao `LeitorPedido`; acrescentar a premissa `carencia`. Os testes do T046 passam.
+- [X] T047 [US5] Implementar `J/dominio/Carencia.java` e ligá-la ao `MotorCronograma` (os primeiros `c` meses; juros pagos ou somados ao saldo; o trecho de amortização começa no mês `c+1` sobre o saldo do fim da carência), ao `Iof` (a parte de principal) e ao `LeitorPedido`; acrescentar a premissa `carencia`. Os testes do T046 passam.
 
 **Checkpoint**: Commit "E5: US5, carência (T045–T047)".
 
