@@ -40,7 +40,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Purpose**: issue no board, projeto `uv`, fixtures da fonte e README.
 
-- [ ] T001 Criar e puxar a issue única do E3 no repositório `danhenriquex/laboratorio-brasil-aberto`, sem atribuição ao Claude:
+- [ ] T001 Puxar a issue única do E3 ([#110](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/110)), criada logo depois do `/speckit-tasks` (2026-12-13) com labels `E3` e `backend`, tipo `Feature`, Priority P0, Size L e Status Backlog: atribuir ao usuário, Status "In progress" e Start date do dia. Referência de como ela foi criada, sem atribuição ao Claude:
   - título "Proposições da Câmara dos Deputados", labels `E3` (criar se não existir, com a descrição "Experimento E3: proposições da Câmara dos Deputados") e `backend`;
   - corpo no formato da issue #108 do E2: a pergunta-guia, os caminhos da spec e do contrato, a frase "A fonte da verdade é o `specs/007-proposicoes-camara/tasks.md`; esta issue espelha as fases. O PR único do experimento fecha a issue." e as fases deste arquivo em checkboxes;
   - adicionar ao projeto 6 ("Laboratório Brasil Aberto", dono `danhenriquex`) com `gh project item-add`, e preencher Status "In progress", Priority P0, Size L e Start date do dia com `gh project item-edit` (ids dos campos e das opções via `gh project field-list 6 --owner danhenriquex --format json`);
