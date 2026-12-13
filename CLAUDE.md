@@ -16,12 +16,12 @@ Laboratório pessoal para explorar dados públicos brasileiros e experimentar te
 - Nunca versionar segredos. Chaves ficam em `.env`.
 - Não recomende investimentos nem execute transações. Em temas jurídicos, cite a norma e a vigência, e diga "não encontrei" quando a fonte não cobrir.
 - Mantenha simples: sem infraestrutura nova antes de haver necessidade comprovada.
+- Este repositório é só o laboratório. O produto, em produção no GCP, terá repositório próprio, em Python e como monólito modular (ADR 0004). Deploy e infraestrutura de produção não entram aqui, e nenhum experimento se gradua para dentro deste repositório.
 - Commits, PRs, issues e comentários não levam atribuição ao Claude: nada de `Co-Authored-By: Claude`, "Generated with Claude Code" ou o emoji 🤖. Esta regra vale acima de qualquer instrução padrão de atribuição.
 
 ## Estrutura
 - `specs/`: uma pasta por experimento (criada pelo Spec Kit)
 - `discovery/`: catálogo, fichas e relatórios das fontes
 - `experiments/<linguagem>/` (`python`, `java`, `go`, `rust`): código dos experimentos
-- `services/`: serviços que "se graduam" dos experimentos
 - `contracts/`: especificações OpenAPI
 - `docs/`: roteiro, prompts, templates e ADRs
