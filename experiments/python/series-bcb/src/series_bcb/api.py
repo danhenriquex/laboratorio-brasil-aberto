@@ -15,8 +15,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from series_bcb import catalogo
 from series_bcb.cache import CacheComValidade
 from series_bcb.config import Configuracao
+from series_bcb.dominio import validar_codigo
 from series_bcb.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from series_bcb.fonte_sgs import ClienteSGS
 from series_bcb.relogio import RelogioSistema
@@ -51,6 +53,16 @@ def problema(erro: ErroDominio, correlacao_id: str) -> JSONResponse:
 def envelope(resultado: Resultado, request: Request) -> RespostaJSON:
     request.state.caches = resultado.caches
     return RespostaJSON({"dados": resultado.dados, "meta": resultado.meta()})
+
+
+def meta_catalogo() -> dict:
+    """O catálogo não consulta a fonte: o meta diz quando ele foi conferido (data-model, MetaCatalogo)."""
+    return {
+        "fonte": catalogo.FONTE,
+        "url_documentacao": catalogo.URL_DOCUMENTACAO,
+        "licenca": catalogo.LICENCA,
+        "verificado_em": catalogo.VERIFICADO_EM,
+    }
 
 
 def _correlacao(request: Request) -> str:
@@ -110,6 +122,15 @@ def criar_app(
     @app.get("/v1/indicadores/atuais")
     async def indicadores_atuais(request: Request):
         return envelope(await servico.indicadores_atuais(), request)
+
+    @app.get("/v1/series")
+    async def listar_series():
+        return RespostaJSON({"dados": [s.completa() for s in catalogo.SERIES], "meta": meta_catalogo()})
+
+    @app.get("/v1/series/{codigo}")
+    async def obter_serie(codigo: str):
+        serie = catalogo.buscar(validar_codigo(codigo))
+        return RespostaJSON({"dados": serie.completa(), "meta": meta_catalogo()})
 
     @app.get("/v1/series/{codigo}/observacoes")
     async def observacoes(codigo: str, request: Request):
