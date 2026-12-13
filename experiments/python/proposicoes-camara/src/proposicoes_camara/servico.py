@@ -19,7 +19,9 @@ from proposicoes_camara.dominio import (
     FONTE,
     LICENCA,
     URL_DOCUMENTACAO,
+    Filtros,
     Procedencia,
+    chave_filtros,
     deputado_id_da_uri,
     id_da_uri,
     inteiro_obrigatorio,
@@ -29,9 +31,11 @@ from proposicoes_camara.dominio import (
     texto_obrigatorio,
     texto_ou_nulo,
     validar_id_proposicao,
+    validar_filtros,
     validar_id_votacao,
 )
 from proposicoes_camara.erros import ErroDominio, FonteLenta, NaoEncontrado, RespostaInesperada
+from proposicoes_camara.paginas import paginacao, paginas_da_fonte, recortar
 from proposicoes_camara.resumo import resumir
 
 Buscar = Callable[[], Awaitable[tuple[Any, str]]]
@@ -272,6 +276,54 @@ class ServicoProposicoes(_Servico):
         pedido = Pedido(f"tramitacao:{id_}", lambda: self._cliente.tramitacoes(id_), "tramitacao", parte)
         entradas = await self._obter([pedido], self._limite())
         return self._resultado(montar(parte, _andamentos, entradas[0].dados), entradas, [pedido])
+
+
+# --- US3 ---
+
+
+class ServicoBusca(_Servico):
+    def _pedido_pagina(self, filtros: Filtros, numero: int) -> Pedido:
+        return Pedido(
+            f"busca:{chave_filtros(filtros)}:{numero}",
+            lambda: self._cliente.buscar(filtros, numero),
+            "busca",
+            f"busca, página {numero} da Câmara",
+        )
+
+    async def buscar(self, params: Mapping[str, str]) -> Resultado:
+        """Valida antes de consultar (FR-024); páginas da fonte em paralelo, cada uma com sua cópia (R5)."""
+        filtros = validar_filtros(params, self._relogio.hoje_sp())
+        limite = self._limite()
+        numeros = paginas_da_fonte(filtros.pagina, filtros.itens)
+        pedidos = [self._pedido_pagina(filtros, n) for n in numeros]
+        entradas = await self._obter(pedidos, limite)
+        paginas_obtidas = [montar(p.parte, _pagina_da_busca, e.dados) for p, e in zip(pedidos, entradas, strict=True)]
+        itens_fonte = recortar([itens for itens, _ in paginas_obtidas], numeros[0], filtros.pagina, filtros.itens)
+        total = paginas_obtidas[0][1]
+
+        if total == 0 and not paginas_obtidas[0][0] and numeros[0] > 1:
+            # Além do fim a fonte diz total 0; o total real vem de uma página de 1 item (R5).
+            pedido_total = Pedido(
+                f"busca-total:{chave_filtros(filtros)}",
+                lambda: self._cliente.buscar(filtros, 1, 1),
+                "busca",
+                "total da busca",
+            )
+            (entrada_total,) = await self._obter([pedido_total], limite)
+            total = montar(pedido_total.parte, _pagina_da_busca, entrada_total.dados)[1]
+            pedidos, entradas = [*pedidos, pedido_total], [*entradas, entrada_total]
+
+        dados = [montar("busca", _proposicao_resumo, item) for item in itens_fonte]
+        return self._resultado(
+            dados, entradas, pedidos, paginacao=paginacao(filtros.pagina, filtros.itens, total)
+        )
+
+
+def _pagina_da_busca(dados: Any) -> tuple[list[Mapping[str, Any]], int]:
+    itens, total = dados
+    if not isinstance(itens, list) or not all(isinstance(i, dict) for i in itens):
+        raise RespostaInesperada("a busca da Câmara trouxe itens fora do formato")
+    return itens, total
 
 
 # --- US2 ---
