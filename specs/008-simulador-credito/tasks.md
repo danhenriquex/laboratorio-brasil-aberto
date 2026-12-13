@@ -41,13 +41,13 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Purpose**: issue no board, JDK, projeto Maven, gerador de casos de referência e README.
 
-- [ ] T001 Criar a issue única do E5 no GitHub, no formato da issue #110 do E3, **sem atribuição ao Claude**, e anotar o número dela neste arquivo (substituindo "a criar" nesta tarefa):
+- [X] T001 Criar a issue única do E5 no GitHub, no formato da issue #110 do E3, **sem atribuição ao Claude**, e anotar o número dela neste arquivo (substituindo "a criar" nesta tarefa):
   - título "Simulador de crédito (SAC e Price)", labels `E5` (criar se não existir, com a descrição "Experimento E5: simulador de crédito (SAC e Price)") e `backend`;
   - corpo: a pergunta do experimento, os caminhos da spec e do contrato, a frase "A fonte da verdade é o `specs/008-simulador-credito/tasks.md`; esta issue espelha as fases. O PR único do experimento fecha a issue." e as fases deste arquivo em checkboxes;
   - adicionar ao projeto 6 ("Laboratório Brasil Aberto", dono `danhenriquex`) com `gh project item-add`, e preencher Status "In progress", Priority P0, Size L e Start date do dia com `gh project item-edit` (ids via `gh project field-list 6 --owner danhenriquex --format json`);
   - atribuir ao usuário (`gh issue edit --add-assignee @me`).
 
-  Issue: a criar. Se algum passo falhar, parar e avisar o usuário.
+  Issue: [#112](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/112), criada em 2026-12-13 antes do `/speckit-implement`, já no board (In progress, P0, L).
 - [ ] T002 Instalar e confirmar o JDK (R1): `brew install --cask temurin@25` e `java -version` (deve mostrar 25). Se a instalação pedir senha ou falhar, parar e pedir ao usuário que a rode. Registrar a versão exata em `specs/008-simulador-credito/research.md`, seção "Decisões da implementação".
 - [ ] T003 Criar o projeto Maven em `P/`, espelhando o `E4/pom.xml` e o wrapper (`E4/mvnw`, `E4/mvnw.cmd`, `E4/.mvn/`):
   - `groupId` `io.github.danhenriquex.brasilaberto`, `artifactId` e `finalName` `simulador-credito`, versão `0.1.0`, `java.version` 25, pai `spring-boot-starter-parent` 4.1.3;
@@ -386,7 +386,7 @@ Task: "T010 LeituraPedidoTest.java"
 
 ### Incremental Delivery
 
-Um `/speckit-implement` faz todas as fases em sequência, com um commit por fase. Só para se algo falhar ou houver decisão do usuário: o T001, se a criação da issue ou a edição do board falhar, e o T002, se a instalação do JDK pedir senha. Depois, o `/speckit-converge` roda até `Converged`, e o PR único é entregue.
+Um `/speckit-implement` faz todas as fases em sequência, com um commit por fase. Só para se algo falhar ou houver decisão do usuário: o T002, se a instalação do JDK pedir senha. Depois, o `/speckit-converge` roda até `Converged`, e o PR único é entregue.
 
 ### Timebox
 
