@@ -20,7 +20,7 @@ from proposicoes_camara.config import Configuracao
 from proposicoes_camara.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from proposicoes_camara.fonte_camara import ClienteCamara
 from proposicoes_camara.relogio import RelogioSistema
-from proposicoes_camara.servico import Resultado, ServicoProposicoes, ServicoVotacoes
+from proposicoes_camara.servico import Resultado, ServicoBusca, ServicoProposicoes, ServicoVotacoes
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -86,6 +86,7 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
     app.state.cache = cache
     proposicoes = ServicoProposicoes(app.state.cliente, relogio, config, cache)
     votacoes = ServicoVotacoes(app.state.cliente, relogio, config, cache)
+    busca = ServicoBusca(app.state.cliente, relogio, config, cache)
 
     @app.middleware("http")
     async def correlacao(request: Request, call_next):
@@ -111,6 +112,13 @@ def criar_app(config: Configuracao, *, cliente: ClienteCamara | None = None, rel
         if erro.status_code in (404, 405):
             return _problema_do_pedido(request, NaoEncontrado(f"a rota {request.method} {request.url.path} não existe"))
         return _problema_do_pedido(request, ErroInterno("erro interno do serviço"))
+
+    # --- US3 ---
+
+    @app.get("/v1/proposicoes")
+    async def buscar(request: Request):
+        # parâmetros crus da query: a validação é do domínio (FR-024), não do FastAPI
+        return envelope(await busca.buscar(request.query_params), request)
 
     # --- US1 ---
 

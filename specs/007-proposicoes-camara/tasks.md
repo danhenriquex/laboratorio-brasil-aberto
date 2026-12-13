@@ -198,12 +198,12 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US3
 
-- [ ] T029 [P] [US3] Escrever `P/tests/unit/test_paginas.py` para `P/src/proposicoes_camara/paginas.py`:
+- [X] T029 [P] [US3] Escrever `P/tests/unit/test_paginas.py` para `P/src/proposicoes_camara/paginas.py`:
   - `paginas_da_fonte(pagina, itens)` com fonte de 100: `(1, 100)` → `[1]`; `(2, 30)` → `[1]` (posições 30 a 59); `(4, 30)` → `[1, 2]` (posições 90 a 119); `(1, 1)` → `[1]`; `(100, 100)` → `[100]`; nunca mais de 2 páginas;
   - `recortar(paginas_obtidas, pagina, itens)` devolve exatamente as posições `[(pagina−1)·itens, pagina·itens)`;
   - percorrer `itens = 30` da página 1 à 7 sobre as fixtures de 200 itens dá os 200 ids na ordem, sem repetição;
   - `paginacao(pagina, itens, total)`: `paginas = ceil(total / itens)`; "com `total = 0`, `paginas = 0`".
-- [ ] T030 [P] [US3] Escrever `P/tests/integration/test_api_busca.py`:
+- [X] T030 [P] [US3] Escrever `P/tests/integration/test_api_busca.py`:
   - `?tipo=PL&numero=2630&ano=2020` → 1 item, `paginacao` `{pagina: 1, itens: 100, total: 1, paginas: 1}`, e a URL consultada tem `siglaTipo=PL&numero=2630&ano=2020&pagina=1&itens=100&ordem=DESC&ordenarPor=id`;
   - US1, cenário 5: `?tipo=PEC&numero=45&ano=2019` → as 2 candidatas (2196833 e 2403910), cada uma com `id`, `ementa` e `data_apresentacao`;
   - cenário 2: `?tipo=PL&ano=2020&itens=30&pagina=4` consulta as páginas 1 e 2 da fonte e devolve os 30 itens das posições 90 a 119; uma segunda página do consumidor que cai na mesma página da fonte não consulta de novo (cópia por página da fonte);
@@ -214,9 +214,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US3
 
-- [ ] T031 [US3] Implementar `P/src/proposicoes_camara/paginas.py` (`paginas_da_fonte`, `recortar` e `paginacao`) com as regras do R5 e do data-model. Os testes do T029 passam.
-- [ ] T032 [US3] Implementar `ServicoBusca.buscar(filtros)` em `P/src/proposicoes_camara/servico.py`: valida os filtros antes de qualquer consulta (FR-024); obtém as páginas da fonte pelo cache (`busca:{filtros normalizados}:{página da fonte}`), em paralelo; usa o total da primeira página consultada e, se ela vier vazia com total 0 e a página pedida for maior que 1, obtém `busca-total:{filtros normalizados}` com `pagina=1&itens=1`; recorta e monta `ProposicaoResumo` e `Paginacao`.
-- [ ] T033 [US3] Expor `GET /v1/proposicoes` em `P/src/proposicoes_camara/api.py`, lendo os parâmetros crus da *query* (sem validação automática do FastAPI). Os testes do T030 passam.
+- [X] T031 [US3] Implementar `P/src/proposicoes_camara/paginas.py` (`paginas_da_fonte`, `recortar` e `paginacao`) com as regras do R5 e do data-model. Os testes do T029 passam.
+- [X] T032 [US3] Implementar `ServicoBusca.buscar(filtros)` em `P/src/proposicoes_camara/servico.py`: valida os filtros antes de qualquer consulta (FR-024); obtém as páginas da fonte pelo cache (`busca:{filtros normalizados}:{página da fonte}`), em paralelo; usa o total da primeira página consultada e, se ela vier vazia com total 0 e a página pedida for maior que 1, obtém `busca-total:{filtros normalizados}` com `pagina=1&itens=1`; recorta e monta `ProposicaoResumo` e `Paginacao`.
+- [X] T033 [US3] Expor `GET /v1/proposicoes` em `P/src/proposicoes_camara/api.py`, lendo os parâmetros crus da *query* (sem validação automática do FastAPI). Os testes do T030 passam.
 
 **Checkpoint**: Commit "E3: US3, busca e paginação (T029–T033)".
 
