@@ -1,0 +1,166 @@
+{
+  "caso": "sac-extra-quita",
+  "origem": "Extra maior que o saldo: quita a dívida depois da 10ª parcela, e a tabela termina ali",
+  "pedido": {
+    "valor": "20000.00",
+    "prazo_meses": 36,
+    "sistema": "sac",
+    "data_contratacao": "2026-08-01",
+    "taxa": {
+      "forma": "informada",
+      "valor": "2",
+      "periodo": "mensal"
+    },
+    "pagamentos_extras": [
+      {
+        "mes": 10,
+        "valor": "50000.00",
+        "efeito": "reduzir_prazo"
+      }
+    ]
+  },
+  "esperado": {
+    "taxa_mensal": "2.000000",
+    "taxa_anual": "26.824179",
+    "valor_financiado": "20000.00",
+    "valor_liberado": "20000.00",
+    "prazo_final_meses": 10,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-09-01",
+        "carencia": false,
+        "juros": "400.00",
+        "juros_pagos": "400.00",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "955.56",
+        "pagamento_extra": null,
+        "saldo": "19444.44"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-10-01",
+        "carencia": false,
+        "juros": "388.89",
+        "juros_pagos": "388.89",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "944.45",
+        "pagamento_extra": null,
+        "saldo": "18888.88"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-11-01",
+        "carencia": false,
+        "juros": "377.78",
+        "juros_pagos": "377.78",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "933.34",
+        "pagamento_extra": null,
+        "saldo": "18333.32"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-12-01",
+        "carencia": false,
+        "juros": "366.67",
+        "juros_pagos": "366.67",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "922.23",
+        "pagamento_extra": null,
+        "saldo": "17777.76"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2027-01-01",
+        "carencia": false,
+        "juros": "355.56",
+        "juros_pagos": "355.56",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "911.12",
+        "pagamento_extra": null,
+        "saldo": "17222.20"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2027-02-01",
+        "carencia": false,
+        "juros": "344.44",
+        "juros_pagos": "344.44",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "900.00",
+        "pagamento_extra": null,
+        "saldo": "16666.64"
+      },
+      {
+        "numero": 7,
+        "vencimento": "2027-03-01",
+        "carencia": false,
+        "juros": "333.33",
+        "juros_pagos": "333.33",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "888.89",
+        "pagamento_extra": null,
+        "saldo": "16111.08"
+      },
+      {
+        "numero": 8,
+        "vencimento": "2027-04-01",
+        "carencia": false,
+        "juros": "322.22",
+        "juros_pagos": "322.22",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "877.78",
+        "pagamento_extra": null,
+        "saldo": "15555.52"
+      },
+      {
+        "numero": 9,
+        "vencimento": "2027-05-01",
+        "carencia": false,
+        "juros": "311.11",
+        "juros_pagos": "311.11",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "866.67",
+        "pagamento_extra": null,
+        "saldo": "14999.96"
+      },
+      {
+        "numero": 10,
+        "vencimento": "2027-06-01",
+        "carencia": false,
+        "juros": "300.00",
+        "juros_pagos": "300.00",
+        "amortizacao": "555.56",
+        "seguro": "0.00",
+        "valor": "855.56",
+        "pagamento_extra": "14444.40",
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "23500.00",
+      "juros": "3500.00",
+      "juros_incorporados": "0.00",
+      "amortizacao": "20000.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "14444.40"
+    },
+    "cet": {
+      "anual": "26.82",
+      "mensal_equivalente": "2.000002"
+    },
+    "economia_juros": "3899.95"
+  }
+}

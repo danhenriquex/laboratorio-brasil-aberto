@@ -26,6 +26,8 @@ Bases: `SGS = https://api.bcb.gov.br/dados/serie` e `OData = https://olinda.bcb.
 | `sgs-data-invalida.json` | data `"2026-12-01"` (fora do `dd/MM/aaaa`) | sintético |
 | `sgs-campo-ausente.json` | item sem `valor` | sintético |
 | `sgs-pagina-html.html` | página HTML no lugar do JSON | sintético |
+| `sgs-20749-periodo.json` | forma de `{SGS}/bcdata.sgs.20749/dados?formato=json&dataInicial=01/01/2020&dataFinal=…`, com os dois últimos pontos observados na sondagem do E5 em 2026-12-13 (01/09/2026: 26.18; 01/10/2026: 26.32; [`specs/008-simulador-credito/sondagem-2026-12-13/`](../../../specs/008-simulador-credito/sondagem-2026-12-13/README.md)) | sintético (derivado de real) |
+| `sgs-20749-desordenado.json` | os mesmos pontos em ordem decrescente, como o SGS devolveu as séries 25497 e 25498 na sondagem do E5 | sintético (derivado de real) |
 
 ## Expectativas de mercado (Focus, OData)
 

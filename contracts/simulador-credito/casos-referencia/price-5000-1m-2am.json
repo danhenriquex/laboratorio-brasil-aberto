@@ -1,0 +1,51 @@
+{
+  "caso": "price-5000-1m-2am",
+  "origem": "Prazo de 1 mês",
+  "pedido": {
+    "valor": "5000.00",
+    "prazo_meses": 1,
+    "sistema": "price",
+    "data_contratacao": "2026-02-01",
+    "taxa": {
+      "forma": "informada",
+      "valor": "2",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "2.000000",
+    "taxa_anual": "26.824179",
+    "valor_financiado": "5000.00",
+    "valor_liberado": "5000.00",
+    "prazo_final_meses": 1,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-03-01",
+        "carencia": false,
+        "juros": "100.00",
+        "juros_pagos": "100.00",
+        "amortizacao": "5000.00",
+        "seguro": "0.00",
+        "valor": "5100.00",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "5100.00",
+      "juros": "100.00",
+      "juros_incorporados": "0.00",
+      "amortizacao": "5000.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    },
+    "cet": {
+      "anual": "29.45",
+      "mensal_equivalente": "2.174483"
+    },
+    "economia_juros": null
+  }
+}

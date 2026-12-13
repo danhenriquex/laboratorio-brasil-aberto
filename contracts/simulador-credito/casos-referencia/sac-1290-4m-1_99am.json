@@ -1,0 +1,87 @@
+{
+  "caso": "sac-1290-4m-1_99am",
+  "origem": "Exemplo de 4 parcelas a 1,99% a.m. conferido na Calculadora do Cidadão (R10)",
+  "pedido": {
+    "valor": "1290.00",
+    "prazo_meses": 4,
+    "sistema": "sac",
+    "data_contratacao": "2026-01-15",
+    "taxa": {
+      "forma": "informada",
+      "valor": "1.99",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "1.990000",
+    "taxa_anual": "26.675055",
+    "valor_financiado": "1290.00",
+    "valor_liberado": "1290.00",
+    "prazo_final_meses": 4,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-02-15",
+        "carencia": false,
+        "juros": "25.67",
+        "juros_pagos": "25.67",
+        "amortizacao": "322.50",
+        "seguro": "0.00",
+        "valor": "348.17",
+        "pagamento_extra": null,
+        "saldo": "967.50"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-03-15",
+        "carencia": false,
+        "juros": "19.25",
+        "juros_pagos": "19.25",
+        "amortizacao": "322.50",
+        "seguro": "0.00",
+        "valor": "341.75",
+        "pagamento_extra": null,
+        "saldo": "645.00"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-04-15",
+        "carencia": false,
+        "juros": "12.84",
+        "juros_pagos": "12.84",
+        "amortizacao": "322.50",
+        "seguro": "0.00",
+        "valor": "335.34",
+        "pagamento_extra": null,
+        "saldo": "322.50"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-05-15",
+        "carencia": false,
+        "juros": "6.42",
+        "juros_pagos": "6.42",
+        "amortizacao": "322.50",
+        "seguro": "0.00",
+        "valor": "328.92",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "1354.18",
+      "juros": "64.18",
+      "juros_incorporados": "0.00",
+      "amortizacao": "1290.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    },
+    "cet": {
+      "anual": "27.09",
+      "mensal_equivalente": "2.017717"
+    },
+    "economia_juros": null
+  }
+}

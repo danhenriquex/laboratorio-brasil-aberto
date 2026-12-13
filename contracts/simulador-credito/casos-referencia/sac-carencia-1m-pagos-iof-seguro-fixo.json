@@ -1,0 +1,221 @@
+{
+  "caso": "sac-carencia-1m-pagos-iof-seguro-fixo",
+  "origem": "Carência de 1 mês com juros pagos, IOF à vista e seguro fixo; taxa anual",
+  "pedido": {
+    "valor": "9000.00",
+    "prazo_meses": 12,
+    "sistema": "sac",
+    "data_contratacao": "2026-12-13",
+    "taxa": {
+      "forma": "informada",
+      "valor": "12",
+      "periodo": "anual"
+    },
+    "carencia": {
+      "meses": 1,
+      "juros": "pagos"
+    },
+    "iof": {
+      "forma_pagamento": "a_vista"
+    },
+    "seguro": {
+      "tipo": "fixo",
+      "valor": "9.90"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "0.948879",
+    "taxa_anual": "12.000000",
+    "valor_financiado": "9000.00",
+    "valor_liberado": "8799.50",
+    "prazo_final_meses": 13,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2027-01-13",
+        "carencia": true,
+        "juros": "85.40",
+        "juros_pagos": "85.40",
+        "amortizacao": "0.00",
+        "seguro": "9.90",
+        "valor": "95.30",
+        "pagamento_extra": null,
+        "saldo": "9000.00"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2027-02-13",
+        "carencia": false,
+        "juros": "85.40",
+        "juros_pagos": "85.40",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "845.30",
+        "pagamento_extra": null,
+        "saldo": "8250.00"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2027-03-13",
+        "carencia": false,
+        "juros": "78.28",
+        "juros_pagos": "78.28",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "838.18",
+        "pagamento_extra": null,
+        "saldo": "7500.00"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2027-04-13",
+        "carencia": false,
+        "juros": "71.17",
+        "juros_pagos": "71.17",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "831.07",
+        "pagamento_extra": null,
+        "saldo": "6750.00"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2027-05-13",
+        "carencia": false,
+        "juros": "64.05",
+        "juros_pagos": "64.05",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "823.95",
+        "pagamento_extra": null,
+        "saldo": "6000.00"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2027-06-13",
+        "carencia": false,
+        "juros": "56.93",
+        "juros_pagos": "56.93",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "816.83",
+        "pagamento_extra": null,
+        "saldo": "5250.00"
+      },
+      {
+        "numero": 7,
+        "vencimento": "2027-07-13",
+        "carencia": false,
+        "juros": "49.82",
+        "juros_pagos": "49.82",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "809.72",
+        "pagamento_extra": null,
+        "saldo": "4500.00"
+      },
+      {
+        "numero": 8,
+        "vencimento": "2027-08-13",
+        "carencia": false,
+        "juros": "42.70",
+        "juros_pagos": "42.70",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "802.60",
+        "pagamento_extra": null,
+        "saldo": "3750.00"
+      },
+      {
+        "numero": 9,
+        "vencimento": "2027-09-13",
+        "carencia": false,
+        "juros": "35.58",
+        "juros_pagos": "35.58",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "795.48",
+        "pagamento_extra": null,
+        "saldo": "3000.00"
+      },
+      {
+        "numero": 10,
+        "vencimento": "2027-10-13",
+        "carencia": false,
+        "juros": "28.47",
+        "juros_pagos": "28.47",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "788.37",
+        "pagamento_extra": null,
+        "saldo": "2250.00"
+      },
+      {
+        "numero": 11,
+        "vencimento": "2027-11-13",
+        "carencia": false,
+        "juros": "21.35",
+        "juros_pagos": "21.35",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "781.25",
+        "pagamento_extra": null,
+        "saldo": "1500.00"
+      },
+      {
+        "numero": 12,
+        "vencimento": "2027-12-13",
+        "carencia": false,
+        "juros": "14.23",
+        "juros_pagos": "14.23",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "774.13",
+        "pagamento_extra": null,
+        "saldo": "750.00"
+      },
+      {
+        "numero": 13,
+        "vencimento": "2028-01-13",
+        "carencia": false,
+        "juros": "7.12",
+        "juros_pagos": "7.12",
+        "amortizacao": "750.00",
+        "seguro": "9.90",
+        "valor": "767.02",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "9969.70",
+      "juros": "640.50",
+      "juros_incorporados": "0.00",
+      "amortizacao": "9000.00",
+      "seguro": "128.70",
+      "tarifas": "0.00",
+      "iof": "200.50",
+      "pagamentos_extras": "0.00"
+    },
+    "cet": {
+      "anual": "18.93",
+      "mensal_equivalente": "1.454937"
+    },
+    "economia_juros": null,
+    "iof": {
+      "isento": false,
+      "isencao_declarada": false,
+      "forma_pagamento": "a_vista",
+      "aliquota_diaria": "0.008200",
+      "aliquota_adicional": "0.380000",
+      "diario": "166.30",
+      "adicional": "34.20",
+      "total": "200.50",
+      "norma": "Decreto nº 6.306/2007, art. 7º, I, \"b\", 2 (redação do Decreto nº 8.392/2015), § 1º (teto de 365 dias) e § 15 (adicional)",
+      "vigencia": {
+        "inicio": "2022-01-01",
+        "fim": null
+      }
+    }
+  }
+}

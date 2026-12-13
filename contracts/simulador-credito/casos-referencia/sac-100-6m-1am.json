@@ -1,0 +1,111 @@
+{
+  "caso": "sac-100-6m-1am",
+  "origem": "Valor mínimo",
+  "pedido": {
+    "valor": "100.00",
+    "prazo_meses": 6,
+    "sistema": "sac",
+    "data_contratacao": "2026-05-20",
+    "taxa": {
+      "forma": "informada",
+      "valor": "1",
+      "periodo": "mensal"
+    }
+  },
+  "esperado": {
+    "taxa_mensal": "1.000000",
+    "taxa_anual": "12.682503",
+    "valor_financiado": "100.00",
+    "valor_liberado": "100.00",
+    "prazo_final_meses": 6,
+    "parcelas": [
+      {
+        "numero": 1,
+        "vencimento": "2026-06-20",
+        "carencia": false,
+        "juros": "1.00",
+        "juros_pagos": "1.00",
+        "amortizacao": "16.67",
+        "seguro": "0.00",
+        "valor": "17.67",
+        "pagamento_extra": null,
+        "saldo": "83.33"
+      },
+      {
+        "numero": 2,
+        "vencimento": "2026-07-20",
+        "carencia": false,
+        "juros": "0.83",
+        "juros_pagos": "0.83",
+        "amortizacao": "16.67",
+        "seguro": "0.00",
+        "valor": "17.50",
+        "pagamento_extra": null,
+        "saldo": "66.66"
+      },
+      {
+        "numero": 3,
+        "vencimento": "2026-08-20",
+        "carencia": false,
+        "juros": "0.67",
+        "juros_pagos": "0.67",
+        "amortizacao": "16.67",
+        "seguro": "0.00",
+        "valor": "17.34",
+        "pagamento_extra": null,
+        "saldo": "49.99"
+      },
+      {
+        "numero": 4,
+        "vencimento": "2026-09-20",
+        "carencia": false,
+        "juros": "0.50",
+        "juros_pagos": "0.50",
+        "amortizacao": "16.67",
+        "seguro": "0.00",
+        "valor": "17.17",
+        "pagamento_extra": null,
+        "saldo": "33.32"
+      },
+      {
+        "numero": 5,
+        "vencimento": "2026-10-20",
+        "carencia": false,
+        "juros": "0.33",
+        "juros_pagos": "0.33",
+        "amortizacao": "16.67",
+        "seguro": "0.00",
+        "valor": "17.00",
+        "pagamento_extra": null,
+        "saldo": "16.65"
+      },
+      {
+        "numero": 6,
+        "vencimento": "2026-11-20",
+        "carencia": false,
+        "juros": "0.17",
+        "juros_pagos": "0.17",
+        "amortizacao": "16.65",
+        "seguro": "0.00",
+        "valor": "16.82",
+        "pagamento_extra": null,
+        "saldo": "0.00"
+      }
+    ],
+    "totais": {
+      "valor_pago": "103.50",
+      "juros": "3.50",
+      "juros_incorporados": "0.00",
+      "amortizacao": "100.00",
+      "seguro": "0.00",
+      "tarifas": "0.00",
+      "iof": "0.00",
+      "pagamentos_extras": "0.00"
+    },
+    "cet": {
+      "anual": "12.57",
+      "mensal_equivalente": "0.991907"
+    },
+    "economia_juros": null
+  }
+}
