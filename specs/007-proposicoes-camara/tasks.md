@@ -130,7 +130,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US1
 
-- [ ] T019 [P] [US1] Escrever `P/tests/integration/test_api_proposicao.py`:
+- [X] T019 [P] [US1] Escrever `P/tests/integration/test_api_proposicao.py`:
   - cenário 1: `id` 2256735, `tipo` `PL`, `numero` 2630, `ano` 2020, `identificacao` "PL 2630/2020", `tipo_nome` "Projeto de Lei", `data_apresentacao` "2020-07-03T16:28:00", um autor "Senado Federal - Alessandro Vieira" com `deputado_id: null` e `proponente: true`, e `situacao` com `descricao` "Pronta para Pauta", `orgao` `{id: 180, sigla: "PLEN", nome: "Plenário"}`, `ultimo_andamento` "Apresentação de Requerimento", `despacho` iniciado por "Apresentação do REQ n. 1358/2024" e `data_hora` "2024-04-24T15:57:00";
   - `meta` com `fonte`, `licenca`, `url_fonte` = base, 3 `consultas` (proposição, autores e órgão) e `coletado_em` do relógio falso;
   - a ementa e o despacho saem como publicados, aparados, sem interpretação (FR-004);
@@ -138,7 +138,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
   - cenário 3: id 999999999 com `nao-encontrado-404.json` → 404 `nao-encontrado`;
   - id `abc` → 400 sem nenhuma rota `respx` chamada;
   - `proposicao-sem-status.json` → 502 `resposta-inesperada-da-fonte`.
-- [ ] T020 [P] [US1] Escrever `P/tests/integration/test_api_tramitacao.py`:
+- [X] T020 [P] [US1] Escrever `P/tests/integration/test_api_tramitacao.py`:
   - cenário 2: os 76 andamentos de `tramitacoes-2256735.json`, ordenados por `(data_hora, sequencia)`, sem `sequencia` repetida, o primeiro com `sequencia` 1 e `orgao_sigla` `MESA` e o último com `sequencia` 128;
   - cada andamento tem `data_hora` sem fuso, `orgao_sigla`, `descricao`, `situacao` e `despacho`;
   - `tramitacoes-sequencia-repetida.json` → 502 `resposta-inesperada-da-fonte`;
@@ -146,9 +146,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US1
 
-- [ ] T021 [US1] Implementar em `P/src/proposicoes_camara/servico.py` (sem importar FastAPI) `ServicoProposicoes.proposicao(id)`: valida o id antes de consultar (FR-024); obtém `proposicao:{id}` e `autores:{id}` pelo cache, em paralelo, dentro do prazo do pedido; depois `orgao:{id}` (validade longa) com o id tirado de `statusProposicao.uriOrgao`; monta `Proposicao`, `Situacao`, `Orgao` e `Autor` com as regras do data-model (`ementa_detalhada` "vazio vira nulo"; autores "na ordem de assinatura"); e devolve a `Procedencia` das 3 consultas. Campo obrigatório ausente → `RespostaInesperada` com a parte.
-- [ ] T022 [US1] Implementar `ServicoProposicoes.tramitacao(id)` em `P/src/proposicoes_camara/servico.py`: `tramitacao:{id}` pelo cache, ordenação `(data_hora, sequencia)` e recusa de `sequencia` repetida.
-- [ ] T023 [US1] Expor `GET /v1/proposicoes/{id}` e `GET /v1/proposicoes/{id}/tramitacao` em `P/src/proposicoes_camara/api.py`, lendo o id cru do caminho (sem validação automática do FastAPI, para que o erro saia como `entrada-invalida` em problem+json). Os testes do T019 e do T020 passam.
+- [X] T021 [US1] Implementar em `P/src/proposicoes_camara/servico.py` (sem importar FastAPI) `ServicoProposicoes.proposicao(id)`: valida o id antes de consultar (FR-024); obtém `proposicao:{id}` e `autores:{id}` pelo cache, em paralelo, dentro do prazo do pedido; depois `orgao:{id}` (validade longa) com o id tirado de `statusProposicao.uriOrgao`; monta `Proposicao`, `Situacao`, `Orgao` e `Autor` com as regras do data-model (`ementa_detalhada` "vazio vira nulo"; autores "na ordem de assinatura"); e devolve a `Procedencia` das 3 consultas. Campo obrigatório ausente → `RespostaInesperada` com a parte.
+- [X] T022 [US1] Implementar `ServicoProposicoes.tramitacao(id)` em `P/src/proposicoes_camara/servico.py`: `tramitacao:{id}` pelo cache, ordenação `(data_hora, sequencia)` e recusa de `sequencia` repetida.
+- [X] T023 [US1] Expor `GET /v1/proposicoes/{id}` e `GET /v1/proposicoes/{id}/tramitacao` em `P/src/proposicoes_camara/api.py`, lendo o id cru do caminho (sem validação automática do FastAPI, para que o erro saia como `entrada-invalida` em problem+json). Os testes do T019 e do T020 passam.
 
 **Checkpoint**: MVP. A primeira metade da pergunta-guia nº 3 é respondida. Commit "E3: US1, situação e tramitação de uma proposição (T019–T023)".
 
