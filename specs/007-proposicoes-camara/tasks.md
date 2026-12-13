@@ -300,28 +300,28 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
-- [ ] T042 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-008). Rodar também `validar_contrato()` e `uv run python -m compileall -q P/src`. Confirmar com `grep -rE '"email"|urlFoto' F/` que nenhuma fixture tem dados pessoais além dos permitidos.
-- [ ] T043 Execução real (com rede), seguindo o passo 3 do `quickstart.md`: registrar em `specs/007-proposicoes-camara/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas. Comparar:
+- [X] T042 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-008). Rodar também `validar_contrato()` e `uv run python -m compileall -q P/src`. Confirmar com `grep -rE '"email"|urlFoto' F/` que nenhuma fixture tem dados pessoais além dos permitidos.
+- [X] T043 Execução real (com rede), seguindo o passo 3 do `quickstart.md`: registrar em `specs/007-proposicoes-camara/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas. Comparar:
   - a situação, os andamentos e os resultados de 3 proposições (PL 2630/2020, PEC 45/2019 e uma terceira escolhida na hora, com votação nominal em plenário) com a API da Câmara e com a página de cada uma no portal (SC-002);
   - o `resumo_por_partido` de uma votação nominal com a contagem dos votos individuais da fonte (SC-003);
   - todas as páginas de uma busca com `itens = 30` contra as páginas de 100 da fonte, por id (SC-004; escolher uma busca com menos de 300 resultados);
   - a ausência de `email` e `urlFoto` em todas as respostas (SC-005).
-- [ ] T044 Medir, no mesmo arquivo:
+- [X] T044 Medir, no mesmo arquivo:
   - p95 de 200 pedidos com o dado guardado em `/v1/proposicoes/{id}`, `/v1/votacoes/{id}` e numa busca (SC-006, meta < 500 ms);
   - o passo 4 do quickstart, com a fonte inexistente (SC-007, meta: prazo + 2 s);
   - o tempo do clone limpo à primeira resposta (SC-009, meta < 5 min).
-- [ ] T045 [P] Criar `specs/007-proposicoes-camara/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T045 [P] Criar `specs/007-proposicoes-camara/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta à pergunta do experimento, os critérios SC-001 a SC-009 com o resultado medido e as dificuldades;
   - o que a Câmara ensinou: o limite silencioso de 100 itens, o total que some além do fim, a identificação não única, o 400 em HTML, os campos em representação Python, a tramitação e os votos sem paginação, e as orientações por bloco que não dizem como cada partido orientou;
   - as pendências: o partido da época no voto como [inferido], o limite de taxa [não verificado], o apensamento sem a proposição principal (R8) e o partido e a UF dos autores;
   - **a comparação das três cópias de código comum** (E1, E2 e E3: cache, erros, correlação, registro, métricas, configuração e validador de contrato), com o que se repetiu igual e o que precisou mudar, e a recomendação sobre a biblioteca comum, a decidir numa ADR (R2);
   - o checklist de conclusão da constituição.
-- [ ] T046 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E3", com:
+- [X] T046 [P] Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E3", com:
   - a paginação traduzida sobre a fonte, com cópia por página da fonte e a consulta extra para o total (R5);
   - recursos endereçados pelo identificador da fonte quando a identificação usual não é única (R4);
   - validade de cópia por recurso (R10).
-- [ ] T047 [P] Atualizar `docs/roteiro.md` (E3 concluído, com o link para o `RESULTS.md`) e `discovery/fichas/camara-dados-abertos.md`, conforme a seção "Pendências para a ficha da fonte" do `research.md`: endereços, máximo de 100 itens, `X-Total-Count`, listas sem paginação, 400 em HTML e identificação não única como [confirmado]; o partido da época no voto como [inferido]; "Última verificação" 2026-12-13. Atualizar a entrada `camara-dados-abertos` em `discovery/sources.json`, se a ficha mudar algum campo dela.
-- [ ] T048 Sincronizar a issue do E3 no board com este arquivo, marcando os checkboxes. Entregar ao usuário o título e a descrição do PR único para a `develop`, com `Closes #<issue do E3>`, **sem nenhuma atribuição ao Claude**. Commit "E3: fechamento (T042–T048)". O `/speckit-converge` roda antes da entrega do PR.
+- [X] T047 [P] Atualizar `docs/roteiro.md` (E3 concluído, com o link para o `RESULTS.md`) e `discovery/fichas/camara-dados-abertos.md`, conforme a seção "Pendências para a ficha da fonte" do `research.md`: endereços, máximo de 100 itens, `X-Total-Count`, listas sem paginação, 400 em HTML e identificação não única como [confirmado]; o partido da época no voto como [inferido]; "Última verificação" 2026-12-13. Atualizar a entrada `camara-dados-abertos` em `discovery/sources.json`, se a ficha mudar algum campo dela.
+- [X] T048 Sincronizar a issue do E3 no board com este arquivo, marcando os checkboxes. Entregar ao usuário o título e a descrição do PR único para a `develop`, com `Closes #<issue do E3>`, **sem nenhuma atribuição ao Claude**. Commit "E3: fechamento (T042–T048)". O `/speckit-converge` roda antes da entrega do PR.
 
 ---
 

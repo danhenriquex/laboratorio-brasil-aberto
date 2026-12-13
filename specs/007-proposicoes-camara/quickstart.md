@@ -42,7 +42,7 @@ Outros casos:
 | `curl -s localhost:8003/v1/votacoes/2196833-373` | resumo de 491 votos; só `NOVO` e `PL` com `orientacao` própria |
 | `curl -s localhost:8003/v1/votacoes/2196833-312` | `nominal: false`, `resumo_por_partido: null` |
 | `curl -s localhost:8003/v1/votacoes/2196833-373/votos \| grep -c email` | `0` (FR-022) |
-| `curl -s localhost:8003/v1/proposicoes/2256735/tramitacao` | 76 andamentos ou mais, em ordem, sem `sequencia` repetida |
+| `curl -s localhost:8003/v1/proposicoes/2256735/tramitacao` | 76 andamentos ou mais, em ordem; `/v1/proposicoes/2196833/tramitacao` traz 368, com 5 sequências repetidas pela fonte |
 | `curl -s 'localhost:8003/v1/proposicoes?tipo=PL&ano=2020&itens=30&pagina=2'` | 30 itens, `paginacao.total` igual ao da página 1 |
 | `curl -s 'localhost:8003/v1/proposicoes?tipo=PL&ano=2020&pagina=999'` | `dados: []`, com o `total` real, não 0 (R5) |
 | `curl -s 'localhost:8003/v1/proposicoes?palavra_chave=not%C3%ADcia%20falsa'` | os mesmos resultados de `palavra_chave=noticia%20falsa` |
