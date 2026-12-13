@@ -1,0 +1,19 @@
+{
+ "sp-202410": {
+  "paginas_com_itens": 10,
+  "chegou_ao_fim": true,
+  "itens": 147,
+  "ids_repetidos": 0,
+  "tipos": [
+   "Constitucionais e Royalties",
+   "Legais, Voluntárias e Específicas"
+  ],
+  "tipos_favorecido": [
+   "Administração Pública",
+   "Administração Pública Municipal",
+   "Entidades Sem Fins Lucrativos"
+  ],
+  "ms_mediana": 160,
+  "ms_max": 281
+ }
+}

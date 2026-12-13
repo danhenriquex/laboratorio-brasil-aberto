@@ -1,0 +1,24 @@
+[
+ {
+  "id": 95160123,
+  "dataReferencia": "2024-06-01",
+  "municipio": {
+   "codigoIBGE": "4314902",
+   "nomeIBGE": "PORTO ALEGRE",
+   "codigoRegiao": "4",
+   "nomeRegiao": "SUL",
+   "pais": "BRASIL",
+   "uf": {
+    "sigla": "RS",
+    "nome": "RIO GRANDE DO SUL"
+   }
+  },
+  "tipo": {
+   "id": 9,
+   "descricao": "Auxílio Reconstrução",
+   "descricaoDetalhada": "Auxílio Reconstrução"
+  },
+  "valor": 202485300.0,
+  "quantidadeBeneficiados": 39703
+ }
+]
