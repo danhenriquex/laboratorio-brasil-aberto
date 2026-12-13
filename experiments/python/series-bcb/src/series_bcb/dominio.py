@@ -65,11 +65,22 @@ def ler_data_sgs(texto: Any) -> date:
         raise RespostaInesperada("uma data veio com dia ou mês inexistente") from None
 
 
+def numero_exato(valor: Decimal) -> float:
+    """O `float` que o JSON vai levar, só se a ida e volta for exata (research.md, R6)."""
+    convertido = float(valor)
+    if Decimal(repr(convertido)) != valor:
+        raise RespostaInesperada("a fonte publicou um número que não pode ser representado exatamente")
+    return convertido
+
+
 def ler_valor_sgs(texto: Any) -> Decimal:
-    """Valor do SGS (texto) → Decimal exato (research.md, R6)."""
+    """Valor do SGS (texto) → Decimal exato (research.md, R6). A ida e volta é checada já na leitura, para que um
+    valor inexato nunca entre na cópia guardada e o erro cite a série."""
     if not isinstance(texto, str) or not _VALOR_SGS.fullmatch(texto):
         raise RespostaInesperada("um valor veio fora do formato numérico esperado")
-    return Decimal(texto)
+    valor = Decimal(texto)
+    numero_exato(valor)
+    return valor
 
 
 def validar_codigo(codigo: str) -> str:

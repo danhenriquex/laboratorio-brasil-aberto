@@ -194,18 +194,18 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US3
 
-- [ ] T029 [P] [US3] Escrever `S/tests/integration/test_api_falhas.py`, para `/v1/indicadores/atuais` e `/v1/series/432/observacoes`:
+- [X] T029 [P] [US3] Escrever `S/tests/integration/test_api_falhas.py`, para `/v1/indicadores/atuais` e `/v1/series/432/observacoes`:
   - cenário 1: repetido dentro da validade → mesmo `coletado_em` e nenhuma consulta nova;
   - cenário 2: conexão recusada → 502 `fonte-indisponivel`; fonte travada (efeito colateral que dorme mais que o prazo, com `SERIES_BCB_PRAZO_FONTE_S=0.2`) → 504 `fonte-lenta` em menos de 0,2 s + 2 s (SC-006);
   - cenário 3: cópia guardada, relógio avançado além da validade e fonte fora → 200 com `meta.desatualizado = true`, o `coletado_em` original e a consulta marcada; só um dos blocos vencido e com falha → `desatualizado` no `meta` e só naquela consulta;
   - cenário 4: `sgs-pagina-html.html`, `sgs-valor-nao-numerico.json`, `sgs-data-invalida.json`, `sgs-campo-ausente.json` e o 406 → 502 `resposta-inesperada-da-fonte`, sem valor parcial e sem o corpo da fonte no `detail`;
   - pedidos simultâneos (20, via `asyncio` e `httpx.AsyncClient` com `ASGITransport`) pelo mesmo dado não guardado → 1 consulta à fonte, inclusive quando ela falha (FR-017);
   - uma falha num pedido não afeta o seguinte (FR-018).
-- [ ] T030 [P] [US3] Escrever o caso de "número inexato" em `S/tests/integration/test_api_falhas.py`: uma fixture inline com `"valor":"0.1234567890123456789"` → 502 `resposta-inesperada-da-fonte` (R6).
+- [X] T030 [P] [US3] Escrever o caso de "número inexato" em `S/tests/integration/test_api_falhas.py`: uma fixture inline com `"valor":"0.1234567890123456789"` → 502 `resposta-inesperada-da-fonte` (R6).
 
 ### Implementação da US3
 
-- [ ] T031 [US3] Ajustar `S/src/series_bcb/servico.py` e `S/src/series_bcb/cache.py` para que os comportamentos do T029 e do T030 passem. Pontos esperados:
+- [X] T031 [US3] Ajustar `S/src/series_bcb/servico.py` e `S/src/series_bcb/cache.py` para que os comportamentos do T029 e do T030 passem. Pontos esperados:
   - o prazo do pedido cancela as buscas pendentes, mas não descarta as cópias vencidas já disponíveis: quando o prazo estoura e há cópia vencida da chave, ela é servida;
   - o erro de uma busca compartilhada chega igual a todos os que esperavam por ela.
 

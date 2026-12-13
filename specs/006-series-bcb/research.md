@@ -185,3 +185,13 @@ Números não finitos (`inf`, `NaN`) são recusados explicitamente, a regra que 
 
   O rótulo `rota` usa o modelo da rota (ADR 0001). O registro tem uma linha JSON por pedido, sem IP, e um evento a mais quando a fonte devolve algo que o serviço nunca deveria provocar (406 e 4xx do OData).
 - **Razão:** os mesmos nomes do E1, com o prefixo do serviço, e o rótulo `fonte` porque agora são duas.
+
+## Decisões da implementação (US3, T031)
+
+Registradas durante o `/speckit-implement` em 2026-12-13. Complementam R4, R5, R6 e R10 sem mudar o contrato.
+
+- **R4, prazo do pedido e cópia vencida:** cada chave de um pedido (bloco, série ou expectativas) é obtida dentro de um limite único (`asyncio.timeout_at`). Quando o limite estoura, a chave que tem cópia vencida é servida como desatualizada, e só as demais viram `fonte-lenta`. A consulta compartilhada continua em segundo plano (protegida por `shield`) e, se terminar, renova a cópia para o próximo pedido.
+- **R4, rede de segurança:** o `httpx` dos clientes usa `timeout` igual ao prazo do pedido. Ele não é o prazo do pedido; serve para que uma consulta compartilhada que ninguém mais espera não fique pendurada para sempre e prenda a chave.
+- **R5, período inteiro no futuro:** nenhuma consulta é feita, mas o contrato exige ao menos uma `consulta` no `meta`. Ela informa a URL que o período corresponderia na fonte e o momento da resposta como `coletado_em`, com `desatualizado = false`.
+- **R6, ida e volta na leitura:** a verificação `Decimal(repr(float(v))) == v` acontece já na leitura do SGS (e das expectativas), além da saída. Assim um valor inexato nunca entra na cópia guardada, e o erro cita a série (FR-013).
+- **R10, várias séries com falha:** quando mais de uma chave falha no mesmo pedido, o erro tem o tipo da primeira falha e o `detail` junta as mensagens de todas, para que a falha de uma série não esconda as outras.
