@@ -87,3 +87,14 @@ As convenções funcionaram numa quarta linguagem, de novo **sem mudar o contrat
 - **Configuração:** o `parse::<f64>()` aceita `inf` e `NaN`, a mesma lacuna da T049 do E4, agora na terceira linguagem seguida. Fica como regra: **toda leitura de número de configuração precisa recusar valores não finitos explicitamente**.
 - **Cliente que desiste:** registrado com 499 e sem contar como erro, como no E7. Em Rust, isso exigiu uma guarda com `Drop`, porque o futuro do pedido é descartado inteiro.
 - **Comparação completa:** `specs/005-localidades-rust/RESULTS.md`.
+
+## Uso no E2 (Python, séries do Banco Central, 2026-12-13)
+
+O E2 é o primeiro serviço com **outra fonte e outro contrato** (`contracts/series-bcb/openapi.yaml`). As convenções valeram sem mudança, e o E2 acrescentou quatro extensões compatíveis:
+
+- **`consultas` no `meta`:** uma resposta montada a partir de várias consultas (blocos de década de uma série, ou duas séries nos indicadores atuais) mantém os campos da ADR e ganha a lista `consultas`, com `url_fonte`, `coletado_em` e `desatualizado` de cada uma. Com uma consulta, `url_fonte` é a URL dela; com várias, é a base da fonte, `coletado_em` é a coleta **mais antiga** e `desatualizado` é verdadeiro se qualquer uma for. Quem lê só os campos da ADR continua com uma procedência verdadeira e conservadora (`specs/006-series-bcb/research.md`, R9).
+- **`MetaCatalogo`:** dados que não vêm de consulta (o catálogo fixo de séries) levam `fonte`, `url_documentacao`, `licenca` e `verificado_em` (a data em que o catálogo foi conferido), sem `coletado_em`, em vez de inventar uma coleta.
+- **Números exatos como `number`:** valores publicados como texto decimal são lidos como `Decimal` e saem como número JSON só depois de verificar a ida e volta (`Decimal(repr(float(v))) == v`). Um valor inexato vira `resposta-inesperada-da-fonte`. Zeros à direita não são preservados, e o contrato diz isso (R6).
+- **Contrato verificado nos próprios testes:** com uma implementação só, não há suíte de caixa-preta. Cada resposta dos testes de integração (sucesso e erro) é validada contra o `openapi.yaml` com `jsonschema`, e o contrato é validado com `openapi-spec-validator` (R11). Se o serviço ganhar uma segunda implementação, a suíte separada nasce então.
+
+A regra do E7 sobre entrada mal formada continuou útil: os testes do E2 cobrem caminhos com escape inválido (`/v1/series/%ZZ`) e parâmetros lidos crus da *query*, para que todo erro saia em `problem+json`. Resultado completo: `specs/006-series-bcb/RESULTS.md`.
