@@ -146,12 +146,12 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Independent Test**: comparar o caso `1290.00`/4 meses/`1.99` % e conferir que cada lado é idêntico à simulação isolada e que as diferenças são `price − sac`.
 
-- [ ] T025 [P] [US2] Escrever `T/api/ApiComparacaoTest.java`:
+- [X] T025 [P] [US2] Escrever `T/api/ApiComparacaoTest.java`:
   - cenário 1: para 5 casos de `CR/`, cada `ResumoSistema` (`primeira_parcela`, `ultima_parcela`, `maior_parcela`, `valor_pago`, `juros`, `cet_anual`, `prazo_final_meses`) é igual ao tirado de `POST /v1/simulacoes` com o mesmo corpo e o `sistema` correspondente;
   - `diferencas.valor_pago` e `diferencas.juros` = `price − sac`;
   - cenário 2: a resposta não contém "recomend", "melhor" nem "vantajos";
   - um corpo com `sistema` → 400 (`unevaluatedProperties`), como diz o contrato.
-- [ ] T026 [US2] Implementar `Simulador.comparar(pedido)` em `J/dominio/Simulador.java` (roda o motor duas vezes com o mesmo pedido; FR-010) e expor `POST /v1/simulacoes/comparacao` em `J/api/SimulacoesController.java`. Os testes do T025 passam.
+- [X] T026 [US2] Implementar `Simulador.comparar(pedido)` em `J/dominio/Simulador.java` (roda o motor duas vezes com o mesmo pedido; FR-010) e expor `POST /v1/simulacoes/comparacao` em `J/api/SimulacoesController.java`. Os testes do T025 passam.
 
 **Checkpoint**: Commit "E5: US2, comparação SAC e Price (T025–T026)".
 
