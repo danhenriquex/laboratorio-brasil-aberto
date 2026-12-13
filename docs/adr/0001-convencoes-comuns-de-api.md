@@ -98,3 +98,13 @@ O E2 é o primeiro serviço com **outra fonte e outro contrato** (`contracts/ser
 - **Contrato verificado nos próprios testes:** com uma implementação só, não há suíte de caixa-preta. Cada resposta dos testes de integração (sucesso e erro) é validada contra o `openapi.yaml` com `jsonschema`, e o contrato é validado com `openapi-spec-validator` (R11). Se o serviço ganhar uma segunda implementação, a suíte separada nasce então.
 
 A regra do E7 sobre entrada mal formada continuou útil: os testes do E2 cobrem caminhos com escape inválido (`/v1/series/%ZZ`) e parâmetros lidos crus da *query*, para que todo erro saia em `problem+json`. Resultado completo: `specs/006-series-bcb/RESULTS.md`.
+
+## Uso no E3 (Python, proposições da Câmara, 2026-12-13)
+
+O E3 é o primeiro serviço sobre uma fonte **paginada, com identificadores próprios e dados que mudam durante o dia** (`contracts/proposicoes-camara/openapi.yaml`). As convenções valeram sem mudança, inclusive a extensão `consultas` do E2. Três práticas novas, compatíveis com a ADR:
+
+- **Paginação traduzida sobre a da fonte:** o consumidor escolhe `pagina` e `itens` (1 a 100), e a resposta traz `paginacao {pagina, itens, total, paginas}`, como a ADR prevê. Por baixo, cada página do consumidor vira até 2 páginas de 100 da fonte, e a cópia guardada é **por página da fonte**, não por página do consumidor, para que páginas vizinhas reaproveitem a mesma consulta. Quando a fonte informa total 0 além do fim, o serviço faz uma consulta extra de 1 item para obter o total real (`specs/007-proposicoes-camara/research.md`, R5). Cada página da fonte usada entra em `meta.consultas`.
+- **Recursos endereçados pelo identificador da fonte quando a identificação usual não é única:** "PEC 45/2019" corresponde a dois registros na Câmara. A busca devolve as candidatas, e as demais rotas usam o `id` da fonte (`/v1/proposicoes/{id}`, `/v1/votacoes/{id}`), sem que o serviço escolha por conta própria (R4).
+- **Validade da cópia por recurso:** a ADR não fixa a validade, e o E3 a varia pelo dado. Votação encerrada (data anterior a hoje) vale 24 h, e o resto 1 h. A validade pode depender do próprio dado obtido (R10). O `meta` continua dizendo a coleta e se a cópia está desatualizada, então a variação não muda o contrato.
+
+Resultado completo: `specs/007-proposicoes-camara/RESULTS.md`.

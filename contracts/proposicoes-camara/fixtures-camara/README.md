@@ -20,6 +20,7 @@ Respostas da API de dados abertos da Câmara (`https://dadosabertos.camara.leg.b
 | `proposicao-2196833.json` | `/proposicoes/2196833` (PEC 45/2019, "Transformado em Norma Jurídica") | — |
 | `autores-2256735.json` | `/proposicoes/2256735/autores` | — |
 | `tramitacoes-2256735.json` | `/proposicoes/2256735/tramitacoes` (76 andamentos) | — |
+| `tramitacoes-2196833.json` | `/proposicoes/2196833/tramitacoes`, coletada na verificação real de 2026-12-13 (368 andamentos, 5 sequências repetidas pela fonte) | — |
 | `votacoes-2256735.json` | `/proposicoes/2256735/votacoes` (4 votações) | 4 |
 | `votacoes-2196833.json` | `/proposicoes/2196833/votacoes` (111 votações) | 111 |
 | `votacao-2310837-8.json` | `/votacoes/2310837-8` (urgência do PL 2630/2020) | — |
@@ -43,7 +44,7 @@ Respostas da API de dados abertos da Câmara (`https://dadosabertos.camara.leg.b
 | `votos-deputado-repetido.json` | `votos-2310837-8.json` com o primeiro voto repetido no fim |
 | `votos-tipo-desconhecido.json` | `votos-2310837-8.json` com o primeiro `tipoVoto` trocado por "Presidente" |
 | `orientacoes-tipo-lideranca-desconhecido.json` | `orientacoes-2310837-8.json` com o primeiro `codTipoLideranca` trocado por "X" |
-| `tramitacoes-sequencia-repetida.json` | `tramitacoes-2256735.json` com o segundo andamento repetido no fim |
+| `tramitacoes-sequencia-repetida.json` | `tramitacoes-2256735.json` com o segundo andamento repetido no fim (mantido como publicado) |
 | `proposicao-sem-status.json` | `proposicao-2256735.json` sem `statusProposicao` |
 | `envelope-sem-dados.json` | `{"links": []}` |
 | `pagina-html-503.html` | página HTML de erro 503 |

@@ -112,7 +112,7 @@ Sem partido nem UF: a fonte não os informa na autoria (R8).
 | `despacho` | texto ou nulo | `despacho` |
 
 - Ordem: `(data_hora, sequencia)`.
-- `sequencia` repetida: `resposta-inesperada-da-fonte`. Lacunas na numeração ficam como estão.
+- `sequencia` **não é única** na fonte (PEC 45/2019: 368 andamentos, 363 sequências). Andamentos com a mesma sequência entram todos, como publicados, e no empate vale a ordem da Câmara. Lacunas na numeração ficam como estão. (Corrigido na verificação real; a versão do plano tratava a repetição como `resposta-inesperada-da-fonte`.)
 
 ### VotacaoResumo (item da lista de votações)
 

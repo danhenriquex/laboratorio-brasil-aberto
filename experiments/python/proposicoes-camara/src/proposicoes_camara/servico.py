@@ -226,6 +226,8 @@ def _situacao(status: Mapping[str, Any], orgao: Mapping[str, Any]) -> dict[str, 
 
 
 def _andamentos(itens: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    # `sequencia` não é única na fonte: a PEC 45/2019 tem 5 pares de andamentos distintos com a mesma sequência
+    # (verificação real de 2026-12-13). Todos entram, como publicados; no empate, vale a ordem da Câmara.
     andamentos = [
         {
             "sequencia": inteiro_obrigatorio(item, "sequencia"),
@@ -237,8 +239,6 @@ def _andamentos(itens: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         }
         for item in itens
     ]
-    if len({a["sequencia"] for a in andamentos}) != len(andamentos):
-        raise RespostaInesperada("a Câmara repetiu um andamento (sequência repetida)")
     return sorted(andamentos, key=lambda a: (a["data_hora"], a["sequencia"]))
 
 
