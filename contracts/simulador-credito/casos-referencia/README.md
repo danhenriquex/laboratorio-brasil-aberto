@@ -23,6 +23,7 @@ Regenerar não deve mudar nenhum arquivo (`git diff` vazio). Se mudar, as regras
 - **Tarifas:** as à vista saem do valor liberado; as incorporadas entram no valor financiado.
 - **IOF (R8):** diário = `Σ A_k × proporção × alíquota diária × min(dias_k, 365)`, arredondado uma vez; adicional = `round(F × 0,38%)`. A soma usa o cronograma sem pagamentos extras. Com juros da carência incorporados, a proporção é `F / saldo no fim da carência`; sem isso, 1. Com o IOF incorporado, `F = desejado + tarifas incorporadas + IOF(F)`, por ponto fixo em centavos (até 50 voltas). Alíquotas: pessoa física 0,0082% ao dia desde 2022-01-01; pessoa jurídica 0,0041% de 2022-01-01 a 2025-05-22 e 0,0082% desde 2025-07-16; adicional de 0,38%.
 - **CET (R9):** bisseção de 0 a 100.000% a.a., até o intervalo ficar abaixo de 10⁻¹⁴, com `Σ FC_j / (1+x)^(dias_j/365) = valor liberado` e a potência fracionária do `decimal`; anual com 2 casas meio para o par, e mensal equivalente com 6 casas. O Java desconta de outro jeito (um fator diário elevado aos intervalos), e a conferência entre os dois é o objetivo.
+- **Carência (R4, R5):** nos `c` primeiros meses não há amortização. Com juros pagos, a parcela é `J + seguro` e o saldo não muda; com juros incorporados, `J` soma ao saldo e a parcela é só o seguro. A amortização começa no mês `c + 1`, sobre o saldo do fim da carência, com `prazo_meses` parcelas.
 - **Economia de juros:** juros pagos da mesma simulação sem pagamentos extras menos os juros pagos desta.
 - **Vencimentos (R5):** a parcela `k` vence na data de contratação mais `k` meses, sempre contados da contratação; quando o dia não existe no mês, vale o último dia do mês.
 
@@ -56,4 +57,13 @@ Todo caso traz o CET esperado (`cet.anual` e `cet.mensal_equivalente`). Os casos
 | `sac-custos-seguro-fixo-iof-isento` | 300.000,00 | 360 | 0,75% a.m. | 2026-05-05 | Seguro fixo e IOF isento por declaração |
 | `price-custos-curto-todos` | 8.000,00 | 12 | 3,5% a.m. | 2026-11-30 | IOF incorporado, seguro fixo e tarifas à vista e incorporada |
 
-As fases seguintes do E5 acrescentam casos com carência (US5) e pagamentos extras (US6).
+Os casos de carência (SC-005) existem nos dois sistemas (`price-*` e `sac-*`):
+
+| Cenário | Valor | Prazo | Taxa | Contratação | Carência | Origem |
+|---|---|---|---|---|---|---|
+| `carencia-6m-pagos` | 30.000,00 | 36 | 1,8% a.m. | 2026-04-15 | 6 meses, juros pagos | O saldo fica igual ao financiado até a 7ª parcela |
+| `carencia-12m-incorporados` | 200.000,00 | 240 | 0,9% a.m. | 2026-01-20 | 12 meses, juros incorporados | O saldo cresce, e a amortização começa sobre ele |
+| `carencia-3m-incorporados-iof-seguro` | 15.000,00 | 24 | 2,5% a.m. | 2026-06-30 | 3 meses, juros incorporados | IOF incorporado (base pela parte de principal) e seguro de 0,05% do saldo também na carência |
+| `carencia-1m-pagos-iof-seguro-fixo` | 9.000,00 | 12 | 12% a.a. | 2026-12-13 | 1 mês, juros pagos | IOF à vista e seguro fixo |
+
+A fase seguinte do E5 acrescenta casos com pagamentos extras (US6).
