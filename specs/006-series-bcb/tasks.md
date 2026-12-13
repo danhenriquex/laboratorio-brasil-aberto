@@ -39,11 +39,11 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 **Purpose**: projeto `uv`, dependências, fixtures das fontes e a issue do board.
 
 - [ ] T001 Puxar a issue única do E2 ([#108](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/108)): atribuir ao usuário, Status "In progress" e Start date do dia (`puxar.sh 108 47fc9ee4`). A issue foi criada logo depois do `/speckit-tasks` (2026-12-06), com labels `E2` e `backend`, tipo `Feature`, Priority P0, Size L e Status Backlog, e traz as fases deste arquivo em checkboxes.
-- [ ] T002 Criar o projeto `uv` em `S/`, espelhando o `pyproject.toml` do E1: nome `series-bcb`, `requires-python = ">=3.11"`, dependências `fastapi>=0.115`, `uvicorn>=0.30`, `httpx>=0.27` e `prometheus-client>=0.20`; grupo `dev` com `pytest>=8`, `respx>=0.21`, `jsonschema>=4`, `pyyaml>=6` e `openapi-spec-validator>=0.7`; script `series-bcb = "series_bcb.__main__:main"`; build com `hatchling` e pacote `src/series_bcb`; pytest com `testpaths = ["tests"]`, `addopts = "-q"` e o mesmo `filterwarnings` do E1. Criar `S/src/series_bcb/__init__.py` com `__version__ = "0.1.0"` e rodar `uv sync` para gerar o `S/uv.lock`, que é versionado.
-- [ ] T003 [P] Criar as fixtures em `F/` a partir de `specs/006-series-bcb/sondagem-2026-12-05/`, com nomes estáveis e um `F/README.md` que diz, para cada arquivo, a URL de origem, a data e hora da coleta (2026-12-05, UTC) e se é real ou sintético:
+- [X] T002 Criar o projeto `uv` em `S/`, espelhando o `pyproject.toml` do E1: nome `series-bcb`, `requires-python = ">=3.11"`, dependências `fastapi>=0.115`, `uvicorn>=0.30`, `httpx>=0.27` e `prometheus-client>=0.20`; grupo `dev` com `pytest>=8`, `respx>=0.21`, `jsonschema>=4`, `pyyaml>=6` e `openapi-spec-validator>=0.7`; script `series-bcb = "series_bcb.__main__:main"`; build com `hatchling` e pacote `src/series_bcb`; pytest com `testpaths = ["tests"]`, `addopts = "-q"` e o mesmo `filterwarnings` do E1. Criar `S/src/series_bcb/__init__.py` com `__version__ = "0.1.0"` e rodar `uv sync` para gerar o `S/uv.lock`, que é versionado.
+- [X] T003 [P] Criar as fixtures em `F/` a partir de `specs/006-series-bcb/sondagem-2026-12-05/`, com nomes estáveis e um `F/README.md` que diz, para cada arquivo, a URL de origem, a data e hora da coleta (2026-12-05, UTC) e se é real ou sintético:
   - reais: `sgs-432-2010-a-2019.json`, `sgs-433-ultimos-2.json`, `sgs-13522-ultimos-2.json`, `sgs-433-1970-a-1985.json`, `sgs-433-2024-01-a-03.json`, `sgs-432-mais-de-10-anos-406.json`, `sgs-433-futuro-404.json`, `focus-anuais-ipca-e-selic-top40.json` e `focus-filtro-malformado-400.txt`;
   - sintéticos, derivados dos reais: `sgs-432-ultimo.json` (`[{"data":"05/12/2026","valor":"15.00"}]`, sintético, porque a sondagem não gravou um `ultimos/1` da 432), `sgs-13522-ultimo.json` (o último item de `sgs-13522-ultimos-2.json`), `sgs-432-2000-a-2009.json` e `sgs-432-2020-a-hoje.json` (sequências diárias contínuas, sem repetição, geradas por um script em `F/gerar_sinteticos.py`, que fica versionado), `sgs-valor-nao-numerico.json` (`"valor":"n/d"`), `sgs-data-invalida.json` (`"data":"2026-12-01"`), `sgs-campo-ausente.json` (sem `valor`), `sgs-pagina-html.html` e `focus-sem-value.json` (`{"@odata.context":"x"}`).
-- [ ] T004 [P] Criar `S/README.md`: a pergunta do E2, pré-requisitos (`uv`), comandos de teste e de execução, a tabela de rotas e as variáveis `SERIES_BCB_*` (copiadas de `contracts/series-bcb/README.md`), o aviso da Constituição VIII e links para o quickstart e o contrato.
+- [X] T004 [P] Criar `S/README.md`: a pergunta do E2, pré-requisitos (`uv`), comandos de teste e de execução, a tabela de rotas e as variáveis `SERIES_BCB_*` (copiadas de `contracts/series-bcb/README.md`), o aviso da Constituição VIII e links para o quickstart e o contrato.
 
 ---
 
@@ -55,32 +55,32 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da fundação (escrever primeiro)
 
-- [ ] T005 [P] Criar `S/tests/conftest.py`, adaptado do E1:
+- [X] T005 [P] Criar `S/tests/conftest.py`, adaptado do E1:
   - o bloqueio de rede externa (`_sem_rede_externa`, autouse), que recusa qualquer conexão e resolução fora de `127.0.0.1`, `::1` e `localhost`;
   - a localização da raiz do repositório subindo até achar `contracts/series-bcb`, com `ler_fixture(nome)` e `fixture_json(nome)` lendo de `F/`;
   - um `RelogioFalso` com `agora()` (UTC, inicial `2026-12-05T15:00:00.123Z`), `hoje_sp()` (data em `America/Sao_Paulo`), `monotonic()` e `avancar(segundos)`;
   - as constantes `SGS = "https://api.bcb.gov.br/dados/serie"` e `EXPECTATIVAS = "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata"`.
-- [ ] T006 [P] Criar `S/tests/contrato.py`, com:
+- [X] T006 [P] Criar `S/tests/contrato.py`, com:
   - `validar_contrato()`, que valida o `contracts/series-bcb/openapi.yaml` com `openapi-spec-validator`;
   - `validar_resposta(metodo, modelo_da_rota, resposta)`, que acha no contrato o schema do status e do `Content-Type` da resposta, resolve os `$ref` e valida o corpo com `jsonschema` (Draft 2020-12, com `format` checado para `date`, `date-time` e `uri`). A função falha se a rota ou o status não estiverem no contrato.
 
   Criar também `S/tests/unit/test_contrato.py`, com um teste que chama `validar_contrato()` e outro que confirma que um corpo inválido (sem `meta`) é recusado.
-- [ ] T007 [P] Escrever `S/tests/unit/test_config.py`:
+- [X] T007 [P] Escrever `S/tests/unit/test_config.py`:
   - os padrões do R12: `127.0.0.1`, `8002`, as duas URLs, `10`, `3600` e `30`;
   - a leitura de cada `SERIES_BCB_*`, com URLs sem barra final;
   - a recusa, com mensagem que cita a variável e o valor, de `abc`, `0`, `-1`, `NaN`, `inf` e `infinity` em prazo e validade; de `0`, `1.5` e `abc` em `SERIES_BCB_PERIODO_MAX_ANOS`; de `ftp://x` nas duas URLs; e de `abc` e `99999` em `SERIES_BCB_PORTA` (lição do E4, do E7 e do E8: "toda leitura de número de configuração precisa recusar valores não finitos explicitamente").
-- [ ] T008 [P] Escrever `S/tests/unit/test_dominio.py`:
+- [X] T008 [P] Escrever `S/tests/unit/test_dominio.py`:
   - `ler_data_sgs("05/12/2026")` → `date(2026, 12, 5)`, e `"31/02/2026"`, `"2026-12-01"` e `""` → `RespostaInesperada`;
   - `ler_valor_sgs("0.82")` → `Decimal("0.82")`, `"-0.21"` e `"15"` aceitos; `"n/d"`, `"1,5"`, `""`, `None` e `"1e3"` → `RespostaInesperada` (regra "`^-?\d+(\.\d+)?$`");
   - `validar_periodo(inicio, fim, hoje, max_anos)`, com: datas ISO válidas; `"2024-02-31"` → `EntradaInvalida`; `inicio > fim` → `EntradaInvalida`; `fim − inicio` acima de `max_anos` anos → `EntradaInvalida` com o limite no detalhe; exatamente `max_anos` anos aceito;
   - os padrões do R13: sem nada → `(date(2025, 12, 1), hoje)` com hoje `2026-12-05`; só `inicio` → `fim = hoje`; só `fim = 2026-03-10` → `inicio = 2025-03-01`;
   - `validar_codigo("432")` aceito, e `"abc"`, `""`, `"123456"` e `"４３２"` → `EntradaInvalida` (regra "`^\d{1,5}$`", só ASCII).
-- [ ] T009 [P] Escrever `S/tests/unit/test_saida_json.py` para a saída de números exatos (R6):
+- [X] T009 [P] Escrever `S/tests/unit/test_saida_json.py` para a saída de números exatos (R6):
   - `Decimal("0.82")` sai como `0.82` e `Decimal("15.00")` como `15.0`;
   - `Decimal("5.1715")` sai como `5.1715`;
   - um `Decimal` com mais de 15 dígitos significativos (`Decimal("0.1234567890123456789")`) levanta `RespostaInesperada`;
   - um `date` sai como `"AAAA-MM-DD"`, e um `datetime` UTC sai com milissegundos e `Z` (`2026-12-05T15:00:00.123Z`, inclusive quando os milissegundos são zero: `.000Z`).
-- [ ] T010 [P] Escrever `S/tests/unit/test_cache.py`, adaptado do `test_cache.py` do E1:
+- [X] T010 [P] Escrever `S/tests/unit/test_cache.py`, adaptado do `test_cache.py` do E1:
   - cópia válida servida sem nova busca;
   - cópia vencida substituída quando a busca dá certo;
   - cópia vencida servida com `desatualizado = True` quando a busca falha;
@@ -88,7 +88,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
   - consulta única por chave: 10 pedidos simultâneos pela mesma chave geram 1 busca e recebem o mesmo resultado, inclusive o mesmo erro;
   - chaves diferentes não se bloqueiam;
   - o resultado de cada `obter` informa `acerto`, `falta` ou `desatualizado`.
-- [ ] T011 [P] Escrever `S/tests/unit/test_fonte_sgs.py` com `respx`:
+- [X] T011 [P] Escrever `S/tests/unit/test_fonte_sgs.py` com `respx`:
   - `ultimo(codigo)` pede `{SGS}/bcdata.sgs.{codigo}/dados/ultimos/1?formato=json` e devolve uma `Observacao` com `Decimal`, mais a URL consultada;
   - `periodo(codigo, inicio, fim)` pede `{SGS}/bcdata.sgs.{codigo}/dados?formato=json&dataInicial=dd/MM/aaaa&dataFinal=dd/MM/aaaa` e devolve a lista em ordem;
   - 404 com `Value(s) not found` → lista vazia; 404 com outro corpo → `RespostaInesperada`;
@@ -99,23 +99,23 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da fundação
 
-- [ ] T012 [P] Implementar `S/src/series_bcb/config.py`: `Configuracao` (frozen dataclass) com `host`, `porta`, `sgs_url`, `expectativas_url`, `prazo_fonte_s`, `validade_s` e `periodo_max_anos`, e `do_ambiente(env)` lendo `SERIES_BCB_*` com as regras do T007 (`math.isfinite` antes de comparar).
-- [ ] T013 [P] Implementar `S/src/series_bcb/erros.py`, adaptado do E1: `ErroDominio` com `tipo`, `titulo`, `status` e `detalhe`, e as subclasses `EntradaInvalida` (400), `NaoEncontrado` (404), `FonteIndisponivel` (502), `FonteLenta` (504), `RespostaInesperada` (502) e `ErroInterno` (500), com os URNs `urn:brasil-aberto:problema:<tipo>` da ADR 0001. Os erros de fonte aceitam um `serie` opcional (código e nome), que entra no `detalhe` como "série 13522 (IPCA acumulado em 12 meses)" (FR-013).
-- [ ] T014 [P] Implementar `S/src/series_bcb/catalogo.py` com as 3 séries do R3, na ordem 432, 433 e 13522, e os campos do data-model:
+- [X] T012 [P] Implementar `S/src/series_bcb/config.py`: `Configuracao` (frozen dataclass) com `host`, `porta`, `sgs_url`, `expectativas_url`, `prazo_fonte_s`, `validade_s` e `periodo_max_anos`, e `do_ambiente(env)` lendo `SERIES_BCB_*` com as regras do T007 (`math.isfinite` antes de comparar).
+- [X] T013 [P] Implementar `S/src/series_bcb/erros.py`, adaptado do E1: `ErroDominio` com `tipo`, `titulo`, `status` e `detalhe`, e as subclasses `EntradaInvalida` (400), `NaoEncontrado` (404), `FonteIndisponivel` (502), `FonteLenta` (504), `RespostaInesperada` (502) e `ErroInterno` (500), com os URNs `urn:brasil-aberto:problema:<tipo>` da ADR 0001. Os erros de fonte aceitam um `serie` opcional (código e nome), que entra no `detalhe` como "série 13522 (IPCA acumulado em 12 meses)" (FR-013).
+- [X] T014 [P] Implementar `S/src/series_bcb/catalogo.py` com as 3 séries do R3, na ordem 432, 433 e 13522, e os campos do data-model:
   - `codigo`, `nome`, `unidade`, `periodicidade` (`diaria` ou `mensal`), `inicio` (`1999-03-05`, `1980-01-01` e `1980-12-01`), `url_documentacao` e `verificacao` (`confirmado` na 432; `nao-verificado` na 433 e na 13522);
   - a URL de documentação é a página de metadados do SGS de cada código (`https://www3.bcb.gov.br/sgspub/consultarmetadados/consultarMetadadosSeries.do?method=consultarMetadadosSeriesInternet&hdOidSerieSelecionada={codigo}`), e, na 432, a página do conjunto no portal (`https://dadosabertos.bcb.gov.br/dataset/432-taxa-de-juros---meta-selic-definida-pelo-copom`);
   - `VERIFICADO_EM = date(2026, 12, 5)` e `buscar(codigo)`, que devolve a série ou levanta `NaoEncontrado`.
-- [ ] T015 Implementar `S/src/series_bcb/dominio.py`: os tipos `Observacao(data, valor: Decimal)`, `Consulta(url_fonte, coletado_em, desatualizado)` e `Procedencia` (com a regra do R9 para várias consultas: `url_fonte` base, `coletado_em` mais antigo e `desatualizado` se qualquer uma for), mais `ler_data_sgs`, `ler_valor_sgs`, `validar_codigo` e `validar_periodo`, com as regras do T008. Os testes do T008 passam.
-- [ ] T016 Implementar `S/src/series_bcb/saida_json.py`: `RespostaJSON(JSONResponse)` com `render` próprio, que converte `Decimal` em número só depois de verificar `Decimal(repr(float(v))) == v` (senão, `RespostaInesperada`), `date` em `AAAA-MM-DD` e `datetime` em ISO UTC com milissegundos fixos e `Z`. Os testes do T009 passam.
-- [ ] T017 Implementar `S/src/series_bcb/cache.py`, copiado e adaptado do `cache.py` do E1, com validade configurável, consulta única por chave via tarefa compartilhada e cópia vencida em caso de falha. `obter(chave, buscar)` devolve o valor, o `Consulta` e o resultado (`acerto`, `falta` ou `desatualizado`). Os testes do T010 passam.
-- [ ] T018 Implementar `S/src/series_bcb/fonte_sgs.py`: `ClienteSGS` com um `httpx.AsyncClient` próprio (sem prazo interno, porque o prazo é do pedido, R4), os métodos `ultimo(codigo)` e `periodo(codigo, inicio, fim)` e a classificação de falhas do R10. Cada chamada devolve as observações e a URL consultada e informa a duração a um observador (para as métricas da US6). Os testes do T011 passam.
-- [ ] T019 Implementar `S/src/series_bcb/api.py` (só o esqueleto) e `S/src/series_bcb/__main__.py`, adaptados do E1:
+- [X] T015 Implementar `S/src/series_bcb/dominio.py`: os tipos `Observacao(data, valor: Decimal)`, `Consulta(url_fonte, coletado_em, desatualizado)` e `Procedencia` (com a regra do R9 para várias consultas: `url_fonte` base, `coletado_em` mais antigo e `desatualizado` se qualquer uma for), mais `ler_data_sgs`, `ler_valor_sgs`, `validar_codigo` e `validar_periodo`, com as regras do T008. Os testes do T008 passam.
+- [X] T016 Implementar `S/src/series_bcb/saida_json.py`: `RespostaJSON(JSONResponse)` com `render` próprio, que converte `Decimal` em número só depois de verificar `Decimal(repr(float(v))) == v` (senão, `RespostaInesperada`), `date` em `AAAA-MM-DD` e `datetime` em ISO UTC com milissegundos fixos e `Z`. Os testes do T009 passam.
+- [X] T017 Implementar `S/src/series_bcb/cache.py`, copiado e adaptado do `cache.py` do E1, com validade configurável, consulta única por chave via tarefa compartilhada e cópia vencida em caso de falha. `obter(chave, buscar)` devolve o valor, o `Consulta` e o resultado (`acerto`, `falta` ou `desatualizado`). Os testes do T010 passam.
+- [X] T018 Implementar `S/src/series_bcb/fonte_sgs.py`: `ClienteSGS` com um `httpx.AsyncClient` próprio (sem prazo interno, porque o prazo é do pedido, R4), os métodos `ultimo(codigo)` e `periodo(codigo, inicio, fim)` e a classificação de falhas do R10. Cada chamada devolve as observações e a URL consultada e informa a duração a um observador (para as métricas da US6). Os testes do T011 passam.
+- [X] T019 Implementar `S/src/series_bcb/api.py` (só o esqueleto) e `S/src/series_bcb/__main__.py`, adaptados do E1:
   - `criar_app(config, *, cliente_sgs=None, cliente_expectativas=None, relogio=None)`, com geradores automáticos de OpenAPI desligados (`openapi_url=None`, `docs_url=None`, `redoc_url=None`; ADR 0001);
   - middleware de correlação (`X-Correlation-Id` aceito se "de 1 a 64 caracteres em `[A-Za-z0-9._-]`", senão UUID v4, devolvido em toda resposta);
   - tratadores que convertem `ErroDominio`, erros de validação, rotas inexistentes (404), método não permitido e exceções inesperadas (500 `erro-interno`, sem rastro) em `application/problem+json` com `correlacao_id`;
   - `GET /health` devolvendo `{"status":"ok"}` sem consultar fonte;
   - `__main__.py` sobe o uvicorn com `Configuracao.do_ambiente()`.
-- [ ] T020 Escrever `S/tests/integration/conftest.py` (cliente `TestClient` com relógio falso, `respx` montado nas duas bases de fonte e um atalho `pedir(rota, modelo)` que já chama `validar_resposta`) e `S/tests/integration/test_api_base.py`:
+- [X] T020 Escrever `S/tests/integration/conftest.py` (cliente `TestClient` com relógio falso, `respx` montado nas duas bases de fonte e um atalho `pedir(rota, modelo)` que já chama `validar_resposta`) e `S/tests/integration/test_api_base.py`:
   - `/health` responde 200 sem nenhuma rota `respx` chamada;
   - a correlação é devolvida quando válida e gerada quando ausente ou inválida (65 caracteres, `a b`);
   - rota inexistente → 404 `nao-encontrado` em problem+json;
