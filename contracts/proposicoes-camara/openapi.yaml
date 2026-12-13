@@ -1,0 +1,603 @@
+openapi: 3.1.0
+info:
+  title: Serviço de proposições da Câmara dos Deputados
+  version: 1.0.0
+  summary: Proposições, situação, tramitação e votações da Câmara dos Deputados, com procedência.
+  description: |
+    Contrato do E3 do Laboratório Brasil Aberto.
+    Especificação: specs/007-proposicoes-camara/spec.md. Decisões: specs/007-proposicoes-camara/research.md.
+
+    - Proposições e votações são endereçadas pelo identificador da Câmara. A identificação usual (tipo, número e ano)
+      é um filtro da busca e pode corresponder a mais de uma proposição na fonte (por exemplo, PEC 45/2019).
+    - Datas são `AAAA-MM-DD`. Datas e horas são `AAAA-MM-DDTHH:MM:SS`, no horário publicado pela Câmara,
+      **sem indicação de fuso**, porque a fonte não o informa.
+    - Siglas de tipo, órgão, partido e UF saem como a Câmara as publica, aparadas: sem forçar maiúsculas
+      (`PCdoB`) e sem traduzir siglas antigas (`PATRIOTA` numa votação de 2023).
+    - Toda resposta com dados traz `meta` (procedência). `coletado_em` é o momento da consulta original à fonte;
+      quando a resposta usa várias consultas, é a mais antiga, e `consultas` lista cada uma.
+    - Listas paginadas seguem a ADR 0001 (`pagina`, `itens`, `total`, `paginas`). A paginação reflete a fonte
+      no momento da coleta de cada página.
+    - Erros seguem `application/problem+json` (RFC 9457).
+    - Todo pedido aceita o cabeçalho `X-Correlation-Id`, e toda resposta o devolve.
+    - Condições de uso: a Câmara não publica licença formal; o FAQ do portal diz que os dados são públicos e
+      gratuitos, com restrições a informações pessoais e familiares (Ato da Mesa nº 45/2012). Sobre deputados,
+      o serviço devolve apenas identificador, nome parlamentar, partido e UF.
+    - O serviço apresenta os dados como publicados e não qualifica proposições, votos, partidos ou deputados
+      (Constituição VIII).
+servers:
+  - url: http://127.0.0.1:8003
+    description: execução local (PROPOSICOES_CAMARA_HOST e PROPOSICOES_CAMARA_PORTA)
+tags:
+  - name: proposicoes
+  - name: votacoes
+  - name: operacao
+paths:
+  /v1/proposicoes:
+    get:
+      tags: [proposicoes]
+      operationId: buscarProposicoes
+      summary: Busca proposições por tipo, número, ano, palavra-chave na ementa e autor.
+      description: |
+        - Pelo menos um de `tipo`, `ano`, `palavra_chave` ou `autor` é obrigatório; `numero` só vale com outro filtro.
+        - Os filtros se combinam (todos precisam ser atendidos).
+        - Ordem: identificador da Câmara, do maior para o menor (as cadastradas mais recentemente primeiro).
+        - A busca por palavra-chave é feita pela Câmara na ementa e nas palavras-chave da proposição, sem diferenciar
+          maiúsculas nem acentos.
+        - Uma página além do fim devolve lista vazia, com o total correto.
+        - Limite de consultas à Câmara por pedido: no máximo 2 páginas de 100 da fonte (uma página de até 100 itens
+          cobre no máximo duas páginas da Câmara), mais 1 consulta de 1 item para o total quando a página pedida passa
+          do fim. Cada consulta feita aparece em `meta.consultas`.
+        - A situação atual não vem na busca; peça a proposição pelo `id`.
+      parameters:
+        - name: tipo
+          in: query
+          required: false
+          description: Sigla do tipo. Fora do catálogo responde 400.
+          schema: { $ref: '#/components/schemas/SiglaTipo' }
+        - name: numero
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 99999 }
+        - name: ano
+          in: query
+          required: false
+          description: Ano da identificação (não necessariamente o da apresentação). De 1800 até o ano corrente.
+          schema: { type: integer, minimum: 1800 }
+        - name: palavra_chave
+          in: query
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - name: autor
+          in: query
+          required: false
+          description: |
+            Nome do autor, como a Câmara o registra. A busca por autor é a consulta mais lenta da Câmara (10 a 15 s
+            medidos) e tem prazo próprio, maior que o dos demais pedidos (`PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S`,
+            padrão 30 s).
+          schema: { type: string, minLength: 1, maxLength: 100 }
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Itens'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As proposições da página pedida (pode ser lista vazia).
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaBusca' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/proposicoes/{id}:
+    get:
+      tags: [proposicoes]
+      operationId: obterProposicao
+      summary: Uma proposição, com autores e situação atual.
+      parameters:
+        - $ref: '#/components/parameters/IdProposicao'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: A proposição pedida.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaProposicao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/proposicoes/{id}/tramitacao:
+    get:
+      tags: [proposicoes]
+      operationId: tramitacaoDaProposicao
+      summary: Todos os andamentos da proposição, em ordem cronológica.
+      description: Ordem por data e hora e, no empate, pela sequência da Câmara. Lacunas na sequência são da fonte.
+      parameters:
+        - $ref: '#/components/parameters/IdProposicao'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Os andamentos.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaTramitacao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/proposicoes/{id}/votacoes:
+    get:
+      tags: [votacoes]
+      operationId: votacoesDaProposicao
+      summary: As votações ligadas à proposição, em ordem cronológica, sem o resumo por partido.
+      description: |
+        Inclui votações de requerimentos ligados à proposição (campo `objeto`), em plenário, na Mesa e em comissões,
+        como a Câmara as associa. O resumo por partido de cada votação está em `/v1/votacoes/{id}`.
+      parameters:
+        - $ref: '#/components/parameters/IdProposicao'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As votações (pode ser lista vazia).
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaVotacoes' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/votacoes/{id}:
+    get:
+      tags: [votacoes]
+      operationId: obterVotacao
+      summary: Uma votação, com o resultado, o resumo por partido e as orientações publicadas.
+      description: |
+        - O resumo por partido é contado a partir dos votos individuais, pelo partido registrado no voto.
+          As contagens somam `total_votos`.
+        - Um partido só tem `orientacao` quando a Câmara publica uma orientação desse partido (tipo `partido`).
+          Orientações de blocos, federações e lideranças vêm em `orientacoes`, e o serviço não as atribui aos partidos.
+        - `nominal = false` quando a Câmara não registra votos individuais (votação simbólica ou sem registro);
+          nesse caso, `resumo_por_partido` e `total_votos` são nulos.
+        - A Câmara não informa os ausentes.
+      parameters:
+        - $ref: '#/components/parameters/IdVotacao'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: A votação pedida.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaVotacao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/votacoes/{id}/votos:
+    get:
+      tags: [votacoes]
+      operationId: votosDaVotacao
+      summary: Os votos individuais de uma votação, com dados mínimos de cada deputado.
+      description: |
+        Cada deputado aparece uma vez, com identificador, nome parlamentar, partido e UF registrados no voto.
+        Nenhum outro dado pessoal é devolvido. Ordem: nome e, no empate, identificador.
+        Numa votação sem votos individuais, `nominal = false` e a lista vem vazia.
+      parameters:
+        - $ref: '#/components/parameters/IdVotacao'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Os votos.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaVotos' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar. Nunca consulta a Câmara.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `proposicoes_camara_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota, por exemplo `/v1/votacoes/{id}`.
+        - `proposicoes_camara_erros_total{tipo}`: contador; `tipo` é o final do URN do problema.
+        - `proposicoes_camara_cache_total{recurso,resultado}`: contador; `resultado` é `acerto`, `falta` ou `desatualizado`.
+        - `proposicoes_camara_fonte_duracao_segundos{recurso}`: histograma das consultas à Câmara.
+        - `proposicoes_camara_consultas_por_pedido`: histograma do número de consultas à Câmara por pedido.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  parameters:
+    IdProposicao:
+      name: id
+      in: path
+      required: true
+      description: Identificador da proposição na Câmara (inteiro positivo). Mal formado responde 400.
+      schema: { type: string }
+      example: '2256735'
+    IdVotacao:
+      name: id
+      in: path
+      required: true
+      description: Identificador da votação na Câmara, no formato `{número}-{número}`. Mal formado responde 400.
+      schema: { type: string }
+      example: '2196833-373'
+    Pagina:
+      name: pagina
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    Itens:
+      name: itens
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Identificador de correlação. É aceito se tiver de 1 a 64 caracteres em [A-Za-z0-9._-]; caso contrário, o serviço gera um UUID v4.
+      schema: { type: string }
+  headers:
+    CorrelationId:
+      description: O identificador recebido ou o gerado pelo serviço.
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+  responses:
+    EntradaInvalida:
+      description: Parâmetro mal formado, fora dos limites ou busca sem filtro. A fonte não é consultada.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NaoEncontrado:
+      description: A proposição ou a votação não existem na Câmara, ou a rota não existe.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroFonte:
+      description: A Câmara está indisponível ou respondeu algo inesperado, e não havia cópia guardada para servir. O `detail` diz qual parte da resposta falhou.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    FonteLenta:
+      description: |
+        A Câmara não respondeu dentro do prazo do pedido, e não havia cópia guardada para servir. O prazo é
+        `PROPOSICOES_CAMARA_PRAZO_FONTE_S` (padrão 15 s), exceto na busca por autor, que usa
+        `PROPOSICOES_CAMARA_PRAZO_BUSCA_AUTOR_S` (padrão 30 s).
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Falha inesperada do próprio serviço.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+  schemas:
+    SiglaTipo:
+      type: string
+      enum: [PL, PLP, PEC, MPV, PDL, PDC, PLV]
+    Data: { type: string, format: date, pattern: '^\d{4}-\d{2}-\d{2}$' }
+    DataHoraSemFuso:
+      type: string
+      description: Data e hora como publicadas pela Câmara, sem fuso.
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$'
+    Instante:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    IdVotacao: { type: string, pattern: '^\d{1,10}-\d{1,6}$' }
+    Resultado:
+      type: string
+      enum: [aprovada, rejeitada, nao_informado]
+      description: '`aprovacao` da Câmara: 1, 0 ou ausente.'
+    TipoVoto:
+      type: string
+      enum: [sim, nao, abstencao, obstrucao, artigo_17, outro]
+      description: '`artigo_17` registra o presidente da sessão. `outro` guarda o texto original em `voto_fonte`.'
+    TipoOrientacao:
+      type: string
+      enum: [sim, nao, abstencao, obstrucao, liberado, outro]
+    Consulta:
+      type: object
+      required: [url_fonte, coletado_em, desatualizado]
+      additionalProperties: false
+      properties:
+        url_fonte: { type: string, format: uri }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado: { type: boolean }
+    Meta:
+      type: object
+      description: |
+        Procedência do dado (Constituição II, ADR 0001). Com várias consultas, `url_fonte` é a base da API,
+        `coletado_em` é a coleta mais antiga e `desatualizado` é verdadeiro se qualquer consulta for.
+      required: [fonte, url_fonte, url_documentacao, licenca, coletado_em, desatualizado, consultas]
+      additionalProperties: false
+      properties:
+        fonte: { const: Câmara dos Deputados — Dados Abertos }
+        url_fonte: { type: string, format: uri }
+        url_documentacao: { const: 'https://dadosabertos.camara.leg.br/swagger/api.html' }
+        licenca: { const: 'sem licença formal; dados públicos e gratuitos (FAQ da Câmara)' }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: true somente quando uma cópia vencida foi servida porque a fonte falhou.
+        consultas:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Consulta' }
+    Paginacao:
+      type: object
+      required: [pagina, itens, total, paginas]
+      additionalProperties: false
+      properties:
+        pagina: { type: integer, minimum: 1 }
+        itens: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+        paginas: { type: integer, minimum: 0 }
+    Orgao:
+      type: object
+      required: [id, sigla, nome]
+      additionalProperties: false
+      properties:
+        id: { type: integer, minimum: 1 }
+        sigla: { type: string, minLength: 1 }
+        nome: { type: string, minLength: 1 }
+    Autor:
+      type: object
+      required: [nome, tipo, deputado_id, proponente]
+      additionalProperties: false
+      properties:
+        nome: { type: string, minLength: 1 }
+        tipo: { type: string, minLength: 1 }
+        deputado_id: { type: [integer, 'null'], minimum: 1 }
+        proponente: { type: boolean }
+    Situacao:
+      type: object
+      required: [descricao, orgao, ultimo_andamento, despacho, data_hora, regime, apreciacao]
+      additionalProperties: false
+      properties:
+        descricao: { type: [string, 'null'] }
+        orgao: { $ref: '#/components/schemas/Orgao' }
+        ultimo_andamento: { type: string }
+        despacho: { type: [string, 'null'] }
+        data_hora: { $ref: '#/components/schemas/DataHoraSemFuso' }
+        regime: { type: [string, 'null'] }
+        apreciacao: { type: [string, 'null'] }
+    ProposicaoResumo:
+      type: object
+      required: [id, tipo, numero, ano, identificacao, ementa, data_apresentacao]
+      properties:
+        id: { type: integer, minimum: 1 }
+        tipo: { type: string, minLength: 1 }
+        numero: { type: integer, minimum: 0 }
+        ano: { type: integer, minimum: 0 }
+        identificacao: { type: string, description: '"{tipo} {numero}/{ano}"' }
+        ementa: { type: string }
+        data_apresentacao: { $ref: '#/components/schemas/DataHoraSemFuso' }
+    Proposicao:
+      allOf:
+        - $ref: '#/components/schemas/ProposicaoResumo'
+        - type: object
+          required: [tipo_nome, ementa_detalhada, autores, situacao]
+          properties:
+            tipo_nome: { type: string }
+            ementa_detalhada: { type: [string, 'null'] }
+            autores:
+              type: array
+              items: { $ref: '#/components/schemas/Autor' }
+            situacao: { $ref: '#/components/schemas/Situacao' }
+      unevaluatedProperties: false
+    Andamento:
+      type: object
+      required: [sequencia, data_hora, orgao_sigla, descricao, situacao, despacho]
+      additionalProperties: false
+      properties:
+        sequencia: { type: integer, minimum: 0 }
+        data_hora: { $ref: '#/components/schemas/DataHoraSemFuso' }
+        orgao_sigla: { type: string, minLength: 1 }
+        descricao: { type: string }
+        situacao: { type: [string, 'null'] }
+        despacho: { type: [string, 'null'] }
+    VotacaoResumo:
+      type: object
+      required: [id, data, data_hora_registro, orgao_sigla, descricao, resultado, objeto]
+      properties:
+        id: { $ref: '#/components/schemas/IdVotacao' }
+        data: { $ref: '#/components/schemas/Data' }
+        data_hora_registro:
+          oneOf:
+            - $ref: '#/components/schemas/DataHoraSemFuso'
+            - type: 'null'
+        orgao_sigla: { type: string, minLength: 1 }
+        descricao: { type: string }
+        resultado: { $ref: '#/components/schemas/Resultado' }
+        objeto: { type: [string, 'null'], description: 'Proposição efetivamente votada, quando a Câmara a informa (por exemplo, `REQ 2721/2021`).' }
+    ContagemVotos:
+      type: object
+      required: [sim, nao, abstencao, obstrucao, artigo_17, outro]
+      additionalProperties: false
+      properties:
+        sim: { type: integer, minimum: 0 }
+        nao: { type: integer, minimum: 0 }
+        abstencao: { type: integer, minimum: 0 }
+        obstrucao: { type: integer, minimum: 0 }
+        artigo_17: { type: integer, minimum: 0 }
+        outro: { type: integer, minimum: 0 }
+    ResumoPartido:
+      type: object
+      required: [partido, votos, total, orientacao]
+      additionalProperties: false
+      properties:
+        partido: { type: string, minLength: 1 }
+        votos: { $ref: '#/components/schemas/ContagemVotos' }
+        total: { type: integer, minimum: 1 }
+        orientacao:
+          oneOf:
+            - $ref: '#/components/schemas/TipoOrientacao'
+            - type: 'null'
+    Orientacao:
+      type: object
+      required: [nome, tipo, orientacao, orientacao_fonte]
+      additionalProperties: false
+      properties:
+        nome: { type: string, minLength: 1 }
+        tipo: { type: string, enum: [partido, bloco_federacao_ou_lideranca] }
+        orientacao: { $ref: '#/components/schemas/TipoOrientacao' }
+        orientacao_fonte: { type: string }
+    Votacao:
+      allOf:
+        - $ref: '#/components/schemas/VotacaoResumo'
+        - type: object
+          required: [orgao, nominal, total_votos, resumo_por_partido, orientacoes]
+          properties:
+            orgao: { $ref: '#/components/schemas/Orgao' }
+            nominal: { type: boolean }
+            total_votos: { type: [integer, 'null'], minimum: 1 }
+            resumo_por_partido:
+              type: [array, 'null']
+              items: { $ref: '#/components/schemas/ResumoPartido' }
+            orientacoes:
+              type: array
+              items: { $ref: '#/components/schemas/Orientacao' }
+      unevaluatedProperties: false
+    Voto:
+      type: object
+      required: [deputado_id, nome, partido, uf, voto, voto_fonte]
+      additionalProperties: false
+      properties:
+        deputado_id: { type: integer, minimum: 1 }
+        nome: { type: string, minLength: 1 }
+        partido: { type: string, minLength: 1 }
+        uf: { type: string, pattern: '^[A-Z]{2}$' }
+        voto: { $ref: '#/components/schemas/TipoVoto' }
+        voto_fonte: { type: string }
+    RespostaBusca:
+      type: object
+      required: [dados, paginacao, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/ProposicaoResumo'
+            unevaluatedProperties: false
+        paginacao: { $ref: '#/components/schemas/Paginacao' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaProposicao:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Proposicao' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaTramitacao:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items: { $ref: '#/components/schemas/Andamento' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaVotacoes:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/VotacaoResumo'
+            unevaluatedProperties: false
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaVotacao:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Votacao' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaVotos:
+      type: object
+      required: [dados, meta]
+      additionalProperties: false
+      properties:
+        dados:
+          type: object
+          required: [votacao_id, nominal, votos]
+          additionalProperties: false
+          properties:
+            votacao_id: { $ref: '#/components/schemas/IdVotacao' }
+            nominal: { type: boolean }
+            votos:
+              type: array
+              items: { $ref: '#/components/schemas/Voto' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:fonte-indisponivel
+            - urn:brasil-aberto:problema:fonte-lenta
+            - urn:brasil-aberto:problema:resposta-inesperada-da-fonte
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 500, 502, 504] }
+        detail: { type: string, minLength: 1 }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }

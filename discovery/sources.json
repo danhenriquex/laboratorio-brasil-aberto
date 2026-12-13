@@ -65,7 +65,7 @@
       "auth": "nenhuma",
       "verification": "confirmado",
       "round": 1,
-      "notes": "Conectividade e ausência de autenticação confirmadas pela sondagem do E0 em 2026-11-25 (discovery/reports/inventario-20261125T204235Z.json); licença e limites conforme a ficha discovery/fichas/camara-dados-abertos.md. A resposta contém dados pessoais de parlamentares (nome, e-mail)."
+      "notes": "Conectividade e ausência de autenticação confirmadas pela sondagem do E0 em 2026-11-25 (discovery/reports/inventario-20261125T204235Z.json); licença e limites conforme a ficha discovery/fichas/camara-dados-abertos.md. A resposta contém dados pessoais de parlamentares (nome, e-mail). Endereços de proposições, tramitações e votações, o máximo de 100 itens e o total em X-Total-Count confirmados pelo E3 em 2026-12-13."
     },
     {
       "id": "senado-dados-abertos",
