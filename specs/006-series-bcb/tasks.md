@@ -243,7 +243,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 **Independent Test**: com `respx` servindo `focus-anuais-ipca-e-selic-top40.json`, conferir `data_pesquisa = 2026-11-27`, as 4 expectativas de 2026 e 2027, os respondentes, `ausentes: []` e a procedência. Com a fonte de expectativas fora do ar, `/v1/indicadores/atuais` continua respondendo.
 
-- [ ] T035 [US5] Criar a ficha `discovery/fichas/bcb-expectativas.md` a partir de `discovery/fichas/_TEMPLATE.md` e do R8 do `research.md`, com o grau de verificação de cada campo:
+- [X] T035 [US5] Criar a ficha `discovery/fichas/bcb-expectativas.md` a partir de `discovery/fichas/_TEMPLATE.md` e do R8 do `research.md`, com o grau de verificação de cada campo:
   - acesso anônimo, licença ODbL, formatos e entidades: [confirmado];
   - limite de `$top` e de taxa: [confirmado] como ausentes da documentação;
   - semântica da Selic anual: [não verificado];
@@ -253,12 +253,12 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Testes da US5
 
-- [ ] T036 [P] [US5] Escrever `S/tests/unit/test_fonte_expectativas.py` com `respx`:
+- [X] T036 [P] [US5] Escrever `S/tests/unit/test_fonte_expectativas.py` com `respx`:
   - a consulta pedida tem exatamente o `$filter` `(Indicador eq 'IPCA' or Indicador eq 'Selic') and baseCalculo eq 0`, `$orderby=Data desc`, `$top=40`, o `$select` do R8 e `$format=json`, sem espaços extras;
   - os números são lidos como `Decimal` (`5.1715` exato);
   - envelope sem `value`, JSON inválido, 400 com corpo `/* ... */` e sem `Content-Type`, e item sem `Mediana` → `RespostaInesperada`, sem o corpo da fonte na mensagem;
   - 5xx e conexão recusada → `FonteIndisponivel`.
-- [ ] T037 [P] [US5] Escrever `S/tests/integration/test_api_expectativas.py`, com hoje `2026-12-05`:
+- [X] T037 [P] [US5] Escrever `S/tests/integration/test_api_expectativas.py`, com hoje `2026-12-05`:
   - cenário 1: `/v1/expectativas` → `data_pesquisa = "2026-11-27"`, `base_calculo` com o texto fixo do contrato e `expectativas` na ordem `selic 2026`, `selic 2027`, `ipca 2026`, `ipca 2027` (Selic 2026 = `13.75` com 144 respondentes; IPCA 2026 = `5.1715` com 147); `ausentes: []`; `meta.fonte = "Banco Central do Brasil — Expectativas de Mercado (Focus)"` e uma consulta com a URL OData;
   - `/v1/expectativas/ipca` → só as 2 do IPCA;
   - cenário 2: expectativas fora do ar → 502 em `/v1/expectativas`, enquanto `/v1/indicadores/atuais` responde 200;
@@ -269,9 +269,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml` (R
 
 ### Implementação da US5
 
-- [ ] T038 [US5] Implementar `S/src/series_bcb/fonte_expectativas.py`: `ClienteExpectativas` com a consulta do R8 (parâmetros montados com `httpx.QueryParams`), leitura com `json.loads(parse_float=Decimal)` e a classificação de falhas do R10 para esta fonte. O `@odata.context` é ignorado. Os testes do T036 passam.
-- [ ] T039 [US5] Implementar `ServicoExpectativas.recentes(indicador=None)` em `S/src/series_bcb/servico.py`: obtém `expectativas:anuais` pelo cache, dentro do prazo; acha a `Data` mais recente; filtra o ano corrente e o seguinte de `hoje_sp()`; monta `expectativas` na ordem do contrato e `ausentes`; valida `indicador` em `selic` ou `ipca` antes de consultar (`NaoEncontrado`).
-- [ ] T040 [US5] Expor `GET /v1/expectativas` e `GET /v1/expectativas/{indicador}` em `S/src/series_bcb/api.py`. Os testes do T037 passam.
+- [X] T038 [US5] Implementar `S/src/series_bcb/fonte_expectativas.py`: `ClienteExpectativas` com a consulta do R8 (parâmetros montados com `httpx.QueryParams`), leitura com `json.loads(parse_float=Decimal)` e a classificação de falhas do R10 para esta fonte. O `@odata.context` é ignorado. Os testes do T036 passam.
+- [X] T039 [US5] Implementar `ServicoExpectativas.recentes(indicador=None)` em `S/src/series_bcb/servico.py`: obtém `expectativas:anuais` pelo cache, dentro do prazo; acha a `Data` mais recente; filtra o ano corrente e o seguinte de `hoje_sp()`; monta `expectativas` na ordem do contrato e `ausentes`; valida `indicador` em `selic` ou `ipca` antes de consultar (`NaoEncontrado`).
+- [X] T040 [US5] Expor `GET /v1/expectativas` e `GET /v1/expectativas/{indicador}` em `S/src/series_bcb/api.py`. Os testes do T037 passam.
 
 **Checkpoint**: Commit "E2: US5, expectativas de mercado (Focus, OData) (T035–T040)".
 
