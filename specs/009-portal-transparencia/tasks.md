@@ -489,7 +489,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - os novos tipos de erro (`servico-nao-configurado`, `credenciais-recusadas` e `servico-no-limite` com `Retry-After`);
   - o padrão de tarefa (202, `Location`, 200 na deduplicação e 404 depois da validade);
   - o `/health` com `chave_configurada`.
-- [ ] T053 [P] Atualizar:
+- [X] T053 [P] Atualizar:
   - `docs/roteiro.md`: E6 concluído, com o link para o `RESULTS.md`;
   - `discovery/fichas/portal-transparencia.md`: a seção "Pendências para a ficha da fonte" do `research.md`, com "Última verificação" atualizada;
   - a entrada do Portal em `discovery/sources.json`, se a ficha mudar algum campo dela;
