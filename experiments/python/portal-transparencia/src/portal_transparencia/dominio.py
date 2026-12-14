@@ -402,6 +402,14 @@ def _municipio_da_linha(linha: Mapping) -> dict[str, str]:
     return achado
 
 
+CAMPOS_AGREGADOS = ("valor", "quantidadeBeneficiados", "tipo", "municipio")
+
+
+def so_agregados(linhas: Sequence[Any]) -> list[Any]:
+    """As linhas só com os campos agregados, antes de guardar: nenhum dado de pessoa fica nem na memória (FR-027)."""
+    return [{k: linha[k] for k in CAMPOS_AGREGADOS if k in linha} if isinstance(linha, Mapping) else linha for linha in linhas]
+
+
 def montar_programa(programa: Programa, linhas: Sequence[Mapping]) -> tuple[dict[str, Any], Decimal | None, dict[str, str]]:
     """Um programa no mês: (BeneficioPrograma sem `meta`, valor somado ou None, município da primeira linha).
 
