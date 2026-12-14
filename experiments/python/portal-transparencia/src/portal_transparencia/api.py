@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -15,6 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.routing import Match
 
 from portal_transparencia.backoff import com_novas_tentativas
 from portal_transparencia.cache import CacheComValidade
@@ -28,7 +30,8 @@ from portal_transparencia.programas import CATALOGO
 from portal_transparencia.relogio import RelogioSistema
 from portal_transparencia.servico import TAREFA, Resultado, Servico
 from portal_transparencia.dominio import validar_pedido_tarefa
-from portal_transparencia.tarefas import GerenciadorTarefas
+from portal_transparencia import registro
+from portal_transparencia.tarefas import TAREFA_EM_CURSO, GerenciadorTarefas, Tarefa
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -61,6 +64,46 @@ def _problema_do_pedido(request: Request, erro: ErroDominio) -> JSONResponse:
     return problema(erro, _correlacao(request))
 
 
+class Operacao:
+    """Observador único dos componentes: alimenta as métricas e o registro (R16)."""
+
+    def __init__(self, metricas: Metricas) -> None:
+        self.metricas = metricas
+
+    def consulta(self, recurso: str, resultado: str, segundos: float) -> None:
+        self.metricas.registrar_consulta(recurso, resultado, segundos)
+        if (tarefa := TAREFA_EM_CURSO.get()) is not None:
+            tarefa.consultas += 1
+
+    def cache(self, recurso: str, resultado: str) -> None:
+        self.metricas.registrar_cache(recurso, resultado)
+
+    def espera(self, classe: str, segundos: float) -> None:
+        self.metricas.registrar_espera(classe, segundos)
+        if (tarefa := TAREFA_EM_CURSO.get()) is not None:
+            tarefa.espera_s += segundos
+
+    def nova_tentativa(self, motivo: str) -> None:
+        self.metricas.registrar_nova_tentativa(motivo)
+
+    def tarefas(self, contagem: dict[str, int]) -> None:
+        self.metricas.registrar_tarefas(contagem)
+
+    def tarefa_terminada(self, tarefa: Tarefa, segundos: float) -> None:
+        self.metricas.registrar_tarefa_terminada(segundos)
+        registro.registrar_tarefa(
+            tarefa_id=tarefa.id,
+            correlacao_id=tarefa.correlacao_id,
+            dados=tarefa.pedido.dados,
+            estado=tarefa.estado,
+            meses=len(tarefa.pedido.meses),
+            duracao_s=segundos,
+            consultas=tarefa.consultas,
+            espera_s=tarefa.espera_s,
+            erro=(tarefa.erro or {}).get("type"),
+        )
+
+
 def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = None, relogio=None) -> FastAPI:
     relogio = relogio or RelogioSistema()
 
@@ -81,30 +124,47 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     app.state.config = config
     app.state.relogio = relogio
     metricas = Metricas()
+    operacao = Operacao(metricas)
+    registro.configurar()
     app.state.metricas = metricas
-    app.state.limitador = Limitador(config, relogio)
+    app.state.limitador = Limitador(config, relogio, observador=operacao)
     metricas.ligar_janela(app.state.limitador.consultas_ultimo_minuto)
 
     async def porteiro(chamar, *, classe: str, limite: float | None, recurso: str):
         """Cada consulta à fonte: limitador → semáforo → pedido, com novas tentativas (R7, R8)."""
         tentativas = config.tentativas_tarefa if classe == TAREFA else config.tentativas_interativo
         return await com_novas_tentativas(
-            chamar, tentativas=tentativas, limite=limite, relogio=relogio, limitador=app.state.limitador, classe=classe
+            chamar,
+            tentativas=tentativas,
+            limite=limite,
+            relogio=relogio,
+            limitador=app.state.limitador,
+            classe=classe,
+            observador=operacao,
         )
 
-    app.state.cliente = cliente or ClienteTransparencia(config, relogio, porteiro=porteiro)
-    app.state.cache = CacheComValidade(relogio, config.validade_s)
+    app.state.cliente = cliente or ClienteTransparencia(config, relogio, porteiro=porteiro, observador=operacao)
+    app.state.cache = CacheComValidade(relogio, config.validade_s, observador=operacao)
     servico = Servico(app.state.cliente, app.state.cache, relogio, config)
     app.state.servico = servico
-    tarefas = GerenciadorTarefas(config, relogio, servico.mes_da_tarefa, servico.mes_guardado)
+    tarefas = GerenciadorTarefas(config, relogio, servico.mes_da_tarefa, servico.mes_guardado, observador=operacao)
     app.state.tarefas = tarefas
 
     def envelope(resultado: Resultado, request: Request) -> JSONResponse:
         request.state.caches = resultado.caches
         return JSONResponse(resultado.corpo())
 
+    def modelo_da_rota(request: Request) -> str:
+        """O modelo da rota (/v1/tarefas/{id}), para não multiplicar séries de métricas nem registrar valores."""
+        for rota in app.router.routes:
+            correspondencia, _ = rota.matches(request.scope)
+            if correspondencia == Match.FULL:
+                return getattr(rota, "path", "nao-encontrado")
+        return "nao-encontrado"
+
     @app.middleware("http")
-    async def correlacao(request: Request, call_next):
+    async def correlacao_e_medicao(request: Request, call_next):
+        inicio = time.monotonic()
         request.state.correlacao_id = correlacao_de(request.headers.get(CABECALHO_CORRELACAO))
         try:
             resposta = await call_next(request)
@@ -112,6 +172,17 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
             request.state.erro_tipo = ErroInterno.tipo
             resposta = problema(ErroInterno("erro interno do serviço"), request.state.correlacao_id)
         resposta.headers[CABECALHO_CORRELACAO] = request.state.correlacao_id
+
+        rota = modelo_da_rota(request)
+        metricas.registrar_pedido(rota, resposta.status_code, getattr(request.state, "erro_tipo", None))
+        registro.registrar_pedido(
+            correlacao_id=request.state.correlacao_id,
+            metodo=request.method,
+            rota=rota,
+            status=resposta.status_code,
+            duracao_ms=(time.monotonic() - inicio) * 1000,
+            caches=getattr(request.state, "caches", ()),
+        )
         return resposta
 
     @app.exception_handler(ErroDominio)

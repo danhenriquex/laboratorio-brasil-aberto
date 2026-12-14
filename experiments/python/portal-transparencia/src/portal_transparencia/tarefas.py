@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from contextvars import ContextVar
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -28,6 +29,8 @@ MesGuardado = Callable[[str, str, str], bool]
 NA_FILA, EM_ANDAMENTO, CONCLUIDA, FALHOU = "na_fila", "em_andamento", "concluida", "falhou"
 ESTADOS = (NA_FILA, EM_ANDAMENTO, CONCLUIDA, FALHOU)
 RETRY_AFTER_FILA_CHEIA_S = 60
+# A tarefa em execução: as consultas e as esperas feitas dentro dela contam para ela (registro, R16).
+TAREFA_EM_CURSO: ContextVar["Tarefa | None"] = ContextVar("tarefa_em_curso", default=None)
 
 
 @dataclass
@@ -45,6 +48,8 @@ class Tarefa:
     resultado: dict[str, Any] | None = None
     erro: dict[str, Any] | None = None
     prontos: set[str] = field(default_factory=set)
+    consultas: int = 0  # consultas à fonte feitas pela tarefa (não exposto)
+    espera_s: float = 0.0  # espera somada no limitador (não exposto)
 
     @property
     def ativa(self) -> bool:
@@ -180,6 +185,7 @@ class GerenciadorTarefas:
         inicio = self._relogio.monotonic()
         limite = inicio + self._config.prazo_tarefa_s
         self._notificar()
+        marcador = TAREFA_EM_CURSO.set(tarefa)
         try:
             meses = []
             for mes in pedido.meses:
@@ -198,6 +204,7 @@ class GerenciadorTarefas:
         except Exception:  # noqa: BLE001 - falha inesperada vira erro interno, sem detalhes
             self._falhar(tarefa, ErroInterno("erro interno do serviço ao executar a tarefa"))
         finally:
+            TAREFA_EM_CURSO.reset(marcador)
             self._ativas.pop(pedido.chave, None)
             if self._observador is not None and tarefa.estado in (CONCLUIDA, FALHOU):
                 self._observador.tarefa_terminada(tarefa, self._relogio.monotonic() - inicio)
