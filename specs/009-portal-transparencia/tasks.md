@@ -194,7 +194,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - Desliga o registro do `httpx` abaixo de `WARNING`, para o registro nunca levar URLs nem cabeçalhos.
 
   Os testes do T011 passam.
-- [ ] T018 Implementar `P/src/portal_transparencia/api.py` (só o esqueleto) e `P/src/portal_transparencia/__main__.py`, adaptados do E3:
+- [X] T018 Implementar `P/src/portal_transparencia/api.py` (só o esqueleto) e `P/src/portal_transparencia/__main__.py`, adaptados do E3:
   - `criar_app(config, *, cliente=None, relogio=None)`, com os geradores automáticos de OpenAPI desligados (ADR 0001);
   - middleware de correlação ("de 1 a 64 caracteres em `[A-Za-z0-9._-]`", senão UUID v4, devolvido em toda resposta);
   - tratadores que convertem em `application/problem+json` com `correlacao_id`: `ErroDominio` (com `Retry-After` quando houver `retry_after`), erros de validação, rotas inexistentes, método não permitido e exceções inesperadas;
