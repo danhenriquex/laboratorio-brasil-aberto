@@ -305,7 +305,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US3
 
-- [ ] T030 [P] [US3] Escrever `P/tests/unit/test_limitador.py` para `Limitador(config, relogio)`, com o relógio falso:
+- [X] T030 [P] [US3] Escrever `P/tests/unit/test_limitador.py` para `Limitador(config, relogio)`, com o relógio falso:
   - **janela:** com N = 10, 25 `aguardar("interativa", prazo)` simultâneos liberam 10 de imediato e os demais só quando a janela de 60 s abre. Em nenhum instante há mais de 10 consultas nos 60 s anteriores (SC-003);
   - **classes:**
     - a classe `tarefa` nunca passa de `floor(N × fracao_tarefas)` na janela;
