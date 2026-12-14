@@ -129,7 +129,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - duas chaves iguais são iguais;
   - `Chave("")` levanta `ValueError` sem citar o valor;
   - `pickle` e `json.dumps` de um objeto com a chave não contêm o canário.
-- [ ] T009 [P] Escrever `P/tests/unit/test_dominio.py`, com as regras do data-model:
+- [X] T009 [P] Escrever `P/tests/unit/test_dominio.py`, com as regras do data-model:
   - **`validar_codigo_ibge`:** aceita `"2507507"` e `"3550308"`, e recusa com `EntradaInvalida` `"25"`, `"250750"`, `"25075071"`, `"9999999"` (UF 99), `"1007507"` (UF 10), `"abcdefg"` e `"２５０７５０７"`. A regra é "7 dígitos; os 2 primeiros são um código de UF válido (11–17, 21–29, 31–33, 35, 41–43, 50–53)", só ASCII, e a mensagem de UF diz que o serviço trata municípios.
   - **`validar_mes`** (hoje `2026-12-13` em `America/Sao_Paulo`): aceita `"2004-01"` e `"2026-12"`, e recusa `"2003-12"`, `"2027-01"`, `"2024-13"`, `"2024-00"`, `"24-10"`, `"2024-1"` e `"202410"`. A regra é "`AAAA-MM`, de `2004-01` até o mês corrente em `America/Sao_Paulo`". `mes_fonte("2024-10")` → `"202410"`.
   - **`validar_pedido_tarefa`:**
