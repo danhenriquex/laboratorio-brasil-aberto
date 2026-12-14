@@ -356,7 +356,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US4
 
-- [ ] T036 [P] [US4] Escrever `P/tests/integration/test_api_chave.py`:
+- [X] T036 [P] [US4] Escrever `P/tests/integration/test_api_chave.py`:
   - **sem chave:** um mês → 503 `servico-nao-configurado`, sem `respx` chamado; `/health` com `chave_configurada: false`; `POST /v1/tarefas` → 503;
   - **chave recusada:** 401 (`erro-chave-errada-401.json`) → 502 `credenciais-recusadas`, com exatamente uma consulta e um `detail` sem o corpo da fonte. O mesmo vale para o 401 em ISO-8859-1 (`erro-sem-chave-401.txt`) e para o 403;
   - **cópia guardada:** cópia válida servida sem chave e com a chave recusada; cópia vencida servida com `desatualizado: true` nos dois casos (US4, cenário 4);
