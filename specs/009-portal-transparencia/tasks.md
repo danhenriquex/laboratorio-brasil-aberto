@@ -155,7 +155,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - validade por chave (24 h e 7 dias);
   - o resultado informa `acerto`, `falta` ou `desatualizado`;
   - o cancelamento de um pedido não cancela a busca compartilhada (`shield`).
-- [ ] T011 [P] Escrever `P/tests/unit/test_fonte_transparencia.py` com `respx`:
+- [X] T011 [P] Escrever `P/tests/unit/test_fonte_transparencia.py` com `respx`:
   - **pedido:** toda consulta leva o cabeçalho `chave-api-dados: CANARIO` e `Accept: application/json`, e a URL **não** contém o canário;
   - **mês de transferências:** `transferencias(ibge, "202410")` pede `/despesas/transferencias?mesAno=202410&codigoIbge=2507507&pagina=N` a partir de `pagina=1`. Ela para na primeira página com menos de 15 itens ou vazia. Com João Pessoa (164 itens), faz 11 consultas, e a 11ª tem 14 itens. Com Serra da Saudade (20), faz 2. Com 30 itens exatos, faz 3, e a 3ª vem vazia. Devolve todos os itens e a lista de `Consulta` (URL e instante), uma por página;
   - **benefícios e tipos:** `beneficio(rota, ibge, "202410")` pede só a página 1 e lê com `parse_float=Decimal`; `tipos()` pede `/despesas/tipo-transferencia`;
