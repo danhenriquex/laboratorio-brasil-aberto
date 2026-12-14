@@ -265,7 +265,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US2
 
-- [ ] T025 [P] [US2] Escrever `P/tests/unit/test_tarefas.py` para `GerenciadorTarefas(config, relogio, executar_mes, mes_guardado)` com funções falsas:
+- [X] T025 [P] [US2] Escrever `P/tests/unit/test_tarefas.py` para `GerenciadorTarefas(config, relogio, executar_mes, mes_guardado)` com funções falsas:
   - **criação:** devolve uma `Tarefa` `na_fila` com `id` UUID 4, `meses_total` correto, `meses_obtidos` contando os meses já guardados, `criada_em` e as outras datas `null`;
   - **pedido igual:** o mesmo `(dados, ibge, inicio, fim)` com a tarefa `na_fila` ou `em_andamento` devolve a mesma tarefa e `criada = False` (FR-009a). Depois de `concluida`, cria outra;
   - **tudo guardado:** a tarefa nasce `concluida`, com o resultado (FR-010);
