@@ -473,7 +473,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **SC-003a:** uma tarefa real de 60 meses de João Pessoa, com o tempo total, as consultas, a espera na fila e nenhum 429;
   - **SC-003b:** um pedido de um mês durante essa tarefa, com o tempo;
   - **a resposta da fonte ao limite**, só se aparecer naturalmente (nunca provocar).
-- [ ] T050 Medir, no mesmo arquivo:
+- [X] T050 Medir, no mesmo arquivo:
   - o p95 de 200 pedidos com o dado guardado, em transferências e em benefícios (SC-006, meta < 500 ms);
   - o passo 6 do quickstart com a fonte inexistente (SC-007, meta: prazo + 2 s);
   - a varredura do passo 7 do quickstart (SC-004);
