@@ -105,7 +105,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **fixtures:** a localização da raiz do repositório subindo até achar `contracts/portal-transparencia`, com `ler_fixture(nome)` e `fixture_json(nome)` lendo de `F/`, e `paginas(itens, tamanho=15)`, que fatia uma lista em páginas da fonte;
   - **relógio falso:** o `RelogioFalso` do E3 (inicial `2026-12-13T15:00:00.123Z`, `agora()`, `hoje_sp()`, `monotonic()` e `avancar(s)`), mais `async dormir(s)`, que avança o relógio e cede a vez com `asyncio.sleep(0)` em vez de esperar;
   - **fonte:** as constantes `PORTAL` e `CANARIO`, e `resposta_fonte(corpo, status=200, headers=None)`.
-- [ ] T006 [P] Copiar `P/tests/contrato.py` do E3, apontando para `contracts/portal-transparencia/openapi.yaml`. Criar `P/tests/unit/test_contrato.py` com quatro casos:
+- [X] T006 [P] Copiar `P/tests/contrato.py` do E3, apontando para `contracts/portal-transparencia/openapi.yaml`. Criar `P/tests/unit/test_contrato.py` com quatro casos:
   - o contrato é válido;
   - um corpo de mês sem `meta` é recusado;
   - um `ItemTransferencia` com um campo `cpf` a mais é recusado (FR-027);
