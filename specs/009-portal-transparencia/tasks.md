@@ -412,7 +412,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US6
 
-- [ ] T043 [P] [US6] Escrever `P/tests/integration/test_api_falhas.py`:
+- [X] T043 [P] [US6] Escrever `P/tests/integration/test_api_falhas.py`:
   - **cópia válida:** servida sem consulta, com o `coletado_em` original;
   - **sem cópia:**
     - fonte fora (conexão recusada) → 502 `fonte-indisponivel` depois das novas tentativas, com o tempo total (relógio falso) ≤ `PRAZO_S`;
