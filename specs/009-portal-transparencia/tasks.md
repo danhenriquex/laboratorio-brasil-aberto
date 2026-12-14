@@ -376,7 +376,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US5
 
-- [ ] T038 [P] [US5] Escrever `P/tests/unit/test_beneficios.py`:
+- [X] T038 [P] [US5] Escrever `P/tests/unit/test_beneficios.py`:
   - **catálogo:** `programas.CATALOGO` tem os 11 programas do R6, nesta ordem: `novo-bolsa-familia`, `bolsa-familia`, `auxilio-brasil`, `auxilio-emergencial`, `bpc`, `garantia-safra`, `seguro-defeso`, `peti`, `pe-de-meia`, `gas-do-povo` e `auxilio-reconstrucao`. As rotas são as do R6, por exemplo `garantia-safra` → `/safra-por-municipio`;
   - **`montar_mes_beneficios(ibge, mes, respostas)`:**
     - `novo-bolsa-familia` com `valor` `"53530147.00"` e `beneficiarios` 82155;
@@ -387,7 +387,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
     - `beneficio-com-dados-pessoais.json` não deixa `cpf`, `nis` nem `nome` de pessoa em nenhum campo (FR-027);
     - um `valor` texto → `RespostaInesperada`;
     - as premissas sempre trazem `so-agregados`.
-- [ ] T039 [P] [US5] Escrever `P/tests/integration/test_api_beneficios.py`:
+- [X] T039 [P] [US5] Escrever `P/tests/integration/test_api_beneficios.py`:
   - **João Pessoa, 2024-10:** as 11 rotas simuladas (4 com as fixtures reais, as demais com `lista-vazia.json`) → 200, com 11 programas em ordem, cada um com o seu `meta`, e o `meta` geral com 11 `consultas`;
   - **`/v1/programas`:** os 11, sem consultar a fonte;
   - **um programa falhando:** um 500 permanente → 502 `fonte-indisponivel` com a `parte` do programa, sem resposta parcial (FR-036);
@@ -396,9 +396,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US5
 
-- [ ] T040 [P] [US5] Implementar `P/src/portal_transparencia/programas.py` com o catálogo do R6 (`id`, `nome`, `rota_fonte`) e `por_id`.
-- [ ] T041 [US5] Implementar `montar_mes_beneficios` e as premissas em `P/src/portal_transparencia/dominio.py`. Os testes do T038 passam.
-- [ ] T042 [US5] Acrescentar a `P/src/portal_transparencia/servico.py` o `mes_beneficios(ibge, mes, classe)`: as 11 consultas em paralelo, com a cópia `beneficio:{programa}:{ibge}:{AAAAMM}` (24 h), pelo limitador e pelo backoff. Estender `serie` para `beneficios`. Acrescentar as rotas `GET /v1/municipios/{codigo_ibge}/beneficios/{mes}` e `GET /v1/programas` a `P/src/portal_transparencia/api.py`. Os testes do T039 passam.
+- [X] T040 [P] [US5] Implementar `P/src/portal_transparencia/programas.py` com o catálogo do R6 (`id`, `nome`, `rota_fonte`) e `por_id`.
+- [X] T041 [US5] Implementar `montar_mes_beneficios` e as premissas em `P/src/portal_transparencia/dominio.py`. Os testes do T038 passam.
+- [X] T042 [US5] Acrescentar a `P/src/portal_transparencia/servico.py` o `mes_beneficios(ibge, mes, classe)`: as 11 consultas em paralelo, com a cópia `beneficio:{programa}:{ibge}:{AAAAMM}` (24 h), pelo limitador e pelo backoff. Estender `serie` para `beneficios`. Acrescentar as rotas `GET /v1/municipios/{codigo_ibge}/beneficios/{mes}` e `GET /v1/programas` a `P/src/portal_transparencia/api.py`. Os testes do T039 passam.
 
 **Checkpoint**: a pergunta inclui os benefícios pagos às pessoas do município.
 

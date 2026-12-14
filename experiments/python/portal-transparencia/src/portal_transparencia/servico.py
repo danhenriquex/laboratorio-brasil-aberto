@@ -4,6 +4,8 @@
   catálogo de tipos tem cópia própria, de 7 dias.
 - O pedido interativo corre dentro de um prazo (`prazo_s`, R11), que vale para a fila, as páginas e as novas
   tentativas. Quando o prazo estoura, uma cópia vencida é servida como desatualizada; sem cópia, é "fonte lenta".
+- Um mês de benefícios são 11 consultas em paralelo, uma por programa, cada uma com a sua cópia guardada. A falha de
+  um programa falha o mês inteiro, sem resposta parcial (FR-036).
 - As tarefas pedem os mesmos meses, na classe `tarefa`, sem o prazo interativo: o prazo delas é o da tarefa (R9).
 """
 
@@ -20,11 +22,14 @@ from portal_transparencia.dominio import (
     Procedencia,
     mes_fonte,
     meta,
+    montar_mes_beneficios,
     montar_mes_transferencias,
+    so_agregados,
     validar_municipio_e_mes,
 )
 from portal_transparencia.erros import FonteLenta
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
+from portal_transparencia.programas import CATALOGO
 
 VALIDADE_TIPOS_S = 7 * 86400
 INTERATIVA, TAREFA = "interativa", "tarefa"
@@ -49,6 +54,10 @@ class Resultado:
 
 def chave_transferencias(ibge: str, mes: str) -> str:
     return f"transferencias:{ibge}:{mes_fonte(mes)}"
+
+
+def chave_beneficio(programa: str, ibge: str, mes: str) -> str:
+    return f"beneficio:{programa}:{ibge}:{mes_fonte(mes)}"
 
 
 class Servico:
@@ -102,16 +111,69 @@ class Servico:
             caches=(("transferencias", entrada.resultado),),
         )
 
+    # --- benefícios (US5) ---
+
+    async def mes_beneficios(self, ibge: str, mes: str) -> Resultado:
+        ibge, mes = validar_municipio_e_mes(ibge, mes, self._relogio.hoje_sp())
+
+        def guardadas() -> Resultado | None:
+            entradas = [self._cache.copia(chave_beneficio(p.id, ibge, mes)) for p in CATALOGO]
+            return None if any(e is None for e in entradas) else self._resultado_beneficios(ibge, mes, entradas)
+
+        return await self._no_prazo(lambda limite: self.beneficios_validados(ibge, mes, INTERATIVA, limite), guardadas)
+
+    async def beneficios_validados(self, ibge: str, mes: str, classe: str, limite: float | None) -> Resultado:
+        """Os 11 programas de um mês, em paralelo, da cópia guardada ou da fonte. Um falhando, o mês falha."""
+
+        def buscar(programa):
+            async def _buscar():
+                linhas, consultas = await self._cliente.beneficio(
+                    programa.rota_fonte, ibge, mes_fonte(mes), classe=classe, limite=limite
+                )
+                return so_agregados(linhas), consultas
+
+            return _buscar
+
+        try:
+            async with asyncio.TaskGroup() as grupo:
+                tarefas = [
+                    grupo.create_task(self._cache.obter(chave_beneficio(p.id, ibge, mes), buscar(p))) for p in CATALOGO
+                ]
+        except BaseExceptionGroup as erros:
+            raise _primeiro(erros) from None
+        return self._resultado_beneficios(ibge, mes, [t.result() for t in tarefas])
+
+    def _resultado_beneficios(self, ibge: str, mes: str, entradas: list[Entrada]) -> Resultado:
+        dados = montar_mes_beneficios(ibge, mes, {p.id: e.dados for p, e in zip(CATALOGO, entradas)})
+        for programa, entrada in zip(dados["programas"], entradas):
+            programa["meta"] = meta(Procedencia.de(entrada.consultas, self._cliente.base))
+        consultas = tuple(c for e in entradas for c in e.consultas)
+        return Resultado(
+            dados,
+            Procedencia.de(consultas, self._cliente.base),
+            caches=tuple(("beneficio", e.resultado) for e in entradas),
+        )
+
     # --- série de um período (US2) ---
 
     async def mes_da_tarefa(self, dados: str, ibge: str, mes: str, limite: float | None) -> dict[str, Any]:
         """Um mês de uma tarefa, na classe `tarefa`, com o seu `meta` (FR-007: o mesmo mês da rota de um mês)."""
         if dados == "transferencias":
             return (await self.transferencias_validadas(ibge, mes, TAREFA, limite)).com_meta()
+        if dados == "beneficios":
+            return (await self.beneficios_validados(ibge, mes, TAREFA, limite)).com_meta()
         raise ValueError(f"dados desconhecidos: {dados}")
 
     def mes_guardado(self, dados: str, ibge: str, mes: str) -> bool:
         """Se o mês tem cópia válida (a tarefa conta como obtido e não consulta a fonte, FR-010)."""
         if dados == "transferencias":
             return self._cache.valida(chave_transferencias(ibge, mes))
+        if dados == "beneficios":
+            return all(self._cache.valida(chave_beneficio(p.id, ibge, mes)) for p in CATALOGO)
         return False
+
+
+def _primeiro(erros: BaseExceptionGroup) -> BaseException:
+    """A primeira falha de um grupo, achatando grupos aninhados."""
+    erro = erros.exceptions[0]
+    return _primeiro(erro) if isinstance(erro, BaseExceptionGroup) else erro
