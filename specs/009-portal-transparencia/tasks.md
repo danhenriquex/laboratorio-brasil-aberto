@@ -456,7 +456,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US7
 
-- [ ] T046 [P] [US7] Implementar `P/src/portal_transparencia/metricas.py`, adaptado do E3, com as métricas do R16 num `CollectorRegistry` próprio, e a rota `GET /metrics`.
+- [X] T046 [P] [US7] Implementar `P/src/portal_transparencia/metricas.py`, adaptado do E3, com as métricas do R16 num `CollectorRegistry` próprio, e a rota `GET /metrics`.
 - [ ] T047 [US7] Implementar `P/src/portal_transparencia/registro.py`, adaptado do E3, e ligar os observadores de `fonte_transparencia`, `cache`, `limitador`, `backoff` e `tarefas` às métricas e ao registro em `P/src/portal_transparencia/api.py`. Os testes do T045 passam.
 
 **Checkpoint**: a lição do experimento sai em números.

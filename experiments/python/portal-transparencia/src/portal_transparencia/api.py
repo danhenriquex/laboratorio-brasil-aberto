@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from portal_transparencia.backoff import com_novas_tentativas
@@ -23,6 +23,7 @@ from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno
 from portal_transparencia.fonte_transparencia import SEM_CHAVE
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.limitador import Limitador
+from portal_transparencia.metricas import Metricas
 from portal_transparencia.programas import CATALOGO
 from portal_transparencia.relogio import RelogioSistema
 from portal_transparencia.servico import TAREFA, Resultado, Servico
@@ -79,7 +80,10 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     )
     app.state.config = config
     app.state.relogio = relogio
+    metricas = Metricas()
+    app.state.metricas = metricas
     app.state.limitador = Limitador(config, relogio)
+    metricas.ligar_janela(app.state.limitador.consultas_ultimo_minuto)
 
     async def porteiro(chamar, *, classe: str, limite: float | None, recurso: str):
         """Cada consulta à fonte: limitador → semáforo → pedido, com novas tentativas (R7, R8)."""
@@ -174,5 +178,10 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     @app.get("/health")
     async def saude():
         return {"status": "ok", "chave_configurada": app.state.cliente.chave_configurada}
+
+    @app.get("/metrics")
+    async def exportar_metricas():
+        conteudo, tipo = metricas.exportar()
+        return Response(content=conteudo, media_type=tipo)
 
     return app
