@@ -1,0 +1,24 @@
+[
+ {
+  "id": 21001180,
+  "dataReferencia": "2022-10-01",
+  "municipio": {
+   "codigoIBGE": "2507507",
+   "nomeIBGE": "JOÃO PESSOA",
+   "codigoRegiao": "2",
+   "nomeRegiao": "NORDESTE",
+   "pais": "BRASIL",
+   "uf": {
+    "sigla": "PB",
+    "nome": "PARAÍBA"
+   }
+  },
+  "tipo": {
+   "id": 7,
+   "descricao": "Auxílio Brasil",
+   "descricaoDetalhada": "Auxílio Brasil"
+  },
+  "valor": 33697642.0,
+  "quantidadeBeneficiados": 74814
+ }
+]

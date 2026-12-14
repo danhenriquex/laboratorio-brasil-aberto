@@ -1,0 +1,587 @@
+[
+ {
+  "mesAno": 202509,
+  "id": 1163923838,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.929.886/0001-15",
+   "descricao": "CAIXA ESCOLAR UBIRAJARA PINTO RODRIGUES"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "9.550,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1161384190,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.932.356/0001-26",
+   "descricao": "CAIXA ESCOLAR ANGELO NOTARE"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "4.685,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1160661438,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.759.293/0001-58",
+   "descricao": "CAIXA ESCOLAR EDUCACAO COM PARTICIPACAO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "11.735,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1158503824,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.932.353/0001-92",
+   "descricao": "CAIXA ESC DA ESCOLA MUNICIPAL COMEND CICERO LEITE"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "12.435,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1158240656,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "14.492.424/0001-25",
+   "descricao": "CONSELHO ESCOLAR DA CRECHE NENZINHA CUNHA LIMA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "2.325,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1157648830,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.929.888/0001-04",
+   "descricao": "CAIXA ESCOLAR PROFESSOR HUGO MOURA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "10.235,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1157447120,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "11.939.858/0001-32",
+   "descricao": "CAIXA ESCOLAR CREI JOSE DE CARVALHO COSTA FILHO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "2.905,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1156217669,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5133",
+   "descricao": "SEGURANCA ALIMENTAR E NUTRICIONAL E COMBATE A FOME"
+  },
+  "acao": {
+   "codigo": "20QH",
+   "descricao": "ALIMENTACAO E NUTRICAO PARA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "74.930,20"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1155490949,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "2E90",
+   "descricao": "INCREMENTO TEMPORARIO AO CUSTEIO DOS SERVICOS DE ASSISTENCIA HOSPITALAR E AMBULATORIAL PARA CUMPRIMENTO DE METAS"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "200.000,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1155441636,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "04.176.621/0001-81",
+   "descricao": "CAIXA ESCOLAR POETA LUIZ VAZ DE CAMOES"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "10.575,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1152997829,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5117",
+   "descricao": "QUALIFICACAO DA ASSISTENCIA FARMACEUTICA NO SISTEMA UNICO DE SAUDE"
+  },
+  "acao": {
+   "codigo": "20AE",
+   "descricao": "PROMOCAO DA ASSISTENCIA FARMACEUTICA E INSUMOS ESTRATEGICOS NA ATENCAO BASICA EM SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "576.803,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1152394064,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.904.607/0001-69",
+   "descricao": "CONSELHO ESCOLAR DA ESCOLA MUNICIPAL DE 1 GRAU ANA NERY"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "2.025,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1152263237,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "8585",
+   "descricao": "ATENCAO A SAUDE DA POPULACAO PARA PROCEDIMENTOS EM MEDIA E ALTA COMPLEXIDADE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "779.480,65"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1151743493,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "11.787.407/0001-27",
+   "descricao": "CAIXA ESCOLAR CREI MARIA DE NAZARE"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "1.625,00"
+ },
+ {
+  "mesAno": 202509,
+  "id": 1151609733,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "2E90",
+   "descricao": "INCREMENTO TEMPORARIO AO CUSTEIO DOS SERVICOS DE ASSISTENCIA HOSPITALAR E AMBULATORIAL PARA CUMPRIMENTO DE METAS"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "2.000.000,00"
+ }
+]

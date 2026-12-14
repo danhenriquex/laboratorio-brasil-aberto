@@ -1,0 +1,587 @@
+[
+ {
+  "mesAno": 202611,
+  "id": 1157810576,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "42000",
+   "descricao": "Ministério da Cultura - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "19.803.049/0001-00",
+   "descricao": "COMPANHIA DE TEATRO SOLUAR"
+  },
+  "funcao": {
+   "codigo": "13",
+   "descricao": "Cultura"
+  },
+  "programa": {
+   "codigo": "5125",
+   "descricao": "DIREITO A CULTURA"
+  },
+  "acao": {
+   "codigo": "20ZF",
+   "descricao": "PROMOCAO E FOMENTO A CULTURA BRASILEIRA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "50",
+   "descricao": "Transferências a Instituições Privadas sem Fins Lucrativos"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "120.000,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1156136773,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "759.750,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1156063813,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "852.500,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1154559173,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.928.424/0001-83",
+   "descricao": "CAIXA ESCOLAR RENATO LIMA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "3.500,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1153573374,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.929.888/0001-04",
+   "descricao": "CAIXA ESCOLAR PROFESSOR HUGO MOURA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "3.000,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1152789637,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5123",
+   "descricao": "VIGILANCIA EM SAUDE E AMBIENTE"
+  },
+  "acao": {
+   "codigo": "20AB",
+   "descricao": "INCENTIVO FINANCEIRO AOS ESTADOS, DISTRITO FEDERAL E MUNICIPIOS PARA EXECUCAO DE ACOES DE VIGILANCIA SANITARIA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "44.882,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1152212229,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "8535",
+   "descricao": "ESTRUTURACAO DE UNIDADES DE ATENCAO ESPECIALIZADA EM SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "4",
+   "descricao": "Investimentos"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "42",
+   "descricao": "Auxílios"
+  },
+  "valor": "1.752.086,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1151711173,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "1.543.105,75"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1151500900,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "04.176.621/0001-81",
+   "descricao": "CAIXA ESCOLAR POETA LUIZ VAZ DE CAMOES"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "3.000,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1150541317,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "00UC",
+   "descricao": "TRANSFERENCIA AOS ENTES FEDERATIVOS PARA O PAGAMENTO DOS VENCIMENTOS DOS AGENTES COMUNITARIOS DE SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "4.389.668,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1149938693,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5123",
+   "descricao": "VIGILANCIA EM SAUDE E AMBIENTE"
+  },
+  "acao": {
+   "codigo": "00UB",
+   "descricao": "TRANSFERENCIA AOS ENTES FEDERATIVOS PARA O PAGAMENTO DOS VENCIMENTOS DOS AGENTES DE COMBATE AS ENDEMIAS"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "1.290.316,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1149525840,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.904.607/0001-69",
+   "descricao": "CONSELHO ESCOLAR DA ESCOLA MUNICIPAL DE 1 GRAU ANA NERY"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "30.000,00"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1149027717,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5121",
+   "descricao": "GESTAO, TRABALHO, EDUCACAO E TRANSFORMACAO DIGITAL NA SAUDE"
+  },
+  "acao": {
+   "codigo": "00UW",
+   "descricao": "ASSISTENCIA FINANCEIRA COMPLEMENTAR AOS ESTADOS, AO DISTRITO FEDERAL E AOS MUNICIPIOS PARA O PAGAMENTO DO PISO SALARIAL DOS PROFISSIONAIS DA ENFERMAGEM"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "467.269,56"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1148802437,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "08.715.618/0001-40",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "8585",
+   "descricao": "ATENCAO A SAUDE DA POPULACAO PARA PROCEDIMENTOS EM MEDIA E ALTA COMPLEXIDADE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "4.470.639,42"
+ },
+ {
+  "mesAno": 202611,
+  "id": 1148056164,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "04.176.621/0001-81",
+   "descricao": "CAIXA ESCOLAR POETA LUIZ VAZ DE CAMOES"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "6.000,00"
+ }
+]

@@ -1,0 +1,46 @@
+[
+ {
+  "id": 134759525,
+  "dataReferencia": "2024-10-01",
+  "municipio": {
+   "codigoIBGE": "2507507",
+   "nomeIBGE": "JOÃO PESSOA",
+   "codigoRegiao": "2",
+   "nomeRegiao": "NORDESTE",
+   "pais": "BRASIL",
+   "uf": {
+    "sigla": "PB",
+    "nome": "PARAÍBA"
+   }
+  },
+  "tipo": {
+   "id": 8,
+   "descricao": "Novo Bolsa Família",
+   "descricaoDetalhada": "Novo Bolsa Família"
+  },
+  "valor": 53530147.0,
+  "quantidadeBeneficiados": 82155
+ },
+ {
+  "id": 900000003,
+  "dataReferencia": "2024-10-01",
+  "municipio": {
+   "codigoIBGE": "2507507",
+   "nomeIBGE": "JOÃO PESSOA",
+   "codigoRegiao": "2",
+   "nomeRegiao": "NORDESTE",
+   "pais": "BRASIL",
+   "uf": {
+    "sigla": "PB",
+    "nome": "PARAÍBA"
+   }
+  },
+  "tipo": {
+   "id": 8,
+   "descricao": "Novo Bolsa Família",
+   "descricaoDetalhada": "Novo Bolsa Família"
+  },
+  "valor": 1000.5,
+  "quantidadeBeneficiados": 10
+ }
+]

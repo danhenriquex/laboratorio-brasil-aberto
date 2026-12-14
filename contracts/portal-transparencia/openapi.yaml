@@ -1,0 +1,589 @@
+openapi: 3.1.0
+info:
+  title: Serviço de recursos federais por município (Portal da Transparência)
+  version: 1.0.0
+  summary: Transferências federais e benefícios sociais por município, com procedência, fila e tarefas de período.
+  description: |
+    Contrato do E6 do Laboratório Brasil Aberto.
+    Especificação: specs/009-portal-transparencia/spec.md. Decisões: specs/009-portal-transparencia/research.md.
+
+    - O município é identificado pelo código IBGE de 7 dígitos. Para achar o código pelo nome, use o serviço de
+      localidades (E1).
+    - O mês é `AAAA-MM`, de `2004-01` até o mês corrente em America/Sao_Paulo.
+    - Dinheiro é texto decimal com 2 casas (`"1547928.64"`), como no E5 (ADR 0001), lido da fonte sem passar por
+      ponto flutuante.
+    - O total de transferências de um mês é a soma de todos os itens que o Portal atribui ao município: as
+      constitucionais e royalties (FPM, FUNDEB e complementação da União, royalties, ITR, CIDE) e as legais,
+      voluntárias e específicas. Os favorecidos podem ser a prefeitura, fundos municipais, entidades e empresas
+      sediadas no município. Não entram tributos próprios, transferências estaduais nem benefícios pagos a pessoas
+      (estes estão em `/beneficios`).
+    - **Lista vazia é ambígua na fonte:** um mês sem transferência, um mês ainda não publicado e um código IBGE
+      inexistente respondem igual. O serviço devolve `publicado: false`, total zero e lista vazia, e não um erro.
+    - **Períodos são tarefas.** `POST /v1/tarefas` aceita o pedido e devolve o identificador; `GET /v1/tarefas/{id}`
+      mostra o progresso e, ao fim, a série. Tarefas e resultados vivem na memória do processo: um reinício os perde,
+      e o `GET` passa a responder 404. O resultado de uma tarefa concluída vale 1 hora (`TRANSPARENCIA_VALIDADE_TAREFA_S`).
+    - **Limite de consultas à fonte:** no máximo `TRANSPARENCIA_LIMITE_POR_MINUTO` (padrão 120) em qualquer janela de
+      60 s. As tarefas usam até 75% dessa janela, e o restante fica reservado aos pedidos de um mês. Quem espera
+      demais na fila recebe `servico-no-limite` (503, com `Retry-After`).
+    - Toda resposta com dados traz `meta` (procedência). `coletado_em` é o momento da consulta original à fonte;
+      com várias consultas, é a mais antiga, e `consultas` lista cada uma. Nenhuma URL contém a chave da fonte.
+    - Erros seguem `application/problem+json` (RFC 9457). Todo pedido aceita `X-Correlation-Id`, e toda resposta o devolve.
+    - Licença dos dados: Decreto nº 8.777/2016 (Política de Dados Abertos do Poder Executivo federal), como declarado
+      na especificação da API do Portal.
+    - Dados pessoais: o serviço não consulta rotas por CPF, NIS ou de beneficiários. Benefícios só em números agregados.
+      Se um favorecido de transferência for pessoa física, a identificação dele é omitida.
+servers:
+  - url: http://127.0.0.1:8006
+    description: execução local (TRANSPARENCIA_HOST e TRANSPARENCIA_PORTA)
+tags:
+  - name: municipios
+  - name: tarefas
+  - name: catalogo
+  - name: operacao
+paths:
+  /v1/municipios/{codigo_ibge}/transferencias/{mes}:
+    get:
+      tags: [municipios]
+      operationId: transferenciasDoMes
+      summary: Transferências federais a um município num mês, com total, totais por tipo e itens.
+      description: |
+        - Custa de 1 a cerca de 12 consultas à fonte (15 itens por página); a cópia guardada vale 24 h por mês.
+        - O prazo do pedido (`TRANSPARENCIA_PRAZO_S`, padrão 10 s) inclui a espera na fila, as páginas e até 2 novas
+          tentativas com backoff.
+      parameters:
+        - $ref: '#/components/parameters/CodigoIbge'
+        - $ref: '#/components/parameters/Mes'
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: O mês. Com a fonte em falha e uma cópia vencida, a cópia, com `meta.desatualizado = true`.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados, meta]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/MesTransferencias' }
+                  meta: { $ref: '#/components/schemas/Meta' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+  /v1/municipios/{codigo_ibge}/beneficios/{mes}:
+    get:
+      tags: [municipios]
+      operationId: beneficiosDoMes
+      summary: Benefícios sociais federais pagos no município num mês, por programa, só em números agregados.
+      description: |
+        - Uma consulta por programa do catálogo (`/v1/programas`), ou seja, 11 consultas sem cópia guardada.
+        - Programa sem dado no mês: `publicado: false`, `valor` e `beneficiarios` nulos.
+      parameters:
+        - $ref: '#/components/parameters/CodigoIbge'
+        - $ref: '#/components/parameters/Mes'
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: O mês, com a procedência de cada programa em `programas[].meta`.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados, meta]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/MesBeneficios' }
+                  meta: { $ref: '#/components/schemas/Meta' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+  /v1/tarefas:
+    post:
+      tags: [tarefas]
+      operationId: criarTarefa
+      summary: Aceita o pedido de um período como tarefa e devolve o identificador e o estado.
+      description: |
+        - Um pedido igual (mesmos `dados`, `codigo_ibge`, `inicio` e `fim`) a uma tarefa na fila ou em andamento
+          devolve essa tarefa, com 200, sem criar outra.
+        - Se todos os meses já estiverem guardados, a tarefa nasce `concluida`, com o resultado.
+        - No máximo `TRANSPARENCIA_TAREFAS_MAX` (padrão 20) tarefas na fila ou em andamento; além disso, 503
+          `servico-no-limite` com `Retry-After`, e nada é criado.
+        - Uma tarefa tem prazo de `TRANSPARENCIA_PRAZO_TAREFA_S` (padrão 30 min).
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PedidoTarefa' }
+      responses:
+        '202':
+          description: Tarefa criada.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Location:
+              description: '`/v1/tarefas/{id}`'
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaTarefa' }
+        '200':
+          description: Já havia uma tarefa igual na fila ou em andamento; é ela que volta.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Location:
+              required: true
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaTarefa' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+  /v1/tarefas/{id}:
+    get:
+      tags: [tarefas]
+      operationId: acompanharTarefa
+      summary: Estado, progresso e, ao fim, o resultado ou o erro de uma tarefa. Nunca consulta a fonte.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: A tarefa.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaTarefa' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/programas:
+    get:
+      tags: [catalogo]
+      operationId: programas
+      summary: Catálogo dos programas sociais consultados em `/beneficios`. Não consulta a fonte.
+      responses:
+        '200':
+          description: Os 11 programas, em ordem fixa.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados:
+                    type: array
+                    items: { $ref: '#/components/schemas/Programa' }
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar e se a chave da fonte está configurada. Nunca consulta a fonte nem mostra a chave.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, chave_configurada]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+                  chave_configurada: { type: boolean }
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `transparencia_pedidos_total{rota,status}` e `transparencia_erros_total{tipo}`.
+        - `transparencia_cache_total{recurso,resultado}`: `resultado` é `acerto`, `falta` ou `desatualizado`.
+        - `transparencia_fonte_consultas_total{recurso,resultado}` e `transparencia_fonte_duracao_segundos{recurso}`.
+        - `transparencia_fila_espera_segundos{classe}`: `classe` é `interativa` ou `tarefa`.
+        - `transparencia_novas_tentativas_total{motivo}`: `motivo` é `limite`, `5xx`, `conexao` ou `tempo`.
+        - `transparencia_consultas_ultimo_minuto`: consultas à fonte na janela atual do limitador.
+        - `transparencia_tarefas{estado}` e `transparencia_tarefa_duracao_segundos`.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  parameters:
+    CodigoIbge:
+      name: codigo_ibge
+      in: path
+      required: true
+      description: Código IBGE do município, 7 dígitos, começando por um código de UF válido.
+      schema: { $ref: '#/components/schemas/CodigoIbge' }
+    Mes:
+      name: mes
+      in: path
+      required: true
+      description: Mês `AAAA-MM`, de 2004-01 até o mês corrente.
+      schema: { $ref: '#/components/schemas/Mes' }
+    CorrelationIdPedido:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+  headers:
+    CorrelationId:
+      description: O identificador recebido ou o gerado pelo serviço.
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+    RetryAfter:
+      description: Segundos até valer a pena tentar de novo.
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    EntradaInvalida:
+      description: Entrada mal formada ou fora dos limites. A fonte não é consultada e nada entra na fila.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NaoEncontrado:
+      description: A tarefa não existe, o resultado dela já expirou, o serviço foi reiniciado, ou a rota não existe.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroFonte:
+      description: |
+        A fonte está indisponível (inclusive depois das novas tentativas), recusou as credenciais do serviço
+        (`credenciais-recusadas`) ou respondeu algo inesperado, e não havia cópia guardada para servir.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    Indisponivel:
+      description: |
+        `servico-nao-configurado` (sem chave da fonte) ou `servico-no-limite` (o prazo acabou esperando a vez na fila,
+        ou o máximo de tarefas foi atingido). Em `servico-no-limite`, o cabeçalho `Retry-After` diz quando tentar de novo.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Retry-After:
+          description: Presente em `servico-no-limite`.
+          required: false
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    FonteLenta:
+      description: A fonte não respondeu dentro do prazo do pedido, e não havia cópia guardada.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Falha inesperada do próprio serviço.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+  schemas:
+    CodigoIbge:
+      type: string
+      pattern: '^(1[1-7]|2[1-9]|3[1-35]|4[1-3]|5[0-3])\d{5}$'
+    Mes:
+      type: string
+      pattern: '^(200[4-9]|20[1-9]\d)-(0[1-9]|1[0-2])$'
+    Dinheiro:
+      type: string
+      pattern: '^-?\d{1,15}\.\d{2}$'
+    Instante:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    CodigoNome:
+      type: object
+      required: [codigo, nome]
+      additionalProperties: false
+      properties:
+        codigo: { type: [string, 'null'] }
+        nome: { type: [string, 'null'] }
+    Premissa:
+      type: object
+      required: [id, texto]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: '^[a-z0-9-]+$' }
+        texto: { type: string, minLength: 1 }
+    TotalPorTipo:
+      type: object
+      required: [id, nome, reconhecido, total, itens]
+      additionalProperties: false
+      properties:
+        id: { type: [integer, 'null'] }
+        nome: { type: string }
+        reconhecido:
+          type: boolean
+          description: false quando o tipo não está no catálogo da fonte conhecido pelo serviço.
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        itens: { type: integer, minimum: 0 }
+    TotalPorFavorecido:
+      type: object
+      required: [tipo_favorecido, total]
+      additionalProperties: false
+      properties:
+        tipo_favorecido: { type: string }
+        total: { $ref: '#/components/schemas/Dinheiro' }
+    ItemTransferencia:
+      type: object
+      required: [id, tipo, valor, orgao, tipo_favorecido, favorecido, funcao, programa, acao, modalidade]
+      additionalProperties: false
+      properties:
+        id: { type: integer }
+        tipo: { type: string }
+        valor: { $ref: '#/components/schemas/Dinheiro' }
+        orgao: { $ref: '#/components/schemas/CodigoNome' }
+        tipo_favorecido: { type: string }
+        favorecido:
+          description: null quando o favorecido é pessoa física (Constituição VII).
+          oneOf:
+            - { $ref: '#/components/schemas/CodigoNome' }
+            - { type: 'null' }
+        funcao: { $ref: '#/components/schemas/CodigoNome' }
+        programa: { $ref: '#/components/schemas/CodigoNome' }
+        acao: { $ref: '#/components/schemas/CodigoNome' }
+        modalidade: { $ref: '#/components/schemas/CodigoNome' }
+    MesTransferencias:
+      type: object
+      required: [municipio, mes, publicado, total, por_tipo, por_tipo_favorecido, itens, premissas]
+      additionalProperties: false
+      properties:
+        municipio:
+          type: object
+          required: [codigo_ibge]
+          additionalProperties: false
+          properties:
+            codigo_ibge: { $ref: '#/components/schemas/CodigoIbge' }
+        mes: { $ref: '#/components/schemas/Mes' }
+        publicado:
+          type: boolean
+          description: false quando a fonte não devolveu nenhum item (sem transferência, ainda não publicado, ou município desconhecido).
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        por_tipo:
+          type: array
+          items: { $ref: '#/components/schemas/TotalPorTipo' }
+        por_tipo_favorecido:
+          type: array
+          items: { $ref: '#/components/schemas/TotalPorFavorecido' }
+        itens:
+          type: array
+          items: { $ref: '#/components/schemas/ItemTransferencia' }
+        premissas:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Premissa' }
+        meta:
+          description: Presente só quando o mês faz parte do resultado de uma tarefa.
+          $ref: '#/components/schemas/Meta'
+    Programa:
+      type: object
+      required: [id, nome, rota_fonte]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          enum: [novo-bolsa-familia, bolsa-familia, auxilio-brasil, auxilio-emergencial, bpc, garantia-safra,
+                 seguro-defeso, peti, pe-de-meia, gas-do-povo, auxilio-reconstrucao]
+        nome: { type: string }
+        rota_fonte: { type: string, pattern: '^/[a-z-]+$' }
+    BeneficioPrograma:
+      type: object
+      required: [programa, publicado, valor, beneficiarios, meta]
+      additionalProperties: false
+      properties:
+        programa:
+          type: object
+          required: [id, nome]
+          additionalProperties: false
+          properties:
+            id: { type: string }
+            nome: { type: string }
+        publicado: { type: boolean }
+        valor:
+          oneOf:
+            - { $ref: '#/components/schemas/Dinheiro' }
+            - { type: 'null' }
+        beneficiarios: { type: [integer, 'null'], minimum: 0 }
+        meta: { $ref: '#/components/schemas/Meta' }
+    MesBeneficios:
+      type: object
+      required: [municipio, mes, total, programas, premissas]
+      additionalProperties: false
+      properties:
+        municipio:
+          type: object
+          required: [codigo_ibge]
+          additionalProperties: false
+          properties:
+            codigo_ibge: { $ref: '#/components/schemas/CodigoIbge' }
+            nome: { type: string }
+            uf: { type: string, pattern: '^[A-Z]{2}$' }
+        mes: { $ref: '#/components/schemas/Mes' }
+        total:
+          description: Soma dos programas publicados.
+          $ref: '#/components/schemas/Dinheiro'
+        programas:
+          type: array
+          minItems: 11
+          maxItems: 11
+          items: { $ref: '#/components/schemas/BeneficioPrograma' }
+        premissas:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Premissa' }
+        meta:
+          description: Presente só quando o mês faz parte do resultado de uma tarefa.
+          $ref: '#/components/schemas/Meta'
+    PedidoTarefa:
+      type: object
+      required: [dados, codigo_ibge, inicio, fim]
+      additionalProperties: false
+      properties:
+        dados: { type: string, enum: [transferencias, beneficios] }
+        codigo_ibge: { $ref: '#/components/schemas/CodigoIbge' }
+        inicio: { $ref: '#/components/schemas/Mes' }
+        fim:
+          description: Igual ou depois de `inicio`; no máximo `TRANSPARENCIA_PERIODO_MAX_MESES` (padrão 120) meses no período.
+          $ref: '#/components/schemas/Mes'
+    Serie:
+      type: object
+      required: [dados, codigo_ibge, inicio, fim, meses, total, meses_desatualizados]
+      additionalProperties: false
+      properties:
+        dados: { type: string, enum: [transferencias, beneficios] }
+        codigo_ibge: { $ref: '#/components/schemas/CodigoIbge' }
+        inicio: { $ref: '#/components/schemas/Mes' }
+        fim: { $ref: '#/components/schemas/Mes' }
+        meses:
+          description: Um por mês, em ordem, sem lacunas; cada um com o seu `meta`.
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - { $ref: '#/components/schemas/MesTransferencias' }
+              - { $ref: '#/components/schemas/MesBeneficios' }
+        total: { $ref: '#/components/schemas/Dinheiro' }
+        meses_desatualizados: { type: integer, minimum: 0 }
+    Tarefa:
+      type: object
+      required: [id, dados, codigo_ibge, inicio, fim, estado, meses_total, meses_obtidos, criada_em, iniciada_em,
+                 concluida_em, expira_em, resultado, erro]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        dados: { type: string, enum: [transferencias, beneficios] }
+        codigo_ibge: { $ref: '#/components/schemas/CodigoIbge' }
+        inicio: { $ref: '#/components/schemas/Mes' }
+        fim: { $ref: '#/components/schemas/Mes' }
+        estado: { type: string, enum: [na_fila, em_andamento, concluida, falhou] }
+        meses_total: { type: integer, minimum: 1 }
+        meses_obtidos: { type: integer, minimum: 0 }
+        criada_em: { $ref: '#/components/schemas/Instante' }
+        iniciada_em:
+          oneOf: [{ $ref: '#/components/schemas/Instante' }, { type: 'null' }]
+        concluida_em:
+          oneOf: [{ $ref: '#/components/schemas/Instante' }, { type: 'null' }]
+        expira_em:
+          oneOf: [{ $ref: '#/components/schemas/Instante' }, { type: 'null' }]
+        resultado:
+          description: Só em `concluida`.
+          oneOf: [{ $ref: '#/components/schemas/Serie' }, { type: 'null' }]
+        erro:
+          description: Só em `falhou`.
+          oneOf: [{ $ref: '#/components/schemas/Problema' }, { type: 'null' }]
+    RespostaTarefa:
+      type: object
+      required: [dados]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Tarefa' }
+    Consulta:
+      type: object
+      required: [url_fonte, coletado_em, desatualizado]
+      additionalProperties: false
+      properties:
+        url_fonte: { type: string, format: uri }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado: { type: boolean }
+    Meta:
+      type: object
+      description: |
+        Procedência do dado (Constituição II, ADR 0001). Com várias consultas, `url_fonte` é a base da API,
+        `coletado_em` é a coleta mais antiga e `desatualizado` é verdadeiro se qualquer consulta for.
+        Nenhuma URL contém a chave da fonte.
+      required: [fonte, url_fonte, url_documentacao, licenca, coletado_em, desatualizado, consultas]
+      additionalProperties: false
+      properties:
+        fonte: { const: Portal da Transparência do Governo Federal (CGU) }
+        url_fonte: { type: string, format: uri }
+        url_documentacao: { const: 'https://api.portaldatransparencia.gov.br/swagger-ui/index.html' }
+        licenca: { const: 'Decreto nº 8.777/2016 (Política de Dados Abertos do Poder Executivo federal)' }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: true somente quando uma cópia vencida foi servida porque a fonte falhou.
+        consultas:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Consulta' }
+    ErroCampo:
+      type: object
+      required: [campo, mensagem]
+      additionalProperties: false
+      properties:
+        campo: { type: string }
+        mensagem: { type: string }
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:servico-nao-configurado
+            - urn:brasil-aberto:problema:credenciais-recusadas
+            - urn:brasil-aberto:problema:servico-no-limite
+            - urn:brasil-aberto:problema:fonte-indisponivel
+            - urn:brasil-aberto:problema:fonte-lenta
+            - urn:brasil-aberto:problema:resposta-inesperada-da-fonte
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 500, 502, 503, 504] }
+        detail: { type: string, minLength: 1 }
+        instance: { type: string }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+        erros:
+          description: Em `entrada-invalida`, um item por campo recusado.
+          type: array
+          items: { $ref: '#/components/schemas/ErroCampo' }
