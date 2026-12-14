@@ -19,7 +19,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from portal_transparencia.backoff import com_novas_tentativas
 from portal_transparencia.cache import CacheComValidade
 from portal_transparencia.config import Configuracao
-from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
+from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado, ServicoNaoConfigurado
+from portal_transparencia.fonte_transparencia import SEM_CHAVE
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.limitador import Limitador
 from portal_transparencia.relogio import RelogioSistema
@@ -144,6 +145,10 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
             ) from None
         # validação do domínio, não do Pydantic, para o `erros` sair no formato do contrato
         pedido = validar_pedido_tarefa(corpo, relogio.hoje_sp(), config.periodo_max_meses)
+        if not app.state.cliente.chave_configurada and not all(
+            servico.mes_guardado(pedido.dados, pedido.codigo_ibge, mes) for mes in pedido.meses
+        ):
+            raise ServicoNaoConfigurado(SEM_CHAVE)
         tarefa, criada = await tarefas.criar(pedido, request.state.correlacao_id)
         return JSONResponse(
             {"dados": tarefa.para_dict()},
