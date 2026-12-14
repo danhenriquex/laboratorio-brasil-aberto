@@ -478,7 +478,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - o passo 6 do quickstart com a fonte inexistente (SC-007, meta: prazo + 2 s);
   - a varredura do passo 7 do quickstart (SC-004);
   - o tempo do clone limpo à primeira resposta, com a chave já emitida (SC-009, meta < 5 min).
-- [ ] T051 [P] Criar `specs/009-portal-transparencia/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T051 [P] Criar `specs/009-portal-transparencia/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta à pergunta do experimento, os critérios SC-001 a SC-009 com o resultado medido e as dificuldades;
   - **o custo da fila e do backoff:** a espera média e máxima, as consultas por minuto usadas e o tempo de uma tarefa de 60 meses com 120 por minuto;
   - **o que muda quando o trabalho vira tarefa:** os estados, a deduplicação e a perda no reinício;
