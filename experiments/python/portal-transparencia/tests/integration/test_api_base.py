@@ -25,7 +25,7 @@ def test_correlacao_devolvida(cliente):
 
 
 def test_correlacao_gerada_quando_ausente_ou_invalida(cliente):
-    for cabecalhos in ({}, {"X-Correlation-Id": "com espaço"}, {"X-Correlation-Id": "x" * 65}):
+    for cabecalhos in ({}, {"X-Correlation-Id": "com espaco"}, {"X-Correlation-Id": "x" * 65}):
         valor = cliente.get("/health", headers=cabecalhos).headers["X-Correlation-Id"]
         uuid.UUID(valor)
 
