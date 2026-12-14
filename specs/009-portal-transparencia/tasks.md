@@ -315,7 +315,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **cancelamento:** um pedido cancelado sai da fila sem consumir vaga;
   - **horário:** às 23h59m30s com limite 10 de dia e 20 de madrugada, a janela nunca passa de 10 até 0h, e passa a aceitar 20 depois. Às 5h59, de volta a 10, novas consultas só saem quando a janela tiver menos de 10;
   - **números:** `consultas_ultimo_minuto()` e a espera de cada `aguardar` são informadas ao observador.
-- [ ] T031 [P] [US3] Escrever `P/tests/unit/test_backoff.py` para `com_novas_tentativas(chamar, *, tentativas, prazo, relogio, aleatorio, limitador, classe, observador)`:
+- [X] T031 [P] [US3] Escrever `P/tests/unit/test_backoff.py` para `com_novas_tentativas(chamar, *, tentativas, prazo, relogio, aleatorio, limitador, classe, observador)`:
   - **tenta de novo** em `FonteIndisponivel` (`limite`, `5xx` e `conexao`) e em `FonteLenta` de consulta;
   - **não tenta de novo** em `RespostaInesperada`, `CredenciaisRecusadas` e `ServicoNaoConfigurado`;
   - **intervalo:** com `aleatorio` fixo, a espera da tentativa n é `aleatorio() × min(30, 1 × 2^n)`;
