@@ -101,3 +101,17 @@ class Servico:
             Procedencia.de(entrada.consultas, self._cliente.base),
             caches=(("transferencias", entrada.resultado),),
         )
+
+    # --- série de um período (US2) ---
+
+    async def mes_da_tarefa(self, dados: str, ibge: str, mes: str, limite: float | None) -> dict[str, Any]:
+        """Um mês de uma tarefa, na classe `tarefa`, com o seu `meta` (FR-007: o mesmo mês da rota de um mês)."""
+        if dados == "transferencias":
+            return (await self.transferencias_validadas(ibge, mes, TAREFA, limite)).com_meta()
+        raise ValueError(f"dados desconhecidos: {dados}")
+
+    def mes_guardado(self, dados: str, ibge: str, mes: str) -> bool:
+        """Se o mês tem cópia válida (a tarefa conta como obtido e não consulta a fonte, FR-010)."""
+        if dados == "transferencias":
+            return self._cache.valida(chave_transferencias(ibge, mes))
+        return False
