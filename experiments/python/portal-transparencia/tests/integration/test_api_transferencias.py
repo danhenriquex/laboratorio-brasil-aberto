@@ -68,7 +68,8 @@ def test_copia_guardada_sem_nova_consulta(pedir, fonte, relogio):
     consultas = fonte.consultas_transf()
     relogio.avancar(3600)
     segunda = pedir_mes(pedir, "3166600", "2024-10")
-    assert fonte.consultas_transf() == consultas == 2
+    assert fonte.consultas_transf() == consultas == 3  # 2 páginas e 1 descartada, só na primeira vez
+    assert len(primeira.json()["meta"]["consultas"]) == 2
     assert segunda.json()["meta"]["coletado_em"] == primeira.json()["meta"]["coletado_em"]
     assert segunda.json()["dados"] == primeira.json()["dados"]
 

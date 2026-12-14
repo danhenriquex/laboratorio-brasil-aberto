@@ -467,39 +467,52 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
-- [ ] T048 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-008). Rodar também `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/portal-transparencia/openapi.yaml` e `uv run python -m compileall -q P/src`. Por script, sem imprimir o valor, confirmar que a chave real não está em nenhum arquivo versionado nem novo.
-- [ ] T049 Execução real com a chave, seguindo os passos 2 a 6 do `quickstart.md`, com o registro gravado em `P/servico.log` (ignorado pelo git). Registrar em `specs/009-portal-transparencia/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas:
+- [X] T048 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-008). Rodar também `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/portal-transparencia/openapi.yaml` e `uv run python -m compileall -q P/src`. Por script, sem imprimir o valor, confirmar que a chave real não está em nenhum arquivo versionado nem novo.
+- [X] T049 Execução real com a chave, seguindo os passos 2 a 6 do `quickstart.md`, com o registro gravado em `P/servico.log` (ignorado pelo git). Registrar em `specs/009-portal-transparencia/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas:
   - **SC-001 e SC-002:** 3 municípios de portes diferentes (João Pessoa, São Paulo e Serra da Saudade) e 3 meses, comparando o total com a soma feita direto na API (script com a chave lida do `.env`, sem imprimi-la) e, quando o captcha permitir, com o site do Portal;
   - **SC-003a:** uma tarefa real de 60 meses de João Pessoa, com o tempo total, as consultas, a espera na fila e nenhum 429;
   - **SC-003b:** um pedido de um mês durante essa tarefa, com o tempo;
   - **a resposta da fonte ao limite**, só se aparecer naturalmente (nunca provocar).
-- [ ] T050 Medir, no mesmo arquivo:
+- [X] T050 Medir, no mesmo arquivo:
   - o p95 de 200 pedidos com o dado guardado, em transferências e em benefícios (SC-006, meta < 500 ms);
   - o passo 6 do quickstart com a fonte inexistente (SC-007, meta: prazo + 2 s);
   - a varredura do passo 7 do quickstart (SC-004);
   - o tempo do clone limpo à primeira resposta, com a chave já emitida (SC-009, meta < 5 min).
-- [ ] T051 [P] Criar `specs/009-portal-transparencia/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T051 [P] Criar `specs/009-portal-transparencia/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta à pergunta do experimento, os critérios SC-001 a SC-009 com o resultado medido e as dificuldades;
   - **o custo da fila e do backoff:** a espera média e máxima, as consultas por minuto usadas e o tempo de uma tarefa de 60 meses com 120 por minuto;
   - **o que muda quando o trabalho vira tarefa:** os estados, a deduplicação e a perda no reinício;
   - o que a fonte ensinou: a página de 15 sem total, a lista vazia ambígua, o valor em texto brasileiro e em número, o 401 em ISO-8859-1 e o captcha na documentação;
   - as pendências ([parcial] e [não verificado]);
   - o checklist de conclusão da constituição.
-- [ ] T052 [P] Acrescentar a `docs/system-design.md`, em "Diário por experimento", a lição do E6: limite do lado do cliente com janela deslizante, prioridade, backoff com jitter e trabalho assíncrono com 202 e `Location`. Ligar cada conceito ao produto (ADR 0004). Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E6", com:
+- [X] T052 [P] Acrescentar a `docs/system-design.md`, em "Diário por experimento", a lição do E6: limite do lado do cliente com janela deslizante, prioridade, backoff com jitter e trabalho assíncrono com 202 e `Location`. Ligar cada conceito ao produto (ADR 0004). Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E6", com:
   - os novos tipos de erro (`servico-nao-configurado`, `credenciais-recusadas` e `servico-no-limite` com `Retry-After`);
   - o padrão de tarefa (202, `Location`, 200 na deduplicação e 404 depois da validade);
   - o `/health` com `chave_configurada`.
-- [ ] T053 [P] Atualizar:
+- [X] T053 [P] Atualizar:
   - `docs/roteiro.md`: E6 concluído, com o link para o `RESULTS.md`;
   - `discovery/fichas/portal-transparencia.md`: a seção "Pendências para a ficha da fonte" do `research.md`, com "Última verificação" atualizada;
   - a entrada do Portal em `discovery/sources.json`, se a ficha mudar algum campo dela;
   - `.env.example` e a ficha com o nível da conta gov.br usado para a chave, se o usuário o tiver informado. Se não, deixar como pendência no `RESULTS.md`.
-- [ ] T054 Rodar o `/speckit-converge` até `Converged`. Depois:
+- [X] T054 Rodar o `/speckit-converge` até `Converged`. Depois:
   - fechar as sub-issues restantes e conferir que cada issue mãe está com todas as sub-issues fechadas;
   - entregar ao usuário o título e a descrição do PR único para a `develop`, com `Closes #<mãe>` de cada fase, **sem nenhuma atribuição ao Claude**;
   - fazer o push e abrir o PR só quando o usuário pedir.
 
 ---
+
+## Phase 11: Convergence
+
+Achados da primeira execução real (T049, 2026-12-14). Cada um derrubou um critério de sucesso contra a fonte real.
+
+- [X] T055 Aceitar em `ler_valor_br` (`P/src/portal_transparencia/dominio.py`) o valor negativo com espaço depois do sinal, como `"- 3.110,00"`, visto em João Pessoa, 2022-06, página 2, item 1154903091. Criar `F/transferencias-negativo-com-espaco.json` (sintético, a partir do item real) e testes em `P/tests/unit/test_dominio.py` e `P/tests/unit/test_mes_transferencias.py` per FR-002, SC-003a (missing)
+- [X] T056 Fazer o erro de composição de um mês (`RespostaInesperada` levantado por `montar_mes_transferencias` e `montar_mes_beneficios`) dizer o mês e o município, como as falhas de consulta já dizem (`da_parte`), em `P/src/portal_transparencia/servico.py`, com testes de unidade e de integração (tarefa que falha mostra o mês no `erro.detail`) per FR-031, US6 cenário de tarefa (partial)
+- [X] T057 Ler as páginas de um mês de transferências em ondas de `consultas_paralelas` (padrão 4) em `P/src/portal_transparencia/fonte_transparencia.py`: cada onda pede as próximas N páginas em paralelo, todas pelo porteiro (limitador e backoff), e o mês acaba na primeira página com menos de 15 itens; as páginas além dela são descartadas e não entram em `meta.consultas`. Testes em `P/tests/unit/test_fonte_transparencia.py` (ordem dos itens, páginas a mais, falha numa página da onda) e atualização das contagens dos testes de integração. Registrar a mudança em "Decisões da implementação" do `research.md` per SC-003b, SC-002 (partial)
+- [X] T058 Acrescentar às premissas das transferências e dos benefícios que o mês corrente e o anterior podem estar publicados só em parte (em 2026-12-14, o mês corrente já tinha 15 itens do 1º decêndio), em `P/src/portal_transparencia/dominio.py`, com teste per FR-003, R3 (partial)
+
+## Phase 12: Convergence
+
+- [X] T059 Atualizar as descrições de `contracts/portal-transparencia/openapi.yaml`: na rota de transferências, o custo de um mês (de 1 a 55 consultas vistas na execução real, com as páginas em ondas e até 3 páginas pedidas além do fim, que não entram em `meta.consultas`); e, na descrição geral e em `MesTransferencias.publicado`, que o mês corrente e o anterior podem vir com `publicado: true` e ainda incompletos (premissa `mes-parcial`). Validar o contrato depois per FR-037, FR-003 (partial)
 
 ## Dependencies & Execution Order
 
@@ -585,3 +598,5 @@ Issues criadas em 2026-12-13, no projeto 6. Cada issue mãe tem as tarefas da fa
 | US6 | #163 | T043 #164, T044 #165 |
 | US7 | #166 | T045 #167, T046 #168, T047 #169 |
 | Fechamento (fase 10) | #170 | T048 #171, T049 #172, T050 #173, T051 #174, T052 #175, T053 #176, T054 #177 |
+| Convergência (fase 11) | #170 | T055 #182, T056 #183, T057 #184, T058 #185 |
+| Convergência (fase 12) | #170 | T059 #186 |

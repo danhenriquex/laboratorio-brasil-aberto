@@ -23,7 +23,7 @@ CAMPOS_DA_TAREFA = ("dados", "codigo_ibge", "inicio", "fim")
 # re.ASCII: \d não aceita dígitos de outros alfabetos.
 _IBGE = re.compile(r"\d{7}", re.ASCII)
 _MES = re.compile(r"(\d{4})-(\d{2})", re.ASCII)
-_VALOR_BR = re.compile(r"-?\d{1,3}(\.\d{3})*,\d{2}", re.ASCII)
+_VALOR_BR = re.compile(r"(- ?)?\d{1,3}(\.\d{3})*,\d{2}", re.ASCII)  # "- 3.110,00": sinal com espaço, visto na fonte
 # Códigos de UF do IBGE (data-model.md).
 _UFS = {*range(11, 18), *range(21, 30), 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53}
 _CENTAVO = Decimal("0.01")
@@ -200,10 +200,13 @@ def validar_pedido_tarefa(corpo: Any, hoje: date, periodo_max: int) -> PedidoTar
 
 
 def ler_valor_br(texto: Any) -> Decimal:
-    """Valor das transferências: texto no formato brasileiro, `"1.547.928,64"` (research.md, R5)."""
+    """Valor das transferências: texto no formato brasileiro, `"1.547.928,64"` (research.md, R5).
+
+    O negativo vem como `"-1.234,56"` ou, às vezes, com um espaço depois do sinal: `"- 3.110,00"`.
+    """
     if not isinstance(texto, str) or not _VALOR_BR.fullmatch(texto):
         raise RespostaInesperada(f"valor fora do formato esperado: {str(texto)[:20]!r}")
-    return Decimal(texto.replace(".", "").replace(",", "."))
+    return Decimal(texto.replace(" ", "").replace(".", "").replace(",", "."))
 
 
 def ler_valor_json(valor: Any) -> Decimal:
@@ -249,6 +252,14 @@ PREMISSAS_TRANSFERENCIAS = (
         "texto": (
             "A fonte publica com defasagem (cerca de 1 mês nas transferências, observado em 2026-12-13) e pode revisar "
             "dados já publicados. O dado reflete a fonte na data de coleta."
+        ),
+    },
+    {
+        "id": "mes-parcial",
+        "texto": (
+            "O mês corrente e o anterior podem estar publicados só em parte: a fonte publica as transferências ao longo "
+            "do mês (em 2026-12-14, o mês corrente já tinha os itens do primeiro decêndio). Nesses meses, publicado é "
+            "true e o total ainda pode crescer."
         ),
     },
 )
@@ -376,7 +387,15 @@ PREMISSAS_BENEFICIOS = (
     {
         "id": "defasagem",
         "texto": (
-            "A fonte publica com defasagem e pode revisar dados já publicados. O dado reflete a fonte na data de coleta."
+            "A fonte publica com defasagem (cerca de 2 meses nos benefícios, observado em 2026-12-13) e pode revisar "
+            "dados já publicados. O dado reflete a fonte na data de coleta."
+        ),
+    },
+    {
+        "id": "mes-parcial",
+        "texto": (
+            "Os meses mais recentes podem estar publicados só em parte, programa a programa: um programa com "
+            "publicado true ainda pode ter o valor revisto, e um com publicado false pode ainda não ter saído."
         ),
     },
 )
@@ -445,7 +464,10 @@ def montar_mes_beneficios(ibge: str, mes: str, respostas: Mapping[str, Sequence[
     """O mês como o contrato o define (MesBeneficios), com os programas sem `meta`. `respostas`: id → linhas."""
     programas, total, municipio = [], Decimal(0), {"codigo_ibge": ibge}
     for programa in CATALOGO:
-        dados, valor, do_municipio = montar_programa(programa, respostas.get(programa.id, []))
+        try:
+            dados, valor, do_municipio = montar_programa(programa, respostas.get(programa.id, []))
+        except RespostaInesperada as erro:
+            raise erro.da_parte(f"programa {programa.id} de {ibge} em {mes}") from None
         programas.append(dados)
         if valor is not None:
             total += valor

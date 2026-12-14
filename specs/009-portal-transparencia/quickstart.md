@@ -40,7 +40,8 @@ curl -s localhost:8006/health                          # "chave_configurada": tr
 | `curl -s localhost:8006/v1/municipios/2507507/transferencias/2024-10` | `total` `"115250049.80"`, 164 itens, os 2 tipos em `por_tipo` com soma igual ao `total`, um item de FPM de `"47954594.95"` somado, e `meta.consultas` com 11 páginas |
 | `curl -s localhost:8006/v1/municipios/3166600/transferencias/2024-10` | 20 itens (2 páginas) |
 | `curl -s localhost:8006/v1/municipios/3550308/transferencias/2024-10` | 147 itens (10 páginas) |
-| `curl -s localhost:8006/v1/municipios/2507507/transferencias/2026-12` | `publicado: false`, `total` `"0.00"`, sem erro (FR-003) |
+| `curl -s localhost:8006/v1/municipios/2507507/transferencias/2027-01` | 400 `entrada-invalida`: mês futuro |
+| `curl -s localhost:8006/v1/municipios/2507507/transferencias/<mês corrente>` | 200, sem erro (FR-003). No começo do mês vem `publicado: false` e `total` `"0.00"`; depois do dia 10, os itens do primeiro decêndio, com a premissa `mes-parcial` (em 2026-12-14, 15 itens) |
 | `curl -s localhost:8006/v1/municipios/9999999/transferencias/2024-10` | 400 `entrada-invalida` (UF 99) |
 | `curl -s localhost:8006/v1/municipios/2507507/transferencias/2024-13` | 400 `entrada-invalida`, sem consulta à fonte |
 | `curl -s localhost:8006/v1/municipios/2507507/beneficios/2024-10` | 11 programas; `novo-bolsa-familia` com `valor` `"53530147.00"` e `beneficiarios` 82155; `peti` e `garantia-safra` com `publicado: false` |

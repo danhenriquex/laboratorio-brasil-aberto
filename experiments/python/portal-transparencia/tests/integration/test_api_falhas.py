@@ -150,6 +150,23 @@ def test_tarefa_com_copia_vencida(pedir, fonte, relogio):
     assert [m["meta"]["desatualizado"] for m in serie["meses"]] == [False, True, False]
 
 
+def test_tarefa_com_item_fora_do_formato_diz_o_mes(pedir, fonte):
+    fonte.mes(IBGE, "202405", JP[:10])
+    fonte.mes(IBGE, "202406", [dict(JP[0], valor="1,2,3")])
+    r = pedir("POST", "/v1/tarefas", json={"dados": "transferencias", "codigo_ibge": IBGE, "inicio": "2024-05", "fim": "2024-06"})
+    final = esperar_tarefa(pedir, r.json()["dados"]["id"]).json()["dados"]
+    assert final["estado"] == "falhou", final
+    assert final["erro"]["type"] == "urn:brasil-aberto:problema:resposta-inesperada-da-fonte"
+    assert f"transferências de {IBGE} em 2024-06" in final["erro"]["detail"]
+
+
+def test_mes_com_item_fora_do_formato_diz_o_mes(pedir, fonte):
+    fonte.mes(IBGE, "202410", [dict(JP[0], valor="1,2,3")])
+    r = pedir("GET", MES, ROTA_MES)
+    corpo = assert_problema(r, 502, "resposta-inesperada-da-fonte")
+    assert f"transferências de {IBGE} em 2024-10" in corpo["detail"]
+
+
 # --- consulta única por mês ---
 
 

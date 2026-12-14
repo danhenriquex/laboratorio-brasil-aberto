@@ -134,6 +134,7 @@ def test_periodo_maximo_conta_os_dois_meses_e_cita_o_maximo():
     [
         ("1.547.928,64", Decimal("1547928.64")),
         ("-1.234,56", Decimal("-1234.56")),
+        ("- 3.110,00", Decimal("-3110.00")),  # visto na fonte em 2026-12-14
         ("0,00", Decimal("0.00")),
         ("2.451,00", Decimal("2451.00")),
         ("47.954.594,95", Decimal("47954594.95")),
@@ -144,7 +145,7 @@ def test_valor_br(texto, esperado):
     assert ler_valor_br(texto) == esperado
 
 
-@pytest.mark.parametrize("valor", ["1,2,3", "1.234", "abc", "", None, 12.5, "1.23,45", "12,5", " 1,00"])
+@pytest.mark.parametrize("valor", ["1,2,3", "1.234", "abc", "", None, 12.5, "1.23,45", "12,5", " 1,00", "-  1,00", " - 1,00", "+ 1,00", "-\t1,00"])
 def test_valor_br_recusado(valor):
     with pytest.raises(RespostaInesperada):
         ler_valor_br(valor)

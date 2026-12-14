@@ -27,6 +27,7 @@ Nenhum arquivo contém a chave da fonte. As URLs abaixo mostram só a consulta; 
 |---|---|
 | `transferencias-tipo-desconhecido.json` | 3 itens reais, um com `tipoTransferencia` "Tipo Novo" |
 | `transferencias-valor-negativo.json` | um item com `"valor": "-1.234,56"` (estorno) |
+| `transferencias-negativo-com-espaco.json` | dois itens reais, o segundo com `"valor": "- 3.110,00"` (sinal e espaço), formato visto na execução real de 2026-12-14 em João Pessoa, 2022-06, página 2 |
 | `transferencias-pessoa-fisica.json` | um item com `tipoFavorecido` "Pessoa Física" e um favorecido fictício |
 | `transferencias-valor-invalido.json` | `"valor": "1,2,3"` |
 | `transferencias-nao-lista.json` | corpo que não é lista |

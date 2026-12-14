@@ -92,6 +92,14 @@ def test_valor_negativo_entra_como_publicado():
     assert m["total"] == "-1234.56"
 
 
+def test_negativo_com_espaco_depois_do_sinal():
+    itens = fixture_json("transferencias-negativo-com-espaco.json")
+    m = montar(itens)
+    estorno = next(i for i in m["itens"] if i["id"] == 1154903091)
+    assert estorno["valor"] == "-3110.00"
+    assert Decimal(m["total"]) == sum(Decimal(i["valor"]) for i in m["itens"])
+
+
 @pytest.mark.parametrize(
     "tipo_favorecido, codigo",
     [("Pessoa Física", "***.456.789-**"), ("PESSOA FISICA", "x"), ("Outros", "***.456.789-**"), ("Outros", "12345678901")],
@@ -122,7 +130,7 @@ def test_lista_vazia():
 def test_premissas_sempre_presentes():
     for itens in (JP, []):
         ids = [p["id"] for p in montar(itens)["premissas"]]
-        assert ids == ["cobertura", "lista-vazia", "defasagem"]
+        assert ids == ["cobertura", "lista-vazia", "defasagem", "mes-parcial"]
 
 
 def test_valor_fora_do_formato():
@@ -136,3 +144,9 @@ def test_campo_obrigatorio_ausente(campo):
     del item[campo]
     with pytest.raises(RespostaInesperada):
         montar_mes_transferencias("2507507", "2024-10", [item], TIPOS)
+
+
+def test_premissa_do_mes_parcial():
+    premissas = {p["id"]: p["texto"] for p in montar(fixture_json("transferencias-peq-202410.json"))["premissas"]}
+    assert "mes-parcial" in premissas
+    assert "mês corrente" in premissas["mes-parcial"]

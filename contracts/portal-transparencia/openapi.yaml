@@ -19,6 +19,8 @@ info:
       (estes estão em `/beneficios`).
     - **Lista vazia é ambígua na fonte:** um mês sem transferência, um mês ainda não publicado e um código IBGE
       inexistente respondem igual. O serviço devolve `publicado: false`, total zero e lista vazia, e não um erro.
+    - **Mês recente pode estar incompleto:** o mês corrente (e às vezes o anterior) pode vir com `publicado: true` e
+      só parte dos itens, porque o Portal ainda está publicando. A premissa `mes-parcial` avisa disso em toda resposta.
     - **Períodos são tarefas.** `POST /v1/tarefas` aceita o pedido e devolve o identificador; `GET /v1/tarefas/{id}`
       mostra o progresso e, ao fim, a série. Tarefas e resultados vivem na memória do processo: um reinício os perde,
       e o `GET` passa a responder 404. O resultado de uma tarefa concluída vale 1 hora (`TRANSPARENCIA_VALIDADE_TAREFA_S`).
@@ -47,7 +49,10 @@ paths:
       operationId: transferenciasDoMes
       summary: Transferências federais a um município num mês, com total, totais por tipo e itens.
       description: |
-        - Custa de 1 a cerca de 12 consultas à fonte (15 itens por página); a cópia guardada vale 24 h por mês.
+        - Custa uma consulta à fonte por página de 15 itens: 1 para um município pequeno, cerca de 55 para um mês de
+          São Paulo. As páginas são lidas em ondas de 1, 2, 4… até `TRANSPARENCIA_CONSULTAS_PARALELAS`, e a última
+          onda pode pedir até 3 páginas além do fim, que gastam a janela do limite mas não entram em `meta.consultas`.
+          A cópia guardada vale 24 h por mês.
         - O prazo do pedido (`TRANSPARENCIA_PRAZO_S`, padrão 10 s) inclui a espera na fila, as páginas e até 2 novas
           tentativas com backoff.
       parameters:
@@ -385,7 +390,9 @@ components:
         mes: { $ref: '#/components/schemas/Mes' }
         publicado:
           type: boolean
-          description: false quando a fonte não devolveu nenhum item (sem transferência, ainda não publicado, ou município desconhecido).
+          description: >-
+            false quando a fonte não devolveu nenhum item (sem transferência, ainda não publicado, ou município
+            desconhecido). true não garante mês completo: o mês corrente pode estar parcialmente publicado (premissa `mes-parcial`).
         total: { $ref: '#/components/schemas/Dinheiro' }
         por_tipo:
           type: array
