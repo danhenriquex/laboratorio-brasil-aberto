@@ -172,7 +172,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 ### Implementação da fundação
 
 - [ ] T012 [P] Implementar `P/src/portal_transparencia/config.py`: `Configuracao` (frozen dataclass) com os campos do R15, a chave como `Chave | None`, e `do_ambiente(env)` com as regras do T007 (`math.isfinite` antes de comparar). Copiar `P/src/portal_transparencia/relogio.py` do E3, acrescentando `async dormir(s)` (o real usa `asyncio.sleep`).
-- [ ] T013 [P] Implementar `P/src/portal_transparencia/chave.py`: `Chave`, com `__slots__`, `__repr__`, `__str__` e `__format__` mascarados, `valor()`, `__eq__` e `__hash__`; `__reduce__` levanta erro, para a chave não ser serializada. Os testes do T008 passam.
+- [X] T013 [P] Implementar `P/src/portal_transparencia/chave.py`: `Chave`, com `__slots__`, `__repr__`, `__str__` e `__format__` mascarados, `valor()`, `__eq__` e `__hash__`; `__reduce__` levanta erro, para a chave não ser serializada. Os testes do T008 passam.
 - [ ] T014 [P] Implementar `P/src/portal_transparencia/erros.py`, adaptado do E3: `ErroDominio` e as subclasses, com os URNs do contrato:
   - `EntradaInvalida` (400, com `erros`), `NaoEncontrado` (404) e `ErroInterno` (500);
   - `ServicoNaoConfigurado` (503);
