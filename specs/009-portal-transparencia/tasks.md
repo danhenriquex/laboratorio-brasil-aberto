@@ -425,7 +425,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
     - um mês com cópia vencida → `concluida`, com `meses_desatualizados: 1` e aquele mês com `meta.desatualizado: true`;
   - **consulta única:** 10 pedidos simultâneos pelo mesmo mês não guardado → uma sequência de páginas só, inclusive quando falha;
   - **sem vazamento:** nenhum `detail` contém o corpo da fonte.
-- [ ] T044 [US6] Ajustar `P/src/portal_transparencia/servico.py`, `P/src/portal_transparencia/cache.py` e `P/src/portal_transparencia/tarefas.py` até os testes do T043 passarem. Registre no `research.md`, em "Decisões da implementação", qualquer comportamento que tenha mudado.
+- [X] T044 [US6] Ajustar `P/src/portal_transparencia/servico.py`, `P/src/portal_transparencia/cache.py` e `P/src/portal_transparencia/tarefas.py` até os testes do T043 passarem. Registre no `research.md`, em "Decisões da implementação", qualquer comportamento que tenha mudado.
 
 **Checkpoint**: o consumidor sempre sabe o que aconteceu.
 
