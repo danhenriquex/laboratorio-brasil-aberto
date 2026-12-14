@@ -183,7 +183,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `RespostaInesperada` (502).
 
   Os erros de fonte aceitam uma `parte` (por exemplo, "transferências de 2507507 em 2024-10, página 3"), que entra no `detalhe` (FR-036).
-- [ ] T015 Implementar `P/src/portal_transparencia/dominio.py`: as funções do T009, `Consulta` e `Procedencia`, e as constantes `FONTE = "Portal da Transparência do Governo Federal (CGU)"`, `URL_DOCUMENTACAO = "https://api.portaldatransparencia.gov.br/swagger-ui/index.html"` e `LICENCA = "Decreto nº 8.777/2016 (Política de Dados Abertos do Poder Executivo federal)"`. Os testes do T009 passam.
+- [X] T015 Implementar `P/src/portal_transparencia/dominio.py`: as funções do T009, `Consulta` e `Procedencia`, e as constantes `FONTE = "Portal da Transparência do Governo Federal (CGU)"`, `URL_DOCUMENTACAO = "https://api.portaldatransparencia.gov.br/swagger-ui/index.html"` e `LICENCA = "Decreto nº 8.777/2016 (Política de Dados Abertos do Poder Executivo federal)"`. Os testes do T009 passam.
 - [ ] T016 Implementar `P/src/portal_transparencia/cache.py`, copiado do E3, com a validade por chave e o `shield` do T010. Os testes do T010 passam.
 - [ ] T017 Implementar `P/src/portal_transparencia/fonte_transparencia.py`: `ClienteTransparencia(config, relogio, observador=None)`.
   - Usa um `httpx.AsyncClient` próprio, com `timeout` como rede de segurança, e um `asyncio.Semaphore(consultas_paralelas)`.
