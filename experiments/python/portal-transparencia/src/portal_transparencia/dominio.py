@@ -221,3 +221,128 @@ def formatar_dinheiro(valor: Decimal) -> str:
     except InvalidOperation as erro:  # pragma: no cover - valores absurdos
         raise RespostaInesperada("valor fora da faixa") from erro
     return "0.00" if texto == "-0.00" else texto
+
+
+# --- mês de transferências (US1) ---
+
+PREMISSAS_TRANSFERENCIAS = (
+    {
+        "id": "cobertura",
+        "texto": (
+            "O total soma todos os itens que o Portal da Transparência atribui ao município no mês: as transferências "
+            "constitucionais e royalties (FPM, FUNDEB e complementação da União, royalties, ITR, CIDE) e as legais, "
+            "voluntárias e específicas, a qualquer favorecido sediado no município (prefeitura, fundos municipais, "
+            "entidades e empresas). Não entram tributos próprios, transferências estaduais nem benefícios pagos a "
+            "pessoas, que estão em /beneficios."
+        ),
+    },
+    {
+        "id": "lista-vazia",
+        "texto": (
+            "Quando a fonte não devolve nenhum item, publicado é false e o total é zero. A fonte responde igual a um "
+            "mês sem transferência, a um mês ainda não publicado e a um código IBGE que ela não conhece."
+        ),
+    },
+    {
+        "id": "defasagem",
+        "texto": (
+            "A fonte publica com defasagem (cerca de 1 mês nas transferências, observado em 2026-12-13) e pode revisar "
+            "dados já publicados. O dado reflete a fonte na data de coleta."
+        ),
+    },
+)
+
+_SEM_ACENTO = str.maketrans("áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ", "aaaaeeiooouucAAAAEEIOOOUUC")
+_CPF = re.compile(r"[\d*]{3}\.[\d*]{3}\.[\d*]{3}-[\d*]{2}|\d{11}", re.ASCII)
+
+
+def _texto(item: Mapping, campo: str) -> str:
+    valor = item.get(campo)
+    if not isinstance(valor, str):
+        raise RespostaInesperada(f"campo {campo} ausente ou fora do formato no item {item.get('id')!r}")
+    return valor
+
+
+def _codigo_nome(item: Mapping, campo: str, *, obrigatorio: bool = True) -> dict[str, Any]:
+    valor = item.get(campo)
+    if not isinstance(valor, Mapping):
+        if obrigatorio:
+            raise RespostaInesperada(f"campo {campo} ausente ou fora do formato no item {item.get('id')!r}")
+        return {"codigo": None, "nome": None}
+    codigo, nome = valor.get("codigo"), valor.get("descricao")
+    return {"codigo": None if codigo is None else str(codigo), "nome": None if nome is None else str(nome)}
+
+
+def e_pessoa_fisica(tipo_favorecido: str, favorecido: Mapping | None) -> bool:
+    """Pessoa física pelo tipo ("pessoa fisica") ou por um código com formato de CPF (FR-028)."""
+    if "pessoa fisica" in tipo_favorecido.translate(_SEM_ACENTO).lower():
+        return True
+    codigo = favorecido.get("codigo") if isinstance(favorecido, Mapping) else None
+    return isinstance(codigo, str) and _CPF.fullmatch(codigo.strip()) is not None
+
+
+def _item_transferencia(item: Mapping) -> tuple[dict[str, Any], Decimal]:
+    if not isinstance(item.get("id"), int) or isinstance(item.get("id"), bool):
+        raise RespostaInesperada("item de transferência sem id")
+    valor = ler_valor_br(item.get("valor"))
+    tipo_favorecido = _texto(item, "tipoFavorecido")
+    favorecido = None if e_pessoa_fisica(tipo_favorecido, item.get("favorecido")) else _codigo_nome(item, "favorecido")
+    return (
+        {
+            "id": item["id"],
+            "tipo": _texto(item, "tipoTransferencia"),
+            "valor": formatar_dinheiro(valor),
+            "orgao": _codigo_nome(item, "orgao"),
+            "tipo_favorecido": tipo_favorecido,
+            "favorecido": favorecido,
+            "funcao": _codigo_nome(item, "funcao", obrigatorio=False),
+            "programa": _codigo_nome(item, "programa", obrigatorio=False),
+            "acao": _codigo_nome(item, "acao", obrigatorio=False),
+            "modalidade": _codigo_nome(item, "modalidadeAplicacaoDespesa", obrigatorio=False),
+        },
+        valor,
+    )
+
+
+def montar_mes_transferencias(ibge: str, mes: str, itens: Sequence[Mapping], tipos: Sequence[Mapping]) -> dict[str, Any]:
+    """O mês como o contrato o define (MesTransferencias, sem `meta`). Valores somados em `Decimal`, exatos (FR-002)."""
+    catalogo: dict[str, int] = {}
+    for tipo in tipos:
+        if isinstance(tipo, Mapping) and isinstance(tipo.get("descricao"), str) and isinstance(tipo.get("id"), int):
+            catalogo[tipo["descricao"]] = tipo["id"]
+    if not catalogo:
+        raise RespostaInesperada("catálogo de tipos de transferência vazio ou fora do formato")
+
+    lidos = [_item_transferencia(item) for item in itens]
+    por_tipo: dict[str, list] = {nome: [Decimal(0), 0] for nome in catalogo}
+    por_favorecido: dict[str, Decimal] = {}
+    total = Decimal(0)
+    for item, valor in lidos:
+        soma = por_tipo.setdefault(item["tipo"], [Decimal(0), 0])
+        soma[0] += valor
+        soma[1] += 1
+        por_favorecido[item["tipo_favorecido"]] = por_favorecido.get(item["tipo_favorecido"], Decimal(0)) + valor
+        total += valor
+
+    lidos.sort(key=lambda par: (par[0]["tipo"], -par[1], par[0]["id"]))
+    return {
+        "municipio": {"codigo_ibge": ibge},
+        "mes": mes,
+        "publicado": bool(lidos),
+        "total": formatar_dinheiro(total),
+        "por_tipo": [
+            {
+                "id": catalogo.get(nome),
+                "nome": nome,
+                "reconhecido": nome in catalogo,
+                "total": formatar_dinheiro(soma),
+                "itens": quantidade,
+            }
+            for nome, (soma, quantidade) in por_tipo.items()
+        ],
+        "por_tipo_favorecido": [
+            {"tipo_favorecido": nome, "total": formatar_dinheiro(por_favorecido[nome])} for nome in sorted(por_favorecido)
+        ],
+        "itens": [item for item, _ in lidos],
+        "premissas": [dict(p) for p in PREMISSAS_TRANSFERENCIAS],
+    }
