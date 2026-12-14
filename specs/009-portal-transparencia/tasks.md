@@ -251,7 +251,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - Valida as entradas e usa a cópia `transferencias:{ibge}:{AAAAMM}` (24 h) e a `tipos` (7 dias).
   - Aplica o prazo `prazo_s` com `asyncio.timeout`: esgotado durante a consulta, é `FonteLenta`.
   - Devolve `(MesTransferencias, Procedencia)`.
-- [ ] T024 [US1] Acrescentar a rota `GET /v1/municipios/{codigo_ibge}/transferencias/{mes}` a `P/src/portal_transparencia/api.py`, com o envelope `{dados, meta}`. Os testes do T021 passam.
+- [X] T024 [US1] Acrescentar a rota `GET /v1/municipios/{codigo_ibge}/transferencias/{mes}` a `P/src/portal_transparencia/api.py`, com o envelope `{dados, meta}`. Os testes do T021 passam.
 
 **Checkpoint**: a US1 funciona sozinha (MVP).
 

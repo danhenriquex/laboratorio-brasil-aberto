@@ -20,6 +20,7 @@ from portal_transparencia.config import Configuracao
 from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.relogio import RelogioSistema
+from portal_transparencia.servico import Resultado, Servico
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -71,6 +72,12 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     app.state.relogio = relogio
     app.state.cliente = cliente or ClienteTransparencia(config, relogio)
     app.state.cache = CacheComValidade(relogio, config.validade_s)
+    servico = Servico(app.state.cliente, app.state.cache, relogio, config)
+    app.state.servico = servico
+
+    def envelope(resultado: Resultado, request: Request) -> JSONResponse:
+        request.state.caches = resultado.caches
+        return JSONResponse(resultado.corpo())
 
     @app.middleware("http")
     async def correlacao(request: Request, call_next):
@@ -98,6 +105,13 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
         if erro.status_code == 400:
             return _problema_do_pedido(request, EntradaInvalida("pedido mal formado"))
         return _problema_do_pedido(request, ErroInterno("erro interno do serviço"))
+
+    # --- US1 ---
+
+    @app.get("/v1/municipios/{codigo_ibge}/transferencias/{mes}")
+    async def transferencias_do_mes(codigo_ibge: str, mes: str, request: Request):
+        # os parâmetros são lidos crus: a validação é do domínio, com um erro por campo (FR-030)
+        return envelope(await servico.mes_transferencias(codigo_ibge, mes), request)
 
     @app.get("/health")
     async def saude():
