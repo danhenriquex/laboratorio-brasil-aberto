@@ -60,7 +60,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - a mesma configuração de pytest do E3.
 
   Crie `P/src/portal_transparencia/__init__.py` com `__version__ = "0.1.0"` e rode `uv sync` para gerar o `P/uv.lock`, que é versionado.
-- [ ] T003 [P] Criar as fixtures em `F/` a partir de `SD/`, com nomes estáveis. O `F/README.md` diz, para cada arquivo, a URL de origem (sem a chave), a data e hora da coleta (2026-12-13, UTC) e se é real ou sintético.
+- [X] T003 [P] Criar as fixtures em `F/` a partir de `SD/`, com nomes estáveis. O `F/README.md` diz, para cada arquivo, a URL de origem (sem a chave), a data e hora da coleta (2026-12-13, UTC) e se é real ou sintético.
   - **Reais:**
     - `tipos-transferencia.json`;
     - `transferencias-jp-202410.json` (de `mes-completo-jp-202410.json`: 164 itens, os testes fatiam em páginas de 15);
