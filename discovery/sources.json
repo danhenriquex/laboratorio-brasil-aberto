@@ -87,10 +87,10 @@
       "probe_url": null,
       "data_type": ["api"],
       "access_hypothesis": "moderado",
-      "auth": "chave de API, emitida após autenticação gov.br (nível Prata ou Ouro)",
+      "auth": "chave de API no cabeçalho chave-api-dados, emitida após autenticação gov.br (obtida com nível Ouro; nível mínimo não verificado)",
       "verification": "confirmado",
       "round": 2,
-      "notes": "Limite informado: 400 req/min no horário comum, 700 entre 0h e 6h, 180 nas APIs restritas. Reconfirmar na documentação oficial. Nome do cabeçalho da chave: confirmar no Swagger."
+      "notes": "Limite informado: 400 req/min no horário comum, 700 entre 0h e 6h, 180 nas APIs restritas [parcial: páginas atrás de captcha]. Cabeçalho chave-api-dados [confirmado]. Páginas de 15 itens sem total. Ficha: discovery/fichas/portal-transparencia.md; usada no E6."
     },
     {
       "id": "planalto-legislacao",

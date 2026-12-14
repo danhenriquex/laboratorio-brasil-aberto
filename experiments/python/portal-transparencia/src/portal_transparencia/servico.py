@@ -27,7 +27,7 @@ from portal_transparencia.dominio import (
     so_agregados,
     validar_municipio_e_mes,
 )
-from portal_transparencia.erros import FonteLenta
+from portal_transparencia.erros import ErroDominio, FonteLenta
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.programas import CATALOGO
 
@@ -99,7 +99,10 @@ class Servico:
                 "tipos", lambda: self._cliente.tipos(classe=classe, limite=limite), validade_s=VALIDADE_TIPOS_S
             )
             itens, consultas = await self._cliente.transferencias(ibge, mes_fonte(mes), classe=classe, limite=limite)
-            return montar_mes_transferencias(ibge, mes, itens, tipos.dados), consultas
+            try:
+                return montar_mes_transferencias(ibge, mes, itens, tipos.dados), consultas
+            except ErroDominio as erro:  # um item fora do formato: o erro diz de que mês (FR-031)
+                raise erro.da_parte(f"transferências de {ibge} em {mes}") from None
 
         entrada = await self._cache.obter(chave_transferencias(ibge, mes), buscar)
         return self._resultado_transferencias(entrada)
@@ -144,7 +147,10 @@ class Servico:
         return self._resultado_beneficios(ibge, mes, [t.result() for t in tarefas])
 
     def _resultado_beneficios(self, ibge: str, mes: str, entradas: list[Entrada]) -> Resultado:
-        dados = montar_mes_beneficios(ibge, mes, {p.id: e.dados for p, e in zip(CATALOGO, entradas)})
+        try:
+            dados = montar_mes_beneficios(ibge, mes, {p.id: e.dados for p, e in zip(CATALOGO, entradas)})
+        except ErroDominio as erro:
+            raise erro.da_parte(f"benefícios de {ibge} em {mes}") from None
         for programa, entrada in zip(dados["programas"], entradas):
             programa["meta"] = meta(Procedencia.de(entrada.consultas, self._cliente.base))
         consultas = tuple(c for e in entradas for c in e.consultas)

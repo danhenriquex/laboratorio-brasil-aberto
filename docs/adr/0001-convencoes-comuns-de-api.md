@@ -119,3 +119,16 @@ O E5 é o primeiro serviço do laboratório que **calcula em vez de repassar** (
 - **Procedência repassada de outro serviço do laboratório.** Quando a taxa vem da Selic ou de uma taxa média, `meta.taxa_referencia` repete a procedência dada pelo E2: fonte, `url_fonte` do SGS, licença, `coletado_em` da coleta original no Banco Central e `desatualizado`. Em `consultas`, ela acrescenta a URL do E2 consultada, a hora da consulta e se o E5 usou a própria cópia vencida. `desatualizado` é verdadeiro se o E2 **ou** o E5 serviram cópia vencida. Assim, a data que importa (a da coleta no Banco Central) atravessa os dois serviços sem se perder.
 
 Resultado completo: `specs/008-simulador-credito/RESULTS.md`.
+
+## Uso no E6 (Python, Portal da Transparência, 2026-12-14)
+
+O E6 é o primeiro serviço com **chave de API, limite de requisições da fonte e trabalho que não cabe num pedido** (`contracts/portal-transparencia/openapi.yaml`). As convenções valeram sem mudança, inclusive `consultas` no `meta` (uma por página da fonte, ou uma por programa nos benefícios) e `erros` na entrada inválida. Três práticas novas, compatíveis com a ADR:
+
+- **Três tipos de erro novos, todos sobre a capacidade do serviço, e não sobre o pedido:**
+  - `servico-nao-configurado` (503): falta a chave da fonte. O serviço sobe mesmo assim, porque a cópia guardada e a saúde continuam úteis, e não consulta a fonte;
+  - `credenciais-recusadas` (502): a fonte recusou a chave (401 ou 403). É distinto de `fonte-indisponivel`, porque tentar de novo não resolve, e nunca repete o corpo da fonte;
+  - `servico-no-limite` (503, com `Retry-After`): o pedido não sairia da fila de consultas dentro do prazo, ou a fila de tarefas está cheia. O cliente sabe quando voltar, e o serviço não gasta uma vaga do limite com quem já desistiu.
+- **Trabalho assíncrono com tarefa:** um período de até 120 meses não cabe num pedido, porque o limite da fonte o faz durar minutos. `POST /v1/tarefas` responde **202** com `Location: /v1/tarefas/{id}` e o estado (`na_fila`, `em_andamento`, `concluida`, `falhou`). O mesmo pedido, enquanto a tarefa está ativa, responde **200** com a mesma tarefa (deduplicação), e um pedido com todos os meses já guardados nasce concluído. `GET /v1/tarefas/{id}` só lê o estado, sem consultar a fonte. Depois da validade do resultado, ou de um reinício (as tarefas vivem na memória), a resposta é **404** com a explicação. O resultado é uma série de meses, cada um com o seu `meta`, e conta quantos meses vieram de cópia vencida (`meses_desatualizados`).
+- **`/health` com `chave_configurada`:** a saúde diz se a chave existe, como booleano, sem mostrar nada dela. A chave fica num tipo próprio, cuja representação em texto é `***`. Ela só sai desse tipo no cabeçalho enviado à fonte, e a suíte procura uma chave canário, até em trechos de 8 caracteres, em toda resposta, cabeçalho e registro dos testes de integração.
+
+Resultado completo: `specs/009-portal-transparencia/RESULTS.md`.
