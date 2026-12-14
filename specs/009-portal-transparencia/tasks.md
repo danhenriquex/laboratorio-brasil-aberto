@@ -246,7 +246,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US1
 
-- [ ] T022 [US1] Implementar `montar_mes_transferencias` e as premissas em `P/src/portal_transparencia/dominio.py`. Os testes do T020 passam.
+- [X] T022 [US1] Implementar `montar_mes_transferencias` e as premissas em `P/src/portal_transparencia/dominio.py`. Os testes do T020 passam.
 - [ ] T023 [US1] Implementar `P/src/portal_transparencia/servico.py` (sem importar FastAPI): `Servico(cliente, cache, relogio, config)` com `mes_transferencias(ibge, mes)`.
   - Valida as entradas e usa a cópia `transferencias:{ibge}:{AAAAMM}` (24 h) e a `tipos` (7 dias).
   - Aplica o prazo `prazo_s` com `asyncio.timeout`: esgotado durante a consulta, é `FonteLenta`.
