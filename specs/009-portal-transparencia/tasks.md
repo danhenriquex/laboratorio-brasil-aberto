@@ -468,7 +468,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
 - [X] T048 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-008). Rodar também `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/portal-transparencia/openapi.yaml` e `uv run python -m compileall -q P/src`. Por script, sem imprimir o valor, confirmar que a chave real não está em nenhum arquivo versionado nem novo.
-- [ ] T049 Execução real com a chave, seguindo os passos 2 a 6 do `quickstart.md`, com o registro gravado em `P/servico.log` (ignorado pelo git). Registrar em `specs/009-portal-transparencia/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas:
+- [X] T049 Execução real com a chave, seguindo os passos 2 a 6 do `quickstart.md`, com o registro gravado em `P/servico.log` (ignorado pelo git). Registrar em `specs/009-portal-transparencia/verificacao-real-AAAA-MM-DD.md` cada pedido, o status, o tempo e o número de consultas:
   - **SC-001 e SC-002:** 3 municípios de portes diferentes (João Pessoa, São Paulo e Serra da Saudade) e 3 meses, comparando o total com a soma feita direto na API (script com a chave lida do `.env`, sem imprimi-la) e, quando o captcha permitir, com o site do Portal;
   - **SC-003a:** uma tarefa real de 60 meses de João Pessoa, com o tempo total, as consultas, a espera na fila e nenhum 429;
   - **SC-003b:** um pedido de um mês durante essa tarefa, com o tempo;
