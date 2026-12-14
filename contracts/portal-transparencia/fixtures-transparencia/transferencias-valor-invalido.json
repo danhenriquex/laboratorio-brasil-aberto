@@ -1,0 +1,41 @@
+[
+ {
+  "mesAno": 202410,
+  "id": 1156426576,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "01.904.607/0001-69",
+   "descricao": "CONSELHO ESCOLAR DA ESCOLA MUNICIPAL DE 1 GRAU ANA NERY"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "1,2,3"
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "id": 134759525,
+  "dataReferencia": "2024-10-01",
+  "municipio": {
+   "codigoIBGE": "2507507",
+   "nomeIBGE": "JOÃO PESSOA",
+   "codigoRegiao": "2",
+   "nomeRegiao": "NORDESTE",
+   "pais": "BRASIL",
+   "uf": {
+    "sigla": "PB",
+    "nome": "PARAÍBA"
+   }
+  },
+  "tipo": {
+   "id": 8,
+   "descricao": "Novo Bolsa Família",
+   "descricaoDetalhada": "Novo Bolsa Família"
+  },
+  "valor": 53530147.0,
+  "quantidadeBeneficiados": 82155,
+  "cpf": "***.111.222-**",
+  "nis": "12345678901",
+  "nome": "BELTRANA DE TAL"
+ }
+]
