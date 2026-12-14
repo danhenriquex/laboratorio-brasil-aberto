@@ -291,7 +291,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 - [X] T027 [US2] Implementar `P/src/portal_transparencia/tarefas.py`: `Tarefa` e `GerenciadorTarefas`, com `asyncio.Queue`, um executor iniciado e parado pelo ciclo de vida da aplicação, um índice das ativas por `(dados, ibge, inicio, fim)`, a limpeza das expiradas a cada acesso e o prazo por tarefa. Os testes do T025 passam.
 - [X] T028 [US2] Acrescentar a `P/src/portal_transparencia/servico.py` a `serie(dados, ibge, inicio, fim)`: cada mês passa por `mes_transferencias`, com a mesma cópia e a classe `tarefa` (usada pela US3), sem o prazo interativo. O resultado é a `Serie`, com `meses` (cada um com o seu `meta`), o `total` exato e `meses_desatualizados`. Acrescentar também `mes_guardado(dados, ibge, mes)`.
-- [ ] T029 [US2] Acrescentar `POST /v1/tarefas` e `GET /v1/tarefas/{id}` a `P/src/portal_transparencia/api.py`, com 202 ou 200, o cabeçalho `Location`, o envelope `{dados: Tarefa}`, a validação do corpo pelo `validar_pedido_tarefa` (não pelo Pydantic, para o `erros` sair no formato do contrato) e o executor no `lifespan`. Os testes do T026 passam.
+- [X] T029 [US2] Acrescentar `POST /v1/tarefas` e `GET /v1/tarefas/{id}` a `P/src/portal_transparencia/api.py`, com 202 ou 200, o cabeçalho `Location`, o envelope `{dados: Tarefa}`, a validação do corpo pelo `validar_pedido_tarefa` (não pelo Pydantic, para o `erros` sair no formato do contrato) e o executor no `lifespan`. Os testes do T026 passam.
 
 **Checkpoint**: a US1 e a US2 respondem a pergunta inteira.
 

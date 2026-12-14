@@ -6,6 +6,7 @@ o OpenAPI automático do FastAPI fica desligado para não existirem dois contrat
 
 from __future__ import annotations
 
+import json
 import re
 import uuid
 from contextlib import asynccontextmanager
@@ -21,6 +22,8 @@ from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.relogio import RelogioSistema
 from portal_transparencia.servico import Resultado, Servico
+from portal_transparencia.dominio import validar_pedido_tarefa
+from portal_transparencia.tarefas import GerenciadorTarefas
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -58,7 +61,9 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI):
+        await app.state.tarefas.iniciar()
         yield
+        await app.state.tarefas.parar()
         await app.state.cliente.fechar()
 
     app = FastAPI(
@@ -74,6 +79,8 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     app.state.cache = CacheComValidade(relogio, config.validade_s)
     servico = Servico(app.state.cliente, app.state.cache, relogio, config)
     app.state.servico = servico
+    tarefas = GerenciadorTarefas(config, relogio, servico.mes_da_tarefa, servico.mes_guardado)
+    app.state.tarefas = tarefas
 
     def envelope(resultado: Resultado, request: Request) -> JSONResponse:
         request.state.caches = resultado.caches
@@ -112,6 +119,30 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     async def transferencias_do_mes(codigo_ibge: str, mes: str, request: Request):
         # os parâmetros são lidos crus: a validação é do domínio, com um erro por campo (FR-030)
         return envelope(await servico.mes_transferencias(codigo_ibge, mes), request)
+
+    # --- US2 ---
+
+    @app.post("/v1/tarefas")
+    async def criar_tarefa(request: Request):
+        try:
+            corpo = json.loads(await request.body())
+        except ValueError:
+            raise EntradaInvalida(
+                "o corpo precisa ser um objeto JSON com dados, codigo_ibge, inicio e fim",
+                erros=[{"campo": "corpo", "mensagem": "JSON inválido"}],
+            ) from None
+        # validação do domínio, não do Pydantic, para o `erros` sair no formato do contrato
+        pedido = validar_pedido_tarefa(corpo, relogio.hoje_sp(), config.periodo_max_meses)
+        tarefa, criada = await tarefas.criar(pedido, request.state.correlacao_id)
+        return JSONResponse(
+            {"dados": tarefa.para_dict()},
+            status_code=202 if criada else 200,
+            headers={"Location": f"/v1/tarefas/{tarefa.id}"},
+        )
+
+    @app.get("/v1/tarefas/{id}")
+    async def acompanhar_tarefa(id: str):
+        return JSONResponse({"dados": tarefas.obter(id).para_dict()})
 
     @app.get("/health")
     async def saude():
