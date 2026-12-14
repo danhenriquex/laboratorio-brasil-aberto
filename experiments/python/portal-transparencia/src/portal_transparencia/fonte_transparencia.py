@@ -82,6 +82,7 @@ class ClienteTransparencia:
         self._observador = observador
         self.porteiro = porteiro or sem_porteiro
         self._semaforo = asyncio.Semaphore(config.consultas_paralelas)
+        self._paralelas = config.consultas_paralelas
         self._http = cliente_http or httpx.AsyncClient(
             timeout=config.prazo_s,
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
@@ -110,17 +111,39 @@ class ClienteTransparencia:
     async def transferencias(
         self, ibge: str, mes_fonte: str, *, classe: str = "interativa", limite: float | None = None
     ) -> tuple[list, tuple[Consulta, ...]]:
+        """O mês inteiro, lido em ondas de páginas paralelas que crescem (1, 2, 4… até `consultas_paralelas`).
+
+        A fonte não informa o total, então o mês acaba na primeira página com menos de 15 itens. As páginas pedidas
+        além dela são descartadas: não entram nos itens nem em `consultas`, e uma falha nelas é ignorada. Ondas que
+        crescem mantêm 1 consulta para o mês vazio ou de 1 página e cortam o tempo de um mês grande (research.md,
+        "Decisões da implementação").
+        """
         itens: list = []
         consultas: list[Consulta] = []
-        for pagina in range(1, MAXIMO_DE_PAGINAS + 1):
-            url = f"{self._base}/despesas/transferencias?mesAno={mes_fonte}&codigoIbge={ibge}&pagina={pagina}"
-            parte = f"transferências de {ibge} em {_mes(mes_fonte)}, página {pagina}"
-            lote, consulta = await self._lista("transferencias", url, classe, limite, parte=parte)
-            itens += lote
-            consultas.append(consulta)
-            if len(lote) < TAMANHO_DA_PAGINA:
-                return itens, tuple(consultas)
+        proxima, tamanho = 1, 1
+        while proxima <= MAXIMO_DE_PAGINAS:
+            paginas = range(proxima, min(proxima + tamanho, MAXIMO_DE_PAGINAS + 1))
+            respostas = await asyncio.gather(
+                *(self._pagina(ibge, mes_fonte, p, classe, limite) for p in paginas), return_exceptions=True
+            )
+            for resposta in respostas:
+                if isinstance(resposta, BaseException):
+                    raise resposta  # a primeira falha antes do fim do mês, na ordem das páginas
+                lote, consulta = resposta
+                itens += lote
+                consultas.append(consulta)
+                if len(lote) < TAMANHO_DA_PAGINA:
+                    return itens, tuple(consultas)
+            proxima += len(paginas)
+            tamanho = min(tamanho * 2, self._paralelas)
         raise RespostaInesperada(f"mais de {MAXIMO_DE_PAGINAS} páginas", parte=f"transferências de {ibge} em {_mes(mes_fonte)}")
+
+    async def _pagina(
+        self, ibge: str, mes_fonte: str, pagina: int, classe: str, limite: float | None
+    ) -> tuple[list, Consulta]:
+        url = f"{self._base}/despesas/transferencias?mesAno={mes_fonte}&codigoIbge={ibge}&pagina={pagina}"
+        parte = f"transferências de {ibge} em {_mes(mes_fonte)}, página {pagina}"
+        return await self._lista("transferencias", url, classe, limite, parte=parte)
 
     async def beneficio(
         self, rota: str, ibge: str, mes_fonte: str, *, classe: str = "interativa", limite: float | None = None

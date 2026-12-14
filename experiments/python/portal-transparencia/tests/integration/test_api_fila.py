@@ -76,7 +76,7 @@ def test_limite_sob_carga(criar_cliente, pedir_em, fonte, relogio):
             )
         final = esperar_tarefa(pedir, id_).json()["dados"]
 
-    assert len(fonte.instantes) == 1 + 2 * 17  # tipos + 2 páginas por mês
+    assert len(fonte.instantes) == 1 + 3 * 17  # tipos + 3 consultas por mês (2 páginas e 1 descartada)
     assert maximo_em_janela(fonte.instantes) <= 20
     for i, (mes, r) in enumerate(zip(interativos, respostas)):
         assert r.status_code == 200, r.text

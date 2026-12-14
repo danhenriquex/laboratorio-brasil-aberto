@@ -77,8 +77,10 @@ def test_mes_de_joao_pessoa_em_11_paginas(fonte, relogio):
 
 def test_serra_da_saudade_em_2_paginas(fonte, relogio):
     pedidos = servir_paginas(fonte, fixture_json("transferencias-peq-202410.json"))
-    rodar(cliente(relogio).transferencias("3166600", "202410"))
-    assert len(pedidos) == 2
+    itens, consultas = rodar(cliente(relogio).transferencias("3166600", "202410"))
+    assert len(itens) == 20
+    assert len(consultas) == 2  # só as páginas do mês entram na procedência
+    assert len(pedidos) == 3  # ondas 1 e 2-3: a página 3 foi pedida e descartada
 
 
 def test_multiplo_de_15_termina_na_pagina_vazia(fonte, relogio):
@@ -227,6 +229,28 @@ def test_semaforo_limita_as_consultas_em_andamento(fonte, relogio):
 # --- observador (US7) ---
 
 
+def test_ondas_crescem_ate_consultas_paralelas(fonte, relogio):
+    pedidos = servir_paginas(fonte, fixture_json("transferencias-sp-202410.json"))  # 147 itens: 10 páginas
+    itens, consultas = rodar(cliente(relogio).transferencias("3550308", "202410"))
+    assert [i["id"] for i in itens] == [i["id"] for i in fixture_json("transferencias-sp-202410.json")]  # em ordem
+    assert [c.url_fonte.rsplit("=", 1)[1] for c in consultas] == [str(p) for p in range(1, 11)]
+    assert len(pedidos) == 11  # ondas 1, 2-3, 4-7, 8-11: a página 11 foi descartada
+
+
+def test_falha_numa_pagina_alem_do_fim_e_ignorada(fonte, relogio):
+    itens = fixture_json("transferencias-peq-202410.json")  # 20 itens: o mês acaba na página 2
+
+    def responder(request):
+        pagina = int(request.url.params["pagina"])
+        if pagina == 3:
+            return resposta_fonte({"erro": "x"}, status=500)
+        return resposta_fonte(paginas(itens)[pagina - 1])
+
+    fonte.get(TRANSF).mock(side_effect=responder)
+    lidos, consultas = rodar(cliente(relogio).transferencias("3166600", "202410"))
+    assert len(lidos) == 20 and len(consultas) == 2
+
+
 def test_observador_recebe_cada_consulta(fonte, relogio):
     servir_paginas(fonte, fixture_json("transferencias-peq-202410.json"))
     vistos = []
@@ -237,4 +261,4 @@ def test_observador_recebe_cada_consulta(fonte, relogio):
 
     c = ClienteTransparencia(Configuracao(chave=Chave(CANARIO)), relogio, observador=Observador())
     rodar(c.transferencias("3166600", "202410"))
-    assert vistos == [("transferencias", "ok"), ("transferencias", "ok")]
+    assert vistos == [("transferencias", "ok")] * 3  # a página descartada também foi uma consulta real
