@@ -448,7 +448,10 @@ def montar_mes_beneficios(ibge: str, mes: str, respostas: Mapping[str, Sequence[
     """O mês como o contrato o define (MesBeneficios), com os programas sem `meta`. `respostas`: id → linhas."""
     programas, total, municipio = [], Decimal(0), {"codigo_ibge": ibge}
     for programa in CATALOGO:
-        dados, valor, do_municipio = montar_programa(programa, respostas.get(programa.id, []))
+        try:
+            dados, valor, do_municipio = montar_programa(programa, respostas.get(programa.id, []))
+        except RespostaInesperada as erro:
+            raise erro.da_parte(f"programa {programa.id} de {ibge} em {mes}") from None
         programas.append(dados)
         if valor is not None:
             total += valor
