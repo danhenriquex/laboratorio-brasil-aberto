@@ -235,7 +235,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **pessoa física** (`transferencias-pessoa-fisica.json`): `favorecido` é `null`, e nem o nome nem o código aparecem em nenhum campo (FR-028). Conta como pessoa física quando `tipoFavorecido`, sem acento e em minúsculas, contém "pessoa fisica", ou quando `favorecido.codigo` tem formato de CPF, mascarado com `*` ou com 11 dígitos;
   - **lista vazia:** `publicado: false`, `total` `"0.00"`, `por_tipo` com os 2 tipos zerados, `itens: []`;
   - **premissas:** sempre presentes, com ids estáveis: `cobertura` (o que o total cobre e não cobre, R4), `lista-vazia` (a ambiguidade, R5) e `defasagem`.
-- [ ] T021 [P] [US1] Escrever `P/tests/integration/test_api_transferencias.py`:
+- [X] T021 [P] [US1] Escrever `P/tests/integration/test_api_transferencias.py`:
   - **João Pessoa, 2024-10:** a fonte simulada responde por `pagina`, com as páginas de `transferencias-jp-202410.json` mais `tipos-transferencia.json`. A resposta tem 200, o `total` e os tipos do T020, e 164 itens sem `id` repetido (FR-004). O `meta` traz a `fonte`, a `licenca`, `consultas` com uma entrada por página e nenhuma URL com o canário;
   - **outros municípios:** Serra da Saudade (2 páginas, 20 itens) e São Paulo (147 itens);
   - **mês vazio:** `lista-vazia.json` dá 200 com `publicado: false` (FR-003);
