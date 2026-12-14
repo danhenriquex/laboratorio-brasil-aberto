@@ -130,7 +130,7 @@ def test_lista_vazia():
 def test_premissas_sempre_presentes():
     for itens in (JP, []):
         ids = [p["id"] for p in montar(itens)["premissas"]]
-        assert ids == ["cobertura", "lista-vazia", "defasagem"]
+        assert ids == ["cobertura", "lista-vazia", "defasagem", "mes-parcial"]
 
 
 def test_valor_fora_do_formato():
@@ -144,3 +144,9 @@ def test_campo_obrigatorio_ausente(campo):
     del item[campo]
     with pytest.raises(RespostaInesperada):
         montar_mes_transferencias("2507507", "2024-10", [item], TIPOS)
+
+
+def test_premissa_do_mes_parcial():
+    premissas = {p["id"]: p["texto"] for p in montar(fixture_json("transferencias-peq-202410.json"))["premissas"]}
+    assert "mes-parcial" in premissas
+    assert "mês corrente" in premissas["mes-parcial"]

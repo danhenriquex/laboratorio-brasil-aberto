@@ -254,6 +254,14 @@ PREMISSAS_TRANSFERENCIAS = (
             "dados já publicados. O dado reflete a fonte na data de coleta."
         ),
     },
+    {
+        "id": "mes-parcial",
+        "texto": (
+            "O mês corrente e o anterior podem estar publicados só em parte: a fonte publica as transferências ao longo "
+            "do mês (em 2026-12-14, o mês corrente já tinha os itens do primeiro decêndio). Nesses meses, publicado é "
+            "true e o total ainda pode crescer."
+        ),
+    },
 )
 
 _SEM_ACENTO = str.maketrans("áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ", "aaaaeeiooouucAAAAEEIOOOUUC")
@@ -379,7 +387,15 @@ PREMISSAS_BENEFICIOS = (
     {
         "id": "defasagem",
         "texto": (
-            "A fonte publica com defasagem e pode revisar dados já publicados. O dado reflete a fonte na data de coleta."
+            "A fonte publica com defasagem (cerca de 2 meses nos benefícios, observado em 2026-12-13) e pode revisar "
+            "dados já publicados. O dado reflete a fonte na data de coleta."
+        ),
+    },
+    {
+        "id": "mes-parcial",
+        "texto": (
+            "Os meses mais recentes podem estar publicados só em parte, programa a programa: um programa com "
+            "publicado true ainda pode ter o valor revisto, e um com publicado false pode ainda não ter saído."
         ),
     },
 )
