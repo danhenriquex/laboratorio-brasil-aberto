@@ -110,7 +110,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - um corpo de mês sem `meta` é recusado;
   - um `ItemTransferencia` com um campo `cpf` a mais é recusado (FR-027);
   - um `Problema` do tipo `urn:brasil-aberto:problema:servico-no-limite` com status 503 é aceito.
-- [ ] T007 [P] Escrever `P/tests/unit/test_config.py`:
+- [X] T007 [P] Escrever `P/tests/unit/test_config.py`:
   - os padrões do R15: `127.0.0.1`, `8006`, a URL da fonte, chave ausente, `10`, `86400`, `120`, `120`, `0.75`, `4`, `2`, `4`, `20`, `1800`, `3600` e `120`;
   - a leitura de cada `TRANSPARENCIA_*`, com a URL sem barra final;
   - a recusa, com mensagem que cita a variável e o motivo:
