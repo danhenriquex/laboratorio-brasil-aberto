@@ -1,0 +1,782 @@
+[
+ {
+  "mesAno": 202410,
+  "id": 1130056884,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "217U",
+   "descricao": "APOIO A MANUTENCAO DOS POLOS DE ACADEMIA DA SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "6.000,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1125052660,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "413,03"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1124876276,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "26.000,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1123857716,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5123",
+   "descricao": "VIGILANCIA EM SAUDE E AMBIENTE"
+  },
+  "acao": {
+   "codigo": "00UB",
+   "descricao": "TRANSFERENCIA AOS ENTES FEDERATIVOS PARA O PAGAMENTO DOS VENCIMENTOS DOS AGENTES DE COMBATE AS ENDEMIAS"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "8.472,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1122382708,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5123",
+   "descricao": "VIGILANCIA EM SAUDE E AMBIENTE"
+  },
+  "acao": {
+   "codigo": "20AL",
+   "descricao": "APOIO AOS ESTADOS, DISTRITO FEDERAL E MUNICIPIOS PARA A VIGILANCIA EM SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "225,90"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1122036404,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "00UC",
+   "descricao": "TRANSFERENCIA AOS ENTES FEDERATIVOS PARA O PAGAMENTO DOS VENCIMENTOS DOS AGENTES COMUNITARIOS DE SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "5.648,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1119998644,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5118",
+   "descricao": "ATENCAO ESPECIALIZADA A SAUDE"
+  },
+  "acao": {
+   "codigo": "8585",
+   "descricao": "ATENCAO A SAUDE DA POPULACAO PARA PROCEDIMENTOS EM MEDIA E ALTA COMPLEXIDADE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "442,80"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1118662772,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5123",
+   "descricao": "VIGILANCIA EM SAUDE E AMBIENTE"
+  },
+  "acao": {
+   "codigo": "20AB",
+   "descricao": "INCENTIVO FINANCEIRO AOS ESTADOS, DISTRITO FEDERAL E MUNICIPIOS PARA EXECUCAO DE ACOES DE VIGILANCIA SANITARIA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "1.000,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1118197236,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "14.250,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1117549556,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5117",
+   "descricao": "QUALIFICACAO DA ASSISTENCIA FARMACEUTICA NO SISTEMA UNICO DE SAUDE"
+  },
+  "acao": {
+   "codigo": "20AE",
+   "descricao": "PROMOCAO DA ASSISTENCIA FARMACEUTICA E INSUMOS ESTRATEGICOS NA ATENCAO BASICA EM SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "441,29"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1115561204,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "36000",
+   "descricao": "Ministério da Saúde - Unidades com vínculo direto"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "13.914.836/0001-43",
+   "descricao": "FUNDO MUNICIPAL DE SAUDE DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "10",
+   "descricao": "Saúde"
+  },
+  "programa": {
+   "codigo": "5119",
+   "descricao": "ATENCAO PRIMARIA A SAUDE"
+  },
+  "acao": {
+   "codigo": "219A",
+   "descricao": "PISO DE ATENCAO PRIMARIA A SAUDE"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "9.514,25"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1088644515,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "55001",
+   "descricao": "Fundo Nacional de Assistência Social"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "14.835.613/0001-53",
+   "descricao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE SERRA DA SAUDADE-MG"
+  },
+  "funcao": {
+   "codigo": "08",
+   "descricao": "Assistência social"
+  },
+  "programa": {
+   "codigo": "5131",
+   "descricao": "PROTECAO SOCIAL PELO SISTEMA UNICO DE ASSISTENCIA SOCIAL (SUAS)"
+  },
+  "acao": {
+   "codigo": "219E",
+   "descricao": "COFINANCIAMENTO DA PROTECAO SOCIAL BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "3.960,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1084699606,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0A53",
+   "descricao": "TRANSFERENCIAS DAS PARTICIPACOES PELA PRODUCAO DE PETROLEO E GAS NATURAL (LEI N. 9.478, DE 1997)"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "29.696,62"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1081029603,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "55001",
+   "descricao": "Fundo Nacional de Assistência Social"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "14.835.613/0001-53",
+   "descricao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE SERRA DA SAUDADE-MG"
+  },
+  "funcao": {
+   "codigo": "08",
+   "descricao": "Assistência social"
+  },
+  "programa": {
+   "codigo": "5128",
+   "descricao": "BOLSA FAMILIA: PROTECAO SOCIAL POR MEIO DA TRANSFERENCIA DE RENDA E DA ARTICULACAO DE POLITICAS PUBLICAS"
+  },
+  "acao": {
+   "codigo": "00US",
+   "descricao": "APOIO AOS ENTES FEDERADOS POR MEIO DO INDICE DE GESTAO DESCENTRALIZADA DO PROGRAMA BOLSA FAMILIA E DO CADASTRO UNICO PARA PROGRAMAS SOCIAIS DO GOVERNO FEDERAL - IGD"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "3.200,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1080553763,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "55001",
+   "descricao": "Fundo Nacional de Assistência Social"
+  },
+  "tipoFavorecido": "Administração Pública",
+  "favorecido": {
+   "codigo": "14.835.613/0001-53",
+   "descricao": "FUNDO MUNICIPAL DE ASSISTENCIA SOCIAL DE SERRA DA SAUDADE-MG"
+  },
+  "funcao": {
+   "codigo": "08",
+   "descricao": "Assistência social"
+  },
+  "programa": {
+   "codigo": "5131",
+   "descricao": "PROTECAO SOCIAL PELO SISTEMA UNICO DE ASSISTENCIA SOCIAL (SUAS)"
+  },
+  "acao": {
+   "codigo": "219E",
+   "descricao": "COFINANCIAMENTO DA PROTECAO SOCIAL BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "41",
+   "descricao": "Transferências a Municípios - Fundo a Fundo"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "4.800,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1076415174,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0045",
+   "descricao": "TRANSFERENCIA AO FUNDO DE PARTICIPACAO DOS MUNICIPIOS - FPM (CF, ART.159)"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "941.891,77"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1057574944,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0369",
+   "descricao": "TRANSFERENCIA DAS QUOTAS ESTADUAL E MUNICIPAL DO SALARIO-EDUCACAO"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "81",
+   "descricao": "Distribuição Constitucional ou Legal de Receitas"
+  },
+  "valor": "3.920,79"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1030437757,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0999",
+   "descricao": "TRANSFERENCIA DE REPARTICAO DA CONTRIBUICAO DE INTERVENCAO NO DOMINIO ECONOMICO - CIDE COMBUSTIVEIS"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "2.983,64"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1026815772,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "006M",
+   "descricao": "TRANSFERENCIA DO IMPOSTO TERRITORIAL RURAL - ITR"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "16.297,53"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1015147217,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "18.301.069/0001-10",
+   "descricao": "MUNICIPIO DE SERRA DA SAUDADE"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0C33",
+   "descricao": "TRANSFERENCIA AO FUNDO DE MANUTENCAO E DESENVOLVIMENTO DA EDUCACAO BASICA E DE VALORIZACAO DOS PROFISSIONAIS DA EDUCACAO - FUNDEB"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "14.165,96"
+ }
+]

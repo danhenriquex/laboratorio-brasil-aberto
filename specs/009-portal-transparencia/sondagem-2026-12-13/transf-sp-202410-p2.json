@@ -1,0 +1,587 @@
+[
+ {
+  "mesAno": 202410,
+  "id": 1138024085,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "67.833.228/0001-33",
+   "descricao": "APM EMEF JOSE OLYMPIO PEREIRA FILHO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.892,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1134801301,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "52.032.570/0001-67",
+   "descricao": "APM DA EMEF PREFEITO ADHEMAR DE BARROS"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.892,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1134444111,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "04.902.635/0001-35",
+   "descricao": "APM EMEF PROF. JOSUE DE CASTRO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.892,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1133672453,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "46.395.000/0001-39",
+   "descricao": "MUNICIPIO DE SAO PAULO"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "0C33",
+   "descricao": "TRANSFERENCIA AO FUNDO DE MANUTENCAO E DESENVOLVIMENTO DA EDUCACAO BASICA E DE VALORIZACAO DOS PROFISSIONAIS DA EDUCACAO - FUNDEB"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "60.011.777,46"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1133570133,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "25.054.043/0001-80",
+   "descricao": "ASSOCIACAO DE PAIS E MESTRES DA EMEI CHACARA SANTA MARIA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.892,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1133108271,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "62.279.633/0001-38",
+   "descricao": "APM EMEF SAGT ANTONIO ALVES DA SILVA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.892,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1132716979,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "52.026.556/0001-50",
+   "descricao": "ASSOCIACAO DE PAIS E MESTRES DA EMEI ENGENHEIRO GOULART"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.328,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1131631424,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26234",
+   "descricao": "Universidade Federal do Espírito Santo"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "29.978.236/0001-89",
+   "descricao": "ASSOCIACAO NAC DE POS GRADUACAO E PESQ CIENCIAS SOCIAIS"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0910",
+   "descricao": "OPERACOES ESPECIAIS: GESTAO DA PARTICIPACAO EM ORGANISMOS E ENTIDADES NACIONAIS E INTERNACIONAIS"
+  },
+  "acao": {
+   "codigo": "00PW",
+   "descricao": "CONTRIBUICOES REGULARES A ENTIDADES OU ORGANISMOS NACIONAIS SEM EXIGENCIA DE PROGRAMACAO ESPECIFICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "50",
+   "descricao": "Transferências a Instituições Privadas sem Fins Lucrativos"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "2.750,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1130993064,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "06.757.046/0001-36",
+   "descricao": "ASSOCIACAO DE PAIS E MESTRES DO CENTRO DE EDUCACAO INFANTIL PALMIRA DOS SANTOS ABRANTE"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "2.451,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1130408192,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "50.864.065/0001-53",
+   "descricao": "ASSOC DE PAIS E MESTRES E M E I VINTE CINCO DE JANEIRO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.328,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1129675885,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "10.644.858/0001-42",
+   "descricao": "ASSOCIACAO DE PAIS E MESTRES DA EMEF JARDIM DA CONQUISTA"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.328,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1129298496,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26249",
+   "descricao": "Universidade Federal Rural do Rio de Janeiro"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "29.978.236/0001-89",
+   "descricao": "ASSOCIACAO NAC DE POS GRADUACAO E PESQ CIENCIAS SOCIAIS"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0910",
+   "descricao": "OPERACOES ESPECIAIS: GESTAO DA PARTICIPACAO EM ORGANISMOS E ENTIDADES NACIONAIS E INTERNACIONAIS"
+  },
+  "acao": {
+   "codigo": "00PW",
+   "descricao": "CONTRIBUICOES REGULARES A ENTIDADES OU ORGANISMOS NACIONAIS SEM EXIGENCIA DE PROGRAMACAO ESPECIFICA"
+  },
+  "grupoDespesa": {
+   "codigo": "3",
+   "descricao": "Outras Despesas Correntes"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "50",
+   "descricao": "Transferências a Instituições Privadas sem Fins Lucrativos"
+  },
+  "elementoDespesa": {
+   "codigo": "41",
+   "descricao": "Contribuições"
+  },
+  "valor": "5.500,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1126745832,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "46.395.000/0001-39",
+   "descricao": "MUNICIPIO DE SAO PAULO"
+  },
+  "funcao": {
+   "codigo": "28",
+   "descricao": "Encargos especiais"
+  },
+  "programa": {
+   "codigo": "0903",
+   "descricao": "OPERACOES ESPECIAIS: TRANSFERENCIAS CONSTITUCIONAIS E AS DECORRENTES DE LEGISLACAO ESPECIFICA"
+  },
+  "acao": {
+   "codigo": "006M",
+   "descricao": "TRANSFERENCIA DO IMPOSTO TERRITORIAL RURAL - ITR"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "1.143.571,56"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1124911104,
+  "tipoTransferencia": "Legais, Voluntárias e Específicas",
+  "orgao": {
+   "codigo": "26298",
+   "descricao": "Fundo Nacional de Desenvolvimento da Educação"
+  },
+  "tipoFavorecido": "Entidades Sem Fins Lucrativos",
+  "favorecido": {
+   "codigo": "39.750.470/0001-08",
+   "descricao": "ASSOCIACAO DE PAIS E MESTRES CEU CEMEI JOSE BONIFACIO-JARDIM SAO PEDRO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "5111",
+   "descricao": "EDUCACAO BASICA DEMOCRATICA, COM QUALIDADE E EQUIDADE"
+  },
+  "acao": {
+   "codigo": "0515",
+   "descricao": "DINHEIRO DIRETO NA ESCOLA PARA A EDUCACAO BASICA"
+  },
+  "grupoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "40",
+   "descricao": "Transferências a Municípios"
+  },
+  "elementoDespesa": {
+   "codigo": "MU",
+   "descricao": "Múltiplo"
+  },
+  "valor": "3.328,00"
+ },
+ {
+  "mesAno": 202410,
+  "id": 1124253560,
+  "tipoTransferencia": "Constitucionais e Royalties",
+  "orgao": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "tipoFavorecido": "Administração Pública Municipal",
+  "favorecido": {
+   "codigo": "46.395.000/0001-39",
+   "descricao": "MUNICIPIO DE SAO PAULO"
+  },
+  "funcao": {
+   "codigo": "12",
+   "descricao": "Educação"
+  },
+  "programa": {
+   "codigo": "0032",
+   "descricao": "PROGRAMA DE GESTAO E MANUTENCAO DO PODER EXECUTIVO"
+  },
+  "acao": {
+   "codigo": "00SB",
+   "descricao": "COMPLEMENTACAO DA UNIAO AO FUNDO DE MANUTENCAO E DESENVOLVIMENTO DA EDUCACAO BASICA E DE VALORIZACAO DOS PROFISSIONAIS DA EDUCACAO - FUNDEB"
+  },
+  "grupoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "modalidadeAplicacaoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "elementoDespesa": {
+   "codigo": "-1",
+   "descricao": "Sem informação"
+  },
+  "valor": "12.830.711,28"
+ }
+]

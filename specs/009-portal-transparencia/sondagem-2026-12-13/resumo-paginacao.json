@@ -1,0 +1,50 @@
+{
+ "peq-202410": {
+  "paginas_com_itens": 2,
+  "chegou_ao_fim": true,
+  "itens": 20,
+  "ids_repetidos": 0,
+  "tipos": [
+   "Constitucionais e Royalties",
+   "Legais, Voluntárias e Específicas"
+  ],
+  "tipos_favorecido": [
+   "Administração Pública",
+   "Administração Pública Municipal"
+  ],
+  "ms_mediana": 207,
+  "ms_max": 224
+ },
+ "jp-202410-tipo1": {
+  "paginas_com_itens": 1,
+  "chegou_ao_fim": true,
+  "itens": 6,
+  "ids_repetidos": 0,
+  "tipos": [
+   "Constitucionais e Royalties"
+  ],
+  "tipos_favorecido": [
+   "Administração Pública Municipal"
+  ],
+  "ms_mediana": 166,
+  "ms_max": 166
+ },
+ "jp-202410": {
+  "paginas_com_itens": 11,
+  "chegou_ao_fim": true,
+  "itens": 164,
+  "ids_repetidos": 0,
+  "tipos": [
+   "Constitucionais e Royalties",
+   "Legais, Voluntárias e Específicas"
+  ],
+  "tipos_favorecido": [
+   "Administração Pública",
+   "Administração Pública Municipal",
+   "Entidades Empresariais Privadas",
+   "Entidades Sem Fins Lucrativos"
+  ],
+  "ms_mediana": 170,
+  "ms_max": 250
+ }
+}

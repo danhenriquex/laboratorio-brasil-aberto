@@ -1,0 +1,19 @@
+GET https://api.portaldatransparencia.gov.br/api-de-dados/safra-por-municipio?mesAno=202410&codigoIbge=2507507&pagina=1
+chave: chave
+status: 200
+ms: 128
+
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: close
+Date: Sun, 13 Dec 2026 22:23:04 GMT
+X-XSS-Protection: 1; mode=block
+Strict-Transport-Security: max-age=31536000 ; includeSubDomains
+Cache-Control: public, max-age=7200, must-revalidate
+Vary: origin,access-control-request-method,access-control-request-headers,accept-encoding
+Set-Cookie: JSESSIONID=59FD20A4629CBFDB26893D87048579E5; Path=/; Secure; HttpOnly
+X-Content-Type-Options: nosniff
+X-Cache: Miss from cloudfront
+Via: 1.1 f856211b5fc45ebea6eeaf78912c4f48.cloudfront.net (CloudFront)
+X-Amz-Cf-Pop: FOR50-P6
+X-Amz-Cf-Id: dnf5R8FbuTZtwPd_h7SU1zzrGJW7SnqNIfGkpW_iFg-lYVCU-w1uIQ==
