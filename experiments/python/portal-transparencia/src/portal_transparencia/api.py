@@ -16,12 +16,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from portal_transparencia.backoff import com_novas_tentativas
 from portal_transparencia.cache import CacheComValidade
 from portal_transparencia.config import Configuracao
 from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
+from portal_transparencia.limitador import Limitador
 from portal_transparencia.relogio import RelogioSistema
-from portal_transparencia.servico import Resultado, Servico
+from portal_transparencia.servico import TAREFA, Resultado, Servico
 from portal_transparencia.dominio import validar_pedido_tarefa
 from portal_transparencia.tarefas import GerenciadorTarefas
 
@@ -75,7 +77,16 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     )
     app.state.config = config
     app.state.relogio = relogio
-    app.state.cliente = cliente or ClienteTransparencia(config, relogio)
+    app.state.limitador = Limitador(config, relogio)
+
+    async def porteiro(chamar, *, classe: str, limite: float | None, recurso: str):
+        """Cada consulta à fonte: limitador → semáforo → pedido, com novas tentativas (R7, R8)."""
+        tentativas = config.tentativas_tarefa if classe == TAREFA else config.tentativas_interativo
+        return await com_novas_tentativas(
+            chamar, tentativas=tentativas, limite=limite, relogio=relogio, limitador=app.state.limitador, classe=classe
+        )
+
+    app.state.cliente = cliente or ClienteTransparencia(config, relogio, porteiro=porteiro)
     app.state.cache = CacheComValidade(relogio, config.validade_s)
     servico = Servico(app.state.cliente, app.state.cache, relogio, config)
     app.state.servico = servico
