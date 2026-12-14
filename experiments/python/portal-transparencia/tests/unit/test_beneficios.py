@@ -142,4 +142,5 @@ def test_premissas():
     mes = montar_mes_beneficios("2507507", "2024-10", respostas())
     ids = [p["id"] for p in mes["premissas"]]
     assert "so-agregados" in ids
+    assert "mes-parcial" in ids
     assert all(p["texto"] for p in mes["premissas"])
