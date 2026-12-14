@@ -485,7 +485,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - o que a fonte ensinou: a página de 15 sem total, a lista vazia ambígua, o valor em texto brasileiro e em número, o 401 em ISO-8859-1 e o captcha na documentação;
   - as pendências ([parcial] e [não verificado]);
   - o checklist de conclusão da constituição.
-- [ ] T052 [P] Acrescentar a `docs/system-design.md`, em "Diário por experimento", a lição do E6: limite do lado do cliente com janela deslizante, prioridade, backoff com jitter e trabalho assíncrono com 202 e `Location`. Ligar cada conceito ao produto (ADR 0004). Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E6", com:
+- [X] T052 [P] Acrescentar a `docs/system-design.md`, em "Diário por experimento", a lição do E6: limite do lado do cliente com janela deslizante, prioridade, backoff com jitter e trabalho assíncrono com 202 e `Location`. Ligar cada conceito ao produto (ADR 0004). Acrescentar a `docs/adr/0001-convencoes-comuns-de-api.md` uma seção "Uso no E6", com:
   - os novos tipos de erro (`servico-nao-configurado`, `credenciais-recusadas` e `servico-no-limite` com `Retry-After`);
   - o padrão de tarefa (202, `Location`, 200 na deduplicação e 404 depois da validade);
   - o `/health` com `chave_configurada`.
