@@ -146,7 +146,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **`ler_valor_json`:** um `Decimal` vindo de `json.loads(..., parse_float=Decimal)` é aceito (`53530147.0` → `Decimal("53530147.0")`). `True`, texto e `None` → `RespostaInesperada`.
   - **`formatar_dinheiro`:** `Decimal("53530147.0")` → `"53530147.00"`, `Decimal("-1234.5")` → `"-1234.50"`, e `Decimal("0")` → `"0.00"`.
   - **Procedência:** `Procedencia` do E3, com a regra do R12 para várias consultas: `url_fonte` base, `coletado_em` mais antigo e `desatualizado` se qualquer consulta estiver. Valem as constantes `FONTE`, `URL_DOCUMENTACAO` e `LICENCA` do contrato.
-- [ ] T010 [P] Escrever `P/tests/unit/test_cache.py`, adaptado do E3:
+- [X] T010 [P] Escrever `P/tests/unit/test_cache.py`, adaptado do E3:
   - cópia válida servida sem nova busca;
   - cópia vencida substituída quando a busca dá certo;
   - cópia vencida servida com `desatualizado = True` quando a busca falha, inclusive com `ServicoNaoConfigurado` e `CredenciaisRecusadas`;
