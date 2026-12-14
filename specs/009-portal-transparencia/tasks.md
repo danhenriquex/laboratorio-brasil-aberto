@@ -387,7 +387,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
     - `beneficio-com-dados-pessoais.json` não deixa `cpf`, `nis` nem `nome` de pessoa em nenhum campo (FR-027);
     - um `valor` texto → `RespostaInesperada`;
     - as premissas sempre trazem `so-agregados`.
-- [ ] T039 [P] [US5] Escrever `P/tests/integration/test_api_beneficios.py`:
+- [X] T039 [P] [US5] Escrever `P/tests/integration/test_api_beneficios.py`:
   - **João Pessoa, 2024-10:** as 11 rotas simuladas (4 com as fixtures reais, as demais com `lista-vazia.json`) → 200, com 11 programas em ordem, cada um com o seu `meta`, e o `meta` geral com 11 `consultas`;
   - **`/v1/programas`:** os 11, sem consultar a fonte;
   - **um programa falhando:** um 500 permanente → 502 `fonte-indisponivel` com a `parte` do programa, sem resposta parcial (FR-036);
