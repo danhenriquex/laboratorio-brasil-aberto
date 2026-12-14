@@ -346,3 +346,19 @@ def montar_mes_transferencias(ibge: str, mes: str, itens: Sequence[Mapping], tip
         "itens": [item for item, _ in lidos],
         "premissas": [dict(p) for p in PREMISSAS_TRANSFERENCIAS],
     }
+
+
+# --- série de um período (US2) ---
+
+
+def montar_serie(pedido: PedidoTarefa, meses: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """A série de uma tarefa: os meses em ordem, cada um com o seu `meta`, e o total exato (data-model.md, Serie)."""
+    return {
+        "dados": pedido.dados,
+        "codigo_ibge": pedido.codigo_ibge,
+        "inicio": pedido.inicio,
+        "fim": pedido.fim,
+        "meses": list(meses),
+        "total": formatar_dinheiro(sum((Decimal(m["total"]) for m in meses), Decimal(0))),
+        "meses_desatualizados": sum(1 for m in meses if m["meta"]["desatualizado"]),
+    }
