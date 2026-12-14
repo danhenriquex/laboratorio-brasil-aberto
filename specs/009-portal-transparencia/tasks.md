@@ -51,7 +51,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 **Purpose**: board, projeto `uv`, fixtures da fonte e README.
 
 - [X] T001 Puxar as issues do E6, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup e fundação" ao usuário, e preencher no projeto 6 Status "In progress" e Start date do dia. Use `gh project item-edit`; os ids saem de `gh project field-list 6 --owner danhenriquex --format json`. Se algum passo falhar, pare e avise o usuário.
-- [ ] T002 Criar o projeto `uv` em `P/`, espelhando o `pyproject.toml` do E3:
+- [X] T002 Criar o projeto `uv` em `P/`, espelhando o `pyproject.toml` do E3:
   - nome `portal-transparencia` e `requires-python = ">=3.11"`;
   - dependências `fastapi`, `uvicorn`, `httpx` e `prometheus-client`, com os mesmos mínimos do E3;
   - grupo `dev` com `pytest`, `respx`, `jsonschema`, `pyyaml` e `openapi-spec-validator`;
