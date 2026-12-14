@@ -83,7 +83,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
     - `pagina-html-503.html`.
 
   Ao fim, procure o valor real da chave em `F/` por script, sem imprimi-lo, e confirme que não há nenhuma ocorrência.
-- [ ] T004 [P] Criar `P/README.md` com:
+- [X] T004 [P] Criar `P/README.md` com:
   - a pergunta do E6 e os pré-requisitos (`uv` e a chave no `.env` da raiz, sem aspas);
   - os comandos de teste e de execução, com `--env-file`;
   - a tabela de rotas, a sequência mês → tarefa → série e as variáveis `TRANSPARENCIA_*` (copiadas de `contracts/portal-transparencia/README.md`);
