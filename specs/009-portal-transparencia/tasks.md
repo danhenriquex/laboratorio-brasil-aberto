@@ -324,7 +324,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **prazo:** se a próxima espera passar do prazo, desiste já, sem dormir, e propaga o último erro;
   - **limitador:** toda tentativa passa de novo pelo limitador, na mesma classe;
   - **números:** cada nova tentativa é informada com o `motivo`.
-- [ ] T032 [P] [US3] Escrever `P/tests/integration/test_api_fila.py`, com uma fonte simulada (`respx` com `side_effect`) que registra o instante (relógio falso) de cada consulta:
+- [X] T032 [P] [US3] Escrever `P/tests/integration/test_api_fila.py`, com uma fonte simulada (`respx` com `side_effect`) que registra o instante (relógio falso) de cada consulta:
   - **limite (SC-003):** com `LIMITE_POR_MINUTO=20`, 5 meses diferentes pedidos ao mesmo tempo mais uma tarefa de 12 meses. Nenhuma janela de 60 s tem mais de 20 consultas, e todas as respostas estão certas;
   - **429 passageiro:** 429 seguido de 200 → 200, com 1 nova tentativa;
   - **429 permanente:** → 502 `fonte-indisponivel` depois de 2 novas tentativas, dentro do prazo;
