@@ -336,7 +336,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 ### Implementação da US3
 
 - [X] T033 [US3] Implementar `P/src/portal_transparencia/limitador.py`: uma janela deslizante (`collections.deque` de instantes monotônicos), uma fila de espera por classe com `asyncio.Condition`, o limite do horário em `America/Sao_Paulo` e a reserva da classe interativa. Os testes do T030 passam.
-- [ ] T034 [US3] Implementar `P/src/portal_transparencia/backoff.py` com "full jitter", o `Retry-After`, o máximo de tentativas e o prazo. Os testes do T031 passam.
+- [X] T034 [US3] Implementar `P/src/portal_transparencia/backoff.py` com "full jitter", o `Retry-After`, o máximo de tentativas e o prazo. Os testes do T031 passam.
 - [ ] T035 [US3] Ligar o limitador e o backoff em `P/src/portal_transparencia/fonte_transparencia.py` e `P/src/portal_transparencia/servico.py`:
   - cada consulta à fonte, inclusive as páginas e os tipos, passa por `limitador.aguardar(classe, prazo)` → semáforo → pedido, envolvida pelo backoff;
   - a classe é `interativa` nos pedidos de um mês e `tarefa` nas séries, com `tentativas_interativo` ou `tentativas_tarefa`;
