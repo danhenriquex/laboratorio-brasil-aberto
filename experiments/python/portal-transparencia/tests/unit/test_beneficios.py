@@ -123,6 +123,14 @@ def test_valor_em_texto():
         montar_mes_beneficios("2507507", "2024-10", respostas(novo_bolsa_familia=linhas))
 
 
+def test_erro_diz_o_programa():
+    linhas = beneficio("beneficio-bpc-jp-202410.json")
+    linhas[0]["valor"] = "texto"
+    with pytest.raises(RespostaInesperada) as erro:
+        montar_mes_beneficios("2507507", "2024-10", respostas(bpc=linhas))
+    assert "programa bpc de 2507507 em 2024-10" in erro.value.problema("x")["detail"]
+
+
 def test_beneficiarios_fora_do_formato():
     linhas = beneficio("beneficio-novo-bolsa-familia-jp-202410.json")
     linhas[0]["quantidadeBeneficiados"] = "muitos"
