@@ -63,6 +63,12 @@ def main() -> None:
     negativo["valor"] = "-1.234,56"
     gravar("transferencias-valor-negativo.json", [negativo])
 
+    # Formato visto na execução real de 2026-12-14: João Pessoa, 2022-06, página 2, item 1154903091.
+    com_espaco = copy.deepcopy(jp[:2])
+    com_espaco[1]["id"] = 1154903091
+    com_espaco[1]["valor"] = "- 3.110,00"
+    gravar("transferencias-negativo-com-espaco.json", com_espaco)
+
     pf = copy.deepcopy(base)
     pf["id"] = 900000002
     pf["tipoFavorecido"] = "Pessoa Física"

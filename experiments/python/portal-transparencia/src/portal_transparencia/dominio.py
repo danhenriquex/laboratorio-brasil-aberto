@@ -23,7 +23,7 @@ CAMPOS_DA_TAREFA = ("dados", "codigo_ibge", "inicio", "fim")
 # re.ASCII: \d não aceita dígitos de outros alfabetos.
 _IBGE = re.compile(r"\d{7}", re.ASCII)
 _MES = re.compile(r"(\d{4})-(\d{2})", re.ASCII)
-_VALOR_BR = re.compile(r"-?\d{1,3}(\.\d{3})*,\d{2}", re.ASCII)
+_VALOR_BR = re.compile(r"(- ?)?\d{1,3}(\.\d{3})*,\d{2}", re.ASCII)  # "- 3.110,00": sinal com espaço, visto na fonte
 # Códigos de UF do IBGE (data-model.md).
 _UFS = {*range(11, 18), *range(21, 30), 31, 32, 33, 35, 41, 42, 43, 50, 51, 52, 53}
 _CENTAVO = Decimal("0.01")
@@ -200,10 +200,13 @@ def validar_pedido_tarefa(corpo: Any, hoje: date, periodo_max: int) -> PedidoTar
 
 
 def ler_valor_br(texto: Any) -> Decimal:
-    """Valor das transferências: texto no formato brasileiro, `"1.547.928,64"` (research.md, R5)."""
+    """Valor das transferências: texto no formato brasileiro, `"1.547.928,64"` (research.md, R5).
+
+    O negativo vem como `"-1.234,56"` ou, às vezes, com um espaço depois do sinal: `"- 3.110,00"`.
+    """
     if not isinstance(texto, str) or not _VALOR_BR.fullmatch(texto):
         raise RespostaInesperada(f"valor fora do formato esperado: {str(texto)[:20]!r}")
-    return Decimal(texto.replace(".", "").replace(",", "."))
+    return Decimal(texto.replace(" ", "").replace(".", "").replace(",", "."))
 
 
 def ler_valor_json(valor: Any) -> Decimal:
