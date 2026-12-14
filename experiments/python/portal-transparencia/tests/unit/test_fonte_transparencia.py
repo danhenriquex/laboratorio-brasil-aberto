@@ -171,7 +171,7 @@ def test_retry_after_lido(fonte, relogio):
 
 
 def test_retry_after_ilegivel_ignorado(fonte, relogio):
-    erro = falha(fonte, relogio, resposta_fonte({}, status=503, headers={"Retry-After": "amanhã"}))
+    erro = falha(fonte, relogio, resposta_fonte({}, status=503, headers={"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}))
     assert erro.retry_after is None
 
 
