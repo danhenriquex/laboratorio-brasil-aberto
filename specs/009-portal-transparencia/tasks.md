@@ -439,7 +439,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US7
 
-- [ ] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
+- [X] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
   - **saúde:** `/health` responde sem consultar a fonte;
   - **métricas:** depois de um acerto, uma falta, uma nova tentativa por 429, uma espera na fila, um erro de entrada e uma tarefa concluída, `/metrics` tem, com as contagens esperadas:
     - `transparencia_pedidos_total{rota,status}` e `transparencia_erros_total{tipo}`;
