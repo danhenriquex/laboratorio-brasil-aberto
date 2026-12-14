@@ -100,7 +100,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da fundação (escrever primeiro)
 
-- [ ] T005 [P] Criar `P/tests/conftest.py`, adaptado do E3:
+- [X] T005 [P] Criar `P/tests/conftest.py`, adaptado do E3:
   - **rede:** o bloqueio de rede externa (autouse), que recusa conexão e resolução fora de `127.0.0.1`, `::1` e `localhost`;
   - **fixtures:** a localização da raiz do repositório subindo até achar `contracts/portal-transparencia`, com `ler_fixture(nome)` e `fixture_json(nome)` lendo de `F/`, e `paginas(itens, tamanho=15)`, que fatia uma lista em páginas da fonte;
   - **relógio falso:** o `RelogioFalso` do E3 (inicial `2026-12-13T15:00:00.123Z`, `agora()`, `hoje_sp()`, `monotonic()` e `avancar(s)`), mais `async dormir(s)`, que avança o relógio e cede a vez com `asyncio.sleep(0)` em vez de esperar;
