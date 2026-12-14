@@ -128,7 +128,7 @@ def test_so_os_meses_que_faltam(pedir, fonte):
     antes = fonte.consultas_transf()
     id_ = pedir("POST", "/v1/tarefas", json=CORPO).json()["dados"]["id"]
     esperar_tarefa(pedir, id_)
-    paginas_dos_que_faltavam = 3 + 1 + 1 + 4  # 2024-05 (40), 06 (1), 07 (0), 08 (59)
+    paginas_dos_que_faltavam = 3 + 1 + 1 + 7  # 2024-05 (40), 06 (1), 07 (0), 08 (59: ondas 1, 2-3, 4-7)
     assert fonte.consultas_transf() - antes == paginas_dos_que_faltavam
 
 
