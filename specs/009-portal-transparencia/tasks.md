@@ -376,7 +376,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US5
 
-- [ ] T038 [P] [US5] Escrever `P/tests/unit/test_beneficios.py`:
+- [X] T038 [P] [US5] Escrever `P/tests/unit/test_beneficios.py`:
   - **catálogo:** `programas.CATALOGO` tem os 11 programas do R6, nesta ordem: `novo-bolsa-familia`, `bolsa-familia`, `auxilio-brasil`, `auxilio-emergencial`, `bpc`, `garantia-safra`, `seguro-defeso`, `peti`, `pe-de-meia`, `gas-do-povo` e `auxilio-reconstrucao`. As rotas são as do R6, por exemplo `garantia-safra` → `/safra-por-municipio`;
   - **`montar_mes_beneficios(ibge, mes, respostas)`:**
     - `novo-bolsa-familia` com `valor` `"53530147.00"` e `beneficiarios` 82155;
