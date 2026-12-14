@@ -10,6 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
 from portal_transparencia.erros import EntradaInvalida, RespostaInesperada
+from portal_transparencia.programas import CATALOGO, Programa
 
 FONTE = "Portal da Transparência do Governo Federal (CGU)"
 URL_DOCUMENTACAO = "https://api.portaldatransparencia.gov.br/swagger-ui/index.html"
@@ -345,6 +346,117 @@ def montar_mes_transferencias(ibge: str, mes: str, itens: Sequence[Mapping], tip
         ],
         "itens": [item for item, _ in lidos],
         "premissas": [dict(p) for p in PREMISSAS_TRANSFERENCIAS],
+    }
+
+
+# --- mês de benefícios (US5) ---
+
+PREMISSAS_BENEFICIOS = (
+    {
+        "id": "so-agregados",
+        "texto": (
+            "Só números agregados por município: valor pago e quantidade de beneficiários de cada programa. Nenhum dado "
+            "de pessoa (nome, CPF, NIS) é consultado ou devolvido."
+        ),
+    },
+    {
+        "id": "lista-vazia",
+        "texto": (
+            "Programa sem dado no mês vem com publicado false e sem valor: a fonte responde igual a um programa fora de "
+            "vigência, a um mês ainda não publicado e a um município sem pagamento. O total soma só os publicados."
+        ),
+    },
+    {
+        "id": "linhas-somadas",
+        "texto": (
+            "A fonte devolve uma linha por município e programa. Se vier mais de uma, os valores e os beneficiários são "
+            "somados (inferido)."
+        ),
+    },
+    {
+        "id": "defasagem",
+        "texto": (
+            "A fonte publica com defasagem e pode revisar dados já publicados. O dado reflete a fonte na data de coleta."
+        ),
+    },
+)
+_UF = re.compile(r"^[A-Z]{2}$")
+
+
+def _beneficiarios(valor: Any) -> int:
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor < 0:
+        raise RespostaInesperada(f"quantidade de beneficiários fora do formato esperado: {str(valor)[:20]!r}")
+    return valor
+
+
+def _municipio_da_linha(linha: Mapping) -> dict[str, str]:
+    municipio = linha.get("municipio")
+    if not isinstance(municipio, Mapping):
+        return {}
+    achado: dict[str, str] = {}
+    if isinstance(nome := municipio.get("nomeIBGE"), str) and nome.strip():
+        achado["nome"] = nome.strip()
+    uf = municipio.get("uf")
+    if isinstance(uf, Mapping) and isinstance(sigla := uf.get("sigla"), str) and _UF.match(sigla):
+        achado["uf"] = sigla
+    return achado
+
+
+CAMPOS_AGREGADOS = ("valor", "quantidadeBeneficiados", "tipo", "municipio")
+
+
+def so_agregados(linhas: Sequence[Any]) -> list[Any]:
+    """As linhas só com os campos agregados, antes de guardar: nenhum dado de pessoa fica nem na memória (FR-027)."""
+    return [{k: linha[k] for k in CAMPOS_AGREGADOS if k in linha} if isinstance(linha, Mapping) else linha for linha in linhas]
+
+
+def montar_programa(programa: Programa, linhas: Sequence[Mapping]) -> tuple[dict[str, Any], Decimal | None, dict[str, str]]:
+    """Um programa no mês: (BeneficioPrograma sem `meta`, valor somado ou None, município da primeira linha).
+
+    Só `valor`, `quantidadeBeneficiados`, o nome do programa e o município saem das linhas: nenhum outro campo,
+    para que nenhum dado de pessoa passe adiante (FR-027).
+    """
+    nome = programa.nome
+    if not linhas:
+        return (
+            {"programa": {"id": programa.id, "nome": nome}, "publicado": False, "valor": None, "beneficiarios": None},
+            None,
+            {},
+        )
+    valor, beneficiarios = Decimal(0), 0
+    for linha in linhas:
+        if not isinstance(linha, Mapping):
+            raise RespostaInesperada("linha de benefício fora do formato esperado")
+        valor += ler_valor_json(linha.get("valor"))
+        beneficiarios += _beneficiarios(linha.get("quantidadeBeneficiados"))
+    tipo = linhas[0].get("tipo")
+    if isinstance(tipo, Mapping) and isinstance(detalhe := tipo.get("descricaoDetalhada"), str) and detalhe.strip():
+        nome = detalhe.strip()
+    dados = {
+        "programa": {"id": programa.id, "nome": nome},
+        "publicado": True,
+        "valor": formatar_dinheiro(valor),
+        "beneficiarios": beneficiarios,
+    }
+    return dados, valor, _municipio_da_linha(linhas[0])
+
+
+def montar_mes_beneficios(ibge: str, mes: str, respostas: Mapping[str, Sequence[Mapping]]) -> dict[str, Any]:
+    """O mês como o contrato o define (MesBeneficios), com os programas sem `meta`. `respostas`: id → linhas."""
+    programas, total, municipio = [], Decimal(0), {"codigo_ibge": ibge}
+    for programa in CATALOGO:
+        dados, valor, do_municipio = montar_programa(programa, respostas.get(programa.id, []))
+        programas.append(dados)
+        if valor is not None:
+            total += valor
+            if len(municipio) == 1 and do_municipio:
+                municipio.update(do_municipio)
+    return {
+        "municipio": municipio,
+        "mes": mes,
+        "total": formatar_dinheiro(total),
+        "programas": programas,
+        "premissas": [dict(p) for p in PREMISSAS_BENEFICIOS],
     }
 
 

@@ -58,6 +58,12 @@ class CacheComValidade:
         guardada = self._guardadas.get(chave)
         return None if guardada is None else guardada.dados
 
+    def copia(self, chave: str) -> Entrada | None:
+        """A cópia guardada como está: válida (acerto) ou vencida (desatualizado); None se não houver."""
+        if (guardada := self._valida(chave)) is not None:
+            return Entrada(guardada.dados, guardada.consultas, resultado="acerto")
+        return self.vencida(chave)
+
     def vencida(self, chave: str) -> Entrada | None:
         """A cópia guardada da chave, marcada como desatualizada, ou None se não houver."""
         guardada = self._guardadas.get(chave)

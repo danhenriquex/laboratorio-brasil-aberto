@@ -23,6 +23,7 @@ from portal_transparencia.erros import EntradaInvalida, ErroDominio, ErroInterno
 from portal_transparencia.fonte_transparencia import SEM_CHAVE
 from portal_transparencia.fonte_transparencia import ClienteTransparencia
 from portal_transparencia.limitador import Limitador
+from portal_transparencia.programas import CATALOGO
 from portal_transparencia.relogio import RelogioSistema
 from portal_transparencia.servico import TAREFA, Resultado, Servico
 from portal_transparencia.dominio import validar_pedido_tarefa
@@ -131,6 +132,16 @@ def criar_app(config: Configuracao, *, cliente: ClienteTransparencia | None = No
     async def transferencias_do_mes(codigo_ibge: str, mes: str, request: Request):
         # os parâmetros são lidos crus: a validação é do domínio, com um erro por campo (FR-030)
         return envelope(await servico.mes_transferencias(codigo_ibge, mes), request)
+
+    # --- US5 ---
+
+    @app.get("/v1/municipios/{codigo_ibge}/beneficios/{mes}")
+    async def beneficios_do_mes(codigo_ibge: str, mes: str, request: Request):
+        return envelope(await servico.mes_beneficios(codigo_ibge, mes), request)
+
+    @app.get("/v1/programas")
+    async def catalogo_de_programas():
+        return JSONResponse({"dados": [p.para_dict() for p in CATALOGO]})
 
     # --- US2 ---
 
