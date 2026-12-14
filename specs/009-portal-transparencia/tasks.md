@@ -219,7 +219,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US1
 
-- [ ] T020 [P] [US1] Escrever `P/tests/unit/test_mes_transferencias.py` para `montar_mes_transferencias(ibge, mes, itens, tipos)` em `dominio.py`:
+- [X] T020 [P] [US1] Escrever `P/tests/unit/test_mes_transferencias.py` para `montar_mes_transferencias(ibge, mes, itens, tipos)` em `dominio.py`:
   - **João Pessoa** (`transferencias-jp-202410.json`):
     - `total` `"115250049.80"`;
     - `por_tipo` com `{id: 1, nome: "Constitucionais e Royalties", total: "73910179.04"}` e `{id: 2, nome: "Legais, Voluntárias e Específicas", total: "41339870.76"}`, os dois `reconhecido: true`, e `itens` somando 164;
