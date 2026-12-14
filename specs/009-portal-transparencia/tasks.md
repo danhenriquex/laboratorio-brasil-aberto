@@ -277,7 +277,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **falha de um mês** sem cópia → `falhou`, com o `erro` do mês (o `Problema` do erro de domínio) e `resultado: null`;
   - **prazo:** uma tarefa que passa de `prazo_tarefa_s` → `falhou` com `servico-no-limite`, sem consultar os meses restantes;
   - **validade:** depois de `expira_em`, `obter(id)` levanta `NaoEncontrado` com a explicação da validade.
-- [ ] T026 [P] [US2] Escrever `P/tests/integration/test_api_tarefas.py`:
+- [X] T026 [P] [US2] Escrever `P/tests/integration/test_api_tarefas.py`:
   - **criação:** `POST /v1/tarefas` com `{"dados": "transferencias", "codigo_ibge": "2507507", "inicio": "2024-05", "fim": "2024-10"}` → 202 com `Location: /v1/tarefas/{id}` e o estado. O mesmo corpo de novo, ainda ativo, → 200 com o mesmo `id`;
   - **acompanhamento:** `GET /v1/tarefas/{id}`, repetido até `concluida` (atalho `esperar_tarefa`, com no máximo 200 voltas de `asyncio.sleep(0)` via relógio falso), não gera nenhuma chamada `respx` além das consultas dos meses;
   - **série:** 6 meses em ordem; cada mês é igual, em `dados`, ao `GET` do mês da US1 (FR-007), e tem o seu `meta`. O `total` é a soma exata dos meses, e `meses_desatualizados` é 0;

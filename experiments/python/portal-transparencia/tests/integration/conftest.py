@@ -1,5 +1,7 @@
 """Apoio dos testes de integração: app com relógio falso e chave canário, fonte simulada e validação do contrato."""
 
+import asyncio
+import inspect
 import re
 
 import pytest
@@ -29,6 +31,11 @@ def assert_problema(r, status: int, tipo: str) -> dict:
     return corpo
 
 
+async def presa(request):
+    """Resposta que nunca chega (até o cancelamento): prende uma consulta."""
+    await asyncio.Event().wait()
+
+
 @pytest.fixture
 def mock_fonte():
     with respx.mock(assert_all_called=False, assert_all_mocked=True) as roteador:
@@ -48,9 +55,12 @@ class FonteSimulada:
         self.rota_transf = roteador.get(TRANSF).mock(side_effect=self._registrar(self._transferencias))
 
     def _registrar(self, responder):
-        def _efeito(request):
+        async def _efeito(request):
             self.instantes.append(self.relogio.monotonic())
-            return responder(request)
+            resposta = responder(request)
+            if inspect.isawaitable(resposta):
+                resposta = await resposta
+            return resposta
 
         return _efeito
 
@@ -116,4 +126,4 @@ def pedir_em():
     return _pedir_com
 
 
-__all__ = ["PORTAL", "TRANSF", "TIPOS", "COLETADO_EM", "INSTANTE", "assert_problema", "resposta_fonte"]
+__all__ = ["presa", "PORTAL", "TRANSF", "TIPOS", "COLETADO_EM", "INSTANTE", "assert_problema", "resposta_fonte"]
