@@ -439,7 +439,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US7
 
-- [ ] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
+- [X] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
   - **saúde:** `/health` responde sem consultar a fonte;
   - **métricas:** depois de um acerto, uma falta, uma nova tentativa por 429, uma espera na fila, um erro de entrada e uma tarefa concluída, `/metrics` tem, com as contagens esperadas:
     - `transparencia_pedidos_total{rota,status}` e `transparencia_erros_total{tipo}`;
@@ -456,8 +456,8 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US7
 
-- [ ] T046 [P] [US7] Implementar `P/src/portal_transparencia/metricas.py`, adaptado do E3, com as métricas do R16 num `CollectorRegistry` próprio, e a rota `GET /metrics`.
-- [ ] T047 [US7] Implementar `P/src/portal_transparencia/registro.py`, adaptado do E3, e ligar os observadores de `fonte_transparencia`, `cache`, `limitador`, `backoff` e `tarefas` às métricas e ao registro em `P/src/portal_transparencia/api.py`. Os testes do T045 passam.
+- [X] T046 [P] [US7] Implementar `P/src/portal_transparencia/metricas.py`, adaptado do E3, com as métricas do R16 num `CollectorRegistry` próprio, e a rota `GET /metrics`.
+- [X] T047 [US7] Implementar `P/src/portal_transparencia/registro.py`, adaptado do E3, e ligar os observadores de `fonte_transparencia`, `cache`, `limitador`, `backoff` e `tarefas` às métricas e ao registro em `P/src/portal_transparencia/api.py`. Os testes do T045 passam.
 
 **Checkpoint**: a lição do experimento sai em números.
 
