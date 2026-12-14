@@ -123,7 +123,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
     Todo valor não finito é recusado (regra da ADR 0001).
   - **A chave:** `TRANSPARENCIA_API_KEY` vazia ou só com espaços conta como ausente. `repr(config)` e `str(config)` com a chave `CANARIO` não contêm o canário.
-- [ ] T008 [P] Escrever `P/tests/unit/test_chave.py`:
+- [X] T008 [P] Escrever `P/tests/unit/test_chave.py`:
   - `Chave(CANARIO)` tem `repr`, `str`, `format` e f-string iguais a `"***"`;
   - `Chave.valor()` devolve o texto;
   - duas chaves iguais são iguais;
