@@ -233,6 +233,19 @@ Valores fora das faixas, ou não finitos, impedem a partida, com a variável e o
 
 O registro tem uma linha JSON por pedido, sem IP e sem a chave, e um evento por tarefa concluída ou falha, com a duração, as consultas e a espera.
 
+## Decisões da implementação
+
+Registradas durante o `/speckit-implement`, em 2026-12-13 e 2026-12-14.
+
+- **`meta.consultas` (R12):** lista só as páginas do mês. A consulta ao catálogo de tipos, que tem cópia própria de 7 dias, não entra, porque não é dado do mês.
+- **Limitador (R7):** a fila de cada classe não usa `asyncio.Condition`. Quem espera dorme, pelo relógio do serviço, até a próxima mudança que pode liberá-lo: uma consulta sai da janela ou o limite muda às 0h ou às 6h. O relógio é o mesmo que os testes simulam, e é isso que permite testar minutos de fila em milissegundos. A tarefa só sai quando nenhuma interativa espera. O `Retry-After` de `servico-no-limite` é uma estimativa: o tempo até haver vaga para quem está na frente e para o próprio pedido.
+- **Prazo do pedido (R11):** são dois controles juntos.
+  - O limite em relógio monotônico (`agora + PRAZO_S`) vai até o limitador e o backoff. Os dois desistem já quando a espera passaria do prazo, sem dormir à toa.
+  - Um `asyncio.timeout(PRAZO_S)` corta a consulta que não responde. Quando um dos dois estoura, o pedido devolve a cópia vencida, se houver, ou 504 `fonte-lenta`.
+- **Tarefa sem chave (R10):** `POST /v1/tarefas` responde 503 `servico-nao-configurado` sem criar a tarefa. A exceção é quando todos os meses do período já estão guardados: aí a tarefa é criada e já nasce concluída, porque não precisa da fonte.
+- **Benefícios (R6, FR-027):** das linhas da fonte ficam só `valor`, `quantidadeBeneficiados`, `tipo` e `municipio`, antes mesmo de guardar a cópia, de modo que nenhum dado de pessoa fica na memória. Quando o prazo estoura, o mês é montado com a cópia de cada programa: as válidas saem como estão, e só as vencidas saem com `desatualizado: true`. Se faltar a cópia de algum programa, o pedido falha.
+- **Falhas previsíveis (US6):** nenhum comportamento mudou. Os testes do T043 passaram sem ajuste no código, porque a cópia com consulta única (fundação), o backoff e o prazo (US3) já cobriam os casos. Para garantir que os testes pegam regressões, a cópia vencida em falha e a consulta única foram desligadas de propósito, uma de cada vez: os testes falharam nos dois casos.
+
 ## Pendências para a ficha da fonte
 
 No fechamento, a ficha ganha:
