@@ -92,6 +92,14 @@ def test_valor_negativo_entra_como_publicado():
     assert m["total"] == "-1234.56"
 
 
+def test_negativo_com_espaco_depois_do_sinal():
+    itens = fixture_json("transferencias-negativo-com-espaco.json")
+    m = montar(itens)
+    estorno = next(i for i in m["itens"] if i["id"] == 1154903091)
+    assert estorno["valor"] == "-3110.00"
+    assert Decimal(m["total"]) == sum(Decimal(i["valor"]) for i in m["itens"])
+
+
 @pytest.mark.parametrize(
     "tipo_favorecido, codigo",
     [("Pessoa Física", "***.456.789-**"), ("PESSOA FISICA", "x"), ("Outros", "***.456.789-**"), ("Outros", "12345678901")],
