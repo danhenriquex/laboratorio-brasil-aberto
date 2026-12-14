@@ -494,7 +494,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `discovery/fichas/portal-transparencia.md`: a seção "Pendências para a ficha da fonte" do `research.md`, com "Última verificação" atualizada;
   - a entrada do Portal em `discovery/sources.json`, se a ficha mudar algum campo dela;
   - `.env.example` e a ficha com o nível da conta gov.br usado para a chave, se o usuário o tiver informado. Se não, deixar como pendência no `RESULTS.md`.
-- [ ] T054 Rodar o `/speckit-converge` até `Converged`. Depois:
+- [X] T054 Rodar o `/speckit-converge` até `Converged`. Depois:
   - fechar as sub-issues restantes e conferir que cada issue mãe está com todas as sub-issues fechadas;
   - entregar ao usuário o título e a descrição do PR único para a `develop`, com `Closes #<mãe>` de cada fase, **sem nenhuma atribuição ao Claude**;
   - fazer o push e abrir o PR só quando o usuário pedir.
