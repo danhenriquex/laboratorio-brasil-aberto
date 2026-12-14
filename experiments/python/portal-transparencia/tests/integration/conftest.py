@@ -2,6 +2,7 @@
 
 import asyncio
 import inspect
+import logging
 import re
 
 import pytest
@@ -90,11 +91,51 @@ def fonte(mock_fonte, relogio):
     return FonteSimulada(mock_fonte, relogio)
 
 
+TRECHOS_DO_CANARIO = {CANARIO[i : i + 8] for i in range(len(CANARIO) - 7)}
+
+
+def trechos_do_canario(texto: str) -> list[str]:
+    """Os trechos de 8 caracteres da chave canário que aparecem no texto (SC-004: nem parcialmente)."""
+    return sorted(t for t in TRECHOS_DO_CANARIO if t in texto)
+
+
+class ClienteQueGuarda(TestClient):
+    """TestClient que guarda cada resposta, para a varredura do canário no fim do teste."""
+
+    def __init__(self, *args, vistas: list, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._vistas = vistas
+
+    def request(self, *args, **kwargs):
+        resposta = super().request(*args, **kwargs)
+        self._vistas.append(resposta)
+        return resposta
+
+
 @pytest.fixture
-def criar_cliente(relogio, mock_fonte):
+def respostas_vistas() -> list:
+    return []
+
+
+@pytest.fixture(autouse=True)
+def _sem_vazamento_da_chave(caplog, respostas_vistas):
+    """Depois de cada teste de integração: o canário não aparece em resposta nem em registro (R10, SC-004)."""
+    caplog.set_level(logging.DEBUG)
+    yield
+    for r in respostas_vistas:
+        cabecalhos = "\n".join(f"{nome}: {valor}" for nome, valor in r.headers.items())
+        assert not trechos_do_canario(r.text + "\n" + cabecalhos), f"a chave vazou na resposta de {r.request.url}"
+    assert not trechos_do_canario(caplog.text), "a chave vazou no registro"
+    for registro in caplog.records:
+        assert not trechos_do_canario(repr(registro.args)), f"a chave vazou no registro {registro.name}"
+
+
+@pytest.fixture
+def criar_cliente(relogio, mock_fonte, respostas_vistas):
     def _criar(**config) -> TestClient:
         config.setdefault("chave", Chave(CANARIO))
-        return TestClient(criar_app(Configuracao(**config), relogio=relogio), raise_server_exceptions=False)
+        app = criar_app(Configuracao(**config), relogio=relogio)
+        return ClienteQueGuarda(app, raise_server_exceptions=False, vistas=respostas_vistas)
 
     return _criar
 

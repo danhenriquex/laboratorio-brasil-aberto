@@ -362,7 +362,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **cópia guardada:** cópia válida servida sem chave e com a chave recusada; cópia vencida servida com `desatualizado: true` nos dois casos (US4, cenário 4);
   - **eco da chave:** `erro-ecoando-chave-500.json` → 502, e o canário não aparece no corpo nem no registro;
   - **varredura (SC-004):** no fim do arquivo, um teste percorre todas as rotas (sucesso, vazio, erro de entrada, 401, 429, 500, tarefa concluída e falha) e procura o canário em cada corpo e cabeçalho de resposta, em todas as linhas de registro capturadas (`caplog`, todos os loggers, nível `DEBUG`) e no texto de `/metrics`. Não deve haver nenhuma ocorrência, nem de um trecho de 8 caracteres do canário.
-- [ ] T037 [US4] Acrescentar a `P/tests/integration/conftest.py` uma verificação autouse: depois de cada teste de integração, nenhum corpo ou cabeçalho devolvido pelo `TestClient` e nenhum registro capturado contém o canário. Corrigir em `P/src/portal_transparencia/` o que a varredura do T036 achar. Os testes do T036 passam.
+- [X] T037 [US4] Acrescentar a `P/tests/integration/conftest.py` uma verificação autouse: depois de cada teste de integração, nenhum corpo ou cabeçalho devolvido pelo `TestClient` e nenhum registro capturado contém o canário. Corrigir em `P/src/portal_transparencia/` o que a varredura do T036 achar. Os testes do T036 passam.
 
 **Checkpoint**: a chave é invisível fora do cabeçalho enviado à fonte.
 

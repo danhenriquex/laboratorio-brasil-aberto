@@ -40,6 +40,7 @@ USER_AGENT = f"laboratorio-brasil-aberto-portal-transparencia/{__version__}"
 TAMANHO_DA_PAGINA = 15
 MAXIMO_DE_PAGINAS = 200
 CABECALHO_DA_CHAVE = "chave-api-dados"
+SEM_CHAVE = "a chave da API do Portal da Transparência não está configurada (TRANSPARENCIA_API_KEY)"
 
 # O httpx registra URLs e, em DEBUG, cabeçalhos: o registro dele fica só em WARNING (R10).
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -136,9 +137,7 @@ class ClienteTransparencia:
         self, recurso: str, url: str, classe: str, limite: float | None, *, parte: str, decimal: bool = False
     ) -> tuple[list, Consulta]:
         if self._chave is None:
-            raise ServicoNaoConfigurado(
-                "a chave da API do Portal da Transparência não está configurada (TRANSPARENCIA_API_KEY)"
-            )
+            raise ServicoNaoConfigurado(SEM_CHAVE)
 
         async def chamar() -> tuple[list, Consulta]:
             return await self._uma_consulta(recurso, url, decimal)
