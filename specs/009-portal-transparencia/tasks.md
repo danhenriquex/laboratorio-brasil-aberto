@@ -200,7 +200,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - tratadores que convertem em `application/problem+json` com `correlacao_id`: `ErroDominio` (com `Retry-After` quando houver `retry_after`), erros de validação, rotas inexistentes, método não permitido e exceções inesperadas;
   - `GET /health` devolvendo `{"status": "ok", "chave_configurada": <bool>}` sem consultar a fonte;
   - o `__main__.py` sobe o uvicorn com `Configuracao.do_ambiente()`, sem falhar quando a chave está ausente.
-- [ ] T019 Escrever `P/tests/integration/conftest.py`: um cliente `TestClient` com relógio falso, chave `CANARIO` e `respx` montado na base `PORTAL`; um atalho `pedir(metodo, rota, modelo, **kw)` que já chama `validar_resposta`; e uma fábrica `app_com(**config)`. Escrever `P/tests/integration/test_api_base.py`:
+- [X] T019 Escrever `P/tests/integration/conftest.py`: um cliente `TestClient` com relógio falso, chave `CANARIO` e `respx` montado na base `PORTAL`; um atalho `pedir(metodo, rota, modelo, **kw)` que já chama `validar_resposta`; e uma fábrica `app_com(**config)`. Escrever `P/tests/integration/test_api_base.py`:
   - `/health` responde 200, com `chave_configurada` `true` com a chave e `false` sem ela, e sem nenhuma rota `respx` chamada;
   - a correlação é devolvida quando válida e gerada quando ausente ou inválida;
   - rota inexistente → 404 `nao-encontrado`, e `POST /health` → problem+json;
