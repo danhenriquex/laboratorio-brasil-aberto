@@ -510,6 +510,10 @@ Achados da primeira execução real (T049, 2026-12-14). Cada um derrubou um crit
 - [X] T057 Ler as páginas de um mês de transferências em ondas de `consultas_paralelas` (padrão 4) em `P/src/portal_transparencia/fonte_transparencia.py`: cada onda pede as próximas N páginas em paralelo, todas pelo porteiro (limitador e backoff), e o mês acaba na primeira página com menos de 15 itens; as páginas além dela são descartadas e não entram em `meta.consultas`. Testes em `P/tests/unit/test_fonte_transparencia.py` (ordem dos itens, páginas a mais, falha numa página da onda) e atualização das contagens dos testes de integração. Registrar a mudança em "Decisões da implementação" do `research.md` per SC-003b, SC-002 (partial)
 - [X] T058 Acrescentar às premissas das transferências e dos benefícios que o mês corrente e o anterior podem estar publicados só em parte (em 2026-12-14, o mês corrente já tinha 15 itens do 1º decêndio), em `P/src/portal_transparencia/dominio.py`, com teste per FR-003, R3 (partial)
 
+## Phase 12: Convergence
+
+- [X] T059 Atualizar as descrições de `contracts/portal-transparencia/openapi.yaml`: na rota de transferências, o custo de um mês (de 1 a 55 consultas vistas na execução real, com as páginas em ondas e até 3 páginas pedidas além do fim, que não entram em `meta.consultas`); e, na descrição geral e em `MesTransferencias.publicado`, que o mês corrente e o anterior podem vir com `publicado: true` e ainda incompletos (premissa `mes-parcial`). Validar o contrato depois per FR-037, FR-003 (partial)
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -595,3 +599,4 @@ Issues criadas em 2026-12-13, no projeto 6. Cada issue mãe tem as tarefas da fa
 | US7 | #166 | T045 #167, T046 #168, T047 #169 |
 | Fechamento (fase 10) | #170 | T048 #171, T049 #172, T050 #173, T051 #174, T052 #175, T053 #176, T054 #177 |
 | Convergência (fase 11) | #170 | T055 #182, T056 #183, T057 #184, T058 #185 |
+| Convergência (fase 12) | #170 | T059 #186 |
