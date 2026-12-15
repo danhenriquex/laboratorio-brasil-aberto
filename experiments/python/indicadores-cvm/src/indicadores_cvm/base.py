@@ -78,22 +78,51 @@ class Base:
     def anos_carregados(self) -> list[int]:
         return [linha["ano"] for linha in self._linhas("select ano from arquivos order by ano")]
 
+    _COLUNAS_EMPRESA = "codigo_cvm, cnpj, nome, nome_comercial, situacao, setor"
+
+    def _completar(self, empresas: list[dict]) -> list[dict]:
+        """Acrescenta os nomes anteriores e os anos com documento de cada empresa."""
+        codigos = [e["codigo_cvm"] for e in empresas]
+        if not codigos:
+            return empresas
+        nomes: dict[str, list[str]] = {c: [] for c in codigos}
+        for linha in self._linhas(
+            "select codigo_cvm, nome from nomes_anteriores where list_contains(?, codigo_cvm) "
+            "order by codigo_cvm, primeiro_ano, nome", [codigos]
+        ):
+            nomes[linha["codigo_cvm"]].append(linha["nome"])
+        anos: dict[str, list[int]] = {c: [] for c in codigos}
+        for linha in self._linhas(
+            "select codigo_cvm, ano from documentos where list_contains(?, codigo_cvm) order by codigo_cvm, ano",
+            [codigos],
+        ):
+            anos[linha["codigo_cvm"]].append(linha["ano"])
+        for empresa in empresas:
+            empresa["nomes_anteriores"] = nomes[empresa["codigo_cvm"]]
+            empresa["anos"] = anos[empresa["codigo_cvm"]]
+        return empresas
+
     def empresa(self, codigo: str) -> dict | None:
-        linhas = self._linhas("select * from empresas where codigo_cvm = ?", [codigo])
-        if not linhas:
-            return None
-        empresa = linhas[0]
-        empresa["nomes_anteriores"] = [
-            linha["nome"] for linha in self._linhas(
-                "select nome from nomes_anteriores where codigo_cvm = ? order by primeiro_ano, nome", [codigo]
-            )
-        ]
-        empresa["anos"] = [
-            linha["ano"] for linha in self._linhas(
-                "select ano from documentos where codigo_cvm = ? order by ano", [codigo]
-            )
-        ]
-        return empresa
+        linhas = self._linhas(f"select {self._COLUNAS_EMPRESA} from empresas where codigo_cvm = ?", [codigo])
+        return self._completar(linhas)[0] if linhas else None
+
+    def buscar_empresas(self, termo: str | None, cnpj: str | None, limite: int, deslocamento: int) -> tuple[int, list[dict]]:
+        """Por parte de um dos nomes da coluna `busca` (o termo já sem acentos e em minúsculas) ou pelo CNPJ.
+
+        O termo é procurado em cada nome separadamente, como texto comum (sem os curingas do LIKE).
+        Devolve o total e a página pedida, em ordem de nome e depois de código.
+        """
+        if termo is not None:
+            filtro = "exists (select 1 from unnest(string_split(busca, '|')) as t(nome) where contains(t.nome, ?))"
+            parametro = termo
+        else:
+            filtro, parametro = "cnpj = ?", cnpj
+        total = self._linhas(f"select count(*) as total from empresas where {filtro}", [parametro])[0]["total"]
+        linhas = self._linhas(
+            f"select {self._COLUNAS_EMPRESA} from empresas where {filtro} order by nome, codigo_cvm limit ? offset ?",
+            [parametro, limite, deslocamento],
+        )
+        return total, self._completar(linhas)
 
     def documentos(self, codigo: str, inicio: int, fim: int) -> dict[int, dict]:
         linhas = self._linhas(

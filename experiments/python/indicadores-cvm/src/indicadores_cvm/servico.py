@@ -33,6 +33,42 @@ class Servico:
         with self._bases.usar() as base:
             return base is not None and bool(base.anos_carregados())
 
+    # --- US4 ---
+
+    def buscar_empresas(self, busca: str | None, cnpj: str | None, pagina: str | None, itens: str | None) -> dict:
+        pedido = entradas.busca_empresas(busca, cnpj, pagina, itens)
+        with self._bases.usar() as base:
+            carregados = self._anos_ou_erro(base)
+            total, empresas = base.buscar_empresas(
+                pedido.busca, pedido.cnpj, pedido.itens, (pedido.pagina - 1) * pedido.itens
+            )
+            meta = respostas.meta(base.arquivos(carregados))
+        return {
+            "dados": empresas,
+            "meta": meta,
+            "paginacao": {
+                "pagina": pedido.pagina, "itens": pedido.itens, "total": total,
+                "paginas": -(-total // pedido.itens),
+            },
+        }
+
+    def empresa(self, codigo: str) -> dict:
+        codigo_cvm = entradas.codigo_cvm(codigo)
+        with self._bases.usar() as base:
+            self._anos_ou_erro(base)
+            empresa = base.empresa(codigo_cvm)
+            if empresa is None:
+                raise NaoEncontrado(f"a empresa {codigo_cvm} não tem documento na base")
+            meta = respostas.meta(base.arquivos(empresa["anos"]))
+        return {"dados": empresa, "meta": meta}
+
+    @staticmethod
+    def _anos_ou_erro(base) -> list[int]:
+        carregados = base.anos_carregados() if base is not None else []
+        if not carregados:
+            raise AnoNaoCarregado([])
+        return carregados
+
     # --- US2 ---
 
     async def criar_carga(self, corpo: object, correlacao_id: str | None = None) -> tuple[dict, bool]:
