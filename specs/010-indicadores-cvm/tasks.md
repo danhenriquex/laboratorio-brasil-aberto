@@ -249,15 +249,15 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US3
 
-- [ ] T030 [P] [US3] Acrescentar a série SGS **4390** ("Taxa de juros - Selic acumulada no mês", % a.m., mensal) ao catálogo do E2 em `experiments/python/series-bcb/src/series_bcb/catalogo.py`, com a fixture real de 2024 em `contracts/series-bcb/fixtures-bcb/` (12 observações, de `0.97` a `0.93`) e o teste correspondente no E2; atualizar a lista de códigos nas descrições de `contracts/series-bcb/openapi.yaml`. Rodar a suíte do E2 inteira (R10).
-- [ ] T031 [P] [US3] Escrever `P/tests/unit/test_cliente_e2.py` (respx sobre `E2`, respostas no formato do contrato do E2):
+- [X] T030 [P] [US3] Acrescentar a série SGS **4390** ("Taxa de juros - Selic acumulada no mês", % a.m., mensal) ao catálogo do E2 em `experiments/python/series-bcb/src/series_bcb/catalogo.py`, com a fixture real de 2024 em `contracts/series-bcb/fixtures-bcb/` (12 observações, de `0.97` a `0.93`) e o teste correspondente no E2; atualizar a lista de códigos nas descrições de `contracts/series-bcb/openapi.yaml`. Rodar a suíte do E2 inteira (R10).
+- [X] T031 [P] [US3] Escrever `P/tests/unit/test_cliente_e2.py` (respx sobre `E2`, respostas no formato do contrato do E2):
   - `series_do_intervalo(2020, 2025)` faz **duas** consultas (`/v1/series/4390/observacoes` e `/v1/series/13522/observacoes`, com `inicio` e `fim`), repassando o `X-Correlation-Id`;
   - Selic de 2024 composta das 12 observações reais: `10.888126...`% (`∏(1 + x/100) − 1`); IPCA de 2024 = observação de dezembro da 13522, `4.83`;
   - ano com menos de 12 observações da 4390 ou sem dezembro da 13522: `ano-nao-fechado`;
   - cópia por 24 h (segunda chamada sem consulta); duas chamadas simultâneas, uma consulta;
   - E2 com 502, conexão recusada ou prazo: com cópia vencida, a cópia com `desatualizado: true`; sem cópia, `e2-indisponivel`;
   - resposta fora do contrato do E2: `e2-indisponivel` (registrado), nunca um valor adivinhado.
-- [ ] T032 [P] [US3] Escrever `P/tests/integration/test_api_comparacao.py`:
+- [X] T032 [P] [US3] Escrever `P/tests/integration/test_api_comparacao.py`:
   - Magazine Luiza `inicio=2023&fim=2024&comparar=true`: 2024 com `selic_ano` `"10.89"`, `ipca_ano` `"4.83"` e `crescimento_real_receita` = `(1 + crescimento_receita) / 1.0483 − 1`, calculado à mão no teste a partir das linhas da fixture; `meta` do E2 com as duas séries;
   - um ano com crescimento nominal nulo (base negativa): `crescimento_real_*` nulo;
   - o ano corrente (fixture de ano corrente montada no teste): `comparacao: null` com `ano-nao-fechado`;
@@ -267,8 +267,8 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US3
 
-- [ ] T033 [US3] Implementar `P/src/indicadores_cvm/cliente_e2.py` (httpx assíncrono, prazo, cópia com validade e consulta única por chave, como o cache do E6). Os testes do T031 passam.
-- [ ] T034 [US3] Acrescentar a comparação a `servico.py` e `respostas.py` e o parâmetro `comparar` à rota. Os testes do T032 passam.
+- [X] T033 [US3] Implementar `P/src/indicadores_cvm/cliente_e2.py` (httpx assíncrono, prazo, cópia com validade e consulta única por chave, como o cache do E6). Os testes do T031 passam.
+- [X] T034 [US3] Acrescentar a comparação a `servico.py` e `respostas.py` e o parâmetro `comparar` à rota. Os testes do T032 passam.
 
 **Checkpoint**: a pergunta-guia é respondida num pedido (SC-001).
 

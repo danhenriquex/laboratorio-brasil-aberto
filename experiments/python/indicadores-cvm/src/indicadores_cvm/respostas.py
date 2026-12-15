@@ -132,3 +132,19 @@ def meta(arquivos: list[dict]) -> dict:
             for a in usados
         ],
     }
+
+
+def comparacao(ano_e2, crescimento_receita: float | None, crescimento_lucro: float | None, meta_e2: dict) -> dict:
+    """Selic e IPCA do ano, lado a lado, e o crescimento real: `(1 + nominal) / (1 + ipca_ano) − 1` (R10)."""
+    inflacao = 1.0 + float(ano_e2.ipca_ano) / 100.0
+
+    def real(nominal: float | None) -> str | None:
+        return None if nominal is None else indicador((1.0 + nominal) / inflacao - 1.0, "%")
+
+    return {
+        "selic_ano": _duas_casas(ano_e2.selic_ano),
+        "ipca_ano": _duas_casas(ano_e2.ipca_ano),
+        "crescimento_real_receita": real(crescimento_receita),
+        "crescimento_real_lucro": real(crescimento_lucro),
+        "meta": meta_e2,
+    }

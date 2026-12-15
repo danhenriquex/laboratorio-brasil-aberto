@@ -57,7 +57,7 @@ paths:
         - $ref: '#/components/parameters/CorrelationId'
       responses:
         '200':
-          description: As séries do catálogo, na ordem 432, 433, 13522, 20749, 20772, 20773, 20742, 20746, 20723.
+          description: As séries do catálogo, na ordem 432, 433, 13522, 20749, 20772, 20773, 20742, 20746, 20723, 4390.
           headers:
             X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
           content:
@@ -215,7 +215,7 @@ components:
       name: codigo
       in: path
       required: true
-      description: Código da série no SGS (`432`, `433`, `13522` ou uma das taxas médias de juros do crédito, `20749`, `20772`, `20773`, `20742`, `20746`, `20723`). Mal formado responde 400; fora do catálogo, 404.
+      description: Código da série no SGS (`432`, `433`, `13522`, `4390` (Selic acumulada no mês) ou uma das taxas médias de juros do crédito, `20749`, `20772`, `20773`, `20742`, `20746`, `20723`). Mal formado responde 400; fora do catálogo, 404.
       schema: { type: string }
       example: '432'
     CorrelationId:

@@ -164,3 +164,17 @@ def test_observacoes_fora_de_ordem_saem_em_ordem_cronologica(pedir, mock_fontes)
     )
     datas = [o["data"] for o in pedir("/v1/series/20749/observacoes", MODELO).json()["dados"]["observacoes"]]
     assert datas == ["2026-09-01", "2026-10-01"]
+
+
+def test_selic_acumulada_no_mes_de_2024(pedir, mock_fontes):
+    """As 12 observações reais de 2024 da 4390, que o E9 compõe na Selic do ano (10,888%)."""
+    rota = mock_fontes.get(url_bloco("4390", "01/01/2020", "05/12/2026")).mock(
+        return_value=fixture_resp("sgs-4390-2024.json")
+    )
+    r = pedir("/v1/series/4390/observacoes?inicio=2024-01-01&fim=2024-12-31", MODELO)
+    assert r.status_code == 200 and rota.call_count == 1
+    dados = r.json()["dados"]
+    assert dados["serie"]["unidade"] == "% a.m."
+    valores = [o["valor"] for o in dados["observacoes"]]
+    assert len(valores) == 12 and (valores[0], valores[-1]) == (0.97, 0.93)
+    assert dados["observacoes"][0]["data"] == "2024-01-01"
