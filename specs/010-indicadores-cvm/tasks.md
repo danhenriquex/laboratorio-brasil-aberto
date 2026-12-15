@@ -482,5 +482,5 @@ Issues criadas em 2026-12-15, no projeto 6. Cada issue mãe tem as tarefas da fa
 ## Phase 11: Convergence
 
 - [X] T054 Adicionar a métrica `indicadores_cvm_erros_total{tipo}` em `experiments/python/indicadores-cvm/src/indicadores_cvm/metricas.py`, contada no tratamento de `ErroDominio` e de erro interno em `api.py`, com teste em `tests/integration/test_api_operacao.py`, per FR-030 (partial)
-- [ ] T055 Documentar a tabela `construcao` (`transformacao`, `carregada_em`; uma linha, gravada na troca e lida por `/v1/base`) em `specs/010-indicadores-cvm/data-model.md`, per plan: data model (partial)
+- [X] T055 Documentar a tabela `construcao` (`transformacao`, `carregada_em`; uma linha, gravada na troca e lida por `/v1/base`) em `specs/010-indicadores-cvm/data-model.md`, per plan: data model (partial)
 - [ ] T056 Corrigir o passo 6 de `specs/010-indicadores-cvm/quickstart.md`: o script compara todas as tabelas e lista as diferenças, sem parar na primeira, per plan: quickstart (contradicts)

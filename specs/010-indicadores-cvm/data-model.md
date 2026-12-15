@@ -120,6 +120,15 @@ O resultado dos testes nos dados da última transformação (FR-023). As duas fo
 
 Um teste com severidade `erro` e falhas aborta a troca da base (a carga falha). Um `aviso` só é registrado. Os testes de plausibilidade (por exemplo, `|roe| > 10` ou liquidez acima de 100) são avisos: dados publicados podem ser estranhos e verdadeiros (Constituição III).
 
+### `construcao`
+
+Uma linha, gravada pela carga logo antes da troca da base. `GET /v1/base` lê dela a forma que construiu a base atual e quando.
+
+| Coluna | Tipo |
+|---|---|
+| `transformacao` | `pandas` \| `dbt` |
+| `carregada_em` | `TIMESTAMP` UTC |
+
 ## Entidades da resposta
 
 ### Resultado anual (um item por ano pedido)
