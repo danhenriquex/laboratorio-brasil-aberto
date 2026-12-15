@@ -91,6 +91,36 @@ def test_soma_parcial(tmp_path, monkeypatch):
         ]
 
 
+def test_aspas_soltas_sao_texto(tmp_path, monkeypatch):
+    """Uma descrição com aspas no meio do campo (como `"Senior Notes" Reestruturados`, DFP 2018) não para a leitura."""
+    import tests.conftest as base_dos_testes
+
+    def com_aspas(texto: str) -> str:
+        linhas = texto.splitlines(keepends=True)
+        indice = linhas[0].rstrip("\r\n").split(";").index("DS_CONTA")
+        trocadas = 0
+        for i, linha in enumerate(linhas):
+            if ";005410;" in linha and ";2.03;" in linha:
+                campos = linha.split(";")
+                campos[indice] = '"Patrimônio" Líquido Consolidado'
+                linhas[i] = ";".join(campos)
+                trocadas += 1
+        assert trocadas
+        return "".join(linhas)
+
+    alterado = zip_modificado(tmp_path / "dfp_2024_aspas.zip", "dfp_cia_aberta_2024.zip",
+                              "dfp_cia_aberta_BPP_con_2024.csv", com_aspas)
+    original = base_dos_testes.caminho_fixture
+    monkeypatch.setattr(base_dos_testes, "caminho_fixture",
+                        lambda nome: alterado if nome == alterado.name else original(nome))
+    construidas = {forma: construir_com(forma, tmp_path / forma, {2024: alterado.name}) for forma in FORMAS}
+    referencia = construir_com("pandas", tmp_path / "referencia", {2024: "dfp_cia_aberta_2024.zip"})
+    achadas = diferencas(construidas["pandas"], construidas["dbt"])
+    assert not achadas, "\n".join(achadas[:50])
+    numeros = [a for a in diferencas(referencia, construidas["dbt"]) if not a.startswith("arquivos ")]
+    assert not numeros, "as aspas na descrição não mudam nenhum número"
+
+
 @pytest.mark.parametrize("nome_zip", [
     "dfp_2024_conta_repetida_valores_diferentes.zip",
     "dfp_2024_moeda_dolar.zip",

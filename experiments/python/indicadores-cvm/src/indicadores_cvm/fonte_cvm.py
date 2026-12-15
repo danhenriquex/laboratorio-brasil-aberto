@@ -4,6 +4,10 @@ O download é em fluxo, para um nome temporário renomeado ao terminar. O tamanh
 `content-length` e o zip é validado (membros e CRC) antes de virar o arquivo final. Três tentativas, com esperas de 2
 e 4 s, em falha de conexão ou 5xx; 404 de um ano é "ano não publicado" e não tenta de novo. Do zip só se extraem os 7
 membros usados: o `parecer` e as outras demonstrações nunca são lidos (R11).
+
+Quando o ano já está na base e o zip continua no disco, o pedido é condicional (`If-None-Match` com o ETag guardado e
+`If-Modified-Since` com a data do arquivo). A CVM responde 304 sem corpo se nada mudou, e o arquivo anterior vale de
+novo: a carga inalterada não baixa os zips inteiros só para comparar o SHA-256 (SC-005).
 """
 
 from __future__ import annotations
@@ -16,7 +20,8 @@ import shutil
 import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
+from dataclasses import replace
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 
 import httpx
@@ -63,6 +68,28 @@ def _instante(cabecalho: str | None) -> datetime | None:
         return None
 
 
+def _sha256(caminho: Path) -> str:
+    resumo = hashlib.sha256()
+    with caminho.open("rb") as entrada:
+        for pedaco in iter(lambda: entrada.read(1 << 20), b""):
+            resumo.update(pedaco)
+    return resumo.hexdigest()
+
+
+def _condicionais(anterior: Arquivo | None) -> dict[str, str]:
+    """Cabeçalhos do pedido condicional, só se o arquivo anterior ainda está no disco, íntegro."""
+    if anterior is None or (anterior.etag is None and anterior.data_arquivo is None):
+        return {}
+    if not anterior.caminho.exists() or _sha256(anterior.caminho) != anterior.sha256:
+        return {}
+    cabecalhos = {}
+    if anterior.etag:
+        cabecalhos["If-None-Match"] = anterior.etag
+    if anterior.data_arquivo is not None:
+        cabecalhos["If-Modified-Since"] = format_datetime(anterior.data_arquivo.astimezone(UTC), usegmt=True)
+    return cabecalhos
+
+
 def validar_zip(caminho: Path, ano: int) -> None:
     """O zip abre, os CRC conferem e o índice do ano está lá."""
     try:
@@ -95,19 +122,20 @@ class FonteCVM:
     def url_do_cadastro(self) -> str:
         return f"{self._config.url_cvm}/CAD/DADOS/cad_cia_aberta.csv"
 
-    async def baixar_ano(self, ano: int) -> Arquivo:
+    async def baixar_ano(self, ano: int, anterior: Arquivo | None = None) -> Arquivo:
+        """Baixa o zip do ano; com `anterior` (o arquivo da base atual), o pedido é condicional."""
         destino = self.pasta_arquivos / f"dfp_cia_aberta_{ano}.zip"
-        return await self._baixar(ano, self.url_do_ano(ano), destino, lambda p: validar_zip(p, ano))
+        return await self._baixar(ano, self.url_do_ano(ano), destino, lambda p: validar_zip(p, ano), anterior)
 
     async def baixar_cadastro(self) -> Arquivo:
         destino = self.pasta_arquivos / "cad_cia_aberta.csv"
         return await self._baixar(None, self.url_do_cadastro, destino, lambda p: None)
 
-    async def _baixar(self, ano: int | None, url: str, destino: Path, validar) -> Arquivo:
+    async def _baixar(self, ano: int | None, url: str, destino: Path, validar, anterior: Arquivo | None = None) -> Arquivo:
         espera = ESPERA_INICIAL_S
         for tentativa in range(1, TENTATIVAS + 1):
             try:
-                return await self._baixar_uma_vez(ano, url, destino, validar)
+                return await self._baixar_uma_vez(ano, url, destino, validar, anterior)
             except _Passageira as erro:
                 if tentativa == TENTATIVAS:
                     raise FonteIndisponivel(f"{url}: {erro} (depois de {TENTATIVAS} tentativas)") from None
@@ -115,13 +143,17 @@ class FonteCVM:
                 espera *= 2
         raise AssertionError("inalcançável")
 
-    async def _baixar_uma_vez(self, ano: int | None, url: str, destino: Path, validar) -> Arquivo:
+    async def _baixar_uma_vez(self, ano: int | None, url: str, destino: Path, validar, anterior: Arquivo | None) -> Arquivo:
+        condicionais = _condicionais(anterior) if anterior is not None and anterior.caminho == destino else {}
         destino.parent.mkdir(parents=True, exist_ok=True)
         temporario = destino.with_name(destino.name + ".parcial")
         prazo = self._config.prazo_download_s
         try:
             async with asyncio.timeout(prazo), httpx.AsyncClient(timeout=prazo, transport=self._transporte) as cliente:
-                async with cliente.stream("GET", url) as resposta:
+                async with cliente.stream("GET", url, headers=condicionais) as resposta:
+                    if resposta.status_code == 304 and condicionais:
+                        # nada mudou: vale o arquivo anterior, confirmado agora
+                        return replace(anterior, coletado_em=self._relogio.agora())
                     if resposta.status_code == 404 and ano is not None:
                         raise AnoNaoPublicado(f"a CVM não publicou o arquivo de {ano} ({url})")
                     if resposta.status_code >= 500:
