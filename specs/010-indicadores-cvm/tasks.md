@@ -257,7 +257,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - cópia por 24 h (segunda chamada sem consulta); duas chamadas simultâneas, uma consulta;
   - E2 com 502, conexão recusada ou prazo: com cópia vencida, a cópia com `desatualizado: true`; sem cópia, `e2-indisponivel`;
   - resposta fora do contrato do E2: `e2-indisponivel` (registrado), nunca um valor adivinhado.
-- [ ] T032 [P] [US3] Escrever `P/tests/integration/test_api_comparacao.py`:
+- [X] T032 [P] [US3] Escrever `P/tests/integration/test_api_comparacao.py`:
   - Magazine Luiza `inicio=2023&fim=2024&comparar=true`: 2024 com `selic_ano` `"10.89"`, `ipca_ano` `"4.83"` e `crescimento_real_receita` = `(1 + crescimento_receita) / 1.0483 − 1`, calculado à mão no teste a partir das linhas da fixture; `meta` do E2 com as duas séries;
   - um ano com crescimento nominal nulo (base negativa): `crescimento_real_*` nulo;
   - o ano corrente (fixture de ano corrente montada no teste): `comparacao: null` com `ano-nao-fechado`;
