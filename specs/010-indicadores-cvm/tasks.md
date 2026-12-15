@@ -213,7 +213,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - erros (abortam a troca): `resultados_unicos` (empresa e ano únicos), `documentos_unicos`, `motivo_para_cada_nulo`, `empresas_sem_colunas_de_pessoa`;
   - avisos (só registram): `contas_obrigatorias_geral` (receita, lucro, patrimônio e ativo presentes no formato geral), `roe_plausivel` (`|roe| ≤ 10`), `liquidez_plausivel` (`≤ 100`), `margem_plausivel` (`|margem| ≤ 10`);
   - cada verificação devolve `{teste, severidade, falhas}`; a base de fixtures tem 0 falhas de erro e a contagem exata de avisos, escrita no teste.
-- [ ] T025 [P] [US2] Escrever `P/tests/unit/test_cargas.py` para `cargas.py` e a troca em `base.py`, com a fonte e a transformação reais sobre as fixtures (respx na `CVM`):
+- [X] T025 [P] [US2] Escrever `P/tests/unit/test_cargas.py` para `cargas.py` e a troca em `base.py`, com a fonte e a transformação reais sobre as fixtures (respx na `CVM`):
   - estados `na_fila → baixando → transformando → verificando → concluida`, com o tempo de cada etapa;
   - `por_ano` com `atualizado`, o SHA-256 e a `data_arquivo`;
   - uma segunda carga com os mesmos zips termina `inalterada`, sem transformar (contar as chamadas da transformação) e em menos de 10 s (SC-005);
