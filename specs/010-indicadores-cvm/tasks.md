@@ -280,7 +280,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Independent Test**: com a base de fixtures, procurar por parte do nome (com e sem acento e maiúsculas) e por CNPJ com e sem pontuação.
 
-- [ ] T035 [P] [US4] Escrever `P/tests/integration/test_api_empresas.py`:
+- [X] T035 [P] [US4] Escrever `P/tests/integration/test_api_empresas.py`:
   - `busca=magazine`, `busca=MAGAZINE` e `busca=magazíne`: a Magazine Luiza;
   - `busca=petro`: a Petrobras; `busca=xyzxyz`: lista vazia, 200;
   - um nome anterior (um `DENOM_CIA` antigo de uma empresa das fixtures, escolhido no T004 e citado no README de `F/`) encontra a empresa, com o nome atual na resposta;
