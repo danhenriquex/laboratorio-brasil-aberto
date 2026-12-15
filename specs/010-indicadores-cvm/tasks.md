@@ -178,7 +178,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **possivelmente incompleto (R12):** com o relógio em `2026-12-15`, 2026 é `true` e 2025 é `false`; com o relógio em `2026-05-31`, 2025 é `true`;
   - **premissas** da resposta = as do catálogo;
   - **procedência:** `meta.coletado_em` é a coleta mais antiga entre os anos usados, e `meta.arquivos` lista os anos usados.
-- [ ] T019 [P] [US1] Escrever `P/tests/integration/test_api_indicadores.py`, com a base de fixtures construída uma vez por sessão (fixture `base_fixtures` no `conftest.py`, pela forma `pandas`):
+- [X] T019 [P] [US1] Escrever `P/tests/integration/test_api_indicadores.py`, com a base de fixtures construída uma vez por sessão (fixture `base_fixtures` no `conftest.py`, pela forma `pandas`):
   - Petrobras `inicio=2023&fim=2024`: 200, dois itens em ordem, valores do T017, `documento` com `versao`, `data_entrega`, `demonstracao` e `link`, `meta` completo;
   - `9512` e `009512` dão a mesma resposta;
   - `inicio=2020&fim=2024`: 2020 a 2022 `nao_carregado`, 2023 e 2024 com dados;
