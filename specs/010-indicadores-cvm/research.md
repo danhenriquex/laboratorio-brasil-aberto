@@ -164,3 +164,15 @@ Graus de verificação: **[confirmado]** por resposta real ou página oficial; *
 ## R16. Medições da comparação (US5)
 
 - **Decisão:** um script de medição (`scripts/medir_transformacoes.py`) carrega, com cada forma, (a) um ano e (b) todos os anos de 2010 a 2025, três vezes cada, e registra o tempo por etapa e a memória máxima (do subprocesso do dbt e do processo do pandas, pelo `resource.getrusage`). O tamanho do código conta as linhas das regras (SQL e YAML no dbt; Python no pandas) sem comentários. O "indicador novo" da US5 é a **margem bruta** (`DRE 3.03 / DRE 3.01`, resultado bruto sobre receita; o código 3.03 no plano geral deve ser conferido na implementação), adicionado às duas formas depois das medições iniciais, com o tempo de cada uma anotado.
+
+## Decisões da implementação
+
+- **Duas chamadas do dbt (US5, T040):** a transformação roda `dbt build --exclude-resource-type test`, e a etapa de verificação da carga roda `dbt test`, lendo o `run_results.json` (estado e falhas) e o `manifest.json` (severidade). O plano previa um `dbt build` único. Com duas chamadas, cada etapa tem o seu tempo, e um teste `error` com falha não faz o dbt pular as tabelas seguintes. Custo: cada chamada paga cerca de 2,5 s de partida do dbt (`medicoes-transformacoes.md`).
+- **Regras explícitas no lugar da ordem das linhas (US5, T040):** o SQL não garante a ordem de leitura, e a forma pandas dependia dela em três pontos. Agora as duas formas usam a mesma regra:
+  - escolha do documento: maior `DT_REFER`, maior versão e, no empate, o entregue por último (`DT_RECEB`) e o de maior `ID_DOC`. Os dados reais de 2023 e 2024 têm dois empates de data e versão com documentos diferentes (TRV XLIII Securitizadora e Travessia Securitizadora VI);
+  - empresa sem cadastro: o nome e o CNPJ do índice mais recente, pela mesma ordem;
+  - formato: basta uma das descrições da conta 1.01 ou 3.01 (nenhuma conta com duas descrições nos dados reais);
+  - cadastro com código repetido: as linhas repetidas são iguais nas colunas permitidas (conferido nas 111 repetições do cadastro real), e a escolha segue a ordem dessas colunas.
+- **Texto (US5, T040):** corte só dos espaços ASCII das pontas, data só no formato `AAAA-MM-DD` e normalização de nomes por `strip_accents(lower())` no dbt. Esta última foi conferida igual à do Python nos 4.514 nomes do cadastro e dos índices reais.
+- **Mensagens de falha da carga (US6, T044):** `transformacao-falhou` e `erro-interno` trazem uma mensagem fixa, com a forma e os anos, e não o texto da exceção. Com o dbt, esse texto era o fim do log, com caminhos de arquivo e SQL (FR-026). O detalhe vai para o evento `carga` do registro, no campo `erro_interno`, sem as linhas que têm `;`. Um erro de leitura do DuckDB repete a linha crua do CSV, e uma linha do cadastro pode trazer as colunas de pessoa (R11).
+- **Prazo do E2 para a consulta inteira (US6, T044):** o timeout do httpx vale por fase. Um E2 que demora a responder segurava a resposta além do prazo (3 s com prazo de 0,3 s, no teste). A consulta agora roda dentro de `asyncio.timeout(PRAZO_E2_S)`, e o estouro vira `e2-indisponivel`.

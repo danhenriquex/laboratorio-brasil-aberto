@@ -294,3 +294,18 @@ def test_estado_da_base_vazia(pasta_dados, relogio):
     validar_corpo(schema_do_componente("EstadoBase"), estado)
     assert estado == {"anos": [], "transformacao": None, "carregada_em": None, "verificacoes": [],
                       "carga_em_curso": None, "ultima_carga": None}
+
+
+def test_resumo_interno_sem_linhas_cruas_do_csv():
+    """O detalhe que vai para o registro tira as linhas com `;` (linhas cruas dos CSVs, que podem ser do cadastro)."""
+    from indicadores_cvm.cargas import resumo_interno
+
+    erro = RuntimeError(
+        "Conversion Error: CSV Error on Line: 3\n"
+        "Original Line: 11.111.111/0001-11;EMPRESA;RESPONSAVEL-SINTETICO;responsavel@exemplo.invalid\n"
+        "  Possible fixes: ..."
+    )
+    resumo = resumo_interno(erro)
+    assert resumo.startswith("RuntimeError: Conversion Error")
+    assert "RESPONSAVEL" not in resumo and "exemplo.invalid" not in resumo
+    assert len(resumo_interno(RuntimeError("x" * 5000))) <= 2000
