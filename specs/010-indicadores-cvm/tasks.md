@@ -171,7 +171,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **020524**: o crescimento da receita de 2024 usa o `PENÚLTIMO` do documento de 2024, e não o `ÚLTIMO` de 2023 (os dois diferem);
   - **sintéticos:** `conta_repetida_valores_diferentes` → `fora_do_padrao` com `conta-repetida-com-valores-diferentes` e nenhuma linha em `resultados`; `moeda_dolar` → `moeda-diferente-do-real`; `sem_demonstracoes` → `sem-demonstracoes`;
   - **invariantes:** toda coluna nula de `resultados` tem uma linha em `motivos`; nenhuma coluna de `empresas` vem das colunas de pessoa do cadastro (procurar `RESPONSAVEL-SINTETICO` e `exemplo.invalid` em todas as tabelas); `nomes_anteriores` traz os `DENOM_CIA` distintos de cada empresa; `arquivos` tem um por ano.
-- [ ] T018 [P] [US1] Escrever `P/tests/unit/test_respostas.py` para `respostas.py`:
+- [X] T018 [P] [US1] Escrever `P/tests/unit/test_respostas.py` para `respostas.py`:
   - **arredondamento:** razão `0.0754` → `"7.54"` em `%`; `0.075449999` → `"7.54"`; `0.075450000` → `"7.55"` (meio para cima, a partir de `Decimal(repr(x))`); razão `1.765` → `"1.77"`; negativo `-0.12345` → `"-12.35"`;
   - **dinheiro:** `Decimal("490829000000")` → `"490829000000.00"`;
   - **situações:** item `entregue` com `valores` e `indicadores` completos (cada um com `motivo` e `premissas`); `nao_entregue` (ano na base, empresa sem documento); `nao_carregado`; `fora_do_padrao` com o `motivo` e `valores: {}`;
