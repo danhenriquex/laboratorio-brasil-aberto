@@ -267,7 +267,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US3
 
-- [ ] T033 [US3] Implementar `P/src/indicadores_cvm/cliente_e2.py` (httpx assíncrono, prazo, cópia com validade e consulta única por chave, como o cache do E6). Os testes do T031 passam.
+- [X] T033 [US3] Implementar `P/src/indicadores_cvm/cliente_e2.py` (httpx assíncrono, prazo, cópia com validade e consulta única por chave, como o cache do E6). Os testes do T031 passam.
 - [ ] T034 [US3] Acrescentar a comparação a `servico.py` e `respostas.py` e o parâmetro `comparar` à rota. Os testes do T032 passam.
 
 **Checkpoint**: a pergunta-guia é respondida num pedido (SC-001).
