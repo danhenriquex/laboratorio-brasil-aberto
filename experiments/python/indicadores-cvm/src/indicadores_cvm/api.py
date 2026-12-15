@@ -142,6 +142,17 @@ def criar_app(
     def catalogo_de_indicadores():
         return JSONResponse(servico.catalogo())
 
+    # --- US4 ---
+
+    @app.get("/v1/empresas")
+    def buscar_empresas(request: Request):
+        p = request.query_params
+        return JSONResponse(servico.buscar_empresas(p.get("busca"), p.get("cnpj"), p.get("pagina"), p.get("itens")))
+
+    @app.get("/v1/empresas/{codigo_cvm}")
+    def empresa(codigo_cvm: str):
+        return JSONResponse(servico.empresa(codigo_cvm))
+
     # --- US2 ---
 
     @app.post("/v1/cargas")

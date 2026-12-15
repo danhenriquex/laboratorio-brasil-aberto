@@ -289,7 +289,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `busca` e `cnpj` juntos, nenhum dos dois, `busca=a`: 400;
   - `GET /v1/empresas/20478`: a PDG Realty com `nomes_anteriores`, `situacao`, `setor` e `anos: [2023, 2024]`; `999999`: 404;
   - nenhuma resposta tem campos do responsável (o contrato recusa campos a mais).
-- [ ] T036 [US4] Implementar as consultas de busca em `base.py` (pela coluna `busca`, com o termo sem acentos e em minúsculas, e `LIMIT`/`OFFSET`), os casos de uso em `servico.py` e as rotas em `api.py`. Os testes do T035 passam.
+- [X] T036 [US4] Implementar as consultas de busca em `base.py` (pela coluna `busca`, com o termo sem acentos e em minúsculas, e `LIMIT`/`OFFSET`), os casos de uso em `servico.py` e as rotas em `api.py`. Os testes do T035 passam.
 
 **Checkpoint**: o consumidor acha a empresa pelo nome.
 
