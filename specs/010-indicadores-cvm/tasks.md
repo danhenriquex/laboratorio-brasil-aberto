@@ -209,7 +209,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US2
 
-- [ ] T024 [P] [US2] Escrever `P/tests/unit/test_verificacoes.py` para `transformacao/verificacoes.py`, sobre a base de fixtures e sobre bases adulteradas por SQL:
+- [X] T024 [P] [US2] Escrever `P/tests/unit/test_verificacoes.py` para `transformacao/verificacoes.py`, sobre a base de fixtures e sobre bases adulteradas por SQL:
   - erros (abortam a troca): `resultados_unicos` (empresa e ano únicos), `documentos_unicos`, `motivo_para_cada_nulo`, `empresas_sem_colunas_de_pessoa`;
   - avisos (só registram): `contas_obrigatorias_geral` (receita, lucro, patrimônio e ativo presentes no formato geral), `roe_plausivel` (`|roe| ≤ 10`), `liquidez_plausivel` (`≤ 100`), `margem_plausivel` (`|margem| ≤ 10`);
   - cada verificação devolve `{teste, severidade, falhas}`; a base de fixtures tem 0 falhas de erro e a contagem exata de avisos, escrita no teste.
