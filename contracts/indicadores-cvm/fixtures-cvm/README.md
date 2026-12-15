@@ -30,7 +30,7 @@ uv run --project experiments/python/indicadores-cvm \
 
 Outras observações dos dados reais, cobertas pelos recortes:
 
-- **Nome no índice diferente do cadastro:** a Even é "EVEN CONSTRUTORA E INCORPORADORA S.A." no índice e "EVEN CONSTRUTORA E INCORPORADORA S/A" no cadastro; a busca por `incorporadora s.a.` só a encontra pelo nome do índice.
+- **Nome no índice diferente do cadastro:** a Even é "EVEN CONSTRUTORA E INCORPORADORA S.A." no índice e "EVEN CONSTRUTORA E INCORPORADORA S/A" no cadastro; a busca por `incorporadora s.a.` só a encontra pelo nome do índice. O Banco do Brasil é "BCO BRASIL S.A." nos índices e "BANCO DO BRASIL S.A." no cadastro; a busca por `bco brasil` o encontra pelo nome anterior.
 - **Cadastro com linha repetida:** a Petrobras tem duas linhas no cadastro com o mesmo `CD_CVM`.
 - **Índice com uma linha por versão:** Petrobras e Jalles Machado (2023) e Neoenergia (2024).
 
