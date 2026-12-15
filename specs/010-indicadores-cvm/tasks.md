@@ -106,7 +106,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **relógio falso:** o `RelogioFalso` do E6 (inicial `2026-12-15T15:00:00.123Z`), com `hoje_sp()`;
   - **pastas:** `pasta_dados(tmp_path)`, uma pasta `INDICADORES_DADOS` vazia por teste;
   - as constantes `CVM` e `E2`.
-- [ ] T007 [P] Copiar `P/tests/contrato.py` do E6, apontando para `contracts/indicadores-cvm/openapi.yaml`. Criar `P/tests/unit/test_contrato.py` com quatro casos:
+- [X] T007 [P] Copiar `P/tests/contrato.py` do E6, apontando para `contracts/indicadores-cvm/openapi.yaml`. Criar `P/tests/unit/test_contrato.py` com quatro casos:
   - o contrato é válido;
   - um `ResultadoAno` com `valores.roe` (campo que não existe) é recusado;
   - uma `Empresa` com um campo `email` a mais é recusada (Constituição VII);
