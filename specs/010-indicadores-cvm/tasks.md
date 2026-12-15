@@ -71,7 +71,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 - [X] T001 Puxar as issues do E9, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup e fundação" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia, com `gh project item-edit` (ids de `gh project field-list 6 --owner danhenriquex --format json`). Se algum passo falhar, pare e avise o usuário.
 - [X] T002 [P] Escrever `discovery/fichas/cvm-dados-abertos.md` a partir de `discovery/fichas/_TEMPLATE.md`, com o que a sondagem de 2026-12-15 confirmou (endereços, formato, encoding ISO-8859-1, separador `;`, versões, escalas, licença ODbL, periodicidade semanal e diária, dados pessoais no cadastro e no parecer) e as pendências: anos antes de 2021 **[parcial]**, prazo de entrega da DFP **[não verificado]**, API prevista no plano de dados abertos **[não verificado]**. Atualizar a entrada `cvm-dados-abertos` de `discovery/sources.json` (`verification`, `notes`, `docs_url` para a página do conjunto DFP) e conferir que o JSON continua válido (R15).
-- [ ] T003 Criar o projeto `uv` em `P/`, espelhando o `pyproject.toml` do E6:
+- [X] T003 Criar o projeto `uv` em `P/`, espelhando o `pyproject.toml` do E6:
   - nome `indicadores-cvm` e `requires-python = ">=3.11"`;
   - dependências `fastapi`, `uvicorn`, `httpx` e `prometheus-client` (mínimos do E6), `duckdb>=2`, `pandas>=3`, `dbt-core>=1.12,<2` e `dbt-duckdb>=1.12,<2`;
   - grupo `dev` com `pytest`, `respx`, `jsonschema`, `pyyaml` e `openapi-spec-validator`;
