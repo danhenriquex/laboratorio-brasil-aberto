@@ -378,7 +378,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - o p95 de 200 pedidos de indicadores de uma empresa em 10 anos, sem o E2 (SC-006, meta < 500 ms);
   - a carga inalterada (SC-005, meta < 10 s);
   - o tempo do clone limpo à primeira resposta com `--base-exemplo` (SC-010, meta < 5 min).
-- [ ] T050 [P] Criar `specs/010-indicadores-cvm/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T050 [P] Criar `specs/010-indicadores-cvm/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta às duas perguntas do experimento e os critérios SC-001 a SC-010 com o resultado medido;
   - **a comparação das duas formas:** tempo, memória, código, testes nos dados contra testes de código (o que cada um pegou), esforço do indicador novo, e a conclusão de qual forma o produto deve usar e por quê, sem declarar vencedor antes das medições;
   - o que a fonte ensinou: versões que somem, reapresentação pelo comparativo, linhas repetidas, escalas misturadas, plano de contas dos bancos, dados pessoais no cadastro;
