@@ -1,0 +1,52 @@
+# Forma declarativa do E9 (research.md R2, R4): lê os CSVs extraídos da CVM e escreve as mesmas tabelas finais que a
+# forma pandas (data-model.md). Roda em subprocesso, chamado por src/indicadores_cvm/transformacao/dbt_.py.
+name: transformacao_dbt
+version: "1.0"
+config-version: 2
+profile: transformacao_dbt
+
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+
+vars:
+  # passadas pelo serviço em --vars
+  destino: ""
+  cadastro: ""
+  indices: []        # [{ano, caminho}]
+  demonstracoes: []  # [{ano, grupo, tipo, caminho}]
+  # as colunas de resultados, na ordem do catalogo.py (um teste confere)
+  valores: [receita_liquida, lucro_liquido, lucro_controladores, patrimonio_liquido, patrimonio_controladores,
+            ativo_total, ativo_circulante, passivo_circulante, divida_bruta, caixa, receita_anterior, lucro_anterior,
+            patrimonio_controladores_inicio]
+  indicadores: [margem_liquida, roe, divida_liquida_sobre_pl, liquidez_corrente, crescimento_receita,
+                crescimento_lucro]
+
+models:
+  transformacao_dbt:
+    staging:
+      +materialized: table
+      +schema: trabalho
+    intermediate:
+      +materialized: table
+      +schema: trabalho
+    marts:
+      +materialized: table
+
+seeds:
+  transformacao_dbt:
+    +schema: trabalho
+    termos:
+      +column_types:
+        valor: varchar
+        demonstracao: varchar
+        grupo: varchar
+        conta: varchar
+        sinal: integer
+        ordem_exerc: varchar
+        vale_em_todos_os_formatos: boolean
+
+# o esquema de trabalho (staging, intermediate e a semente) não fica na base
+on-run-end:
+  - "drop schema if exists trabalho cascade"

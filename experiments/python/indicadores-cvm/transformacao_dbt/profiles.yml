@@ -1,0 +1,7 @@
+transformacao_dbt:
+  target: base
+  outputs:
+    base:
+      type: duckdb
+      path: "{{ var('destino') }}"
+      threads: 4
