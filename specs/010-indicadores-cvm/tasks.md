@@ -373,7 +373,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **SC-002:** receita, lucro e patrimônio de 5 empresas não financeiras de setores diferentes, 3 anos cada, contra o documento entregue à CVM (`documento.link`). Se o documento não puder ser lido por script, pedir ao usuário para conferir os valores na página da CVM e anotar quem conferiu;
   - **SC-001:** um pedido com `comparar=true` de 2015 a 2025, com o E2 no ar e a série 4390 no catálogo;
   - **SC-008:** o mesmo pedido com o E2 desligado.
-- [ ] T049 Medir, no mesmo arquivo:
+- [X] T049 Medir, no mesmo arquivo:
   - `scripts/medir_transformacoes.py --anos 2010-2025 --repeticoes 3` (tempo por etapa, memória máxima, linhas de código, paridade da carga real: SC-004 e US5);
   - o p95 de 200 pedidos de indicadores de uma empresa em 10 anos, sem o E2 (SC-006, meta < 500 ms);
   - a carga inalterada (SC-005, meta < 10 s);
