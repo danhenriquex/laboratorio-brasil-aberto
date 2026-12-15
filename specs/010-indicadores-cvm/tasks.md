@@ -312,7 +312,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US5
 
-- [ ] T039 [US5] Criar o projeto dbt em `DBT/`:
+- [X] T039 [US5] Criar o projeto dbt em `DBT/`:
   - `dbt_project.yml` e `profiles.yml` (DuckDB, `path` pela variável `destino`, 4 threads);
   - `models/staging/`: `stg_documentos`, `stg_contas` (os 6 CSVs de demonstração, com a origem `con`/`ind`) e `stg_cadastro` (só as colunas permitidas), com `read_csv(..., encoding='latin-1', delim=';', header=true, all_varchar=true)` sobre os caminhos das variáveis;
   - `models/intermediate/`: escolha do documento, da demonstração e do formato, escala, repetições;
