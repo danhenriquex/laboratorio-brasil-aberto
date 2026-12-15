@@ -54,3 +54,23 @@ def registrar_pedido(*, correlacao_id: str, metodo: str, rota: str, status: int,
         "duracao_ms": round(duracao_ms, 1),
     }
     LOGGER.log(nivel, "pedido", extra={"campos": campos})
+
+
+def registrar_carga(
+    *, carga_id: str, correlacao_id: str | None, anos: list[int], estado: str, transformacao: str,
+    etapas: dict[str, float | None], violacoes: list[str], erro: str | None,
+) -> None:
+    """Um evento por carga terminada, com as etapas, a forma de transformação e as verificações com falha."""
+    nivel = logging.WARNING if erro else logging.INFO
+    campos: dict[str, Any] = {
+        "evento": "carga",
+        "carga_id": carga_id,
+        "correlacao_id": correlacao_id,
+        "anos": anos,
+        "estado": estado,
+        "transformacao": transformacao,
+        "etapas": etapas,
+        "violacoes": violacoes,
+        "erro": erro,
+    }
+    LOGGER.log(nivel, "carga", extra={"campos": campos})
