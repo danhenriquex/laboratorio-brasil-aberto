@@ -88,7 +88,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `README.md` com a origem (URL, `last-modified` e SHA-256 de cada original e de cada recorte), a data, o motivo de cada empresa, a nota da licença ODbL e o nome da empresa 020524.
   
   Rodar o script e versionar o resultado. Conferir com `grep` que nenhum valor real das colunas de pessoa do cadastro original está em `F/`.
-- [ ] T005 [P] Criar `P/README.md`: o que o serviço faz, como rodar (`uv run pytest`, `uv run indicadores-cvm --base-exemplo`, a carga real), a configuração `INDICADORES_*` (do `contracts/indicadores-cvm/README.md`), as duas formas de transformar, a relação com o E2 e o aviso da Constituição VIII.
+- [X] T005 [P] Criar `P/README.md`: o que o serviço faz, como rodar (`uv run pytest`, `uv run indicadores-cvm --base-exemplo`, a carga real), a configuração `INDICADORES_*` (do `contracts/indicadores-cvm/README.md`), as duas formas de transformar, a relação com o E2 e o aviso da Constituição VIII.
 
 ---
 
