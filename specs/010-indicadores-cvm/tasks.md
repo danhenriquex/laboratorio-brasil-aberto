@@ -223,7 +223,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **troca:** um pedido em curso na base antiga termina nela; o arquivo antigo só é fechado depois; ficam as duas últimas bases no disco;
   - **uma por vez:** uma carga com os mesmos anos devolve a carga em curso; com outros anos, `CargaEmAndamento`;
   - `possivelmente_incompleto` em `arquivos` para o ano corrente (relógio falso).
-- [ ] T026 [P] [US2] Escrever `P/tests/integration/test_api_cargas.py`:
+- [X] T026 [P] [US2] Escrever `P/tests/integration/test_api_cargas.py`:
   - `POST /v1/cargas {"anos": [2023, 2024]}`: 202 com `Location` e a carga; `GET` no `Location` até `concluida`;
   - o mesmo `POST` durante a carga: 200 com a mesma carga; outro conjunto de anos: 409 `carga-em-andamento` com `Location`;
   - entradas inválidas: 400 (`[]`, `[2009]`, `[2024, 2024]`, 21 anos, `anos` ausente);
