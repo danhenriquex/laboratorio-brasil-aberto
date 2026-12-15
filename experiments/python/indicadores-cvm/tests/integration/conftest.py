@@ -40,3 +40,31 @@ def pedir(cliente):
         return r
 
     return _pedir
+
+
+@pytest.fixture(scope="session")
+def base_fixtures(tmp_path_factory):
+    """A pasta de dados com a base das fixtures de 2023 e 2024 (forma pandas), construída uma vez por sessão."""
+    from indicadores_cvm.base import publicar
+    from tests.conftest import ZIPS_REAIS, construir_base
+
+    pasta = tmp_path_factory.mktemp("dados-fixtures")
+    caminho = construir_base(pasta / "base" / "base-fixtures.duckdb", pasta, ZIPS_REAIS)
+    publicar(pasta, caminho)
+    return pasta
+
+
+@pytest.fixture
+def cliente_com_base(base_fixtures, relogio):
+    with TestClient(criar_app(Configuracao(dados=base_fixtures), relogio=relogio)) as c:
+        yield c
+
+
+@pytest.fixture
+def pedir_com_base(cliente_com_base):
+    def _pedir(metodo: str, caminho: str, modelo: str | None = None, **kwargs):
+        r = cliente_com_base.request(metodo, caminho, **kwargs)
+        validar_resposta(metodo, modelo or caminho, r)
+        return r
+
+    return _pedir
