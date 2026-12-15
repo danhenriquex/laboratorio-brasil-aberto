@@ -174,3 +174,35 @@ def construir_base(destino: Path, pasta: Path, zips: dict[int, str], forma: str 
 
 
 ZIPS_REAIS = {2023: "dfp_cia_aberta_2023.zip", 2024: "dfp_cia_aberta_2024.zip"}
+
+
+def zip_modificado(destino: Path, nome_zip: str, membro: str, trocar) -> Path:
+    """Uma cópia de um zip das fixtures com um membro alterado por `trocar(texto) -> texto` (latin-1)."""
+    import zipfile
+
+    with zipfile.ZipFile(caminho_fixture(nome_zip)) as origem, zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        for nome in origem.namelist():
+            conteudo = origem.read(nome)
+            if nome == membro:
+                conteudo = trocar(conteudo.decode("latin-1")).encode("latin-1")
+            z.writestr(nome, conteudo)
+    return destino
+
+
+def servir_cvm(roteador, zips: dict[int, object], cadastro: bytes | None = None):
+    """A CVM simulada: cada ano serve o zip (nome de fixture, bytes ou `httpx.Response`), e o cadastro das fixtures."""
+    import httpx
+
+    rotas = {}
+    for ano, zip_ in zips.items():
+        if isinstance(zip_, httpx.Response):
+            resposta = zip_
+        else:
+            conteudo = ler_fixture(zip_) if isinstance(zip_, str) else zip_
+            resposta = httpx.Response(200, content=conteudo, headers={"etag": f'"e-{ano}"',
+                                                                       "last-modified": "Sun, 13 Dec 2026 10:27:24 GMT"})
+        rotas[ano] = roteador.get(f"{CVM}/DOC/DFP/DADOS/dfp_cia_aberta_{ano}.zip").mock(return_value=resposta)
+    rotas["cadastro"] = roteador.get(f"{CVM}/CAD/DADOS/cad_cia_aberta.csv").respond(
+        200, content=cadastro if cadastro is not None else ler_fixture("cad_cia_aberta.csv")
+    )
+    return rotas
