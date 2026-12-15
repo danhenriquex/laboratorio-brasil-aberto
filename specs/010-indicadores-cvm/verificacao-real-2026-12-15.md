@@ -55,3 +55,39 @@ O mesmo pedido, com o E2 desligado:
 | cópia dentro da validade | `sc008-copia-valida` | 200 | 16 ms | 11 anos | da cópia, `desatualizado: false` |
 | sem cópia (serviço reiniciado) | `sc008-sem-copia` | 200 | 104 ms | 11 anos | nula, `motivo_comparacao: e2-indisponivel` |
 | cópia vencida (`INDICADORES_VALIDADE_E2_S=1`) | `sc008-copia-vencida` | 200 | 27 ms | 11 anos | da cópia, `desatualizado: true` |
+
+## Medições (T049)
+
+Máquina local: macOS 15.8.3 arm64, 8 CPUs, Python 3.15.3, DuckDB 2.0.1, pandas 3.1.2, dbt-core 1.12.8 com dbt-duckdb 1.12.0.
+
+### As duas formas de transformar, 2010 a 2025 (SC-004, SC-005, US5)
+
+`uv run python scripts/medir_transformacoes.py --anos 2010-2025 --repeticoes 3`. Cada construção roda num processo próprio, e a memória conta os subprocessos (o dbt roda em subprocesso). Os valores são a mediana de 3 repetições.
+
+| Forma | Transformação | Verificação | Total | Memória máxima |
+|---|---|---|---|---|
+| pandas | 14,6 s | 0,07 s | 14,7 s | 489 MB |
+| dbt | 13,9 s | 2,8 s | 16,7 s | 1.788 MB |
+
+- Paridade: as bases das duas formas são idênticas.
+- Com 2 anos (`medicoes-transformacoes.md`), a pandas era quase duas vezes mais rápida (2,3 s contra 4,2 s). Com 16 anos, a transformação do dbt fica um pouco mais rápida: o custo fixo de partida (cerca de 2,5 s por chamada) se dilui, e o DuckDB lê os CSVs em paralelo. A verificação continua mais cara no dbt (uma chamada a mais), e a memória máxima é 3,7 vezes a da pandas.
+- As verificações deram o mesmo resultado nas duas formas: avisos `contas_obrigatorias_geral` 7, `roe_plausivel` 50, `liquidez_plausivel` 147 e `margem_plausivel` 226.
+
+### Consultas sem o E2 (SC-006)
+
+200 pedidos seguidos de `GET /v1/empresas/{codigo}/indicadores?inicio=2015&fim=2024`, alternando as 5 empresas da SC-002, com o E2 desligado e a base real de 16 anos.
+
+| Forma | Mediana | p95 | p99 | Máximo |
+|---|---|---|---|---|
+| pandas (8009) | 6,9 ms | **8,2 ms** | 10,5 ms | 82 ms |
+| dbt (8010) | 8,6 ms | **11,1 ms** | 13,2 ms | 85 ms |
+
+Meta: p95 abaixo de 500 ms. O máximo é o primeiro pedido.
+
+### Carga inalterada (SC-005)
+
+Ver a execução real, acima: 7,7 s a 7,9 s nas duas formas, com o download condicional (meta < 10 s).
+
+### Clone limpo à primeira resposta (SC-010)
+
+`git clone` do branch, `uv sync`, `uv run indicadores-cvm --base-exemplo` numa pasta de dados vazia, e pedidos até a primeira resposta 200 de `/v1/empresas/9512/indicadores`: **13,1 s** (meta < 5 min). A carga das fixtures levou 8,4 s de transformação. Ressalva: o clone foi do repositório local e o cache do `uv` já tinha os pacotes. Numa máquina nova, o download das dependências (o dbt é a maior) entra na conta, e isso não foi medido.
