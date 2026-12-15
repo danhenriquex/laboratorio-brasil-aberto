@@ -87,8 +87,9 @@ def test_e2_fora_os_indicadores_saem(e2, base_fixtures, relogio):
         assert (ano["comparacao"], ano["motivo_comparacao"]) == (None, "e2-indisponivel")
 
 
-def test_ano_fora_do_padrao_sem_resultado_para_comparar(e2, base_fixtures, relogio):
-    servir_e2(e2, 2023, 2024)
+def test_ano_sem_resultado_nao_e_comparado(e2, base_fixtures, relogio):
+    # a CPX só entregou 2024: o E2 é consultado só para os anos entregues
+    servir_e2(e2, 2024, 2024)
     with cliente_em(base_fixtures, relogio) as c:
         anos = pedir(c, "027839", "?inicio=2023&fim=2024&comparar=true").json()["dados"]["anos"]
     assert (anos[0]["situacao"], anos[0]["comparacao"], anos[0]["motivo_comparacao"]) == (

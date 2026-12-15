@@ -131,10 +131,12 @@ def criar_app(
     # --- US1 ---
 
     @app.get("/v1/empresas/{codigo_cvm}/indicadores")
-    def indicadores_da_empresa(codigo_cvm: str, request: Request):
+    async def indicadores_da_empresa(codigo_cvm: str, request: Request):
         # os parâmetros são lidos crus: a validação é do domínio, com um erro por campo
         p = request.query_params
-        return JSONResponse(servico.indicadores(codigo_cvm, p.get("inicio"), p.get("fim"), p.get("comparar")))
+        return JSONResponse(await servico.indicadores(
+            codigo_cvm, p.get("inicio"), p.get("fim"), p.get("comparar"), request.state.correlacao_id
+        ))
 
     @app.get("/v1/indicadores")
     def catalogo_de_indicadores():
