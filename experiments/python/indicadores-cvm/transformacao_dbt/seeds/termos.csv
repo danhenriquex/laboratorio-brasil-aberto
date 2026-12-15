@@ -1,6 +1,8 @@
 valor,demonstracao,grupo,conta,sinal,ordem_exerc,vale_em_todos_os_formatos
 receita_liquida,consolidada,DRE,3.01,1,ÚLTIMO,false
 receita_liquida,individual,DRE,3.01,1,ÚLTIMO,false
+resultado_bruto,consolidada,DRE,3.03,1,ÚLTIMO,false
+resultado_bruto,individual,DRE,3.03,1,ÚLTIMO,false
 lucro_liquido,consolidada,DRE,3.11,1,ÚLTIMO,true
 lucro_liquido,individual,DRE,3.11,1,ÚLTIMO,true
 lucro_controladores,consolidada,DRE,3.11.01,1,ÚLTIMO,true

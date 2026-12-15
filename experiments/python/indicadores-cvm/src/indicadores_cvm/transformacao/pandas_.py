@@ -184,6 +184,14 @@ def calcular_indicadores(calculo: Calculo) -> None:
     else:
         _razao(calculo, "margem_liquida", f("lucro_liquido"), f("receita_liquida"))
 
+    # margem_bruta = resultado_bruto / receita_liquida
+    if v["resultado_bruto"] is None or v["receita_liquida"] is None:
+        _vazio(calculo, "margem_bruta", "conta-ausente")
+    elif v["receita_liquida"] <= 0:
+        _vazio(calculo, "margem_bruta", "denominador-zero-ou-negativo")
+    else:
+        _razao(calculo, "margem_bruta", f("resultado_bruto"), f("receita_liquida"))
+
     # roe = lucro_controladores / ((patrimonio_controladores_inicio + patrimonio_controladores) / 2)
     if v["lucro_controladores"] is None or v["patrimonio_controladores"] is None:
         _vazio(calculo, "roe", "conta-ausente")
