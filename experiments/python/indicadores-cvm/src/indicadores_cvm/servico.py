@@ -7,6 +7,7 @@ import re
 from indicadores_cvm import catalogo, entradas, respostas
 from indicadores_cvm.base import GerenciadorBase
 from indicadores_cvm.cargas import GerenciadorCargas
+from indicadores_cvm.cliente_e2 import ClienteE2
 from indicadores_cvm.config import Configuracao
 from indicadores_cvm.erros import AnoNaoCarregado, EntradaInvalida, NaoEncontrado
 
@@ -14,11 +15,15 @@ _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 
 class Servico:
-    def __init__(self, bases: GerenciadorBase, config: Configuracao, relogio, cargas: GerenciadorCargas | None = None) -> None:
+    def __init__(
+        self, bases: GerenciadorBase, config: Configuracao, relogio, cargas: GerenciadorCargas | None = None,
+        e2: ClienteE2 | None = None,
+    ) -> None:
         self._bases = bases
         self._config = config
         self._relogio = relogio
         self._cargas = cargas or GerenciadorCargas(config, relogio, bases)
+        self._e2 = e2 or ClienteE2(config, relogio)
 
     @property
     def cargas(self) -> GerenciadorCargas:
@@ -78,17 +83,40 @@ class Servico:
     def catalogo(self) -> dict:
         return {"dados": catalogo.como_documento()}
 
-    def indicadores(self, codigo: str, inicio: str | None, fim: str | None, comparar: str | None = None) -> dict:
+    async def indicadores(
+        self, codigo: str, inicio: str | None, fim: str | None, comparar: str | None = None,
+        correlacao_id: str | None = None,
+    ) -> dict:
         # tudo validado antes de abrir a base
         codigo_cvm = entradas.codigo_cvm(codigo)
-        entradas.comparar(comparar)
+        pedir_comparacao = entradas.comparar(comparar)
         hoje = self._relogio.hoje_sp()
         entradas.intervalo(inicio, fim, ano_corrente=hoje.year, ultimo_carregado=None, maximo=self._config.intervalo_max_anos)
 
         with self._bases.usar() as base:
-            return self._indicadores(base, codigo_cvm, inicio, fim, hoje)
+            corpo, crescimentos = self._indicadores(base, codigo_cvm, inicio, fim, hoje)
+        if pedir_comparacao:
+            await self._comparar(corpo["dados"]["anos"], crescimentos, correlacao_id)
+        return corpo
 
-    def _indicadores(self, base, codigo_cvm: str, inicio: str | None, fim: str | None, hoje) -> dict:
+    async def _comparar(self, anos: list[dict], crescimentos: dict[int, tuple], correlacao_id: str | None) -> None:
+        """Acrescenta a Selic, o IPCA e o crescimento real a cada ano entregue (FR-014–FR-016)."""
+        entregues = [item["ano"] for item in anos if item["situacao"] == "entregue"]
+        resultado = await self._e2.series_do_intervalo(min(entregues), max(entregues), correlacao_id) if entregues else None
+        for item in anos:
+            if item["situacao"] != "entregue":
+                item["motivo_comparacao"] = "ano-sem-resultado"
+                continue
+            motivo = resultado.motivo_do_ano(item["ano"])
+            if motivo is not None:
+                item["motivo_comparacao"] = motivo
+                continue
+            receita, lucro = crescimentos[item["ano"]]
+            item["comparacao"] = respostas.comparacao(resultado.anos[item["ano"]], receita, lucro, resultado.meta)
+            item["motivo_comparacao"] = None
+
+    def _indicadores(self, base, codigo_cvm: str, inicio: str | None, fim: str | None, hoje) -> tuple[dict, dict]:
+        """A resposta sem a comparação, e os crescimentos nominais sem arredondar de cada ano (para o real)."""
         carregados = base.anos_carregados() if base is not None else []
         ano_inicio, ano_fim = entradas.intervalo(
             inicio, fim, ano_corrente=hoje.year, ultimo_carregado=max(carregados, default=None),
@@ -116,6 +144,9 @@ class Servico:
                 premissas=resultado["premissas"] if resultado else {},
                 hoje=hoje,
             ))
+        crescimentos = {
+            ano: (r["valores"]["crescimento_receita"], r["valores"]["crescimento_lucro"]) for ano, r in resultados.items()
+        }
         return {
             "dados": {
                 "empresa": {"codigo_cvm": codigo_cvm, "cnpj": empresa["cnpj"], "nome": empresa["nome"]},
@@ -125,4 +156,4 @@ class Servico:
                 "premissas": respostas.premissas(),
             },
             "meta": respostas.meta(base.arquivos(usados)),
-        }
+        }, crescimentos
