@@ -776,7 +776,7 @@ components:
       required: [fonte, series, coletado_em, desatualizado]
       additionalProperties: false
       properties:
-        fonte: { const: Banco Central do Brasil — SGS, pelo serviço de séries do laboratório (E2) }
+        fonte: { const: 'Banco Central do Brasil — SGS, pelo serviço de séries do laboratório (E2)' }
         series:
           type: array
           items: { enum: ['4390', '13522'] }

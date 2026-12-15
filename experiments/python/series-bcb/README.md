@@ -33,7 +33,7 @@ Validação ponta a ponta: [quickstart](../../../specs/006-series-bcb/quickstart
 | Rota | O que devolve | Consulta a fonte? |
 |---|---|---|
 | `GET /v1/indicadores/atuais` | meta Selic (432) e IPCA em 12 meses (13522) mais recentes, cada um com a data de referência | sim (SGS) |
-| `GET /v1/series` | catálogo: 432, 433, 13522 e as taxas médias de juros do crédito (20749, 20772, 20773, 20742, 20746, 20723), usadas pelo E5 | não |
+| `GET /v1/series` | catálogo: 432, 433, 13522 e as taxas médias de juros do crédito (20749, 20772, 20773, 20742, 20746, 20723), usadas pelo E5, e a Selic acumulada no mês (4390), usada pelo E9 | não |
 | `GET /v1/series/{codigo}` | uma série do catálogo | não |
 | `GET /v1/series/{codigo}/observacoes?inicio=&fim=` | observações no período (padrão: do dia 1º do mesmo mês do ano anterior até hoje; máximo de 30 anos) | sim (SGS) |
 | `GET /v1/expectativas` | medianas da pesquisa Focus para a Selic e o IPCA, no ano corrente e no seguinte | sim (Focus, OData) |

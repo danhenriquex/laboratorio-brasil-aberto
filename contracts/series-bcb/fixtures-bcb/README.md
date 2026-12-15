@@ -16,6 +16,7 @@ Bases: `SGS = https://api.bcb.gov.br/dados/serie` e `OData = https://olinda.bcb.
 | `sgs-13522-ultimos-2.json` | `{SGS}/bcdata.sgs.13522/dados/ultimos/2?formato=json` | real |
 | `sgs-433-1970-a-1985.json` | `{SGS}/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/1970&dataFinal=31/12/1985` (começa em 01/01/1980) | real |
 | `sgs-433-2024-01-a-03.json` | `{SGS}/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/2024&dataFinal=31/03/2024` | real |
+| `sgs-4390-2024.json` | `{SGS}/bcdata.sgs.4390/dados?formato=json&dataInicial=01/01/2023&dataFinal=31/12/2024`, só as 12 observações de 2024 (gravado em 2026-12-15 para o E9) | real |
 | `sgs-432-mais-de-10-anos-406.json` | `{SGS}/bcdata.sgs.432/dados?formato=json&dataInicial=…` com mais de 10 anos (406) | real |
 | `sgs-433-futuro-404.json` | `{SGS}/bcdata.sgs.433/dados?formato=json` com período no futuro (404 `Value(s) not found`) | real |
 | `sgs-432-ultimo.json` | forma de `{SGS}/bcdata.sgs.432/dados/ultimos/1?formato=json`; a sondagem não gravou um `ultimos/1` da 432 | sintético |
