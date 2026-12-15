@@ -279,7 +279,7 @@ def test_estado_da_base_marca_o_ano_incompleto(cvm, pasta_dados):
     cargas = GerenciadorCargas(config, relogio, bases)
     servir_cvm(cvm, ZIPS_REAIS)
     rodar(carregar(cargas, [2023, 2024]))
-    estado = Servico(bases, config, relogio, cargas)._estado_base()
+    estado = Servico(bases, config, relogio, cargas).estado_base()["dados"]
     validar_corpo(schema_do_componente("EstadoBase"), estado)
     assert {a["ano"]: a["possivelmente_incompleto"] for a in estado["anos"]} == {2023: False, 2024: True}
     assert (estado["transformacao"], estado["carga_em_curso"]) == ("pandas", None)
@@ -290,7 +290,7 @@ def test_estado_da_base_marca_o_ano_incompleto(cvm, pasta_dados):
 def test_estado_da_base_vazia(pasta_dados, relogio):
     config = Configuracao(dados=pasta_dados)
     bases = GerenciadorBase(pasta_dados)
-    estado = Servico(bases, config, relogio, GerenciadorCargas(config, relogio, bases))._estado_base()
+    estado = Servico(bases, config, relogio, GerenciadorCargas(config, relogio, bases)).estado_base()["dados"]
     validar_corpo(schema_do_componente("EstadoBase"), estado)
     assert estado == {"anos": [], "transformacao": None, "carregada_em": None, "verificacoes": [],
                       "carga_em_curso": None, "ultima_carga": None}
