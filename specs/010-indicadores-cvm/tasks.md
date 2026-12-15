@@ -235,7 +235,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 - [X] T027 [US2] Implementar `P/src/indicadores_cvm/transformacao/verificacoes.py` (as verificações como SQL sobre a base nova, usadas pela forma `pandas`) e ligá-las ao fim de `pandas_.py`, gravando a tabela `verificacoes`. Os testes do T024 passam.
 - [X] T028 [US2] Acrescentar a `base.py` a troca atômica (ponteiro `dados/base/atual` com `os.replace`, contador de pedidos por base, fechamento da anterior quando o contador zera, limpeza das mais velhas) e implementar `P/src/indicadores_cvm/cargas.py` (`GerenciadorCargas` com uma carga por vez, estados e etapas do data-model, download e extração pela `fonte_cvm`, reconstrução da base inteira num arquivo novo com todos os anos já carregados mais os novos, verificações, troca; o trabalho pesado em `asyncio.to_thread`; últimas 20 cargas em memória). Os testes do T025 passam.
-- [ ] T029 [US2] Acrescentar a `servico.py` e `api.py` as rotas `POST /v1/cargas`, `GET /v1/cargas/{id}` e `GET /v1/base`, e a opção `--base-exemplo` em `__main__.py` (carrega as fixtures sem rede numa pasta temporária, pela mesma carga, com a fonte apontando para os arquivos locais). Registrar o evento `carga` no `registro.py`. Os testes do T026 passam.
+- [X] T029 [US2] Acrescentar a `servico.py` e `api.py` as rotas `POST /v1/cargas`, `GET /v1/cargas/{id}` e `GET /v1/base`, e a opção `--base-exemplo` em `__main__.py` (carrega as fixtures sem rede numa pasta temporária, pela mesma carga, com a fonte apontando para os arquivos locais). Registrar o evento `carga` no `registro.py`. Os testes do T026 passam.
 
 **Checkpoint**: a base é carregada e atualizada pelo próprio serviço.
 
