@@ -100,7 +100,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da fundação (escrever primeiro)
 
-- [ ] T006 [P] Criar `P/tests/conftest.py`, adaptado do E6:
+- [X] T006 [P] Criar `P/tests/conftest.py`, adaptado do E6:
   - **rede:** o bloqueio de rede externa (autouse), que recusa conexão e resolução fora de `127.0.0.1`, `::1` e `localhost`;
   - **fixtures:** a raiz do repositório (subindo até achar `contracts/indicadores-cvm`), `caminho_fixture(nome)` e `ler_fixture(nome)` lendo de `F/`;
   - **relógio falso:** o `RelogioFalso` do E6 (inicial `2026-12-15T15:00:00.123Z`), com `hoje_sp()`;
