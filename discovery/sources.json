@@ -134,14 +134,14 @@
       "id": "cvm-dados-abertos",
       "name": "CVM - portal de dados abertos",
       "domain": "economia",
-      "docs_url": "https://dados.cvm.gov.br/",
+      "docs_url": "https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp",
       "probe_url": null,
       "data_type": ["arquivo"],
-      "access_hypothesis": "trabalhoso",
+      "access_hypothesis": "moderado",
       "auth": "nenhuma",
-      "verification": "parcial",
+      "verification": "confirmado",
       "round": 3,
-      "notes": "O plano de dados abertos 2026-2028 da CVM prevê uma API pública, ainda sem detalhes. Hoje o caminho principal é baixar arquivos periódicos."
+      "notes": "Arquivos anuais do DFP (zip com CSV ISO-8859-1 e ';'), de 2010 a 2026, e cadastro diário; licença ODbL; sem autenticação. Só a versão mais recente de cada documento fica nos arquivos. O cadastro traz dados do responsável pela empresa (pessoa física). Ficha: discovery/fichas/cvm-dados-abertos.md (2026-12-15). O plano de dados abertos 2026-2028 prevê uma API pública, ainda sem detalhes."
     },
     {
       "id": "inmet",
