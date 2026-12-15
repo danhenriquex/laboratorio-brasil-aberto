@@ -1,0 +1,21 @@
+# As verificações nos dados (FR-023), com os nomes e as severidades das da forma pandas (verificacoes.py):
+# error aborta a troca da base; warn só fica registrado.
+version: 2
+
+models:
+  - name: resultados
+    data_tests:
+      - unicos:
+          name: resultados_unicos
+          arguments:
+            colunas: [codigo_cvm, ano]
+          config:
+            severity: error
+  - name: documentos
+    data_tests:
+      - unicos:
+          name: documentos_unicos
+          arguments:
+            colunas: [codigo_cvm, ano]
+          config:
+            severity: error

@@ -234,7 +234,7 @@ class GerenciadorCargas:
         # 4. verificações nos dados
         carga.estado = "verificando"
         inicio = self._relogio.monotonic()
-        carga.verificacoes = await asyncio.to_thread(verificar, destino)
+        carga.verificacoes = await asyncio.to_thread(verificar, destino, carga.transformacao)
         self._medir(carga, "verificacao_s", inicio)
         com_erro = erros(carga.verificacoes)
         if com_erro:

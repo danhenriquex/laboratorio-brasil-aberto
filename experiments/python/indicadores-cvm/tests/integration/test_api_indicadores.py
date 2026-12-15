@@ -99,7 +99,7 @@ def test_catalogo_sem_base(pedir):
     r = pedir("GET", "/v1/indicadores")
     assert r.status_code == 200
     dados = r.json()["dados"]
-    assert len(dados["valores"]) == 13 and len(dados["indicadores"]) == 6
+    assert len(dados["valores"]) == 14 and len(dados["indicadores"]) == 7
 
 
 def test_indicadores_com_base_vazia_e_ano_nao_carregado(pedir):
@@ -115,3 +115,14 @@ def test_nenhuma_resposta_tem_juizo_de_valor(cliente_com_base):
     for caminho in ("/v1/indicadores", *(f"/v1/empresas/{c}/indicadores?inicio=2023&fim=2024"
                                          for c in ("009512", "001023", "020478", "022470"))):
         assert palavras_proibidas_em(cliente_com_base.get(caminho).text) == [], caminho
+
+
+def test_margem_bruta_da_weg_e_do_banco(pedir_com_base):
+    """O indicador novo da US5: resultado bruto (DRE 3.03) sobre a receita, só no plano geral."""
+    weg = indicadores(pedir_com_base, "5410", "?inicio=2024&fim=2024").json()["dados"]["anos"][0]
+    # 12813845 / 37986941 = 0,337322... → 33,73%
+    assert weg["indicadores"]["margem_bruta"] == {"valor": "33.73", "unidade": "%", "motivo": None}
+    assert weg["valores"]["resultado_bruto"]["valor"] == "12813845000.00"
+    banco = indicadores(pedir_com_base, "1023", "?inicio=2024&fim=2024").json()["dados"]["anos"][0]
+    assert banco["indicadores"]["margem_bruta"]["motivo"] == "nao-se-aplica-ao-formato"
+    assert banco["valores"]["resultado_bruto"]["motivo"] == "nao-se-aplica-ao-formato"

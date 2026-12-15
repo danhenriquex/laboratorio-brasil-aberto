@@ -77,6 +77,13 @@ _PATRIMONIO_CONTROLADORES = {
 
 VALORES: tuple[DefinicaoValor, ...] = (
     DefinicaoValor("receita_liquida", "Receita líquida", "DRE 3.01", **_RECEITA),
+    DefinicaoValor(
+        "resultado_bruto",
+        "Resultado bruto",
+        "DRE 3.03",
+        **_mesmas(Termo("DRE", "3.03")),
+        observacao="Receita líquida menos o custo dos bens e serviços (DRE 3.02).",
+    ),
     DefinicaoValor("lucro_liquido", "Lucro líquido", "DRE 3.11", **_LUCRO, vale_em_todos_os_formatos=True),
     DefinicaoValor(
         "lucro_controladores",
@@ -142,6 +149,13 @@ VALORES: tuple[DefinicaoValor, ...] = (
 INDICADORES: tuple[DefinicaoIndicador, ...] = (
     DefinicaoIndicador(
         "margem_liquida", "Margem líquida", "lucro_liquido / receita_liquida", "%", "receita ausente ou ≤ 0"
+    ),
+    DefinicaoIndicador(
+        "margem_bruta",
+        "Margem bruta",
+        "resultado_bruto / receita_liquida",
+        "%",
+        "resultado bruto ausente, receita ausente ou ≤ 0",
     ),
     DefinicaoIndicador(
         "roe",

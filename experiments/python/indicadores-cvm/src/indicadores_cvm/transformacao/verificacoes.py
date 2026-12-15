@@ -44,18 +44,31 @@ VERIFICACOES: tuple[tuple[str, str, str], ...] = (
 )
 
 
-def verificar(destino: Path) -> list[Verificacao]:
-    """Roda as verificações na base `destino` e grava o resultado na tabela `verificacoes`."""
-    with duckdb.connect(str(destino)) as conexao:
+def verificar(destino: Path, forma: str = "pandas") -> list[Verificacao]:
+    """Roda as verificações na base `destino` e grava o resultado na tabela `verificacoes`.
+
+    Na forma `pandas`, as consultas acima; na forma `dbt`, os testes do projeto dbt, com os mesmos nomes e severidades.
+    """
+    if forma == "dbt":
+        from indicadores_cvm.transformacao import dbt_
+
+        return dbt_.verificar(destino)
+    with duckdb.connect(str(destino), read_only=True) as conexao:
         resultado = [
             Verificacao(teste, severidade, int(conexao.execute(consulta).fetchone()[0]))
             for teste, severidade, consulta in VERIFICACOES
         ]
+    gravar(destino, resultado)
+    return resultado
+
+
+def gravar(destino: Path, verificacoes: list[Verificacao]) -> None:
+    with duckdb.connect(str(destino)) as conexao:
         conexao.execute("create or replace table verificacoes (teste varchar primary key, severidade varchar, falhas integer)")
         conexao.executemany(
-            "insert into verificacoes values (?, ?, ?)", [(v.teste, v.severidade, v.falhas) for v in resultado]
+            "insert into verificacoes values (?, ?, ?)",
+            [(v.teste, v.severidade, v.falhas) for v in sorted(verificacoes, key=lambda v: v.teste)],
         )
-    return resultado
 
 
 def erros(verificacoes: list[Verificacao]) -> list[Verificacao]:
