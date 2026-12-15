@@ -58,7 +58,7 @@ def registrar_pedido(*, correlacao_id: str, metodo: str, rota: str, status: int,
 
 def registrar_carga(
     *, carga_id: str, correlacao_id: str | None, anos: list[int], estado: str, transformacao: str,
-    etapas: dict[str, float | None], violacoes: list[str], erro: str | None,
+    etapas: dict[str, float | None], violacoes: list[str], erro: str | None, erro_interno: str | None = None,
 ) -> None:
     """Um evento por carga terminada, com as etapas, a forma de transformação e as verificações com falha."""
     nivel = logging.WARNING if erro else logging.INFO
@@ -73,4 +73,6 @@ def registrar_carga(
         "violacoes": violacoes,
         "erro": erro,
     }
+    if erro_interno:
+        campos["erro_interno"] = erro_interno
     LOGGER.log(nivel, "carga", extra={"campos": campos})
