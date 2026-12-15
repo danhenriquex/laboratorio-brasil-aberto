@@ -72,14 +72,19 @@ def test_metricas_de_pedidos_e_de_cargas(servico, externos):
     pedir("GET", "/v1/empresas/9512/indicadores?inicio=2023&fim=2024", ROTA)
     pedir("GET", "/v1/empresas/999999/indicadores", ROTA)  # 404
     pedir("GET", "/v1/empresas/abc/indicadores", ROTA)  # 400
+    pedir("GET", "/v1/empresas/9512/indicadores?inicio=2010&fim=2011", ROTA)  # 404 ano-nao-carregado
     cliente.get("/v1/rota-que-nao-existe")
 
     amostras = metricas(cliente)
     assert valor(amostras, "indicadores_cvm_pedidos_total", rota=ROTA, status="200") == 2
-    assert valor(amostras, "indicadores_cvm_pedidos_total", rota=ROTA, status="404") == 1
+    assert valor(amostras, "indicadores_cvm_pedidos_total", rota=ROTA, status="404") == 2
     assert valor(amostras, "indicadores_cvm_pedidos_total", rota=ROTA, status="400") == 1
     assert valor(amostras, "indicadores_cvm_pedidos_total", rota="nao-encontrado", status="404") == 1
-    assert valor(amostras, "indicadores_cvm_pedido_segundos_count", rota=ROTA) == 4
+    assert valor(amostras, "indicadores_cvm_pedido_segundos_count", rota=ROTA) == 5
+    # FR-030: erros por tipo, e não só por status (o 404 mistura nao-encontrado e ano-nao-carregado)
+    assert valor(amostras, "indicadores_cvm_erros_total", tipo="nao-encontrado") == 2
+    assert valor(amostras, "indicadores_cvm_erros_total", tipo="ano-nao-carregado") == 1
+    assert valor(amostras, "indicadores_cvm_erros_total", tipo="entrada-invalida") == 1
     # nenhum rótulo leva o valor pedido
     assert not any("9512" in str(a.labels) or "abc" in str(a.labels) for lista in amostras.values() for a in lista)
 

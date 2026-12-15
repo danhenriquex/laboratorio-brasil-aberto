@@ -209,7 +209,8 @@ class GerenciadorCargas:
         baixados: dict[int, Arquivo] = {}
         for ano in carga.anos:
             try:
-                arquivo = await self._fonte.baixar_ano(ano)
+                anterior = self._arquivo_da_base(atuais[ano]) if ano in atuais else None
+                arquivo = await self._fonte.baixar_ano(ano, anterior)
             except AnoNaoPublicado:
                 carga.por_ano[ano]["resultado"] = "nao_publicado"
                 continue
@@ -234,7 +235,8 @@ class GerenciadorCargas:
         inicio = self._relogio.monotonic()
         arquivos = {ano: self._arquivo_da_base(linha) for ano, linha in atuais.items()}
         arquivos.update(baixados)
-        brutos = await asyncio.to_thread(self._extrair, arquivos, set(baixados))
+        novos = {ano for ano in baixados if carga.por_ano[ano]["resultado"] == "atualizado"}
+        brutos = await asyncio.to_thread(self._extrair, arquivos, novos)
         self._medir(carga, "extracao_s", inicio)
 
         # 3. transformação

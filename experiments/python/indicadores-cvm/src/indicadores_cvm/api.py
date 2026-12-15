@@ -116,7 +116,7 @@ def criar_app(
             status=resposta.status_code,
             duracao_ms=segundos * 1000,
         )
-        metricas.registrar_pedido(rota, resposta.status_code, segundos)
+        metricas.registrar_pedido(rota, resposta.status_code, segundos, getattr(request.state, "erro_tipo", None))
         return resposta
 
     @app.exception_handler(ErroDominio)
