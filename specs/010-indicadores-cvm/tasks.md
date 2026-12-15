@@ -157,7 +157,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US1
 
-- [ ] T017 [P] [US1] Escrever `P/tests/unit/test_transformacao_pandas.py` para `transformar(brutos_por_ano, cadastro, destino)` em `transformacao/pandas_.py`, lendo as tabelas finais do arquivo DuckDB produzido. Os valores esperados são escritos à mão a partir das linhas das fixtures, com a conta no comentário (SC-003), nunca gerados pelo código:
+- [X] T017 [P] [US1] Escrever `P/tests/unit/test_transformacao_pandas.py` para `transformar(brutos_por_ano, cadastro, destino)` em `transformacao/pandas_.py`, lendo as tabelas finais do arquivo DuckDB produzido. Os valores esperados são escritos à mão a partir das linhas das fixtures, com a conta no comentário (SC-003), nunca gerados pelo código:
   - **Petrobras 2024** (consolidada, `MIL`): `receita_liquida` `490829000000.00`, `lucro_liquido` `37009000000.00`, `lucro_controladores` `36606000000.00`, `patrimonio_liquido` `367514000000.00`, `patrimonio_controladores` `366006000000.00` (2.03 − 2.03.09), `divida_bruta` `373467000000.00` (68783000 + 304684000 mil), `caixa` `46651000000.00`; `margem_liquida` = 37009000 / 490829000; `roe` com o patrimônio dos controladores médio entre o `PENÚLTIMO` e o `ÚLTIMO` do mesmo documento; `divida_liquida_sobre_pl` e `liquidez_corrente` pelas fórmulas do R9;
   - **WEG** e **Magazine Luiza 2024**: os valores-base do T017 conferidos com a sondagem (WEG receita `37986941000.00`; Magalu receita `38038068000.00`, não controladores 0, então os dois patrimônios são iguais);
   - **Banco do Brasil**: `formato` `instituicao_financeira`; só `ativo_total`, `lucro_liquido` e `lucro_controladores` preenchidos; todos os outros valores e indicadores nulos com `nao-se-aplica-ao-formato` em `motivos`;
@@ -171,14 +171,14 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **020524**: o crescimento da receita de 2024 usa o `PENÚLTIMO` do documento de 2024, e não o `ÚLTIMO` de 2023 (os dois diferem);
   - **sintéticos:** `conta_repetida_valores_diferentes` → `fora_do_padrao` com `conta-repetida-com-valores-diferentes` e nenhuma linha em `resultados`; `moeda_dolar` → `moeda-diferente-do-real`; `sem_demonstracoes` → `sem-demonstracoes`;
   - **invariantes:** toda coluna nula de `resultados` tem uma linha em `motivos`; nenhuma coluna de `empresas` vem das colunas de pessoa do cadastro (procurar `RESPONSAVEL-SINTETICO` e `exemplo.invalid` em todas as tabelas); `nomes_anteriores` traz os `DENOM_CIA` distintos de cada empresa; `arquivos` tem um por ano.
-- [ ] T018 [P] [US1] Escrever `P/tests/unit/test_respostas.py` para `respostas.py`:
+- [X] T018 [P] [US1] Escrever `P/tests/unit/test_respostas.py` para `respostas.py`:
   - **arredondamento:** razão `0.0754` → `"7.54"` em `%`; `0.075449999` → `"7.54"`; `0.075450000` → `"7.55"` (meio para cima, a partir de `Decimal(repr(x))`); razão `1.765` → `"1.77"`; negativo `-0.12345` → `"-12.35"`;
   - **dinheiro:** `Decimal("490829000000")` → `"490829000000.00"`;
   - **situações:** item `entregue` com `valores` e `indicadores` completos (cada um com `motivo` e `premissas`); `nao_entregue` (ano na base, empresa sem documento); `nao_carregado`; `fora_do_padrao` com o `motivo` e `valores: {}`;
   - **possivelmente incompleto (R12):** com o relógio em `2026-12-15`, 2026 é `true` e 2025 é `false`; com o relógio em `2026-05-31`, 2025 é `true`;
   - **premissas** da resposta = as do catálogo;
   - **procedência:** `meta.coletado_em` é a coleta mais antiga entre os anos usados, e `meta.arquivos` lista os anos usados.
-- [ ] T019 [P] [US1] Escrever `P/tests/integration/test_api_indicadores.py`, com a base de fixtures construída uma vez por sessão (fixture `base_fixtures` no `conftest.py`, pela forma `pandas`):
+- [X] T019 [P] [US1] Escrever `P/tests/integration/test_api_indicadores.py`, com a base de fixtures construída uma vez por sessão (fixture `base_fixtures` no `conftest.py`, pela forma `pandas`):
   - Petrobras `inicio=2023&fim=2024`: 200, dois itens em ordem, valores do T017, `documento` com `versao`, `data_entrega`, `demonstracao` e `link`, `meta` completo;
   - `9512` e `009512` dão a mesma resposta;
   - `inicio=2020&fim=2024`: 2020 a 2022 `nao_carregado`, 2023 e 2024 com dados;
@@ -192,10 +192,10 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US1
 
-- [ ] T020 [US1] Criar `P/src/indicadores_cvm/transformacao/__init__.py` com a interface comum `transformar(brutos: dict[int, Path], cadastro: Path, destino: Path) -> list[Verificacao]` e a escolha da forma por configuração, e implementar `P/src/indicadores_cvm/transformacao/pandas_.py`: leitura dos 7 CSVs com `encoding="latin1"`, `sep=";"`, tudo como texto; o cadastro com `usecols` da lista permitida do R11; escolha do documento (maior `DT_REFER`, depois maior `VERSAO`), da demonstração, do formato (R8), das contas (R7), da escala e das repetições; indicadores em `float` na ordem das fórmulas do R9; escrita das tabelas finais do data-model no `destino` com os tipos exatos (`DECIMAL(38,2)`, `DOUBLE`, `VARCHAR(6)`). Por enquanto devolve lista vazia de verificações (US2). Os testes do T017 passam.
-- [ ] T021 [US1] Implementar a leitura em `P/src/indicadores_cvm/base.py`: `Base.abrir(caminho)` só leitura, `resultados(codigo, inicio, fim)`, `documentos(...)`, `empresa(codigo)`, `anos_carregados()` e `arquivos(anos)`, com SQL parametrizado. Uma base ausente responde `anos_carregados() == []`.
-- [ ] T022 [US1] Implementar `P/src/indicadores_cvm/respostas.py` e `servico.py` (`Servico(base, config, relogio)` com `indicadores(codigo, inicio, fim)` e `catalogo()`, sem importar FastAPI). Os testes do T018 passam.
-- [ ] T023 [US1] Acrescentar a `api.py` as rotas `GET /v1/empresas/{codigo_cvm}/indicadores` e `GET /v1/indicadores`, e o `/health` com `base_carregada`. Acrescentar ao `conftest.py` a fixture de sessão `base_fixtures`. Os testes do T019 passam.
+- [X] T020 [US1] Criar `P/src/indicadores_cvm/transformacao/__init__.py` com a interface comum `transformar(brutos: dict[int, Path], cadastro: Path, destino: Path) -> list[Verificacao]` e a escolha da forma por configuração, e implementar `P/src/indicadores_cvm/transformacao/pandas_.py`: leitura dos 7 CSVs com `encoding="latin1"`, `sep=";"`, tudo como texto; o cadastro com `usecols` da lista permitida do R11; escolha do documento (maior `DT_REFER`, depois maior `VERSAO`), da demonstração, do formato (R8), das contas (R7), da escala e das repetições; indicadores em `float` na ordem das fórmulas do R9; escrita das tabelas finais do data-model no `destino` com os tipos exatos (`DECIMAL(38,2)`, `DOUBLE`, `VARCHAR(6)`). Por enquanto devolve lista vazia de verificações (US2). Os testes do T017 passam.
+- [X] T021 [US1] Implementar a leitura em `P/src/indicadores_cvm/base.py`: `Base.abrir(caminho)` só leitura, `resultados(codigo, inicio, fim)`, `documentos(...)`, `empresa(codigo)`, `anos_carregados()` e `arquivos(anos)`, com SQL parametrizado. Uma base ausente responde `anos_carregados() == []`.
+- [X] T022 [US1] Implementar `P/src/indicadores_cvm/respostas.py` e `servico.py` (`Servico(base, config, relogio)` com `indicadores(codigo, inicio, fim)` e `catalogo()`, sem importar FastAPI). Os testes do T018 passam.
+- [X] T023 [US1] Acrescentar a `api.py` as rotas `GET /v1/empresas/{codigo_cvm}/indicadores` e `GET /v1/indicadores`, e o `/health` com `base_carregada`. Acrescentar ao `conftest.py` a fixture de sessão `base_fixtures`. Os testes do T019 passam.
 
 **Checkpoint**: a US1 funciona sozinha com a base de fixtures (MVP).
 

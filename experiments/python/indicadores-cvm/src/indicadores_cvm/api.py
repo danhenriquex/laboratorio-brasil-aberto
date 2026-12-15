@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 import time
 import uuid
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -19,7 +20,9 @@ from starlette.routing import Match
 from indicadores_cvm import registro
 from indicadores_cvm.config import Configuracao
 from indicadores_cvm.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
+from indicadores_cvm.base import GerenciadorBase
 from indicadores_cvm.relogio import RelogioSistema
+from indicadores_cvm.servico import Servico
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
@@ -50,11 +53,23 @@ def _problema_do_pedido(request: Request, erro: ErroDominio) -> JSONResponse:
 
 def criar_app(config: Configuracao, *, servico=None, relogio=None) -> FastAPI:
     relogio = relogio or RelogioSistema()
+    bases = None
+    if servico is None:
+        bases = GerenciadorBase(config.dados)
+        servico = Servico(bases, config, relogio)
+
+    @asynccontextmanager
+    async def ciclo_de_vida(app: FastAPI):
+        yield
+        if bases is not None:
+            bases.fechar()
+
     app = FastAPI(
         title="Serviço de indicadores de empresas abertas (CVM)",
         openapi_url=None,
         docs_url=None,
         redoc_url=None,
+        lifespan=ciclo_de_vida,
     )
     app.state.config = config
     app.state.relogio = relogio
@@ -104,9 +119,20 @@ def criar_app(config: Configuracao, *, servico=None, relogio=None) -> FastAPI:
             return _problema_do_pedido(request, EntradaInvalida("pedido", "pedido mal formado"))
         return _problema_do_pedido(request, ErroInterno("erro interno do serviço"))
 
+    # --- US1 ---
+
+    @app.get("/v1/empresas/{codigo_cvm}/indicadores")
+    def indicadores_da_empresa(codigo_cvm: str, request: Request):
+        # os parâmetros são lidos crus: a validação é do domínio, com um erro por campo
+        p = request.query_params
+        return JSONResponse(servico.indicadores(codigo_cvm, p.get("inicio"), p.get("fim"), p.get("comparar")))
+
+    @app.get("/v1/indicadores")
+    def catalogo_de_indicadores():
+        return JSONResponse(servico.catalogo())
+
     @app.get("/health")
-    async def saude():
-        carregada = bool(servico is not None and servico.base_carregada())
-        return {"status": "ok", "base_carregada": carregada}
+    def saude():
+        return {"status": "ok", "base_carregada": servico.base_carregada()}
 
     return app
