@@ -132,3 +132,16 @@ O E6 é o primeiro serviço com **chave de API, limite de requisições da fonte
 - **`/health` com `chave_configurada`:** a saúde diz se a chave existe, como booleano, sem mostrar nada dela. A chave fica num tipo próprio, cuja representação em texto é `***`. Ela só sai desse tipo no cabeçalho enviado à fonte, e a suíte procura uma chave canário, até em trechos de 8 caracteres, em toda resposta, cabeçalho e registro dos testes de integração.
 
 Resultado completo: `specs/009-portal-transparencia/RESULTS.md`.
+
+## Uso no E9 (Python, indicadores da CVM, 2026-12-15)
+
+O E9 serve uma base construída a partir de arquivos, e não consulta a fonte a cada pedido (`contracts/indicadores-cvm/openapi.yaml`). As convenções valeram sem mudança, com quatro práticas novas, compatíveis com a ADR:
+
+- **Dois tipos de erro novos:**
+  - `ano-nao-carregado` (404): nenhum dos anos pedidos está na base, ou a base está vazia. A mensagem lista os anos e aponta `POST /v1/cargas`, e o corpo traz `anos`;
+  - `carga-em-andamento` (409, com `Location: /v1/cargas/{id}`): já há uma carga com outros anos. O cliente sabe onde acompanhar a que está em curso.
+- **A carga como trabalho assíncrono:** `POST /v1/cargas` responde **202** com `Location`, como as tarefas do E6, e **200** com a mesma carga quando os anos são os da carga em curso. As falhas da fonte (`fonte-indisponivel`, `fonte-lenta`, `ano-nao-publicado`) e da transformação viram o estado `falhou` da carga, com uma mensagem fixa, e não um erro HTTP do pedido de leitura.
+- **`meta.arquivos` no lugar de `consultas`:** a procedência é a lista dos arquivos da CVM que formaram a resposta, com URL, data do arquivo e data da coleta. Cada ano traz ainda a versão, a data de entrega e o link do documento entregue. A comparação com o E2 carrega o `meta` do E2 dentro dela.
+- **Indicadores como texto com 2 casas:** percentuais e razões saem como texto com casas fixas, arredondados só na resposta (meio para cima), como dinheiro e taxas no E5. Os valores-base em reais saem como texto com 2 casas. Um indicador vazio vem com `valor: null` e `motivo`.
+
+Resultado completo: `specs/010-indicadores-cvm/RESULTS.md`.
