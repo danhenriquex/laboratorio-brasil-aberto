@@ -16,7 +16,7 @@ import pytest
 
 from indicadores_cvm.transformacao import construir
 from indicadores_cvm.transformacao.verificacoes import verificar
-from tests.conftest import ZIPS_REAIS, arquivo_fixture, caminho_fixture, extrair_fixture
+from tests.conftest import ZIPS_REAIS, arquivo_fixture, caminho_fixture, extrair_fixture, zip_modificado
 
 pytestmark = pytest.mark.dbt
 
@@ -113,7 +113,8 @@ def test_a_comparacao_cobre_todas_as_linhas(bases):
         contagem = {t: conexao.execute(f"select count(*) from {t}").fetchone()[0] for t in CHAVES}
     assert contagem["empresas"] == 12
     assert contagem["documentos"] == 23
-    assert contagem["resultados"] > 0 and contagem["motivos"] > 0 and contagem["premissas_aplicadas"] > 0
+    assert contagem["resultados"] > 0 and contagem["motivos"] > 0
+    assert contagem["premissas_aplicadas"] == 0  # nenhuma soma parcial nos recortes reais: ver o teste seguinte
     assert contagem["verificacoes"] == 8
 
 
@@ -128,6 +129,30 @@ def test_a_comparacao_acha_uma_diferenca(bases, tmp_path):
     assert len(achadas) == 2
     assert any(a.startswith("resultados ('009512', 2024) roe:") for a in achadas)
     assert any(a.startswith("empresas ('005410',) setor:") for a in achadas)
+
+
+def test_soma_parcial(tmp_path, monkeypatch):
+    """Sem a linha 1.01.02 (aplicações financeiras) da WEG em 2024, o caixa é soma parcial nas duas formas."""
+    import tests.conftest as base_dos_testes
+
+    def sem_aplicacoes(texto: str) -> str:
+        return "".join(
+            linha for linha in texto.splitlines(keepends=True)
+            if not (";005410;" in linha and ";ÚLTIMO;" in linha and ";1.01.02;" in linha)
+        )
+
+    alterado = zip_modificado(tmp_path / "dfp_2024_soma_parcial.zip", "dfp_cia_aberta_2024.zip",
+                              "dfp_cia_aberta_BPA_con_2024.csv", sem_aplicacoes)
+    original = base_dos_testes.caminho_fixture
+    monkeypatch.setattr(base_dos_testes, "caminho_fixture",
+                        lambda nome: alterado if nome == alterado.name else original(nome))
+    construidas = {forma: construir_com(forma, tmp_path / forma, {2024: alterado.name}) for forma in FORMAS}
+    achadas = diferencas(construidas["pandas"], construidas["dbt"])
+    assert not achadas, "\n".join(achadas[:50])
+    with duckdb.connect(str(construidas["dbt"]), read_only=True) as conexao:
+        assert conexao.execute("select codigo_cvm, ano, campo, premissa from premissas_aplicadas").fetchall() == [
+            ("005410", 2024, "caixa", "soma-parcial")
+        ]
 
 
 @pytest.mark.parametrize("nome_zip", [

@@ -7,6 +7,7 @@ que a forma dbt repete.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -58,7 +59,14 @@ def _ler(caminho: Path, usecols: list[str] | None = None) -> pd.DataFrame:
     return pd.read_csv(caminho, sep=";", encoding="latin1", dtype=str, keep_default_na=False, usecols=usecols)
 
 
+_DATA_ISO = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_ESPACOS = " \t\n\r\f\v"
+
+
 def _data(texto: str) -> date | None:
+    """Data AAAA-MM-DD válida, ou None (a forma dbt usa a mesma regra)."""
+    if not _DATA_ISO.fullmatch(texto):
+        return None
     try:
         return date.fromisoformat(texto)
     except ValueError:
@@ -66,12 +74,22 @@ def _data(texto: str) -> date | None:
 
 
 def _digitos(texto: str) -> str:
-    return "".join(c for c in texto if c.isdigit())
+    return "".join(c for c in texto if c in "0123456789")
+
+
+def _aparar(texto: str) -> str:
+    """Tira só os espaços ASCII das pontas, como a forma dbt."""
+    return texto.strip(_ESPACOS)
 
 
 def _ou_nulo(texto: str) -> str | None:
-    texto = texto.strip()
+    texto = _aparar(texto)
     return texto or None
+
+
+def _id_ordenavel(texto: str) -> str:
+    """O número do documento como texto de 20 dígitos, para desempatar pela ordem numérica."""
+    return texto.zfill(20)
 
 
 # --- leitura ---
@@ -116,13 +134,14 @@ class Calculo:
     premissas: dict[str, list[str]] = field(default_factory=dict)
 
 
-def _formato(descricoes: dict[tuple[str, str], str]) -> str:
-    if descricoes.get(("BPA", "1.01"), "").strip() == "Ativo Circulante":
+def _formato(descricoes: dict[tuple[str, str], set[str]]) -> str:
+    """Pelas descrições das contas 1.01 e 3.01 (R8). Se uma conta vier com mais de uma descrição, basta uma."""
+    if any(_aparar(d) == "Ativo Circulante" for d in descricoes.get(("BPA", "1.01"), ())):
         return "geral"
-    receita = descricoes.get(("DRE", "3.01"), "")
-    if "Intermediação Financeira" in receita:
+    receitas = descricoes.get(("DRE", "3.01"), ())
+    if any("Intermediação Financeira" in d for d in receitas):
         return "instituicao_financeira"
-    if "Seguradoras" in receita:
+    if any("Seguradoras" in d for d in receitas):
         return "seguradora"
     return "outro"
 
@@ -230,12 +249,20 @@ def com_ano(indices: pd.DataFrame) -> pd.DataFrame:
     indices["DATA"] = indices["DT_REFER"].map(_data)
     indices["ANO"] = [d.year if d is not None else a for d, a in zip(indices["DATA"], indices["ANO_ARQUIVO"], strict=True)]
     indices["VERSAO_N"] = indices["VERSAO"].astype(int)
+    indices["ID_ORDENAVEL"] = indices["ID_DOC"].map(_id_ordenavel)
     return indices
 
 
 def escolher_documentos(indices: pd.DataFrame) -> pd.DataFrame:
-    """Um por empresa e ano: o de maior DT_REFER e, nele, o de maior VERSAO (R7)."""
-    indices = indices.sort_values(["CD_CVM", "ANO", "DT_REFER", "VERSAO_N"], ascending=[True, True, False, False])
+    """Um por empresa e ano: o de maior DT_REFER e, nele, o de maior VERSAO (R7).
+
+    No empate (há documentos distintos com a mesma data e versão nos dados reais), o entregue por último e, depois, o
+    de maior número: uma regra explícita, que a forma dbt repete, em vez da ordem das linhas no arquivo.
+    """
+    indices = indices.sort_values(
+        ["CD_CVM", "ANO", "DT_REFER", "VERSAO_N", "DT_RECEB", "ID_ORDENAVEL"],
+        ascending=[True, True, False, False, False, False],
+    )
     return indices.drop_duplicates(["CD_CVM", "ANO"], keep="first")
 
 
@@ -274,7 +301,7 @@ def processar_documento(indice, linhas: list[tuple] | None, com_linhas: bool):
     documento["demonstracao"] = TIPOS[tipo]
 
     contas: dict[tuple[str, str, str], Decimal] = {}
-    descricoes: dict[tuple[str, str], str] = {}
+    descricoes: dict[tuple[str, str], set[str]] = {}
     repetida = False
     moedas, escalas = set(), set()
     for _, grupo, ordem, conta, descricao, valor, moeda, escala in escolhidas:
@@ -284,7 +311,7 @@ def processar_documento(indice, linhas: list[tuple] | None, com_linhas: bool):
             repetida = True
         contas[chave] = numero
         if ordem == ULTIMO:
-            descricoes[(grupo, conta)] = descricao
+            descricoes.setdefault((grupo, conta), set()).add(descricao)
         moedas.add(moeda)
         escalas.add(escala)
 
@@ -313,16 +340,23 @@ def processar_documento(indice, linhas: list[tuple] | None, com_linhas: bool):
 
 def montar_empresas(cadastro: Path, indices: pd.DataFrame, codigos: set[str]) -> tuple[list[dict], list[dict]]:
     tabela = _ler(cadastro, usecols=COLUNAS_CADASTRO)
-    tabela["CD_CVM"] = tabela["CD_CVM"].str.strip().str.zfill(6)
-    tabela = tabela.drop_duplicates("CD_CVM", keep="first").set_index("CD_CVM")
+    tabela["CD_CVM"] = tabela["CD_CVM"].map(_aparar).str.zfill(6)
+    # linhas repetidas do mesmo código são iguais nas colunas permitidas (conferido nos dados reais); a ordem só
+    # torna a escolha independente da posição no arquivo
+    ordem = ["CD_CVM", "CNPJ_CIA", "DENOM_SOCIAL", "DENOM_COMERC", "SIT", "DT_REG", "DT_CANCEL", "SETOR_ATIV"]
+    tabela = tabela.sort_values(ordem).drop_duplicates("CD_CVM", keep="first").set_index("CD_CVM")
 
     nomes = (
-        indices.assign(NOME=indices["DENOM_CIA"].str.strip())
+        indices.assign(NOME=indices["DENOM_CIA"].map(_aparar))
         .groupby(["CD_CVM", "NOME"], as_index=False)
         .agg(primeiro_ano=("ANO", "min"), ultimo_ano=("ANO", "max"))
         .sort_values(["CD_CVM", "primeiro_ano", "NOME"])
     )
-    mais_recente = indices.sort_values(["ANO", "VERSAO_N"]).drop_duplicates("CD_CVM", keep="last").set_index("CD_CVM")
+    mais_recente = (
+        indices.sort_values(["ANO", "DT_REFER", "VERSAO_N", "DT_RECEB", "ID_ORDENAVEL"])
+        .drop_duplicates("CD_CVM", keep="last")
+        .set_index("CD_CVM")
+    )
 
     empresas = []
     for codigo in sorted(set(codigos)):
@@ -332,9 +366,9 @@ def montar_empresas(cadastro: Path, indices: pd.DataFrame, codigos: set[str]) ->
             empresa = {
                 "codigo_cvm": codigo,
                 "cnpj": _digitos(linha["CNPJ_CIA"]),
-                "nome": linha["DENOM_SOCIAL"].strip(),
+                "nome": _aparar(linha["DENOM_SOCIAL"]),
                 "nome_comercial": _ou_nulo(linha["DENOM_COMERC"]),
-                "situacao": linha["SIT"].strip() or "DESCONHECIDA",
+                "situacao": _aparar(linha["SIT"]) or "DESCONHECIDA",
                 "data_registro": _data(linha["DT_REG"]),
                 "data_cancelamento": _data(linha["DT_CANCEL"]),
                 "setor": _ou_nulo(linha["SETOR_ATIV"]),
@@ -344,7 +378,7 @@ def montar_empresas(cadastro: Path, indices: pd.DataFrame, codigos: set[str]) ->
             empresa = {
                 "codigo_cvm": codigo,
                 "cnpj": _digitos(recente["CNPJ_CIA"]),
-                "nome": recente["DENOM_CIA"].strip(),
+                "nome": _aparar(recente["DENOM_CIA"]),
                 "nome_comercial": None,
                 "situacao": "DESCONHECIDA",
                 "data_registro": None,

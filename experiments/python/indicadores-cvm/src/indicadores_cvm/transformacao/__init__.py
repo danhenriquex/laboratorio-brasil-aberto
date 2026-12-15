@@ -29,6 +29,11 @@ def transformar(forma: str, brutos: dict[int, Path], cadastro: Path, destino: Pa
         from indicadores_cvm.transformacao import pandas_
 
         return pandas_.transformar(brutos, cadastro, destino)
+    if forma == "dbt":
+        from indicadores_cvm.transformacao import dbt_
+
+        dbt_.transformar(brutos, cadastro, destino)
+        return []
     raise ValueError(f"forma de transformação desconhecida: {forma!r}")
 
 
