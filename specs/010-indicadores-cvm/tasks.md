@@ -249,7 +249,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US3
 
-- [ ] T030 [P] [US3] Acrescentar a série SGS **4390** ("Taxa de juros - Selic acumulada no mês", % a.m., mensal) ao catálogo do E2 em `experiments/python/series-bcb/src/series_bcb/catalogo.py`, com a fixture real de 2024 em `contracts/series-bcb/fixtures-bcb/` (12 observações, de `0.97` a `0.93`) e o teste correspondente no E2; atualizar a lista de códigos nas descrições de `contracts/series-bcb/openapi.yaml`. Rodar a suíte do E2 inteira (R10).
+- [X] T030 [P] [US3] Acrescentar a série SGS **4390** ("Taxa de juros - Selic acumulada no mês", % a.m., mensal) ao catálogo do E2 em `experiments/python/series-bcb/src/series_bcb/catalogo.py`, com a fixture real de 2024 em `contracts/series-bcb/fixtures-bcb/` (12 observações, de `0.97` a `0.93`) e o teste correspondente no E2; atualizar a lista de códigos nas descrições de `contracts/series-bcb/openapi.yaml`. Rodar a suíte do E2 inteira (R10).
 - [ ] T031 [P] [US3] Escrever `P/tests/unit/test_cliente_e2.py` (respx sobre `E2`, respostas no formato do contrato do E2):
   - `series_do_intervalo(2020, 2025)` faz **duas** consultas (`/v1/series/4390/observacoes` e `/v1/series/13522/observacoes`, com `inicio` e `fim`), repassando o `X-Correlation-Id`;
   - Selic de 2024 composta das 12 observações reais: `10.888126...`% (`∏(1 + x/100) − 1`); IPCA de 2024 = observação de dezembro da 13522, `4.83`;
