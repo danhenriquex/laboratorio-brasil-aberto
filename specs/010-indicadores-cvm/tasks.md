@@ -391,7 +391,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 - [X] T052 [P] Atualizar:
   - `docs/roteiro.md`: E9 concluído, com o link para o `RESULTS.md`; a pergunta 6 ("Como esta empresa aberta se saiu nos últimos anos, comparada com a Selic e a inflação?") na lista de perguntas; a ideia em aberto do dbt com DuckDB marcada como respondida pelo E9;
   - `discovery/fichas/cvm-dados-abertos.md` e a entrada em `discovery/sources.json` com o que a execução real mostrou, e "Última verificação" atualizada.
-- [ ] T053 Rodar o `/speckit-converge` até `Converged`. Depois:
+- [X] T053 Rodar o `/speckit-converge` até `Converged`. Depois:
   - fechar as sub-issues restantes e conferir que cada issue mãe está com todas as sub-issues fechadas;
   - entregar ao usuário o título e a descrição do PR do fechamento para a `develop`, com `Closes #<mãe>`, **sem nenhuma atribuição ao Claude**;
   - fazer o push e abrir o PR só quando o usuário pedir.
