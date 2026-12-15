@@ -1,0 +1,828 @@
+openapi: 3.1.0
+info:
+  title: Serviço de indicadores de empresas abertas (CVM)
+  version: 1.0.0
+  summary: Demonstrações anuais das companhias abertas, indicadores com fórmula e premissas, e comparação com a Selic e o IPCA.
+  description: |
+    Contrato do E9 do Laboratório Brasil Aberto.
+    Especificação: specs/010-indicadores-cvm/spec.md. Decisões: specs/010-indicadores-cvm/research.md.
+
+    - **Fonte:** o Formulário de Demonstrações Financeiras Padronizadas (DFP) e o cadastro de companhias abertas, do
+      portal de dados abertos da CVM, sob a licença ODbL. O serviço responde a partir de uma base local, carregada
+      a pedido do operador (`POST /v1/cargas`). Nenhum pedido de consulta baixa arquivos da CVM.
+    - **Ano** é o ano do fim do exercício social. Um exercício que termina em março de 2024 é do ano 2024, e a data
+      de fim vem em `documento.data_fim_exercicio`.
+    - **Demonstração:** a consolidada, quando a empresa a publica no ano; senão, a individual. A escolha vem em cada ano.
+    - **Versão:** vale a versão mais recente do documento, a única que a CVM mantém nos arquivos. Quando a CVM
+      publica uma versão nova, ela passa a valer na carga seguinte.
+    - **Comparativo do mesmo documento:** o patrimônio do início do ano e os números do ano anterior, usados no
+      retorno sobre o patrimônio e nos crescimentos, vêm do comparativo publicado no próprio documento do ano, e não
+      do documento do ano anterior. Uma empresa pode ter reapresentado o ano anterior nesse comparativo.
+    - **Dinheiro** é texto decimal com 2 casas, em reais (`"490829000000.00"`), convertido da escala publicada (milhares
+      ou unidades) sem ponto flutuante. **Indicadores** são texto com 2 casas: percentuais em `%` (`"7.54"` é 7,54%) e
+      razões (`"1.76"`). O arredondamento é meio para cima e só acontece na resposta.
+    - **Instituições financeiras e seguradoras** publicam com outro plano de contas. Para elas, só o ativo total e os
+      lucros são devolvidos; os demais valores e todos os indicadores vêm nulos com `nao-se-aplica-ao-formato`.
+    - **Ano possivelmente incompleto:** o ano Y é marcado assim até 1º de junho de Y+1 (horário de Brasília), porque as
+      empresas ainda estão entregando e reapresentando o DFP.
+    - **Comparação com a Selic e o IPCA** (`comparar=true`) vem do serviço de séries do Banco Central (E2): a Selic do
+      ano é a composição dos 12 meses da série SGS 4390, e o IPCA do ano é o acumulado em 12 meses de dezembro (SGS
+      13522). Um ano ainda não fechado vem sem comparação.
+    - **Sem juízo de valor:** o serviço apresenta números, fórmulas e premissas. Não classifica, não interpreta e não
+      recomenda investimentos (Constituição VIII). Isto não é aconselhamento financeiro.
+    - **Dados pessoais:** nenhum. Do cadastro da CVM só se leem colunas da empresa; os dados do responsável pela
+      empresa não entram na base (Constituição VII).
+    - Toda resposta com dados traz `meta` (procedência). Erros seguem `application/problem+json` (RFC 9457). Todo
+      pedido aceita `X-Correlation-Id`, e toda resposta o devolve.
+  license:
+    name: Os dados da CVM estão sob a Open Database License (ODbL)
+    url: https://opendatacommons.org/licenses/odbl/
+servers:
+  - url: http://127.0.0.1:8009
+tags:
+  - name: empresas
+  - name: catalogo
+  - name: base
+  - name: operacao
+paths:
+  /v1/empresas:
+    get:
+      tags: [empresas]
+      operationId: buscarEmpresas
+      summary: Empresas por parte do nome (atual ou anterior) ou por CNPJ.
+      description: |
+        - Informe `busca` ou `cnpj`, não os dois.
+        - `busca` não diferencia maiúsculas nem acentos e procura no nome atual, no nome comercial e nos nomes que a
+          empresa já usou nos documentos.
+        - Só aparecem empresas com ao menos um documento na base. Ordem: nome, depois código.
+        - Uma lista vazia não é erro.
+      parameters:
+        - name: busca
+          in: query
+          required: false
+          schema: { type: string, minLength: 2, maxLength: 100 }
+          example: magazine
+        - name: cnpj
+          in: query
+          required: false
+          description: 14 dígitos, com ou sem pontuação.
+          schema: { type: string, pattern: '^\d{2}\.?\d{3}\.?\d{3}/?\d{4}-?\d{2}$' }
+          example: '47.960.950/0001-21'
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Itens'
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: As empresas encontradas (pode ser lista vazia).
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados, meta, paginacao]
+                additionalProperties: false
+                properties:
+                  dados:
+                    type: array
+                    items: { $ref: '#/components/schemas/Empresa' }
+                  meta: { $ref: '#/components/schemas/Meta' }
+                  paginacao: { $ref: '#/components/schemas/Paginacao' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/empresas/{codigo_cvm}:
+    get:
+      tags: [empresas]
+      operationId: empresa
+      summary: Dados cadastrais de uma empresa e os anos com documento na base.
+      parameters:
+        - $ref: '#/components/parameters/CodigoCvm'
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: A empresa.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados, meta]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/Empresa' }
+                  meta: { $ref: '#/components/schemas/Meta' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/empresas/{codigo_cvm}/indicadores:
+    get:
+      tags: [empresas]
+      operationId: indicadoresDaEmpresa
+      summary: Valores das demonstrações e indicadores de uma empresa, um item por ano, com a comparação opcional com a Selic e o IPCA.
+      description: |
+        - Sem `inicio`: `fim − 4`. Sem `fim`: o último ano carregado. No máximo 20 anos por pedido
+          (`INDICADORES_INTERVALO_MAX_ANOS`; mudar esse valor sai do contrato v1).
+        - Um item por ano do intervalo, em ordem cronológica, mesmo quando o ano não foi entregue ou não está carregado.
+        - Se nenhum ano do intervalo está carregado, responde 404 `ano-nao-carregado`, com a lista dos anos.
+        - Um valor ou indicador nulo sempre traz o `motivo`.
+        - `comparar=true` consulta o serviço do E2 (no máximo duas consultas, guardadas por 24 h). Se o E2 falhar,
+          os indicadores saem normalmente, e cada ano traz `comparacao: null` com o motivo `e2-indisponivel`, ou a cópia
+          vencida, com `desatualizado: true`.
+      parameters:
+        - $ref: '#/components/parameters/CodigoCvm'
+        - name: inicio
+          in: query
+          required: false
+          schema: { type: integer, minimum: 2010 }
+          example: 2020
+        - name: fim
+          in: query
+          required: false
+          schema: { type: integer, minimum: 2010 }
+          example: 2024
+        - name: comparar
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: Os anos do intervalo.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados, meta]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/IndicadoresEmpresa' }
+                  meta: { $ref: '#/components/schemas/Meta' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/indicadores:
+    get:
+      tags: [catalogo]
+      operationId: catalogoDeIndicadores
+      summary: Catálogo dos valores-base e dos indicadores, com fórmula, contas, unidade e premissas. Não lê a base.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: O catálogo.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados:
+                    type: object
+                    required: [valores, indicadores, premissas, motivos]
+                    additionalProperties: false
+                    properties:
+                      valores:
+                        type: array
+                        items: { $ref: '#/components/schemas/DefinicaoValor' }
+                      indicadores:
+                        type: array
+                        items: { $ref: '#/components/schemas/DefinicaoIndicador' }
+                      premissas:
+                        type: array
+                        items: { $ref: '#/components/schemas/Premissa' }
+                      motivos:
+                        type: array
+                        items: { $ref: '#/components/schemas/Premissa' }
+  /v1/base:
+    get:
+      tags: [base]
+      operationId: estadoDaBase
+      summary: Os anos carregados, de quando é cada arquivo, a última carga e as verificações nos dados.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: O estado. Uma base vazia responde com `anos` vazio.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/EstadoBase' }
+  /v1/cargas:
+    post:
+      tags: [base]
+      operationId: criarCarga
+      summary: Pede a carga de um ou mais anos do DFP. A carga roda em segundo plano e é acompanhada pelo endereço devolvido.
+      description: |
+        - Uma carga por vez. Um pedido com os mesmos anos da carga em curso responde 200 com ela. Com outros anos,
+          responde 409 `carga-em-andamento`, com o endereço da carga em curso no `detail` e no `Location`.
+        - A carga baixa os anos pedidos e o cadastro, reconstrói a base inteira num arquivo novo, roda as verificações
+          nos dados e só então troca a base. Durante a carga, as consultas usam a base anterior. Uma falha deixa a base
+          anterior intocada.
+        - Um ano cujo arquivo não mudou desde a última carga não é transformado de novo. Se nenhum mudou, a carga
+          termina como `inalterada`.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [anos]
+              additionalProperties: false
+              properties:
+                anos:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  uniqueItems: true
+                  items: { type: integer, minimum: 2010 }
+            example: { anos: [2023, 2024] }
+      responses:
+        '202':
+          description: Carga aceita.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Location:
+              required: true
+              schema: { type: string, pattern: '^/v1/cargas/[0-9a-f-]{36}$' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/Carga' }
+        '200':
+          description: Já há uma carga em curso com os mesmos anos; é ela que volta.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Location:
+              required: true
+              schema: { type: string, pattern: '^/v1/cargas/[0-9a-f-]{36}$' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/Carga' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '409': { $ref: '#/components/responses/CargaEmAndamento' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/cargas/{id}:
+    get:
+      tags: [base]
+      operationId: carga
+      summary: Estado de uma carga. As cargas vivem na memória do processo; depois de um reinício, a resposta é 404.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/CorrelationIdPedido'
+      responses:
+        '200':
+          description: A carga.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dados]
+                additionalProperties: false
+                properties:
+                  dados: { $ref: '#/components/schemas/Carga' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar e se há base carregada. Não consulta a CVM nem o E2.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, base_carregada]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+                  base_carregada: { type: boolean }
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `indicadores_cvm_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota.
+        - `indicadores_cvm_pedido_segundos{rota}`: histograma da duração dos pedidos.
+        - `indicadores_cvm_e2_consultas_total{resultado}`: `ok`, `falha`, `lenta`, `inesperada`.
+        - `indicadores_cvm_e2_copia_total{resultado}`: `acerto`, `falta`, `vencida_servida`.
+        - `indicadores_cvm_anos_carregados`: gauge.
+        - `indicadores_cvm_cargas_total{resultado,transformacao}`: `concluida`, `inalterada`, `falhou`.
+        - `indicadores_cvm_carga_etapa_segundos{etapa,transformacao}`: histograma; `download`, `extracao`, `transformacao`, `verificacao`.
+        - `indicadores_cvm_verificacao_falhas{teste}`: gauge, da última carga concluída.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  parameters:
+    CodigoCvm:
+      name: codigo_cvm
+      in: path
+      required: true
+      description: Código da empresa na CVM, de 1 a 6 dígitos (`9512` e `009512` são a mesma empresa).
+      schema: { type: string, pattern: '^\d{1,6}$' }
+      example: '009512'
+    Pagina:
+      name: pagina
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    Itens:
+      name: itens
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    CorrelationIdPedido:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+  headers:
+    CorrelationId:
+      description: O identificador recebido ou o gerado pelo serviço.
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+  responses:
+    EntradaInvalida:
+      description: Entrada mal formada ou fora dos limites. A base não é lida.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NaoEncontrado:
+      description: |
+        `nao-encontrado`: a empresa não está na base, a carga não existe (ou o serviço foi reiniciado), ou a rota não
+        existe. `ano-nao-carregado`: nenhum ano do intervalo está na base, ou a base está vazia; o `detail` lista os anos.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    CargaEmAndamento:
+      description: Há outra carga em curso, com anos diferentes. O `Location` aponta para ela.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        Location:
+          required: true
+          schema: { type: string, pattern: '^/v1/cargas/[0-9a-f-]{36}$' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Falha inesperada do próprio serviço.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+  schemas:
+    CodigoCvm:
+      type: string
+      pattern: '^\d{6}$'
+    Cnpj:
+      type: string
+      pattern: '^\d{14}$'
+    Ano:
+      type: integer
+      minimum: 2010
+    Data:
+      type: string
+      format: date
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+    Dinheiro:
+      type: string
+      pattern: '^-?\d{1,18}\.\d{2}$'
+    Indicador:
+      description: Texto com 2 casas. Percentual (`unidade` `%`) ou razão (`unidade` `razao`).
+      type: string
+      pattern: '^-?\d{1,12}\.\d{2}$'
+    Instante:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    Motivo:
+      type: string
+      enum:
+        - conta-ausente
+        - nao-se-aplica-ao-formato
+        - denominador-zero-ou-negativo
+        - sem-patrimonio-do-inicio
+        - base-negativa-ou-zero
+    Premissa:
+      type: object
+      required: [id, texto]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: '^[a-z0-9-]+$' }
+        texto: { type: string, minLength: 1 }
+    Empresa:
+      type: object
+      required: [codigo_cvm, cnpj, nome, nome_comercial, nomes_anteriores, situacao, setor, anos]
+      additionalProperties: false
+      properties:
+        codigo_cvm: { $ref: '#/components/schemas/CodigoCvm' }
+        cnpj: { $ref: '#/components/schemas/Cnpj' }
+        nome: { type: string, minLength: 1 }
+        nome_comercial: { type: [string, 'null'] }
+        nomes_anteriores:
+          type: array
+          items: { type: string }
+        situacao:
+          type: string
+          description: Situação do registro no cadastro da CVM (por exemplo `ATIVO`, `CANCELADA`), ou `DESCONHECIDA` sem cadastro.
+        setor: { type: [string, 'null'] }
+        anos:
+          type: array
+          items: { $ref: '#/components/schemas/Ano' }
+    DefinicaoValor:
+      type: object
+      required: [id, nome, contas, observacao]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: '^[a-z_]+$' }
+        nome: { type: string }
+        contas:
+          type: string
+          description: As contas do plano geral da CVM usadas (por exemplo `BPP 2.01.04 + 2.02.01`).
+        observacao: { type: [string, 'null'] }
+    DefinicaoIndicador:
+      type: object
+      required: [id, nome, formula, unidade, vazio_quando]
+      additionalProperties: false
+      properties:
+        id: { type: string, pattern: '^[a-z_]+$' }
+        nome: { type: string }
+        formula: { type: string }
+        unidade: { enum: ['%', razao] }
+        vazio_quando: { type: string }
+    Valor:
+      type: object
+      required: [valor, motivo, premissas]
+      additionalProperties: false
+      properties:
+        valor:
+          oneOf:
+            - { $ref: '#/components/schemas/Dinheiro' }
+            - { type: 'null' }
+        motivo:
+          oneOf:
+            - { $ref: '#/components/schemas/Motivo' }
+            - { type: 'null' }
+        premissas:
+          type: array
+          items: { type: string, pattern: '^[a-z0-9-]+$' }
+    ValorIndicador:
+      type: object
+      required: [valor, unidade, motivo]
+      additionalProperties: false
+      properties:
+        valor:
+          oneOf:
+            - { $ref: '#/components/schemas/Indicador' }
+            - { type: 'null' }
+        unidade: { enum: ['%', razao] }
+        motivo:
+          oneOf:
+            - { $ref: '#/components/schemas/Motivo' }
+            - { type: 'null' }
+    Documento:
+      type: object
+      required: [versao, data_entrega, data_fim_exercicio, demonstracao, formato, escala_original, link]
+      additionalProperties: false
+      properties:
+        versao: { type: integer, minimum: 1 }
+        data_entrega: { $ref: '#/components/schemas/Data' }
+        data_fim_exercicio: { $ref: '#/components/schemas/Data' }
+        demonstracao: { enum: [consolidada, individual] }
+        formato: { enum: [geral, instituicao_financeira, seguradora, outro] }
+        escala_original: { enum: [MIL, UNIDADE] }
+        link:
+          type: string
+          format: uri
+          description: Endereço do documento no sistema da CVM, como publicado no índice.
+    Comparacao:
+      type: object
+      required: [selic_ano, ipca_ano, crescimento_real_receita, crescimento_real_lucro, meta]
+      additionalProperties: false
+      properties:
+        selic_ano:
+          $ref: '#/components/schemas/Indicador'
+          description: Selic acumulada no ano, em %, composta dos 12 meses da série SGS 4390.
+        ipca_ano:
+          $ref: '#/components/schemas/Indicador'
+          description: IPCA acumulado em 12 meses de dezembro, em %, da série SGS 13522.
+        crescimento_real_receita:
+          description: '`(1 + crescimento_receita) / (1 + ipca_ano) − 1`, em %. Nulo quando o crescimento nominal é nulo.'
+          oneOf:
+            - { $ref: '#/components/schemas/Indicador' }
+            - { type: 'null' }
+        crescimento_real_lucro:
+          description: '`(1 + crescimento_lucro) / (1 + ipca_ano) − 1`, em %. Nulo quando o crescimento nominal é nulo.'
+          oneOf:
+            - { $ref: '#/components/schemas/Indicador' }
+            - { type: 'null' }
+        meta: { $ref: '#/components/schemas/MetaE2' }
+    ResultadoAno:
+      type: object
+      required: [ano, situacao, possivelmente_incompleto, motivo, documento, valores, indicadores, comparacao, motivo_comparacao]
+      additionalProperties: false
+      properties:
+        ano: { $ref: '#/components/schemas/Ano' }
+        situacao:
+          enum: [entregue, nao_entregue, fora_do_padrao, nao_carregado]
+          description: |
+            `nao_entregue`: o ano está na base, mas a empresa não entregou DFP nele. `fora_do_padrao`: o documento tem algo
+            que o serviço não sabe interpretar (o `motivo` diz o quê), e nada é calculado. `nao_carregado`: o ano não está na base.
+        possivelmente_incompleto: { type: boolean }
+        motivo:
+          type: [string, 'null']
+          enum: [conta-repetida-com-valores-diferentes, moeda-diferente-do-real, escala-desconhecida, data-invalida, sem-demonstracoes, null]
+        documento:
+          oneOf:
+            - { $ref: '#/components/schemas/Documento' }
+            - { type: 'null' }
+        valores:
+          description: Vazio (`{}`) quando a situação não é `entregue`.
+          type: object
+          additionalProperties: false
+          properties:
+            receita_liquida: { $ref: '#/components/schemas/Valor' }
+            lucro_liquido: { $ref: '#/components/schemas/Valor' }
+            lucro_controladores: { $ref: '#/components/schemas/Valor' }
+            patrimonio_liquido: { $ref: '#/components/schemas/Valor' }
+            patrimonio_controladores: { $ref: '#/components/schemas/Valor' }
+            ativo_total: { $ref: '#/components/schemas/Valor' }
+            ativo_circulante: { $ref: '#/components/schemas/Valor' }
+            passivo_circulante: { $ref: '#/components/schemas/Valor' }
+            divida_bruta: { $ref: '#/components/schemas/Valor' }
+            caixa: { $ref: '#/components/schemas/Valor' }
+            receita_anterior: { $ref: '#/components/schemas/Valor' }
+            lucro_anterior: { $ref: '#/components/schemas/Valor' }
+            patrimonio_controladores_inicio: { $ref: '#/components/schemas/Valor' }
+        indicadores:
+          description: Vazio (`{}`) quando a situação não é `entregue`.
+          type: object
+          additionalProperties: false
+          properties:
+            margem_liquida: { $ref: '#/components/schemas/ValorIndicador' }
+            roe: { $ref: '#/components/schemas/ValorIndicador' }
+            divida_liquida_sobre_pl: { $ref: '#/components/schemas/ValorIndicador' }
+            liquidez_corrente: { $ref: '#/components/schemas/ValorIndicador' }
+            crescimento_receita: { $ref: '#/components/schemas/ValorIndicador' }
+            crescimento_lucro: { $ref: '#/components/schemas/ValorIndicador' }
+        comparacao:
+          description: Presente só com `comparar=true`, ano entregue e ano fechado na Selic e no IPCA.
+          oneOf:
+            - { $ref: '#/components/schemas/Comparacao' }
+            - { type: 'null' }
+        motivo_comparacao:
+          type: [string, 'null']
+          enum: [nao-pedida, ano-nao-fechado, e2-indisponivel, ano-sem-resultado, null]
+    IndicadoresEmpresa:
+      type: object
+      required: [empresa, inicio, fim, anos, premissas]
+      additionalProperties: false
+      properties:
+        empresa:
+          type: object
+          required: [codigo_cvm, cnpj, nome]
+          additionalProperties: false
+          properties:
+            codigo_cvm: { $ref: '#/components/schemas/CodigoCvm' }
+            cnpj: { $ref: '#/components/schemas/Cnpj' }
+            nome: { type: string }
+        inicio: { $ref: '#/components/schemas/Ano' }
+        fim: { $ref: '#/components/schemas/Ano' }
+        anos:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/ResultadoAno' }
+        premissas:
+          type: array
+          items: { $ref: '#/components/schemas/Premissa' }
+    Verificacao:
+      type: object
+      required: [teste, severidade, falhas]
+      additionalProperties: false
+      properties:
+        teste: { type: string, pattern: '^[a-z0-9_]+$' }
+        severidade: { enum: [erro, aviso] }
+        falhas: { type: integer, minimum: 0 }
+    ArquivoAno:
+      type: object
+      required: [ano, url, sha256, data_arquivo, coletado_em, empresas, documentos, possivelmente_incompleto]
+      additionalProperties: false
+      properties:
+        ano: { $ref: '#/components/schemas/Ano' }
+        url: { type: string, format: uri }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        data_arquivo: { $ref: '#/components/schemas/Instante' }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        empresas: { type: integer, minimum: 0 }
+        documentos: { type: integer, minimum: 0 }
+        possivelmente_incompleto: { type: boolean }
+    EstadoBase:
+      type: object
+      required: [anos, transformacao, carregada_em, verificacoes, carga_em_curso, ultima_carga]
+      additionalProperties: false
+      properties:
+        anos:
+          type: array
+          items: { $ref: '#/components/schemas/ArquivoAno' }
+        transformacao:
+          description: A forma de transformação que produziu a base atual.
+          oneOf:
+            - { enum: [dbt, pandas] }
+            - { type: 'null' }
+        carregada_em:
+          oneOf:
+            - { $ref: '#/components/schemas/Instante' }
+            - { type: 'null' }
+        verificacoes:
+          type: array
+          items: { $ref: '#/components/schemas/Verificacao' }
+        carga_em_curso:
+          oneOf:
+            - { $ref: '#/components/schemas/Carga' }
+            - { type: 'null' }
+        ultima_carga:
+          description: A última carga terminada desde que o processo subiu, inclusive uma que falhou.
+          oneOf:
+            - { $ref: '#/components/schemas/Carga' }
+            - { type: 'null' }
+    ResultadoAnoCarga:
+      type: object
+      required: [resultado, sha256, data_arquivo]
+      additionalProperties: false
+      properties:
+        resultado: { enum: [pendente, atualizado, inalterado, nao_publicado, falhou] }
+        sha256:
+          oneOf:
+            - { type: string, pattern: '^[0-9a-f]{64}$' }
+            - { type: 'null' }
+        data_arquivo:
+          oneOf:
+            - { $ref: '#/components/schemas/Instante' }
+            - { type: 'null' }
+    Carga:
+      type: object
+      required: [id, anos, estado, transformacao, etapas, por_ano, verificacoes, erro, criada_em, terminada_em]
+      additionalProperties: false
+      properties:
+        id: { type: string, format: uuid }
+        anos:
+          type: array
+          items: { $ref: '#/components/schemas/Ano' }
+        estado: { enum: [na_fila, baixando, transformando, verificando, concluida, inalterada, falhou] }
+        transformacao: { enum: [dbt, pandas] }
+        etapas:
+          type: object
+          required: [download_s, extracao_s, transformacao_s, verificacao_s]
+          additionalProperties: false
+          properties:
+            download_s: { type: [number, 'null'], minimum: 0 }
+            extracao_s: { type: [number, 'null'], minimum: 0 }
+            transformacao_s: { type: [number, 'null'], minimum: 0 }
+            verificacao_s: { type: [number, 'null'], minimum: 0 }
+        por_ano:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/ResultadoAnoCarga' }
+        verificacoes:
+          type: array
+          items: { $ref: '#/components/schemas/Verificacao' }
+        erro:
+          oneOf:
+            - type: object
+              required: [tipo, detalhe]
+              additionalProperties: false
+              properties:
+                tipo: { enum: [fonte-indisponivel, fonte-lenta, resposta-inesperada-da-fonte, verificacao-falhou, transformacao-falhou, erro-interno] }
+                detalhe: { type: string, minLength: 1 }
+            - { type: 'null' }
+        criada_em: { $ref: '#/components/schemas/Instante' }
+        terminada_em:
+          oneOf:
+            - { $ref: '#/components/schemas/Instante' }
+            - { type: 'null' }
+    ArquivoUsado:
+      type: object
+      required: [ano, url, data_arquivo, coletado_em]
+      additionalProperties: false
+      properties:
+        ano: { $ref: '#/components/schemas/Ano' }
+        url: { type: string, format: uri }
+        data_arquivo: { $ref: '#/components/schemas/Instante' }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+    Meta:
+      type: object
+      description: |
+        Procedência (Constituição II, ADR 0001). `coletado_em` é a coleta mais antiga entre os arquivos usados, e
+        `arquivos` lista cada um. A versão e a data de entrega de cada documento vêm em `documento`, ano a ano.
+      required: [fonte, url_fonte, url_documentacao, licenca, coletado_em, desatualizado, arquivos]
+      additionalProperties: false
+      properties:
+        fonte: { const: Comissão de Valores Mobiliários (CVM) — Portal de Dados Abertos }
+        url_fonte: { const: 'https://dados.cvm.gov.br/dados/CIA_ABERTA/' }
+        url_documentacao: { const: 'https://dados.cvm.gov.br/dataset/cia_aberta-doc-dfp' }
+        licenca: { const: Open Database License (ODbL) }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: Sempre false. A base não vence; o ano possivelmente incompleto é marcado ano a ano.
+        arquivos:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ArquivoUsado' }
+    MetaE2:
+      type: object
+      description: Procedência das séries do Banco Central, como o E2 as devolveu.
+      required: [fonte, series, coletado_em, desatualizado]
+      additionalProperties: false
+      properties:
+        fonte: { const: Banco Central do Brasil — SGS, pelo serviço de séries do laboratório (E2) }
+        series:
+          type: array
+          items: { enum: ['4390', '13522'] }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: true quando o E2 falhou e uma cópia vencida foi usada.
+    Paginacao:
+      type: object
+      required: [pagina, itens, total, paginas]
+      additionalProperties: false
+      properties:
+        pagina: { type: integer, minimum: 1 }
+        itens: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+        paginas: { type: integer, minimum: 0 }
+    ErroCampo:
+      type: object
+      required: [campo, mensagem]
+      additionalProperties: false
+      properties:
+        campo: { type: string }
+        mensagem: { type: string }
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:ano-nao-carregado
+            - urn:brasil-aberto:problema:carga-em-andamento
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 409, 500] }
+        detail: { type: string, minLength: 1 }
+        instance: { type: string }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+        anos:
+          description: Em `ano-nao-carregado`, os anos pedidos que não estão na base.
+          type: array
+          items: { $ref: '#/components/schemas/Ano' }
+        erros:
+          description: Em `entrada-invalida`, um item por campo recusado.
+          type: array
+          items: { $ref: '#/components/schemas/ErroCampo' }
