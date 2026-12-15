@@ -583,6 +583,7 @@ components:
           additionalProperties: false
           properties:
             receita_liquida: { $ref: '#/components/schemas/Valor' }
+            resultado_bruto: { $ref: '#/components/schemas/Valor' }
             lucro_liquido: { $ref: '#/components/schemas/Valor' }
             lucro_controladores: { $ref: '#/components/schemas/Valor' }
             patrimonio_liquido: { $ref: '#/components/schemas/Valor' }
@@ -601,6 +602,7 @@ components:
           additionalProperties: false
           properties:
             margem_liquida: { $ref: '#/components/schemas/ValorIndicador' }
+            margem_bruta: { $ref: '#/components/schemas/ValorIndicador' }
             roe: { $ref: '#/components/schemas/ValorIndicador' }
             divida_liquida_sobre_pl: { $ref: '#/components/schemas/ValorIndicador' }
             liquidez_corrente: { $ref: '#/components/schemas/ValorIndicador' }

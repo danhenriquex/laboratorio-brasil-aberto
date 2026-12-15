@@ -10,6 +10,9 @@
     {% if indicador == 'margem_liquida' -%}
          when lucro_liquido is null or receita_liquida is null then 'conta-ausente'
          when receita_liquida <= 0 then 'denominador-zero-ou-negativo'
+    {%- elif indicador == 'margem_bruta' -%}
+         when resultado_bruto is null or receita_liquida is null then 'conta-ausente'
+         when receita_liquida <= 0 then 'denominador-zero-ou-negativo'
     {%- elif indicador == 'roe' -%}
          when lucro_controladores is null or patrimonio_controladores is null then 'conta-ausente'
          when patrimonio_controladores_inicio is null then 'sem-patrimonio-do-inicio'
@@ -36,6 +39,8 @@
 {% macro formula_do_indicador(indicador) -%}
     {% if indicador == 'margem_liquida' -%}
         {{ duplo('lucro_liquido') }} / {{ duplo('receita_liquida') }}
+    {%- elif indicador == 'margem_bruta' -%}
+        {{ duplo('resultado_bruto') }} / {{ duplo('receita_liquida') }}
     {%- elif indicador == 'roe' -%}
         {{ duplo('lucro_controladores') }}
             / (({{ duplo('patrimonio_controladores_inicio') }} + {{ duplo('patrimonio_controladores') }}) / 2.0::double)

@@ -11,17 +11,18 @@ INDICADORES_DO_CONTRATO = list(schema_do_componente("ResultadoAno")["properties"
 
 
 def test_valores_com_os_ids_do_contrato():
-    assert len(catalogo.VALORES) == 13
+    assert len(catalogo.VALORES) == 14
     assert [v.id for v in catalogo.VALORES] == VALORES_DO_CONTRATO
 
 
 def test_indicadores_com_os_ids_do_contrato():
-    assert len(catalogo.INDICADORES) == 6
+    assert len(catalogo.INDICADORES) == 7
     assert [i.id for i in catalogo.INDICADORES] == INDICADORES_DO_CONTRATO
 
 
 @pytest.mark.parametrize(("valor", "contas"), [
     ("receita_liquida", "DRE 3.01"),
+    ("resultado_bruto", "DRE 3.03"),
     ("lucro_liquido", "DRE 3.11"),
     ("lucro_controladores", "DRE 3.11.01 (consolidada); DRE 3.11 (individual)"),
     ("patrimonio_liquido", "BPP 2.03"),
@@ -68,6 +69,7 @@ def test_so_ativo_total_e_lucros_valem_fora_do_formato_geral():
 
 @pytest.mark.parametrize(("indicador", "formula", "unidade", "vazio_quando"), [
     ("margem_liquida", "lucro_liquido / receita_liquida", "%", "receita ausente ou ≤ 0"),
+    ("margem_bruta", "resultado_bruto / receita_liquida", "%", "resultado bruto ausente, receita ausente ou ≤ 0"),
     (
         "roe",
         "lucro_controladores / média(patrimonio_controladores_inicio, patrimonio_controladores)",
