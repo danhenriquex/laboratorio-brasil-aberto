@@ -115,7 +115,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - os padrões do R14: `pandas`, `./dados`, `https://dados.cvm.gov.br/dados/CIA_ABERTA`, `http://127.0.0.1:8002`, `120`, `5`, `86400`, `20`, `127.0.0.1` e `8009`;
   - a leitura de cada `INDICADORES_*`, com as URLs sem barra final;
   - a recusa, com mensagem que cita a variável e o motivo: `TRANSFORMACAO=spark`; `abc`, `0`, `-1`, `NaN`, `inf` nos prazos e na validade; `0`, `21` e `1.5` no intervalo máximo; `ftp://x` nas URLs; `abc` e `99999` na porta. Todo valor não finito é recusado (ADR 0001).
-- [ ] T009 [P] Escrever `P/tests/unit/test_entradas.py` com as regras do data-model, citadas literalmente:
+- [X] T009 [P] Escrever `P/tests/unit/test_entradas.py` com as regras do data-model, citadas literalmente:
   - `codigo_cvm`: "1 a 6 dígitos; normalizado com zeros à esquerda para 6 (`9512` → `009512`)"; recusa `abc`, `1234567`, `-1` e vazio;
   - `inicio`, `fim`: "inteiros de 2010 até o ano corrente; `inicio ≤ fim`; `fim − inicio + 1 ≤ INDICADORES_INTERVALO_MAX_ANOS` (20). Sem `inicio`: `fim − 4`. Sem `fim`: o último ano carregado" (com o relógio falso em 2026: `2027` e `2009` recusados; `2005..2024` recusado com o limite no detalhe);
   - `busca`: "2 a 100 caracteres"; `cnpj`: "14 dígitos, com ou sem `.`, `/` e `-`" (`47.960.950/0001-21` → `47960950000121`); `busca` e `cnpj` juntos, ou nenhum, são recusados;
