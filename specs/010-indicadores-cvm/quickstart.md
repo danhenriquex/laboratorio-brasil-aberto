@@ -87,7 +87,7 @@ Com o E2 desligado, o mesmo pedido responde 200: os indicadores vêm completos, 
 uv run python scripts/medir_transformacoes.py --anos 2010-2025 --repeticoes 3
 ```
 
-Esperado: as duas bases são idênticas (o script compara tabela a tabela e para na primeira diferença). Os tempos por etapa e a memória máxima de cada forma vão para o `RESULTS.md`.
+Esperado: as duas bases são idênticas (o script compara todas as tabelas, linha a linha, e lista as diferenças que achar). Os tempos por etapa e a memória máxima de cada forma vão para o `RESULTS.md`.
 
 Para trocar a forma do serviço: `INDICADORES_TRANSFORMACAO=dbt uv run indicadores-cvm`.
 
