@@ -1,0 +1,29 @@
+{
+  "gerado_em": "2026-12-15",
+  "originais": {
+    "dfp_cia_aberta_2023.zip": {
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2023.zip",
+      "last_modified": "Sun, 13 Dec 2026 10:33:13 GMT",
+      "sha256": "9e3f6c1efbb859495761e2b7bb285652e0b46fac88b230cdd54a1b1f2ca3901e"
+    },
+    "dfp_cia_aberta_2024.zip": {
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip",
+      "last_modified": "Sun, 13 Dec 2026 10:27:24 GMT",
+      "sha256": "fd0317a1f507a1ccf13fe6a6cbe696593194a17a16077c1c2447418083274965"
+    },
+    "cad_cia_aberta.csv": {
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/CAD/DADOS/cad_cia_aberta.csv",
+      "last_modified": "Tue, 15 Dec 2026 04:15:18 GMT",
+      "sha256": "eed5f721c28de9cd5aedea126a9deae6768efc74431f639d4c906404e516107b"
+    }
+  },
+  "recortes": {
+    "dfp_cia_aberta_2023.zip": "1648ecd34c9bd455e7867e3a409a226fa6eaa085b6c43152ef3b6a596f2e6b5f",
+    "dfp_cia_aberta_2024.zip": "62f2b94b1ec18377dc992940f8cb6a8ac1bb96f46820a2c6507f070a480c1b95",
+    "dfp_2024_conta_repetida_valores_diferentes.zip": "7927c4fa4640e8e2e8f8be428267ae8db007bed943d9de4feec8aaf51c113ad3",
+    "dfp_2024_moeda_dolar.zip": "3b9f710eed9f8a3888fb6d894e4dc9a6182af9f0ba1b3ce254c767b2173c7533",
+    "dfp_2024_sem_demonstracoes.zip": "2d0438055afd4ecb8ae5caf01dc0f44811739d448b030e095ddcd7024d8f9f53",
+    "dfp_2024_corrompido.zip": "7dfe22e6f78cfa98f9568157259fd1f0f96588a076f1c3a56be820ccbef461bf",
+    "cad_cia_aberta.csv": "7adc4fcef7bf25996be46280c4c6050cddbf23437bc0e0cf8a271e0fafec8b0b"
+  }
+}
