@@ -304,7 +304,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 ### Testes da US5
 
 - [X] T037 [P] [US5] Escrever `P/tests/paridade/test_paridade.py` (marcado `dbt`): constrói a base das fixtures com cada forma e compara as tabelas `empresas`, `nomes_anteriores`, `documentos`, `resultados`, `motivos`, `premissas_aplicadas`, `arquivos` e `verificacoes`, ordenadas pela chave, com igualdade exata (os `DOUBLE` comparados por `struct.pack("<d", x)`, os `DECIMAL` como `Decimal`, os nulos como nulos). Em caso de diferença, a mensagem mostra a tabela, a chave, a coluna e os dois valores (SC-004). Também compara os sintéticos (`conta_repetida_valores_diferentes`, `moeda_dolar`, `sem_demonstracoes`).
-- [ ] T038 [P] [US5] Escrever `P/tests/unit/test_transformacao_dbt.py` (marcado `dbt`):
+- [X] T038 [P] [US5] Escrever `P/tests/unit/test_transformacao_dbt.py` (marcado `dbt`):
   - o `dbt build` roda em subprocesso, com `DBT_SEND_ANONYMOUS_USAGE_STATS=false`, `--project-dir DBT/`, `--profiles-dir DBT/` e os caminhos dos CSVs e da base por `--vars`;
   - as verificações vêm do `target/run_results.json` (teste, severidade `error`/`warn` → `erro`/`aviso`, falhas) e são gravadas na tabela `verificacoes` com os mesmos nomes do T024;
   - um modelo quebrado (projeto dbt copiado para `tmp_path` com um SQL inválido) faz a transformação falhar com `transformacao-falhou` e o fim do log do dbt no detalhe, sem deixar arquivo de base;
