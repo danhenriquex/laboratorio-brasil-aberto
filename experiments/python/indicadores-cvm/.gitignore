@@ -1,0 +1,7 @@
+dados/
+*.duckdb
+*.duckdb.wal
+*.log
+transformacao_dbt/target/
+transformacao_dbt/logs/
+transformacao_dbt/.user.yml
