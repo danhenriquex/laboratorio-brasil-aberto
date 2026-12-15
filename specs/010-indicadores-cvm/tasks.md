@@ -209,11 +209,11 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US2
 
-- [ ] T024 [P] [US2] Escrever `P/tests/unit/test_verificacoes.py` para `transformacao/verificacoes.py`, sobre a base de fixtures e sobre bases adulteradas por SQL:
+- [X] T024 [P] [US2] Escrever `P/tests/unit/test_verificacoes.py` para `transformacao/verificacoes.py`, sobre a base de fixtures e sobre bases adulteradas por SQL:
   - erros (abortam a troca): `resultados_unicos` (empresa e ano únicos), `documentos_unicos`, `motivo_para_cada_nulo`, `empresas_sem_colunas_de_pessoa`;
   - avisos (só registram): `contas_obrigatorias_geral` (receita, lucro, patrimônio e ativo presentes no formato geral), `roe_plausivel` (`|roe| ≤ 10`), `liquidez_plausivel` (`≤ 100`), `margem_plausivel` (`|margem| ≤ 10`);
   - cada verificação devolve `{teste, severidade, falhas}`; a base de fixtures tem 0 falhas de erro e a contagem exata de avisos, escrita no teste.
-- [ ] T025 [P] [US2] Escrever `P/tests/unit/test_cargas.py` para `cargas.py` e a troca em `base.py`, com a fonte e a transformação reais sobre as fixtures (respx na `CVM`):
+- [X] T025 [P] [US2] Escrever `P/tests/unit/test_cargas.py` para `cargas.py` e a troca em `base.py`, com a fonte e a transformação reais sobre as fixtures (respx na `CVM`):
   - estados `na_fila → baixando → transformando → verificando → concluida`, com o tempo de cada etapa;
   - `por_ano` com `atualizado`, o SHA-256 e a `data_arquivo`;
   - uma segunda carga com os mesmos zips termina `inalterada`, sem transformar (contar as chamadas da transformação) e em menos de 10 s (SC-005);
@@ -223,7 +223,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - **troca:** um pedido em curso na base antiga termina nela; o arquivo antigo só é fechado depois; ficam as duas últimas bases no disco;
   - **uma por vez:** uma carga com os mesmos anos devolve a carga em curso; com outros anos, `CargaEmAndamento`;
   - `possivelmente_incompleto` em `arquivos` para o ano corrente (relógio falso).
-- [ ] T026 [P] [US2] Escrever `P/tests/integration/test_api_cargas.py`:
+- [X] T026 [P] [US2] Escrever `P/tests/integration/test_api_cargas.py`:
   - `POST /v1/cargas {"anos": [2023, 2024]}`: 202 com `Location` e a carga; `GET` no `Location` até `concluida`;
   - o mesmo `POST` durante a carga: 200 com a mesma carga; outro conjunto de anos: 409 `carga-em-andamento` com `Location`;
   - entradas inválidas: 400 (`[]`, `[2009]`, `[2024, 2024]`, 21 anos, `anos` ausente);
@@ -233,9 +233,9 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US2
 
-- [ ] T027 [US2] Implementar `P/src/indicadores_cvm/transformacao/verificacoes.py` (as verificações como SQL sobre a base nova, usadas pela forma `pandas`) e ligá-las ao fim de `pandas_.py`, gravando a tabela `verificacoes`. Os testes do T024 passam.
-- [ ] T028 [US2] Acrescentar a `base.py` a troca atômica (ponteiro `dados/base/atual` com `os.replace`, contador de pedidos por base, fechamento da anterior quando o contador zera, limpeza das mais velhas) e implementar `P/src/indicadores_cvm/cargas.py` (`GerenciadorCargas` com uma carga por vez, estados e etapas do data-model, download e extração pela `fonte_cvm`, reconstrução da base inteira num arquivo novo com todos os anos já carregados mais os novos, verificações, troca; o trabalho pesado em `asyncio.to_thread`; últimas 20 cargas em memória). Os testes do T025 passam.
-- [ ] T029 [US2] Acrescentar a `servico.py` e `api.py` as rotas `POST /v1/cargas`, `GET /v1/cargas/{id}` e `GET /v1/base`, e a opção `--base-exemplo` em `__main__.py` (carrega as fixtures sem rede numa pasta temporária, pela mesma carga, com a fonte apontando para os arquivos locais). Registrar o evento `carga` no `registro.py`. Os testes do T026 passam.
+- [X] T027 [US2] Implementar `P/src/indicadores_cvm/transformacao/verificacoes.py` (as verificações como SQL sobre a base nova, usadas pela forma `pandas`) e ligá-las ao fim de `pandas_.py`, gravando a tabela `verificacoes`. Os testes do T024 passam.
+- [X] T028 [US2] Acrescentar a `base.py` a troca atômica (ponteiro `dados/base/atual` com `os.replace`, contador de pedidos por base, fechamento da anterior quando o contador zera, limpeza das mais velhas) e implementar `P/src/indicadores_cvm/cargas.py` (`GerenciadorCargas` com uma carga por vez, estados e etapas do data-model, download e extração pela `fonte_cvm`, reconstrução da base inteira num arquivo novo com todos os anos já carregados mais os novos, verificações, troca; o trabalho pesado em `asyncio.to_thread`; últimas 20 cargas em memória). Os testes do T025 passam.
+- [X] T029 [US2] Acrescentar a `servico.py` e `api.py` as rotas `POST /v1/cargas`, `GET /v1/cargas/{id}` e `GET /v1/base`, e a opção `--base-exemplo` em `__main__.py` (carrega as fixtures sem rede numa pasta temporária, pela mesma carga, com a fonte apontando para os arquivos locais). Registrar o evento `carga` no `registro.py`. Os testes do T026 passam.
 
 **Checkpoint**: a base é carregada e atualizada pelo próprio serviço.
 

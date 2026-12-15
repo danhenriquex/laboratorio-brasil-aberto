@@ -1,12 +1,16 @@
-"""Leitura da base (DuckDB, só leitura) e o ponteiro para a base atual (research.md R6; data-model.md).
+"""Leitura da base (DuckDB, só leitura), o ponteiro para a base atual e a troca (research.md R6; data-model.md).
 
-A base atual é o arquivo cujo nome está em `dados/base/atual`. Toda consulta é SQL parametrizado.
+A base atual é o arquivo cujo nome está em `dados/base/atual`. Toda consulta é SQL parametrizado. Cada pedido usa
+a base dentro de `usar()`: depois de uma troca, os pedidos novos vão para a base nova, e a anterior só é fechada
+quando o último pedido que a usava termina. Ficam no disco as duas últimas bases.
 """
 
 from __future__ import annotations
 
 import os
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC
 from pathlib import Path
 
@@ -15,6 +19,7 @@ import duckdb
 from indicadores_cvm import catalogo
 
 PONTEIRO = "atual"
+BASES_NO_DISCO = 2
 
 
 def pasta_das_bases(dados: Path) -> Path:
@@ -38,6 +43,8 @@ class Base:
     def __init__(self, caminho: Path, conexao: duckdb.DuckDBPyConnection) -> None:
         self.caminho = caminho
         self._conexao = conexao
+        self.em_uso = 0  # pedidos em curso nesta base (protegido pela trava do gerenciador)
+        self.aposentada = False  # já não é a atual; fecha quando em_uso chegar a zero
 
     @classmethod
     def abrir(cls, caminho: Path) -> Base:
@@ -54,6 +61,19 @@ class Base:
             return [dict(zip(nomes, linha, strict=True)) for linha in cursor.fetchall()]
         finally:
             cursor.close()
+
+    def construcao(self) -> dict | None:
+        """A forma de transformação e o instante da troca, gravados pela carga."""
+        try:
+            linhas = self._linhas("select transformacao, carregada_em from construcao")
+        except duckdb.CatalogException:
+            return None
+        if not linhas:
+            return None
+        return {"transformacao": linhas[0]["transformacao"], "carregada_em": _utc(linhas[0]["carregada_em"])}
+
+    def verificacoes(self) -> list[dict]:
+        return self._linhas("select teste, severidade, falhas from verificacoes order by teste")
 
     def anos_carregados(self) -> list[int]:
         return [linha["ano"] for linha in self._linhas("select ano from arquivos order by ano")]
@@ -122,10 +142,11 @@ class Base:
 
 
 class GerenciadorBase:
-    """Abre a base apontada por `dados/base/atual` e a reabre quando o ponteiro muda."""
+    """Abre a base apontada por `dados/base/atual`, conta os pedidos em cada base e faz a troca."""
 
     def __init__(self, dados: Path) -> None:
         self._pasta = pasta_das_bases(dados)
+        self._dados = dados
         self._trava = threading.Lock()
         self._nome: str | None = None
         self._base: Base | None = None
@@ -136,6 +157,13 @@ class GerenciadorBase:
         except FileNotFoundError:
             return None
 
+    def _aposentar(self, base: Base | None) -> None:
+        if base is None:
+            return
+        base.aposentada = True
+        if base.em_uso == 0:
+            base.fechar()
+
     def atual(self) -> Base | None:
         nome = self._nome_atual()
         with self._trava:
@@ -143,9 +171,35 @@ class GerenciadorBase:
                 anterior = self._base
                 self._base = Base.abrir(self._pasta / nome) if nome is not None else None
                 self._nome = nome
-                if anterior is not None:
-                    anterior.fechar()
+                self._aposentar(anterior)
             return self._base
+
+    @contextmanager
+    def usar(self) -> Iterator[Base | None]:
+        """A base atual durante um pedido. Uma troca no meio não a fecha: o pedido termina nela."""
+        base = self.atual()
+        with self._trava:
+            if base is not None:
+                base.em_uso += 1
+        try:
+            yield base
+        finally:
+            if base is not None:
+                with self._trava:
+                    base.em_uso -= 1
+                    if base.aposentada and base.em_uso == 0:
+                        base.fechar()
+
+    def trocar(self, caminho: Path) -> None:
+        """Publica `caminho` como a base atual e apaga as bases mais velhas que as duas últimas."""
+        publicar(self._dados, caminho)
+        self.atual()
+        bases = sorted(self._pasta.glob("base-*.duckdb"), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        manter = {caminho, *bases[:BASES_NO_DISCO]}
+        for antiga in bases:
+            if antiga not in manter:
+                antiga.unlink(missing_ok=True)
+                antiga.with_name(antiga.name + ".wal").unlink(missing_ok=True)
 
     def fechar(self) -> None:
         with self._trava:
