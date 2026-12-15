@@ -165,3 +165,21 @@ def test_correlacao_vai_ao_e2(servico, externos):
     assert r.headers["X-Correlation-Id"] == "correlacao-ate-o-e2"
     for rota in rotas.values():
         assert rota.calls.last.request.headers["X-Correlation-Id"] == "correlacao-ate-o-e2"
+
+
+@pytest.mark.parametrize(("efeito", "resultado"), [
+    (httpx.Response(200, json={"dados": "fora do contrato"}), "inesperada"),
+    (httpx.Response(503), "inesperada"),
+    (httpx.ReadTimeout("demorou"), "lenta"),
+])
+def test_tipos_de_falha_do_e2(servico, externos, efeito, resultado):
+    cliente, pedir = servico
+    servir_cvm(externos, ZIPS_REAIS)
+    carregar(pedir)
+    for rota in servir_e2(externos, 2023, 2024).values():
+        if isinstance(efeito, Exception):
+            rota.side_effect = efeito
+        else:
+            rota.return_value = efeito
+    pedir("GET", "/v1/empresas/22470/indicadores?inicio=2023&fim=2024&comparar=true", ROTA)
+    assert valor(metricas(cliente), "indicadores_cvm_e2_consultas_total", resultado=resultado) == 2

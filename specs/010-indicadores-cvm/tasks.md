@@ -357,7 +357,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - com `comparar=true`, `indicadores_cvm_e2_consultas_total` e `indicadores_cvm_e2_copia_total`;
   - o registro (caplog) tem um evento `pedido` por pedido, com o `correlacao_id`, a rota, o status e a duração, sem IP; e um evento `carga` com as etapas, a forma e as verificações;
   - o `X-Correlation-Id` recebido vai ao E2.
-- [ ] T046 [US7] Implementar `P/src/indicadores_cvm/metricas.py` (registro próprio, como o E6) e a rota `GET /metrics`; ligar as métricas na API, nas cargas e no cliente do E2. Os testes do T045 passam.
+- [X] T046 [US7] Implementar `P/src/indicadores_cvm/metricas.py` (registro próprio, como o E6) e a rota `GET /metrics`; ligar as métricas na API, nas cargas e no cliente do E2. Os testes do T045 passam.
 
 **Checkpoint**: todas as histórias funcionam.
 
