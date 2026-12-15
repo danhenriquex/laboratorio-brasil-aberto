@@ -332,14 +332,14 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Independent Test**: com fixtures fora do padrão e com a CVM e o E2 simulados falhando, conferir o erro ou o aviso de cada caso.
 
-- [ ] T043 [P] [US6] Escrever `P/tests/integration/test_api_falhas.py`, parametrizado pelas duas formas:
+- [X] T043 [P] [US6] Escrever `P/tests/integration/test_api_falhas.py`, parametrizado pelas duas formas:
   - `fora_do_padrao` na resposta para os três sintéticos, com o `motivo` e `valores: {}`;
   - a escala `MIL` convertida sem perda (um valor com 10 casas decimais na fixture sintética, `123.4560000000` mil → `"123456.00"`);
   - carga com a CVM fora (conexão recusada em todas as tentativas): `falhou` com `fonte-indisponivel`, e as consultas seguem na base anterior;
   - carga com a CVM lenta: `falhou` com `fonte-lenta`;
   - E2 lento com `comparar=true`: indicadores dentro do prazo do E2 mais uma margem, comparação nula;
   - a mensagem de nenhum erro contém caminho de arquivo, SQL ou corpo bruto da CVM (FR-026).
-- [ ] T044 [US6] Corrigir o que o T043 encontrar em `servico.py`, `respostas.py`, `cargas.py` e nas duas transformações. Registrar em "Decisões da implementação" do `research.md` qualquer decisão nova. Os testes do T043 passam.
+- [X] T044 [US6] Corrigir o que o T043 encontrar em `servico.py`, `respostas.py`, `cargas.py` e nas duas transformações. Registrar em "Decisões da implementação" do `research.md` qualquer decisão nova. Os testes do T043 passam.
 
 **Checkpoint**: falhas previsíveis em todas as rotas.
 

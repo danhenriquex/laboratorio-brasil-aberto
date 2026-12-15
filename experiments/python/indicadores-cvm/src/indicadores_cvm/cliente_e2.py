@@ -138,7 +138,7 @@ class ClienteE2:
         try:
             serie = await self._consultar(codigo, inicio, fim, correlacao_id)
             self._copias[chave] = _Copia(serie, self._relogio.monotonic())
-        except (httpx.HTTPError, _ForaDoContrato, ValueError) as erro:
+        except (httpx.HTTPError, _ForaDoContrato, ValueError, TimeoutError) as erro:
             LOGGER.warning("e2", extra={"campos": {
                 "evento": "e2", "serie": codigo, "resultado": "falha", "erro": f"{type(erro).__name__}: {erro}",
                 "correlacao_id": correlacao_id,
@@ -152,7 +152,8 @@ class ClienteE2:
     async def _consultar(self, codigo: str, inicio: int, fim: int, correlacao_id: str | None) -> Serie:
         cabecalhos = {"X-Correlation-Id": correlacao_id} if correlacao_id else {}
         prazo = self._config.prazo_e2_s
-        async with httpx.AsyncClient(timeout=prazo, transport=self._transporte) as cliente:
+        # o timeout do httpx vale por fase (conexão, leitura de cada pedaço); o prazo é para a consulta inteira
+        async with asyncio.timeout(prazo), httpx.AsyncClient(timeout=prazo, transport=self._transporte) as cliente:
             resposta = await cliente.get(
                 f"{self._config.url_e2}/v1/series/{codigo}/observacoes",
                 params={"inicio": f"{inicio}-01-01", "fim": f"{fim}-12-31"},

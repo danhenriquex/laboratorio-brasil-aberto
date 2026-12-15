@@ -28,6 +28,17 @@ ETAPAS = ("download_s", "extracao_s", "transformacao_s", "verificacao_s")
 TERMINADOS = ("concluida", "inalterada", "falhou")
 
 
+def resumo_interno(erro: BaseException, linhas: int = 15, limite: int = 2000) -> str:
+    """O erro para o registro do serviço, não para a resposta (FR-026).
+
+    Ficam fora as linhas com `;`: são linhas cruas dos CSVs (um erro de leitura do DuckDB repete a linha original), e
+    uma linha do cadastro pode trazer as colunas de pessoa (R11).
+    """
+    texto = f"{type(erro).__name__}: {erro}"
+    mantidas = [linha for linha in texto.splitlines() if ";" not in linha]
+    return "\n".join(mantidas[-linhas:])[-limite:]
+
+
 class _Falha(Exception):
     def __init__(self, tipo: str, detalhe: str) -> None:
         super().__init__(detalhe)
@@ -48,6 +59,7 @@ class Carga:
     verificacoes: list[transformacao.Verificacao] = field(default_factory=list)
     erro: dict[str, str] | None = None
     terminada_em: datetime | None = None
+    erro_interno: str | None = None  # só para o registro, nunca na resposta
 
     def __post_init__(self) -> None:
         for ano in self.anos:
@@ -154,7 +166,8 @@ class GerenciadorCargas:
         except _Falha as falha:
             self._falhar(carga, falha.tipo, falha.detalhe)
         except Exception as erro:  # noqa: BLE001 - falha não prevista vira erro-interno, sem derrubar o serviço
-            self._falhar(carga, "erro-interno", f"{type(erro).__name__}: {erro}")
+            carga.erro_interno = resumo_interno(erro)
+            self._falhar(carga, "erro-interno", "erro interno na carga; a base anterior continua, e o registro do serviço tem os detalhes")
         finally:
             if carga.estado == "falhou":
                 destino.unlink(missing_ok=True)
@@ -181,6 +194,7 @@ class GerenciadorCargas:
             etapas=dict(carga.etapas),
             violacoes=[v.teste for v in carga.verificacoes if v.falhas > 0],
             erro=(carga.erro or {}).get("tipo"),
+            erro_interno=carga.erro_interno,
         )
 
     async def _etapas(self, carga: Carga, destino: Path) -> None:
@@ -228,7 +242,13 @@ class GerenciadorCargas:
             await asyncio.to_thread(self._transformar, carga.transformacao, brutos, cadastro.caminho, destino)
             await asyncio.to_thread(transformacao.gravar_arquivos, destino, brutos, arquivos)
         except Exception as erro:
-            raise _Falha("transformacao-falhou", f"{type(erro).__name__}: {erro}") from erro
+            carga.erro_interno = resumo_interno(erro)
+            anos = ", ".join(str(ano) for ano in sorted(brutos))
+            raise _Falha(
+                "transformacao-falhou",
+                f"a transformação ({carga.transformacao}) dos anos {anos} não terminou, provavelmente por um dado que ela "
+                "não sabe ler; a base anterior continua, e o registro do serviço tem os detalhes",
+            ) from erro
         self._medir(carga, "transformacao_s", inicio)
 
         # 4. verificações nos dados
