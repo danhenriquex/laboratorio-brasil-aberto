@@ -139,7 +139,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da fundação
 
-- [ ] T012 [P] Implementar `P/src/indicadores_cvm/config.py` (`Configuracao` a partir de `INDICADORES_*`, adaptado do E6). Os testes do T008 passam.
+- [X] T012 [P] Implementar `P/src/indicadores_cvm/config.py` (`Configuracao` a partir de `INDICADORES_*`, adaptado do E6). Os testes do T008 passam.
 - [ ] T013 [P] Implementar `P/src/indicadores_cvm/erros.py` (`EntradaInvalida` com `erros`, `NaoEncontrado`, `AnoNaoCarregado` com `anos`, `CargaEmAndamento` com o id, `FonteIndisponivel`, `FonteLenta`, `RespostaInesperada`, `AnoNaoPublicado`) e `P/src/indicadores_cvm/entradas.py`. Os testes do T009 passam.
 - [ ] T014 [P] Implementar `P/src/indicadores_cvm/catalogo.py`: a fonte única dos valores, indicadores, premissas e motivos, usada pelas duas transformações (nomes de coluna), pelas respostas e pelo `/v1/indicadores`. Os testes do T010 passam.
 - [ ] T015 Implementar `P/src/indicadores_cvm/fonte_cvm.py`: `baixar_ano(ano)`, `baixar_cadastro()` e `extrair(zip, ano, sha256)`, com httpx em fluxo, prazo, novas tentativas e validação do zip (R5). Os testes do T011 passam.
