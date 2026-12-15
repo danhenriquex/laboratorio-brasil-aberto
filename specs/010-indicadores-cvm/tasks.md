@@ -388,7 +388,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - nova ADR em `docs/adr/0005-transformacao-de-dados-no-produto.md` (modelo `0000-template.md`) com a conclusão da comparação, como insumo da fase de arquitetura (ADR 0004);
   - `docs/system-design.md`, em "Diário por experimento": a lição do E9 (ETL com carga em segundo plano, troca atômica da base, arquivo como fonte, testes nos dados, transformação declarativa contra imperativa), ligada ao produto;
   - `docs/adr/0001-convencoes-comuns-de-api.md`, seção "Uso no E9": `ano-nao-carregado` e `carga-em-andamento` (409 com `Location`), a carga como trabalho assíncrono (202), o `meta.arquivos` no lugar de `consultas`, indicadores como texto com 2 casas.
-- [ ] T052 [P] Atualizar:
+- [X] T052 [P] Atualizar:
   - `docs/roteiro.md`: E9 concluído, com o link para o `RESULTS.md`; a pergunta 6 ("Como esta empresa aberta se saiu nos últimos anos, comparada com a Selic e a inflação?") na lista de perguntas; a ideia em aberto do dbt com DuckDB marcada como respondida pelo E9;
   - `discovery/fichas/cvm-dados-abertos.md` e a entrada em `discovery/sources.json` com o que a execução real mostrou, e "Última verificação" atualizada.
 - [ ] T053 Rodar o `/speckit-converge` até `Converged`. Depois:
