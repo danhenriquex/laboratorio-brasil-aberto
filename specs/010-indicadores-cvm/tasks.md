@@ -128,7 +128,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - as premissas com ids estáveis: `consolidada-quando-existe`, `versao-mais-recente`, `comparativo-do-mesmo-documento`, `formato-financeiro`, `arredondamento-na-resposta`, `ano-possivelmente-incompleto` e `sem-juizo-de-valor`;
   - os motivos do catálogo são exatamente o enum `Motivo` do contrato;
   - nenhum texto do catálogo contém as palavras proibidas do FR-017 (lista em `P/tests/palavras_proibidas.py`: "bom", "boa", "ruim", "atrativ", "recomend", "compr", "vend", "barat", "car[ao]", "excelente", "fraco", "forte", "acima do esperado", "abaixo do esperado").
-- [ ] T011 [P] Escrever `P/tests/unit/test_fonte_cvm.py` (com `respx` sobre `CVM`):
+- [X] T011 [P] Escrever `P/tests/unit/test_fonte_cvm.py` (com `respx` sobre `CVM`):
   - **download:** grava o zip em `dados/arquivos/dfp_cia_aberta_2024.zip` por um nome temporário renomeado no fim; devolve `etag`, `last-modified` (como instante UTC), SHA-256 e `coletado_em`;
   - **tamanho diferente do `content-length`** e **zip corrompido** (`dfp_2024_corrompido.zip`): `RespostaInesperada`, sem arquivo final gravado;
   - **404:** `AnoNaoPublicado`, sem nova tentativa;
