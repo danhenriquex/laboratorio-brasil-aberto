@@ -122,7 +122,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `pagina ≥ 1`; `itens` "de 1 a 100, padrão 20";
   - `anos` da carga: "lista de 1 a 20 anos distintos, de 2010 até o ano corrente"; repetidos são recusados;
   - toda recusa traz `erros` com o campo e a mensagem.
-- [ ] T010 [P] Escrever `P/tests/unit/test_catalogo.py`:
+- [X] T010 [P] Escrever `P/tests/unit/test_catalogo.py`:
   - 13 valores-base e 6 indicadores, com os ids do contrato, as contas do R7 (por exemplo `divida_bruta` = `BPP 2.01.04 + 2.02.01`) e as fórmulas e condições de vazio do R9;
   - as unidades: `%` para `margem_liquida`, `roe`, `crescimento_receita` e `crescimento_lucro`; `razao` para `divida_liquida_sobre_pl` e `liquidez_corrente`;
   - as premissas com ids estáveis: `consolidada-quando-existe`, `versao-mais-recente`, `comparativo-do-mesmo-documento`, `formato-financeiro`, `arredondamento-na-resposta`, `ano-possivelmente-incompleto` e `sem-juizo-de-valor`;
