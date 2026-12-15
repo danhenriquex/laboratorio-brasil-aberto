@@ -111,6 +111,9 @@ def test_weg_2024(base):
     assert r["receita_liquida"] == reais(37986941)
     assert r["patrimonio_controladores"] == reais(23125217 - 920996)
     assert r["divida_bruta"] == reais(2850956 + 744281)
+    # margem bruta (US5, indicador novo): DRE 3.03 / 3.01 = 12813845 / 37986941 = 0,337322... → 33,73%
+    assert r["resultado_bruto"] == reais(12813845)
+    assert r["margem_bruta"] == float(reais(12813845)) / float(reais(37986941))
 
 
 def test_magalu_2024_sem_nao_controladores(base):
@@ -133,7 +136,8 @@ def test_banco_do_brasil_formato_financeiro(base):
     assert r["lucro_liquido"] == reais(29171564)
     assert r["lucro_controladores"] == reais(26358860)
     nulos = {
-        "receita_liquida", "patrimonio_liquido", "patrimonio_controladores", "ativo_circulante",
+        "receita_liquida", "resultado_bruto", "margem_bruta", "patrimonio_liquido", "patrimonio_controladores",
+        "ativo_circulante",
         "passivo_circulante", "divida_bruta", "caixa", "receita_anterior", "lucro_anterior",
         "patrimonio_controladores_inicio", "margem_liquida", "roe", "divida_liquida_sobre_pl",
         "liquidez_corrente", "crescimento_receita", "crescimento_lucro",

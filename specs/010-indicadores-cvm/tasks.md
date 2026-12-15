@@ -303,8 +303,8 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Testes da US5
 
-- [ ] T037 [P] [US5] Escrever `P/tests/paridade/test_paridade.py` (marcado `dbt`): constrói a base das fixtures com cada forma e compara as tabelas `empresas`, `nomes_anteriores`, `documentos`, `resultados`, `motivos`, `premissas_aplicadas`, `arquivos` e `verificacoes`, ordenadas pela chave, com igualdade exata (os `DOUBLE` comparados por `struct.pack("<d", x)`, os `DECIMAL` como `Decimal`, os nulos como nulos). Em caso de diferença, a mensagem mostra a tabela, a chave, a coluna e os dois valores (SC-004). Também compara os sintéticos (`conta_repetida_valores_diferentes`, `moeda_dolar`, `sem_demonstracoes`).
-- [ ] T038 [P] [US5] Escrever `P/tests/unit/test_transformacao_dbt.py` (marcado `dbt`):
+- [X] T037 [P] [US5] Escrever `P/tests/paridade/test_paridade.py` (marcado `dbt`): constrói a base das fixtures com cada forma e compara as tabelas `empresas`, `nomes_anteriores`, `documentos`, `resultados`, `motivos`, `premissas_aplicadas`, `arquivos` e `verificacoes`, ordenadas pela chave, com igualdade exata (os `DOUBLE` comparados por `struct.pack("<d", x)`, os `DECIMAL` como `Decimal`, os nulos como nulos). Em caso de diferença, a mensagem mostra a tabela, a chave, a coluna e os dois valores (SC-004). Também compara os sintéticos (`conta_repetida_valores_diferentes`, `moeda_dolar`, `sem_demonstracoes`).
+- [X] T038 [P] [US5] Escrever `P/tests/unit/test_transformacao_dbt.py` (marcado `dbt`):
   - o `dbt build` roda em subprocesso, com `DBT_SEND_ANONYMOUS_USAGE_STATS=false`, `--project-dir DBT/`, `--profiles-dir DBT/` e os caminhos dos CSVs e da base por `--vars`;
   - as verificações vêm do `target/run_results.json` (teste, severidade `error`/`warn` → `erro`/`aviso`, falhas) e são gravadas na tabela `verificacoes` com os mesmos nomes do T024;
   - um modelo quebrado (projeto dbt copiado para `tmp_path` com um SQL inválido) faz a transformação falhar com `transformacao-falhou` e o fim do log do dbt no detalhe, sem deixar arquivo de base;
@@ -312,15 +312,15 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 ### Implementação da US5
 
-- [ ] T039 [US5] Criar o projeto dbt em `DBT/`:
+- [X] T039 [US5] Criar o projeto dbt em `DBT/`:
   - `dbt_project.yml` e `profiles.yml` (DuckDB, `path` pela variável `destino`, 4 threads);
   - `models/staging/`: `stg_documentos`, `stg_contas` (os 6 CSVs de demonstração, com a origem `con`/`ind`) e `stg_cadastro` (só as colunas permitidas), com `read_csv(..., encoding='latin-1', delim=';', header=true, all_varchar=true)` sobre os caminhos das variáveis;
   - `models/intermediate/`: escolha do documento, da demonstração e do formato, escala, repetições;
   - `models/marts/`: as tabelas finais do data-model, com os mesmos nomes, colunas, tipos e ordem das operações dos indicadores do R9;
   - `models/marts/schema.yml` com os testes genéricos e `tests/` com os singulares, com os nomes e severidades do T024.
-- [ ] T040 [US5] Implementar `P/src/indicadores_cvm/transformacao/dbt_.py` (subprocesso com o executável `dbt` do ambiente, leitura do `run_results.json`, gravação de `verificacoes`) e ligar `INDICADORES_TRANSFORMACAO=dbt`. Os testes do T037 e do T038 passam, e a suíte de integração passa também com `INDICADORES_TRANSFORMACAO=dbt` (parametrizar a fixture `base_fixtures` pelas duas formas).
-- [ ] T041 [US5] Escrever `P/scripts/medir_transformacoes.py` (R16): `--anos 2023-2024` ou `2010-2025`, `--repeticoes N`, `--dados <pasta>`; baixa os anos que faltarem, constrói a base com cada forma, mede o tempo por etapa e a memória máxima (`resource.getrusage`, `RUSAGE_SELF` para o pandas e `RUSAGE_CHILDREN` para o dbt), compara as duas bases como o T037 e grava um JSON com os resultados e as linhas de código das regras (SQL e YAML em `DBT/`; Python em `pandas_.py` e `verificacoes.py`, sem comentários nem linhas vazias). Testar com as fixtures em `P/tests/unit/test_medir.py` (uma repetição, JSON com as chaves esperadas).
-- [ ] T042 [US5] Acrescentar o indicador novo **margem bruta** (`DRE 3.03 / DRE 3.01`, `%`, vazio com receita ausente ou ≤ 0; conferir antes, nas fixtures, que 3.03 é "Resultado Bruto" no plano geral) às duas formas, ao `catalogo.py`, às respostas e ao contrato (`ResultadoAno.indicadores`), com o valor esperado à mão para a WEG 2024 no T017 e na paridade. Anotar em `specs/010-indicadores-cvm/medicoes-transformacoes.md` o tempo gasto e os arquivos tocados em cada forma (US5 cenário 3).
+- [X] T040 [US5] Implementar `P/src/indicadores_cvm/transformacao/dbt_.py` (subprocesso com o executável `dbt` do ambiente, leitura do `run_results.json`, gravação de `verificacoes`) e ligar `INDICADORES_TRANSFORMACAO=dbt`. Os testes do T037 e do T038 passam, e a suíte de integração passa também com `INDICADORES_TRANSFORMACAO=dbt` (parametrizar a fixture `base_fixtures` pelas duas formas).
+- [X] T041 [US5] Escrever `P/scripts/medir_transformacoes.py` (R16): `--anos 2023-2024` ou `2010-2025`, `--repeticoes N`, `--dados <pasta>`; baixa os anos que faltarem, constrói a base com cada forma, mede o tempo por etapa e a memória máxima (`resource.getrusage`, `RUSAGE_SELF` para o pandas e `RUSAGE_CHILDREN` para o dbt), compara as duas bases como o T037 e grava um JSON com os resultados e as linhas de código das regras (SQL e YAML em `DBT/`; Python em `pandas_.py` e `verificacoes.py`, sem comentários nem linhas vazias). Testar com as fixtures em `P/tests/unit/test_medir.py` (uma repetição, JSON com as chaves esperadas).
+- [X] T042 [US5] Acrescentar o indicador novo **margem bruta** (`DRE 3.03 / DRE 3.01`, `%`, vazio com receita ausente ou ≤ 0; conferir antes, nas fixtures, que 3.03 é "Resultado Bruto" no plano geral) às duas formas, ao `catalogo.py`, às respostas e ao contrato (`ResultadoAno.indicadores`), com o valor esperado à mão para a WEG 2024 no T017 e na paridade. Anotar em `specs/010-indicadores-cvm/medicoes-transformacoes.md` o tempo gasto e os arquivos tocados em cada forma (US5 cenário 3).
 
 **Checkpoint**: as duas formas são intercambiáveis e medidas.
 
