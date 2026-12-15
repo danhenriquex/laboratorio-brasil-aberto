@@ -127,3 +127,50 @@ def _sem_rede_externa(monkeypatch):
 
     monkeypatch.setattr(socket.socket, "connect", conectar)
     monkeypatch.setattr(socket, "getaddrinfo", resolver)
+
+
+# --- base de fixtures ---
+
+COLETADO_EM = datetime(2026, 12, 15, 14, 0, 0, tzinfo=UTC)
+
+
+def extrair_fixture(nome_zip: str, ano: int, pasta: Path) -> Path:
+    """Os 7 membros de um zip das fixtures, extraídos como a carga faria (`dados/brutos/{ano}/...`)."""
+    import zipfile
+
+    destino = pasta / "brutos" / str(ano) / nome_zip.removesuffix(".zip")
+    destino.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(caminho_fixture(nome_zip)) as z:
+        z.extractall(destino)
+    return destino
+
+
+def arquivo_fixture(ano: int, nome_zip: str):
+    """Os metadados de download de um zip das fixtures, com valores fixos."""
+    import hashlib
+
+    from indicadores_cvm.fonte_cvm import Arquivo
+
+    caminho = caminho_fixture(nome_zip)
+    return Arquivo(
+        ano=ano,
+        url=f"{CVM}/DOC/DFP/DADOS/dfp_cia_aberta_{ano}.zip",
+        caminho=caminho,
+        sha256=hashlib.sha256(caminho.read_bytes()).hexdigest(),
+        etag=f'"fixture-{ano}"',
+        data_arquivo=datetime(2026, 12, 13, 10, 27, 24, tzinfo=UTC),
+        coletado_em=COLETADO_EM + timedelta(minutes=ano - 2023),
+    )
+
+
+def construir_base(destino: Path, pasta: Path, zips: dict[int, str], forma: str = "pandas") -> Path:
+    """Constrói uma base a partir dos zips das fixtures, com o cadastro das fixtures."""
+    from indicadores_cvm.transformacao import construir
+
+    brutos = {ano: extrair_fixture(nome, ano, pasta) for ano, nome in zips.items()}
+    arquivos = {ano: arquivo_fixture(ano, nome) for ano, nome in zips.items()}
+    construir(forma, brutos, caminho_fixture("cad_cia_aberta.csv"), arquivos, destino)
+    return destino
+
+
+ZIPS_REAIS = {2023: "dfp_cia_aberta_2023.zip", 2024: "dfp_cia_aberta_2024.zip"}
