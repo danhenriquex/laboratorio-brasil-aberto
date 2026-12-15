@@ -6,6 +6,7 @@ import time
 from datetime import UTC, datetime
 
 import duckdb
+import httpx
 import pytest
 import respx
 
@@ -120,6 +121,19 @@ def test_segunda_carga_igual_e_inalterada(cvm, ambiente):
         "2023": "inalterado", "2024": "inalterado",
     }
     assert simulada.chamadas == 1, "a segunda carga não transforma"
+
+
+def test_segunda_carga_usa_pedido_condicional_e_304(cvm, ambiente):
+    _, bases, cargas, simulada = ambiente
+    rotas = servir_cvm(cvm, ZIPS_REAIS)
+    rodar(carregar(cargas, [2023, 2024]))
+    for ano in (2023, 2024):
+        rotas[ano].mock(return_value=httpx.Response(304))
+    carga = rodar(carregar(cargas, [2023, 2024]))
+    assert carga.estado == "inalterada"
+    assert rotas[2024].calls.last.request.headers["if-none-match"] == '"e-2024"'
+    assert {p["resultado"] for p in carga.por_ano.values()} == {"inalterado"}
+    assert simulada.chamadas == 1
 
 
 def test_versao_nova_de_um_ano_troca_a_base(cvm, ambiente, tmp_path):

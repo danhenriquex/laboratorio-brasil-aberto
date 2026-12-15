@@ -368,7 +368,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
 - [X] T047 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-009), três vezes seguidas, sem falhas intermitentes. Rodar `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/indicadores-cvm/openapi.yaml` e `uv run python -m compileall -q P/src`. Conferir com `grep` que nenhum valor real das colunas de pessoa do cadastro está em arquivo versionado ou novo.
-- [ ] T048 Execução real, seguindo os passos 2, 4 e 5 do `quickstart.md`, com o registro em `P/servico.log` (ignorado). Registrar em `specs/010-indicadores-cvm/verificacao-real-AAAA-MM-DD.md` cada pedido e cada carga, com status, tempo e etapas:
+- [X] T048 Execução real, seguindo os passos 2, 4 e 5 do `quickstart.md`, com o registro em `P/servico.log` (ignorado). Registrar em `specs/010-indicadores-cvm/verificacao-real-AAAA-MM-DD.md` cada pedido e cada carga, com status, tempo e etapas:
   - carga real de 2010 a 2025 com a forma `pandas`, e depois com a `dbt` (SC-005);
   - **SC-002:** receita, lucro e patrimônio de 5 empresas não financeiras de setores diferentes, 3 anos cada, contra o documento entregue à CVM (`documento.link`). Se o documento não puder ser lido por script, pedir ao usuário para conferir os valores na página da CVM e anotar quem conferiu;
   - **SC-001:** um pedido com `comparar=true` de 2015 a 2025, com o E2 no ar e a série 4390 no catálogo;
