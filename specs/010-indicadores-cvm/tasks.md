@@ -280,7 +280,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Independent Test**: com a base de fixtures, procurar por parte do nome (com e sem acento e maiúsculas) e por CNPJ com e sem pontuação.
 
-- [ ] T035 [P] [US4] Escrever `P/tests/integration/test_api_empresas.py`:
+- [X] T035 [P] [US4] Escrever `P/tests/integration/test_api_empresas.py`:
   - `busca=magazine`, `busca=MAGAZINE` e `busca=magazíne`: a Magazine Luiza;
   - `busca=petro`: a Petrobras; `busca=xyzxyz`: lista vazia, 200;
   - um nome anterior (um `DENOM_CIA` antigo de uma empresa das fixtures, escolhido no T004 e citado no README de `F/`) encontra a empresa, com o nome atual na resposta;
@@ -289,7 +289,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `busca` e `cnpj` juntos, nenhum dos dois, `busca=a`: 400;
   - `GET /v1/empresas/20478`: a PDG Realty com `nomes_anteriores`, `situacao`, `setor` e `anos: [2023, 2024]`; `999999`: 404;
   - nenhuma resposta tem campos do responsável (o contrato recusa campos a mais).
-- [ ] T036 [US4] Implementar as consultas de busca em `base.py` (pela coluna `busca`, com o termo sem acentos e em minúsculas, e `LIMIT`/`OFFSET`), os casos de uso em `servico.py` e as rotas em `api.py`. Os testes do T035 passam.
+- [X] T036 [US4] Implementar as consultas de busca em `base.py` (pela coluna `busca`, com o termo sem acentos e em minúsculas, e `LIMIT`/`OFFSET`), os casos de uso em `servico.py` e as rotas em `api.py`. Os testes do T035 passam.
 
 **Checkpoint**: o consumidor acha a empresa pelo nome.
 

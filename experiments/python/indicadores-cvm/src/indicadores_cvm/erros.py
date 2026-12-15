@@ -64,7 +64,8 @@ class AnoNaoCarregado(ErroDominio):
 
     def __init__(self, anos: list[int]) -> None:
         lista = ", ".join(str(a) for a in anos)
-        super().__init__(f"nenhum dos anos pedidos está na base: {lista}. Peça uma carga em POST /v1/cargas.")
+        inicio = f"nenhum dos anos pedidos está na base: {lista}." if anos else "a base está vazia."
+        super().__init__(f"{inicio} Peça uma carga em POST /v1/cargas.")
         self.anos = list(anos)
 
     def extras(self) -> dict:
