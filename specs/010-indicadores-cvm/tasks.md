@@ -367,31 +367,31 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Purpose**: execução real, medições, documentação e registro do experimento.
 
-- [ ] T047 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-009), três vezes seguidas, sem falhas intermitentes. Rodar `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/indicadores-cvm/openapi.yaml` e `uv run python -m compileall -q P/src`. Conferir com `grep` que nenhum valor real das colunas de pessoa do cadastro está em arquivo versionado ou novo.
-- [ ] T048 Execução real, seguindo os passos 2, 4 e 5 do `quickstart.md`, com o registro em `P/servico.log` (ignorado). Registrar em `specs/010-indicadores-cvm/verificacao-real-AAAA-MM-DD.md` cada pedido e cada carga, com status, tempo e etapas:
+- [X] T047 Rodar a suíte inteira com a rede bloqueada e confirmar que passa (SC-009), três vezes seguidas, sem falhas intermitentes. Rodar `validar_contrato()`, `uvx --from openapi-spec-validator openapi-spec-validator contracts/indicadores-cvm/openapi.yaml` e `uv run python -m compileall -q P/src`. Conferir com `grep` que nenhum valor real das colunas de pessoa do cadastro está em arquivo versionado ou novo.
+- [X] T048 Execução real, seguindo os passos 2, 4 e 5 do `quickstart.md`, com o registro em `P/servico.log` (ignorado). Registrar em `specs/010-indicadores-cvm/verificacao-real-AAAA-MM-DD.md` cada pedido e cada carga, com status, tempo e etapas:
   - carga real de 2010 a 2025 com a forma `pandas`, e depois com a `dbt` (SC-005);
   - **SC-002:** receita, lucro e patrimônio de 5 empresas não financeiras de setores diferentes, 3 anos cada, contra o documento entregue à CVM (`documento.link`). Se o documento não puder ser lido por script, pedir ao usuário para conferir os valores na página da CVM e anotar quem conferiu;
   - **SC-001:** um pedido com `comparar=true` de 2015 a 2025, com o E2 no ar e a série 4390 no catálogo;
   - **SC-008:** o mesmo pedido com o E2 desligado.
-- [ ] T049 Medir, no mesmo arquivo:
+- [X] T049 Medir, no mesmo arquivo:
   - `scripts/medir_transformacoes.py --anos 2010-2025 --repeticoes 3` (tempo por etapa, memória máxima, linhas de código, paridade da carga real: SC-004 e US5);
   - o p95 de 200 pedidos de indicadores de uma empresa em 10 anos, sem o E2 (SC-006, meta < 500 ms);
   - a carga inalterada (SC-005, meta < 10 s);
   - o tempo do clone limpo à primeira resposta com `--base-exemplo` (SC-010, meta < 5 min).
-- [ ] T050 [P] Criar `specs/010-indicadores-cvm/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
+- [X] T050 [P] Criar `specs/010-indicadores-cvm/RESULTS.md` a partir de `docs/templates/RESULTS.md`, com:
   - a resposta às duas perguntas do experimento e os critérios SC-001 a SC-010 com o resultado medido;
   - **a comparação das duas formas:** tempo, memória, código, testes nos dados contra testes de código (o que cada um pegou), esforço do indicador novo, e a conclusão de qual forma o produto deve usar e por quê, sem declarar vencedor antes das medições;
   - o que a fonte ensinou: versões que somem, reapresentação pelo comparativo, linhas repetidas, escalas misturadas, plano de contas dos bancos, dados pessoais no cadastro;
   - as pendências ([parcial] e [não verificado]) e os próximos passos (dbt v2, indicadores de bancos, ITR);
   - o checklist de conclusão da constituição.
-- [ ] T051 [P] Registrar as decisões:
+- [X] T051 [P] Registrar as decisões:
   - nova ADR em `docs/adr/0005-transformacao-de-dados-no-produto.md` (modelo `0000-template.md`) com a conclusão da comparação, como insumo da fase de arquitetura (ADR 0004);
   - `docs/system-design.md`, em "Diário por experimento": a lição do E9 (ETL com carga em segundo plano, troca atômica da base, arquivo como fonte, testes nos dados, transformação declarativa contra imperativa), ligada ao produto;
   - `docs/adr/0001-convencoes-comuns-de-api.md`, seção "Uso no E9": `ano-nao-carregado` e `carga-em-andamento` (409 com `Location`), a carga como trabalho assíncrono (202), o `meta.arquivos` no lugar de `consultas`, indicadores como texto com 2 casas.
-- [ ] T052 [P] Atualizar:
+- [X] T052 [P] Atualizar:
   - `docs/roteiro.md`: E9 concluído, com o link para o `RESULTS.md`; a pergunta 6 ("Como esta empresa aberta se saiu nos últimos anos, comparada com a Selic e a inflação?") na lista de perguntas; a ideia em aberto do dbt com DuckDB marcada como respondida pelo E9;
   - `discovery/fichas/cvm-dados-abertos.md` e a entrada em `discovery/sources.json` com o que a execução real mostrou, e "Última verificação" atualizada.
-- [ ] T053 Rodar o `/speckit-converge` até `Converged`. Depois:
+- [X] T053 Rodar o `/speckit-converge` até `Converged`. Depois:
   - fechar as sub-issues restantes e conferir que cada issue mãe está com todas as sub-issues fechadas;
   - entregar ao usuário o título e a descrição do PR do fechamento para a `develop`, com `Closes #<mãe>`, **sem nenhuma atribuição ao Claude**;
   - fazer o push e abrir o PR só quando o usuário pedir.
@@ -477,4 +477,10 @@ Issues criadas em 2026-12-15, no projeto 6. Cada issue mãe tem as tarefas da fa
 | US5 | #229 | T037 #230, T038 #231, T039 #232, T040 #233, T041 #234, T042 #235 |
 | US6 | #236 | T043 #237, T044 #238 |
 | US7 | #239 | T045 #240, T046 #241 |
-| Fechamento (fase 10) | #242 | T047 #243, T048 #244, T049 #245, T050 #246, T051 #247, T052 #248, T053 #249 |
+| Fechamento (fase 10) | #242 | T047 #243, T048 #244, T049 #245, T050 #246, T051 #247, T052 #248, T053 #249, T054 #258, T055 #259, T056 #260 |
+
+## Phase 11: Convergence
+
+- [X] T054 Adicionar a métrica `indicadores_cvm_erros_total{tipo}` em `experiments/python/indicadores-cvm/src/indicadores_cvm/metricas.py`, contada no tratamento de `ErroDominio` e de erro interno em `api.py`, com teste em `tests/integration/test_api_operacao.py`, per FR-030 (partial)
+- [X] T055 Documentar a tabela `construcao` (`transformacao`, `carregada_em`; uma linha, gravada na troca e lida por `/v1/base`) em `specs/010-indicadores-cvm/data-model.md`, per plan: data model (partial)
+- [X] T056 Corrigir o passo 6 de `specs/010-indicadores-cvm/quickstart.md`: o script compara todas as tabelas e lista as diferenças, sem parar na primeira, per plan: quickstart (contradicts)

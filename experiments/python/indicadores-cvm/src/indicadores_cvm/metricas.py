@@ -19,6 +19,10 @@ class Metricas:
             "indicadores_cvm_pedidos", "Pedidos atendidos, por modelo de rota e status.", ["rota", "status"],
             registry=self.registro,
         )
+        self.erros = Counter(
+            "indicadores_cvm_erros", "Respostas de erro, por tipo do problem+json (ADR 0001).", ["tipo"],
+            registry=self.registro,
+        )
         self.pedido_segundos = Histogram(
             "indicadores_cvm_pedido_segundos", "Duração dos pedidos, por modelo de rota.", ["rota"],
             buckets=_FAIXAS_PEDIDO_S, registry=self.registro,
@@ -47,8 +51,10 @@ class Metricas:
             registry=self.registro,
         )
 
-    def registrar_pedido(self, rota: str, status: int, segundos: float) -> None:
+    def registrar_pedido(self, rota: str, status: int, segundos: float, erro: str | None = None) -> None:
         self.pedidos.labels(rota=rota, status=str(status)).inc()
+        if erro is not None:
+            self.erros.labels(tipo=erro).inc()
         self.pedido_segundos.labels(rota=rota).observe(segundos)
 
     def registrar_e2(self, *, consulta: str | None = None, copia: str | None = None) -> None:

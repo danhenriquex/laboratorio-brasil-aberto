@@ -7,6 +7,7 @@ que a forma dbt repete.
 
 from __future__ import annotations
 
+import csv
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -56,7 +57,9 @@ create or replace table verificacoes (teste varchar primary key, severidade varc
 
 
 def _ler(caminho: Path, usecols: list[str] | None = None) -> pd.DataFrame:
-    return pd.read_csv(caminho, sep=";", encoding="latin1", dtype=str, keep_default_na=False, usecols=usecols)
+    # Aspas são texto: nenhum campo da CVM traz ";", e há descrições como `"Senior Notes" Reestruturados`.
+    return pd.read_csv(caminho, sep=";", encoding="latin1", dtype=str, keep_default_na=False, usecols=usecols,
+                       quoting=csv.QUOTE_NONE)
 
 
 _DATA_ISO = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")

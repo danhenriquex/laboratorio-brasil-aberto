@@ -123,6 +123,55 @@ def test_prazo_estourado(fonte_http, fonte):
         rodar(fonte.baixar_ano(2024))
 
 
+# --- download condicional (SC-005) ---
+
+
+def test_com_arquivo_anterior_o_pedido_e_condicional_e_304_reaproveita(fonte_http, fonte, relogio):
+    conteudo = ler_fixture("dfp_cia_aberta_2024.zip")
+    rota = fonte_http.get(URL_2024).mock(
+        side_effect=[httpx.Response(200, content=conteudo, headers=CABECALHOS), httpx.Response(304)]
+    )
+    anterior = rodar(fonte.baixar_ano(2024))
+    relogio.avancar(60)
+    arquivo = rodar(fonte.baixar_ano(2024, anterior))
+    pedido = rota.calls.last.request
+    assert pedido.headers["if-none-match"] == '"abc-123"'
+    assert pedido.headers["if-modified-since"] == "Sun, 13 Dec 2026 10:27:24 GMT"
+    assert (arquivo.sha256, arquivo.etag, arquivo.data_arquivo) == (anterior.sha256, anterior.etag, anterior.data_arquivo)
+    assert arquivo.caminho.read_bytes() == conteudo
+    assert arquivo.coletado_em == relogio.agora(), "a coleta é a confirmação de agora"
+
+
+def test_condicional_com_versao_nova_baixa_o_corpo(fonte_http, fonte, tmp_path):
+    antigo = ler_fixture("dfp_cia_aberta_2024.zip")
+    caminho = tmp_path / "outro.zip"
+    with zipfile.ZipFile(caminho, "w") as z:
+        z.writestr("dfp_cia_aberta_2024.csv", "x")
+    novo = caminho.read_bytes()
+    fonte_http.get(URL_2024).mock(
+        side_effect=[httpx.Response(200, content=antigo, headers=CABECALHOS), httpx.Response(200, content=novo)]
+    )
+    anterior = rodar(fonte.baixar_ano(2024))
+    arquivo = rodar(fonte.baixar_ano(2024, anterior))
+    assert arquivo.sha256 == hashlib.sha256(novo).hexdigest()
+
+
+def test_sem_o_zip_anterior_no_disco_o_pedido_nao_e_condicional(fonte_http, fonte):
+    conteudo = ler_fixture("dfp_cia_aberta_2024.zip")
+    rota = fonte_http.get(URL_2024).respond(200, content=conteudo, headers=CABECALHOS)
+    anterior = rodar(fonte.baixar_ano(2024))
+    anterior.caminho.unlink()
+    arquivo = rodar(fonte.baixar_ano(2024, anterior))
+    assert "if-none-match" not in rota.calls.last.request.headers
+    assert arquivo.caminho.read_bytes() == conteudo
+
+
+def test_304_sem_pedido_condicional_e_resposta_inesperada(fonte_http, fonte):
+    fonte_http.get(URL_2024).respond(304)
+    with pytest.raises(RespostaInesperada):
+        rodar(fonte.baixar_ano(2024))
+
+
 # --- extração ---
 
 

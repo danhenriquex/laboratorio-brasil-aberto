@@ -335,6 +335,7 @@ paths:
       summary: Métricas no formato texto do Prometheus.
       description: |
         - `indicadores_cvm_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota.
+        - `indicadores_cvm_erros_total{tipo}`: contador das respostas de erro, pelo `type` do problem+json (`entrada-invalida`, `nao-encontrado`, `ano-nao-carregado`, `carga-em-andamento`, `erro-interno`).
         - `indicadores_cvm_pedido_segundos{rota}`: histograma da duração dos pedidos.
         - `indicadores_cvm_e2_consultas_total{resultado}`: `ok`, `falha`, `lenta`, `inesperada`.
         - `indicadores_cvm_e2_copia_total{resultado}`: `acerto`, `falta`, `vencida_servida`.

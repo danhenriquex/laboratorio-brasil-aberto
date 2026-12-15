@@ -1,10 +1,11 @@
 {# As mesmas regras de texto da forma pandas (pandas_.py). #}
 
 {# Um CSV da CVM: ISO-8859-1, ";", tudo como texto. Campos vazios ficam como texto vazio, como no pandas
-   (keep_default_na=False): o marcador de nulo é um texto que não aparece nos arquivos. #}
+   (keep_default_na=False): o marcador de nulo é um texto que não aparece nos arquivos. Aspas são texto, como no
+   pandas (QUOTE_NONE): nenhum campo traz ";", e há descrições como `"Senior Notes" Reestruturados` (DFP 2018). #}
 {% macro ler_csv(caminho) -%}
     read_csv('{{ caminho | replace("'", "''") }}', encoding = 'latin-1', delim = ';', header = true,
-             all_varchar = true, quote = '"', escape = '"', nullstr = '<<nulo-inexistente>>')
+             all_varchar = true, quote = '', escape = '', nullstr = '<<nulo-inexistente>>')
 {%- endmacro %}
 
 {# Tira os espaços ASCII das pontas (_aparar). #}
