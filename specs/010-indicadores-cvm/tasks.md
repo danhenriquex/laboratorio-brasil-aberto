@@ -339,7 +339,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - carga com a CVM lenta: `falhou` com `fonte-lenta`;
   - E2 lento com `comparar=true`: indicadores dentro do prazo do E2 mais uma margem, comparação nula;
   - a mensagem de nenhum erro contém caminho de arquivo, SQL ou corpo bruto da CVM (FR-026).
-- [ ] T044 [US6] Corrigir o que o T043 encontrar em `servico.py`, `respostas.py`, `cargas.py` e nas duas transformações. Registrar em "Decisões da implementação" do `research.md` qualquer decisão nova. Os testes do T043 passam.
+- [X] T044 [US6] Corrigir o que o T043 encontrar em `servico.py`, `respostas.py`, `cargas.py` e nas duas transformações. Registrar em "Decisões da implementação" do `research.md` qualquer decisão nova. Os testes do T043 passam.
 
 **Checkpoint**: falhas previsíveis em todas as rotas.
 
