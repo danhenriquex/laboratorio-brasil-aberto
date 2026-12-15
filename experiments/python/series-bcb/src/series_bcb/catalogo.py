@@ -7,6 +7,10 @@ As taxas médias de juros das operações de crédito (20749, 20772, 20773, 2074
 simulador de crédito (specs/008-simulador-credito, R11; ADR 0003, regra 4). Nome, início, periodicidade, unidade
 ("Percentual ao ano") e licença (ODbL) foram conferidos na API de busca do portal de dados abertos do BCB
 (dadosabertos.bcb.gov.br/api/3/action/package_search) em 2026-12-13.
+
+A Selic acumulada no mês (4390) entrou para o E9, os indicadores de empresas abertas (specs/010-indicadores-cvm, R10):
+a Selic de um ano é a composição dos 12 meses. Nome, unidade ("% a.m.") e licença (ODbL) foram conferidos na mesma
+API de busca em 2026-12-15; o início (01/08/1986) é a primeira observação devolvida pelo SGS.
 """
 
 from __future__ import annotations
@@ -124,6 +128,18 @@ SERIES += (
         "livres - Pessoas jurídicas - Capital de giro com prazo superior a 365 dias",
         date(2011, 3, 1),
         "20723-taxa-media-de-juros-das-operacoes-de-credito-com-recursos-livres---pessoas-juridicas---capita",
+    ),
+)
+
+SERIES += (
+    Serie(
+        codigo="4390",
+        nome="Taxa de juros: Selic acumulada no mês",
+        unidade="% a.m.",
+        periodicidade="mensal",
+        inicio=date(1986, 8, 1),
+        url_documentacao=_PORTAL + "4390-taxa-de-juros---selic-acumulada-no-mes",
+        verificacao="confirmado",
     ),
 )
 

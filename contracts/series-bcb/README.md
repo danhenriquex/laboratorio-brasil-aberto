@@ -7,7 +7,7 @@ Contrato v1 do serviço do E2 ([spec](../../specs/006-series-bcb/spec.md), [deci
 | Rota | O que devolve | Consulta a fonte? |
 |---|---|---|
 | `GET /v1/indicadores/atuais` | meta Selic (432) e IPCA em 12 meses (13522) mais recentes, cada um com a data de referência | sim (SGS) |
-| `GET /v1/series` | catálogo: 432, 433, 13522 e as taxas médias de juros do crédito (20749, 20772, 20773, 20742, 20746, 20723), usadas pelo E5 | não |
+| `GET /v1/series` | catálogo: 432, 433, 13522 e as taxas médias de juros do crédito (20749, 20772, 20773, 20742, 20746, 20723), usadas pelo E5, e a Selic acumulada no mês (4390), usada pelo E9 | não |
 | `GET /v1/series/{codigo}` | uma série do catálogo | não |
 | `GET /v1/series/{codigo}/observacoes?inicio=&fim=` | observações no período (padrão: do dia 1º do mesmo mês do ano anterior até hoje; máximo de 30 anos) | sim (SGS) |
 | `GET /v1/expectativas` | medianas da pesquisa Focus para a Selic e o IPCA, no ano corrente e no seguinte | sim (Focus, OData) |
@@ -33,7 +33,7 @@ Nenhuma credencial é necessária.
 
 - **SGS:** `https://api.bcb.gov.br/dados/serie/bcdata.sgs.{codigo}/dados`. Ficha: [discovery/fichas/bcb-sgs.md](../../discovery/fichas/bcb-sgs.md).
 - **Expectativas de Mercado (Focus):** `https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais`. Ficha: `discovery/fichas/bcb-expectativas.md`, criada na história 5.
-- **Licença:** ODbL. Para a 432 e as expectativas, confirmada nas páginas dos conjuntos. Para a 433 e a 13522, inferida, porque elas não têm página própria no portal. Para as taxas médias de juros (20749, 20772, 20773, 20742, 20746 e 20723), confirmada na busca do portal em 2026-12-13.
+- **Licença:** ODbL. Para a 432 e as expectativas, confirmada nas páginas dos conjuntos. Para a 433 e a 13522, inferida, porque elas não têm página própria no portal. Para as taxas médias de juros (20749, 20772, 20773, 20742, 20746 e 20723), confirmada na busca do portal em 2026-12-13. Para a Selic acumulada no mês (4390), confirmada na mesma busca em 2026-12-15.
 
 ## Aviso
 
