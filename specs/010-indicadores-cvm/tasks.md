@@ -384,7 +384,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - o que a fonte ensinou: versões que somem, reapresentação pelo comparativo, linhas repetidas, escalas misturadas, plano de contas dos bancos, dados pessoais no cadastro;
   - as pendências ([parcial] e [não verificado]) e os próximos passos (dbt v2, indicadores de bancos, ITR);
   - o checklist de conclusão da constituição.
-- [ ] T051 [P] Registrar as decisões:
+- [X] T051 [P] Registrar as decisões:
   - nova ADR em `docs/adr/0005-transformacao-de-dados-no-produto.md` (modelo `0000-template.md`) com a conclusão da comparação, como insumo da fase de arquitetura (ADR 0004);
   - `docs/system-design.md`, em "Diário por experimento": a lição do E9 (ETL com carga em segundo plano, troca atômica da base, arquivo como fonte, testes nos dados, transformação declarativa contra imperativa), ligada ao produto;
   - `docs/adr/0001-convencoes-comuns-de-api.md`, seção "Uso no E9": `ano-nao-carregado` e `carga-em-andamento` (409 com `Location`), a carga como trabalho assíncrono (202), o `meta.arquivos` no lugar de `consultas`, indicadores como texto com 2 casas.
