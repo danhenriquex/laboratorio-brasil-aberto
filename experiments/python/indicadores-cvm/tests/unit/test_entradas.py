@@ -72,10 +72,11 @@ def test_intervalo_longo_demais_cita_o_limite():
     erro = recusa(
         entradas.intervalo, "2005", "2024", ano_corrente=ANO, ultimo_carregado=2024, maximo=20, campo="inicio"
     )
+    assert "2010" in erro.detalhe
     erro = recusa(
         entradas.intervalo, "2010", "2030", ano_corrente=2030, ultimo_carregado=2030, maximo=20, campo="inicio"
     )
-    assert "20" in erro.detail
+    assert "20 anos" in erro.detalhe
 
 
 @pytest.mark.parametrize(("valor", "esperado"), [(None, False), ("true", True), ("false", False)])
