@@ -81,7 +81,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - `P/.gitignore` com `dados/`, `*.duckdb`, `*.log`, `DBT/target/`, `DBT/logs/`.
   
   Rodar `uv sync` e `uv run dbt --version` para confirmar a instalação.
-- [ ] T004 Escrever `F/gerar_fixtures.py` (executável com `uv run --project P python F/gerar_fixtures.py <pasta-dos-arquivos-reais>`), que baixa para a pasta, se faltarem, `dfp_cia_aberta_2023.zip`, `dfp_cia_aberta_2024.zip` e `cad_cia_aberta.csv`, e grava em `F/`:
+- [X] T004 Escrever `F/gerar_fixtures.py` (executável com `uv run --project P python F/gerar_fixtures.py <pasta-dos-arquivos-reais>`), que baixa para a pasta, se faltarem, `dfp_cia_aberta_2023.zip`, `dfp_cia_aberta_2024.zip` e `cad_cia_aberta.csv`, e grava em `F/`:
   - `dfp_cia_aberta_2023.zip` e `dfp_cia_aberta_2024.zip`: **só as 12 empresas** da tabela acima, só os 7 membros do R5 (índice, BPA, BPP e DRE, `_con` e `_ind`), com o mesmo cabeçalho, ISO-8859-1, `;` e CRLF dos originais, linhas na ordem original;
   - `cad_cia_aberta.csv`: as linhas dessas empresas, com **todas as 47 colunas** (para testar a lista permitida), mas com os valores das colunas de pessoa substituídos por marcadores sintéticos fixos (`RESPONSAVEL-SINTETICO`, `responsavel@exemplo.invalid`, `0000-0000`), para que nenhum dado pessoal real seja versionado;
   - **sintéticos**, derivados do recorte de 2024: `dfp_2024_conta_repetida_valores_diferentes.zip` (a WEG com duas linhas 3.01 `ÚLTIMO` de valores diferentes), `dfp_2024_moeda_dolar.zip` (a Vivara com `MOEDA=DOLAR`), `dfp_2024_corrompido.zip` (os primeiros 1000 bytes do recorte), `dfp_2024_sem_demonstracoes.zip` (a Neoenergia só no índice);
