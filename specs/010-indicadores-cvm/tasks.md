@@ -351,13 +351,13 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Independent Test**: fazer pedidos e uma carga, consultar `/metrics` e o registro.
 
-- [ ] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
+- [X] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
   - depois de pedidos com acerto, um 404 e um 400, `/metrics` traz `indicadores_cvm_pedidos_total` por rota (modelo da rota) e status, e `indicadores_cvm_pedido_segundos`;
   - depois de uma carga concluída e de uma inalterada, `indicadores_cvm_cargas_total{resultado,transformacao}`, `indicadores_cvm_carga_etapa_segundos` com as 4 etapas, `indicadores_cvm_anos_carregados` = 2 e `indicadores_cvm_verificacao_falhas{teste}`;
   - com `comparar=true`, `indicadores_cvm_e2_consultas_total` e `indicadores_cvm_e2_copia_total`;
   - o registro (caplog) tem um evento `pedido` por pedido, com o `correlacao_id`, a rota, o status e a duração, sem IP; e um evento `carga` com as etapas, a forma e as verificações;
   - o `X-Correlation-Id` recebido vai ao E2.
-- [ ] T046 [US7] Implementar `P/src/indicadores_cvm/metricas.py` (registro próprio, como o E6) e a rota `GET /metrics`; ligar as métricas na API, nas cargas e no cliente do E2. Os testes do T045 passam.
+- [X] T046 [US7] Implementar `P/src/indicadores_cvm/metricas.py` (registro próprio, como o E6) e a rota `GET /metrics`; ligar as métricas na API, nas cargas e no cliente do E2. Os testes do T045 passam.
 
 **Checkpoint**: todas as histórias funcionam.
 

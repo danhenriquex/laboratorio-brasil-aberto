@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
@@ -23,6 +23,8 @@ from indicadores_cvm.config import Configuracao
 from indicadores_cvm.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from indicadores_cvm.base import GerenciadorBase
 from indicadores_cvm.cargas import GerenciadorCargas
+from indicadores_cvm.cliente_e2 import ClienteE2
+from indicadores_cvm.metricas import Metricas
 from indicadores_cvm.relogio import RelogioSistema
 from indicadores_cvm.servico import Servico
 
@@ -58,11 +60,12 @@ def criar_app(
 ) -> FastAPI:
     """`transformar` e `fonte` substituem as peças da carga nos testes e no `--base-exemplo`."""
     relogio = relogio or RelogioSistema()
+    metricas = Metricas()
     bases = None
     if servico is None:
         bases = GerenciadorBase(config.dados)
-        cargas = GerenciadorCargas(config, relogio, bases, fonte=fonte, transformar=transformar)
-        servico = Servico(bases, config, relogio, cargas)
+        cargas = GerenciadorCargas(config, relogio, bases, fonte=fonte, transformar=transformar, metricas=metricas)
+        servico = Servico(bases, config, relogio, cargas, e2=ClienteE2(config, relogio, metricas=metricas))
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI):
@@ -83,6 +86,7 @@ def criar_app(
     app.state.config = config
     app.state.relogio = relogio
     app.state.servico = servico
+    app.state.metricas = metricas
     registro.configurar()
 
     def modelo_da_rota(request: Request) -> str:
@@ -103,13 +107,16 @@ def criar_app(
             request.state.erro_tipo = ErroInterno.tipo
             resposta = problema(ErroInterno("erro interno do serviço"), request.state.correlacao_id)
         resposta.headers[CABECALHO_CORRELACAO] = request.state.correlacao_id
+        rota = modelo_da_rota(request)
+        segundos = time.monotonic() - inicio
         registro.registrar_pedido(
             correlacao_id=request.state.correlacao_id,
             metodo=request.method,
-            rota=modelo_da_rota(request),
+            rota=rota,
             status=resposta.status_code,
-            duracao_ms=(time.monotonic() - inicio) * 1000,
+            duracao_ms=segundos * 1000,
         )
+        metricas.registrar_pedido(rota, resposta.status_code, segundos)
         return resposta
 
     @app.exception_handler(ErroDominio)
@@ -175,6 +182,11 @@ def criar_app(
     @app.get("/v1/base")
     def estado_da_base():
         return JSONResponse(servico.estado_base())
+
+    @app.get("/metrics")
+    def exportar_metricas():
+        conteudo, tipo = metricas.exportar(servico.anos_carregados())
+        return Response(content=conteudo, media_type=tipo)
 
     @app.get("/health")
     def saude():
