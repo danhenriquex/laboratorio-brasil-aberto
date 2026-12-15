@@ -20,6 +20,7 @@ from indicadores_cvm.base import GerenciadorBase, pasta_das_bases
 from indicadores_cvm.config import Configuracao
 from indicadores_cvm.erros import AnoNaoPublicado, CargaEmAndamento, ErroDeFonte, NaoEncontrado
 from indicadores_cvm.fonte_cvm import INDICE, Arquivo, FonteCVM
+from indicadores_cvm.metricas import SemMetricas
 from indicadores_cvm.respostas import instante
 from indicadores_cvm.transformacao.verificacoes import erros, verificar
 
@@ -101,8 +102,9 @@ def _sha256(caminho: Path) -> str:
 
 class GerenciadorCargas:
     def __init__(self, config: Configuracao, relogio, bases: GerenciadorBase, *, fonte: FonteCVM | None = None,
-                 transformar=None) -> None:
+                 transformar=None, metricas=None) -> None:
         self._config = config
+        self._metricas = metricas or SemMetricas()
         self._relogio = relogio
         self._bases = bases
         self._fonte = fonte or FonteCVM(config, relogio)
@@ -183,6 +185,7 @@ class GerenciadorCargas:
         self._em_curso = None
         self._ultima = carga
         self._tarefas.pop(carga.id, None)
+        self._metricas.registrar_carga(carga)
         while len(self._cargas) > HISTORICO:
             self._cargas.popitem(last=False)
         registro.registrar_carga(

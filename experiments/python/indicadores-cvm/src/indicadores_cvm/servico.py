@@ -29,6 +29,10 @@ class Servico:
     def cargas(self) -> GerenciadorCargas:
         return self._cargas
 
+    def anos_carregados(self) -> int:
+        with self._bases.usar() as base:
+            return 0 if base is None else len(base.anos_carregados())
+
     def base_carregada(self) -> bool:
         with self._bases.usar() as base:
             return base is not None and bool(base.anos_carregados())
