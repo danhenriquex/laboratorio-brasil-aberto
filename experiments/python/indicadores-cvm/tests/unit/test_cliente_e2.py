@@ -103,7 +103,7 @@ def test_e2_fora_com_copia_vencida(e2, cliente, relogio, falha):
     servir_e2(e2, 2023, 2024)
     rodar(cliente.series_do_intervalo(2023, 2024))
     relogio.avancar(86401)
-    e2.reset()
+    e2.routes.clear()
     for codigo in ("4390", "13522"):
         rota = e2.get(url_observacoes(codigo))
         rota.mock(return_value=falha) if isinstance(falha, httpx.Response) else rota.mock(side_effect=falha)
