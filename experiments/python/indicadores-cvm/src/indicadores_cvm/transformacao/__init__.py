@@ -85,3 +85,10 @@ def construir(
     verificacoes = transformar(forma, brutos, cadastro, destino)
     gravar_arquivos(destino, brutos, arquivos)
     return verificacoes
+
+
+def gravar_construcao(destino: Path, forma: str, carregada_em: datetime) -> None:
+    """Qual forma produziu a base e quando ela foi trocada (para o `GET /v1/base`)."""
+    with duckdb.connect(str(destino)) as conexao:
+        conexao.execute("create or replace table construcao (transformacao varchar, carregada_em timestamp)")
+        conexao.execute("insert into construcao values (?, ?)", [forma, _sem_fuso(carregada_em)])

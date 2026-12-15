@@ -293,5 +293,6 @@ def test_arquivos_um_por_ano(base):
     assert [e for *_, e in linhas] == ['"fixture-2023"', '"fixture-2024"']
 
 
-def test_verificacoes_vazias_por_enquanto(base):
+def test_a_transformacao_so_cria_a_tabela_de_verificacoes(base):
+    """As verificações rodam depois, como etapa própria da carga (verificacoes.py), igual para as duas formas."""
     assert base.execute("select count(*) from verificacoes").fetchone()[0] == 0

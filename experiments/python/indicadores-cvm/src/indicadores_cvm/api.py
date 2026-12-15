@@ -6,6 +6,7 @@ desligado para não existirem dois contratos (ADR 0001). O serviço (`servico.py
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import uuid
@@ -21,6 +22,7 @@ from indicadores_cvm import registro
 from indicadores_cvm.config import Configuracao
 from indicadores_cvm.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
 from indicadores_cvm.base import GerenciadorBase
+from indicadores_cvm.cargas import GerenciadorCargas
 from indicadores_cvm.relogio import RelogioSistema
 from indicadores_cvm.servico import Servico
 
@@ -51,16 +53,23 @@ def _problema_do_pedido(request: Request, erro: ErroDominio) -> JSONResponse:
     return problema(erro, correlacao)
 
 
-def criar_app(config: Configuracao, *, servico=None, relogio=None) -> FastAPI:
+def criar_app(
+    config: Configuracao, *, servico=None, relogio=None, transformar=None, fonte=None, cargas_iniciais=()
+) -> FastAPI:
+    """`transformar` e `fonte` substituem as peças da carga nos testes e no `--base-exemplo`."""
     relogio = relogio or RelogioSistema()
     bases = None
     if servico is None:
         bases = GerenciadorBase(config.dados)
-        servico = Servico(bases, config, relogio)
+        cargas = GerenciadorCargas(config, relogio, bases, fonte=fonte, transformar=transformar)
+        servico = Servico(bases, config, relogio, cargas)
 
     @asynccontextmanager
     async def ciclo_de_vida(app: FastAPI):
+        for anos in cargas_iniciais:
+            await servico.cargas.criar(list(anos))
         yield
+        await servico.cargas.parar()
         if bases is not None:
             bases.fechar()
 
@@ -130,6 +139,29 @@ def criar_app(config: Configuracao, *, servico=None, relogio=None) -> FastAPI:
     @app.get("/v1/indicadores")
     def catalogo_de_indicadores():
         return JSONResponse(servico.catalogo())
+
+    # --- US2 ---
+
+    @app.post("/v1/cargas")
+    async def criar_carga(request: Request):
+        try:
+            corpo = json.loads(await request.body())
+        except ValueError:
+            raise EntradaInvalida("corpo", "o corpo precisa ser um objeto JSON com o campo anos") from None
+        resposta, criada = await servico.criar_carga(corpo, request.state.correlacao_id)
+        return JSONResponse(
+            resposta,
+            status_code=202 if criada else 200,
+            headers={"Location": f"/v1/cargas/{resposta['dados']['id']}"},
+        )
+
+    @app.get("/v1/cargas/{id_carga}")
+    def acompanhar_carga(id_carga: str):
+        return JSONResponse(servico.carga(id_carga))
+
+    @app.get("/v1/base")
+    def estado_da_base():
+        return JSONResponse(servico.estado_base())
 
     @app.get("/health")
     def saude():
