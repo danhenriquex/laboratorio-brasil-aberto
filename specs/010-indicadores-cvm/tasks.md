@@ -111,7 +111,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
   - um `ResultadoAno` com `valores.roe` (campo que não existe) é recusado;
   - uma `Empresa` com um campo `email` a mais é recusada (Constituição VII);
   - um `Problema` do tipo `urn:brasil-aberto:problema:carga-em-andamento` com status 409 é aceito.
-- [ ] T008 [P] Escrever `P/tests/unit/test_config.py`:
+- [X] T008 [P] Escrever `P/tests/unit/test_config.py`:
   - os padrões do R14: `pandas`, `./dados`, `https://dados.cvm.gov.br/dados/CIA_ABERTA`, `http://127.0.0.1:8002`, `120`, `5`, `86400`, `20`, `127.0.0.1` e `8009`;
   - a leitura de cada `INDICADORES_*`, com as URLs sem barra final;
   - a recusa, com mensagem que cita a variável e o motivo: `TRANSFORMACAO=spark`; `abc`, `0`, `-1`, `NaN`, `inf` nos prazos e na validade; `0`, `21` e `1.5` no intervalo máximo; `ftp://x` nas URLs; `abc` e `99999` na porta. Todo valor não finito é recusado (ADR 0001).
