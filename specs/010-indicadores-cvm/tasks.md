@@ -351,7 +351,7 @@ Todo teste de integração valida o corpo da resposta contra o `openapi.yaml`.
 
 **Independent Test**: fazer pedidos e uma carga, consultar `/metrics` e o registro.
 
-- [ ] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
+- [X] T045 [P] [US7] Escrever `P/tests/integration/test_api_operacao.py`:
   - depois de pedidos com acerto, um 404 e um 400, `/metrics` traz `indicadores_cvm_pedidos_total` por rota (modelo da rota) e status, e `indicadores_cvm_pedido_segundos`;
   - depois de uma carga concluída e de uma inalterada, `indicadores_cvm_cargas_total{resultado,transformacao}`, `indicadores_cvm_carga_etapa_segundos` com as 4 etapas, `indicadores_cvm_anos_carregados` = 2 e `indicadores_cvm_verificacao_falhas{teste}`;
   - com `comparar=true`, `indicadores_cvm_e2_consultas_total` e `indicadores_cvm_e2_copia_total`;
