@@ -19,6 +19,7 @@ from decimal import Decimal
 import httpx
 
 from indicadores_cvm.config import Configuracao
+from indicadores_cvm.metricas import SemMetricas
 
 SELIC, IPCA = "4390", "13522"
 FONTE = "Banco Central do Brasil — SGS, pelo serviço de séries do laboratório (E2)"
@@ -26,6 +27,15 @@ _DATA = re.compile(r"\d{4}-\d{2}-\d{2}")
 _INSTANTE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z")
 CEM = Decimal(100)
 LOGGER = logging.getLogger("indicadores_cvm.eventos")
+
+
+def _tipo_de_falha(erro: BaseException) -> str:
+    """Para a métrica: `lenta` (prazo), `inesperada` (status ou corpo fora do contrato) ou `falha` (conexão)."""
+    if isinstance(erro, (TimeoutError, httpx.TimeoutException)):
+        return "lenta"
+    if isinstance(erro, (httpx.HTTPStatusError, ValueError, _ForaDoContrato)):
+        return "inesperada"
+    return "falha"
 
 
 class _ForaDoContrato(Exception):
@@ -101,10 +111,13 @@ def ipca_do_ano(serie: Serie, ano: int) -> Decimal | None:
 
 
 class ClienteE2:
-    def __init__(self, config: Configuracao, relogio, transporte: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self, config: Configuracao, relogio, transporte: httpx.AsyncBaseTransport | None = None, metricas=None
+    ) -> None:
         self._config = config
         self._relogio = relogio
         self._transporte = transporte
+        self._metricas = metricas or SemMetricas()
         self._copias: dict[tuple[str, int, int], _Copia] = {}
         self._em_curso: dict[tuple[str, int, int], asyncio.Future] = {}
 
@@ -130,15 +143,19 @@ class ClienteE2:
         chave = (codigo, inicio, fim)
         copia = self._copias.get(chave)
         if copia is not None and self._relogio.monotonic() - copia.guardada_em < self._config.validade_e2_s:
+            self._metricas.registrar_e2(copia="acerto")
             return copia.serie
         if chave in self._em_curso:
             return await asyncio.shield(self._em_curso[chave])
         futuro = asyncio.get_running_loop().create_future()
         self._em_curso[chave] = futuro
+        self._metricas.registrar_e2(copia="falta")
         try:
             serie = await self._consultar(codigo, inicio, fim, correlacao_id)
             self._copias[chave] = _Copia(serie, self._relogio.monotonic())
+            self._metricas.registrar_e2(consulta="ok")
         except (httpx.HTTPError, _ForaDoContrato, ValueError, TimeoutError) as erro:
+            self._metricas.registrar_e2(consulta=_tipo_de_falha(erro), copia=None if copia is None else "vencida_servida")
             LOGGER.warning("e2", extra={"campos": {
                 "evento": "e2", "serie": codigo, "resultado": "falha", "erro": f"{type(erro).__name__}: {erro}",
                 "correlacao_id": correlacao_id,
