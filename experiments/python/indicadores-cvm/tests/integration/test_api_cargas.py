@@ -146,3 +146,30 @@ def test_consulta_durante_a_carga_usa_a_base_anterior(cvm, api, presa):
     assert aguardar(pedir, local)["estado"] == "concluida"
     nova = receita_vivara()
     assert (nova["situacao"], nova["motivo"]) == ("fora_do_padrao", "moeda-diferente-do-real")
+
+
+def test_carga_com_a_forma_polars_identificada(cvm, pasta_dados, relogio):
+    """E11 (FR-006): a base, o registro da carga e as métricas dizem que a forma polars construiu a base."""
+    from tests.integration.test_api_operacao import metricas, valor
+
+    servir_cvm(cvm, ZIPS_REAIS)
+    with TestClient(criar_app(Configuracao(dados=pasta_dados, transformacao="polars"), relogio=relogio)) as cliente:
+        def pedir(metodo, caminho, modelo=None, **kwargs):
+            r = cliente.request(metodo, caminho, **kwargs)
+            validar_resposta(metodo, modelo or caminho, r)
+            return r
+
+        local = pedir("POST", "/v1/cargas", json={"anos": [2023, 2024]}).headers["Location"]
+        carga = aguardar(pedir, local, limite_s=60)
+        assert (carga["estado"], carga["transformacao"]) == ("concluida", "polars")
+
+        estado = pedir("GET", "/v1/base").json()["dados"]
+        assert estado["transformacao"] == "polars"
+        assert estado["ultima_carga"]["transformacao"] == "polars"
+        assert [a["ano"] for a in estado["anos"]] == [2023, 2024]
+
+        amostras = metricas(cliente)
+        assert valor(amostras, "indicadores_cvm_cargas_total", resultado="concluida", transformacao="polars") >= 1
+        for etapa in ("download", "extracao", "transformacao", "verificacao"):
+            assert valor(amostras, "indicadores_cvm_carga_etapa_segundos_count", etapa=etapa,
+                         transformacao="polars") >= 1

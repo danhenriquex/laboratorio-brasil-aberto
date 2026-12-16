@@ -148,3 +148,26 @@ def test_banco_do_brasil_nao_se_aplica_ao_formato(base):
 def test_a_transformacao_so_cria_a_tabela_de_verificacoes(base):
     """Como na forma pandas, as verificações rodam depois, como etapa da carga, e não duas vezes."""
     assert base.execute("select count(*) from verificacoes").fetchone()[0] == 0
+
+
+# --- número ilegível (convergência, T022) ---
+
+
+@pytest.mark.parametrize("forma", ["pandas", "polars"])
+@pytest.mark.parametrize("trocado", ["trinta e sete", ""])
+def test_numero_ilegivel_derruba_a_transformacao(tmp_path, monkeypatch, forma, trocado):
+    """Um VL_CONTA usado que não é número para a transformação nas duas formas, em vez de virar `conta-ausente`."""
+    import tests.conftest as base_dos_testes
+    from tests.conftest import zip_modificado
+
+    def ilegivel(texto: str) -> str:
+        assert texto.count(";37986941.0000000000;") == 1  # DRE 3.01 da WEG, ÚLTIMO
+        return texto.replace(";37986941.0000000000;", f";{trocado};")
+
+    alterado = zip_modificado(tmp_path / "dfp_2024_ilegivel.zip", "dfp_cia_aberta_2024.zip",
+                              "dfp_cia_aberta_DRE_con_2024.csv", ilegivel)
+    original = base_dos_testes.caminho_fixture
+    monkeypatch.setattr(base_dos_testes, "caminho_fixture",
+                        lambda nome: alterado if nome == alterado.name else original(nome))
+    with pytest.raises(Exception):  # noqa: B017 (cada forma levanta a sua exceção; a carga trata todas iguais)
+        construir_base(tmp_path / "base.duckdb", tmp_path, {2024: alterado.name}, forma)
