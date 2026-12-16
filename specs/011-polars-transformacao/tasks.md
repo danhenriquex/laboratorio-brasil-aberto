@@ -80,7 +80,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Em `P/src/indicadores_cvm/transformacao/polars_.py`, a leitura e a escolha (research R3, R5):
+- [X] T009 [US1] Em `P/src/indicadores_cvm/transformacao/polars_.py`, a leitura e a escolha (research R3, R5):
   - `_ler(caminho, colunas=None)` com `pl.read_csv(separator=";", encoding="latin-1", quote_char=None, infer_schema=False)` e as regras de texto do E9 (aparar só os espaços ASCII, vazio vira nulo onde a forma pandas faz isso, data só `AAAA-MM-DD`);
   - índices de todos os anos, documento escolhido por empresa e ano (`DT_REFER`, versão, `DT_RECEB` e `ID_DOC` com zeros à esquerda, decrescentes), situações `entregue`, `nao_entregue`, `fora_do_padrao` e os motivos do E9;
   - demonstrações filtradas às contas do catálogo (`CONTAS_USADAS`), sem linhas idênticas, com a escala e a demonstração (consolidada se houver DRE consolidada, senão individual);
