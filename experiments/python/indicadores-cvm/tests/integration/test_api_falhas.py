@@ -1,4 +1,4 @@
-"""US6: cada falha tem o erro ou o aviso certo, sem número adivinhado, com as duas formas de transformar.
+"""US6: cada falha tem o erro ou o aviso certo, sem número adivinhado, com as três formas de transformar.
 
 - documentos fora do padrão (os três sintéticos) e a escala MIL sem perda;
 - carga com a CVM fora ou lenta: `falhou` com o tipo certo, e a base anterior continua;
@@ -33,7 +33,7 @@ from tests.integration.test_api_cargas import aguardar
 ROTA = "/v1/empresas/{codigo_cvm}/indicadores"
 
 
-@pytest.fixture(params=["pandas", pytest.param("dbt", marks=pytest.mark.dbt)])
+@pytest.fixture(params=["pandas", pytest.param("dbt", marks=pytest.mark.dbt), "polars"])
 def forma(request):
     return request.param
 
@@ -219,7 +219,7 @@ def sem_detalhes_internos(texto: str, pasta: Path) -> None:
 
 
 def test_transformacao_que_falha_nao_expoe_detalhes(cvm, pasta_dados, relogio, forma, tmp_path):
-    """Um número ilegível na DRE derruba a transformação nas duas formas; a carga diz o quê, sem SQL nem caminhos."""
+    """Um número ilegível na DRE derruba a transformação em todas as formas; a carga diz o quê, sem SQL nem caminhos."""
 
     def ilegivel(texto: str) -> str:
         return texto.replace(";37986941.0000000000;", ";trinta e sete;", 1)
