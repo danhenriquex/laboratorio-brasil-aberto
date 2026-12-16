@@ -91,7 +91,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
   - uma expressão por indicador, em `Float64`, nas operações e na ordem do R9 do E9, com os motivos (`base-negativa-ou-zero`, `sem-patrimonio-do-inicio`, `nao-se-aplica-ao-formato`…);
   - `conta-repetida-com-valores-diferentes` marca o documento como `fora_do_padrao`;
   - gravação no DuckDB com a DDL da forma pandas (`pandas_.DDL`), via Arrow, com as tabelas ordenadas pela chave; devolve as verificações de `verificacoes.verificar(destino, "polars")`.
-- [ ] T011 [US1] Rodar a suíte inteira e corrigir até a paridade passar. Subir `INDICADORES_TRANSFORMACAO=polars uv run indicadores-cvm --base-exemplo` e conferir `/v1/base` (`"transformacao": "polars"`) e `/v1/empresas/9512/indicadores?inicio=2023&fim=2024` contra a forma pandas. Se algum valor não puder ficar bit a bit igual, registrar o caso em `specs/011-polars-transformacao/research.md`, sem arredondar para esconder (spec, casos de borda).
+- [X] T011 [US1] Rodar a suíte inteira e corrigir até a paridade passar. Subir `INDICADORES_TRANSFORMACAO=polars uv run indicadores-cvm --base-exemplo` e conferir `/v1/base` (`"transformacao": "polars"`) e `/v1/empresas/9512/indicadores?inicio=2023&fim=2024` contra a forma pandas. Se algum valor não puder ficar bit a bit igual, registrar o caso em `specs/011-polars-transformacao/research.md`, sem arredondar para esconder (spec, casos de borda).
 
 **Checkpoint**: três formas, uma base. MVP do experimento.
 
