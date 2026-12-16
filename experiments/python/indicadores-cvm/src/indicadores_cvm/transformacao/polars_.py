@@ -174,9 +174,9 @@ def _por_documento(demonstracoes: pl.DataFrame) -> pl.DataFrame:
     repetidas = (
         escolhidas.with_columns(VALOR=pl.col("VL_CONTA").str.to_decimal(scale=10))
         .group_by([*_DOCUMENTO, "GRUPO", "ORDEM_EXERC", "CD_CONTA"])
-        .agg(VALORES_DISTINTOS=pl.col("VALOR").n_unique())
+        .agg(VALORES_DISTINTOS=pl.col("VALOR").n_unique(), ILEGIVEL=pl.col("VALOR").is_null().any())
         .group_by(_DOCUMENTO)
-        .agg(REPETIDA=(pl.col("VALORES_DISTINTOS") > 1).any())
+        .agg(REPETIDA=(pl.col("VALORES_DISTINTOS") > 1).any(), ILEGIVEL=pl.col("ILEGIVEL").any())
     )
     return tipo.join(resumo, on=_DOCUMENTO, how="left").join(repetidas, on=_DOCUMENTO, how="left")
 
@@ -186,6 +186,11 @@ def montar_documentos(indices: pl.DataFrame, demonstracoes: pl.DataFrame, com_li
     resumo = _por_documento(demonstracoes)
     com_linhas = com_linhas.with_columns(COM_LINHAS=pl.lit(True))
     docs = indices.join(com_linhas, on=_DOCUMENTO, how="left").join(resumo, on=_DOCUMENTO, how="left")
+    # `str.to_decimal` devolve nulo, em silêncio, para um número ilegível ou vazio. A forma pandas para a
+    # transformação nesse caso (`Decimal(valor)`), nos documentos escolhidos; esta forma para também.
+    ilegiveis = docs.filter(pl.col("ILEGIVEL").fill_null(False)).height
+    if ilegiveis:
+        raise ValueError(f"valor que não é número numa conta usada, em {ilegiveis} documento(s)")
     com = pl.col("COM_LINHAS").fill_null(False)
     tipo = pl.col("TIPO_USADO").fill_null("ind")
     uma_escala = pl.col("ESCALAS").list.len() == 1
