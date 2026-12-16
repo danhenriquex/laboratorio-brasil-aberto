@@ -51,7 +51,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 **Purpose**: board e esqueleto do projeto.
 
-- [ ] T001 Puxar as issues do E10, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup, fundação e US1" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia. Se algum passo falhar, pare e avise o usuário.
+- [X] T001 Puxar as issues do E10, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup, fundação e US1" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia. Se algum passo falhar, pare e avise o usuário.
 - [ ] T002 Criar o projeto `uv` em `P/`:
   - `P/pyproject.toml` com as dependências de `E3/pyproject.toml` (fastapi, uvicorn, httpx, prometheus-client; dev: pytest, respx, jsonschema, pyyaml, openapi-spec-validator), o script `normas-transito = "normas_transito.__main__:main"` e os mesmos `[tool.pytest.ini_options]`;
   - `P/src/normas_transito/__init__.py`, `__main__.py` e `P/README.md` (propósito, comandos, variáveis);
@@ -365,8 +365,8 @@ Issues criadas em 2026-12-16, no projeto 6. Cada issue mãe tem as tarefas da fa
 
 | Fase | Issue mãe | Sub-issues |
 |---|---|---|
-| Setup, fundação e US1 (fases 1 a 3) | a criar | T001 a T012 |
-| US2 | a criar | T013 a T027 |
-| US3 | a criar | T028 a T031 |
-| US4 | a criar | T032 a T035 |
-| Fechamento (fase 7) | a criar | T036 a T040 |
+| Setup, fundação e US1 (fases 1 a 3) | #295 | T001 #296, T002 #297, T003 #298, T004 #299, T005 #300, T006 #301, T007 #302, T008 #303, T009 #304, T010 #305, T011 #306, T012 #307 |
+| US2 | #308 | T013 #309, T014 #310, T015 #311, T016 #312, T017 #313, T018 #314, T019 #315, T020 #316, T021 #317, T022 #318, T023 #319, T024 #320, T025 #321, T026 #322, T027 #323 |
+| US3 | #324 | T028 #325, T029 #326, T030 #327, T031 #328 |
+| US4 | #329 | T032 #330, T033 #331, T034 #332, T035 #333 |
+| Fechamento (fase 7) | #334 | T036 #335, T037 #336, T038 #337, T039 #338, T040 #339 |
