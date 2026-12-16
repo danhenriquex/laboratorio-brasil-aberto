@@ -29,6 +29,9 @@
     {%- elif indicador == 'crescimento_lucro' -%}
          when lucro_liquido is null or lucro_anterior is null then 'conta-ausente'
          when lucro_anterior <= 0 then 'base-negativa-ou-zero'
+    {%- elif indicador == 'giro_do_ativo' -%}
+         when receita_liquida is null or ativo_total is null then 'conta-ausente'
+         when ativo_total <= 0 then 'denominador-zero-ou-negativo'
     {%- else -%}
          {{ exceptions.raise_compiler_error("indicador sem fórmula: " ~ indicador) }}
     {%- endif %}
@@ -52,6 +55,8 @@
         {{ duplo('receita_liquida') }} / {{ duplo('receita_anterior') }} - 1.0::double
     {%- elif indicador == 'crescimento_lucro' -%}
         {{ duplo('lucro_liquido') }} / {{ duplo('lucro_anterior') }} - 1.0::double
+    {%- elif indicador == 'giro_do_ativo' -%}
+        {{ duplo('receita_liquida') }} / {{ duplo('ativo_total') }}
     {%- else -%}
         {{ exceptions.raise_compiler_error("indicador sem fórmula: " ~ indicador) }}
     {%- endif %}

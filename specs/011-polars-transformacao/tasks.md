@@ -117,8 +117,8 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 **Independent Test**: a paridade continua passando com o indicador novo, e o valor à mão da WEG 2024 confere.
 
-- [ ] T015 [P] [US3] Testes: em `P/tests/unit/test_catalogo.py`, o indicador `giro_do_ativo` (unidade `vezes`, fórmula `receita_liquida / ativo_total`); em `P/tests/unit/test_transformacao_pandas.py` e `test_transformacao_polars.py`, WEG 2024 `37.986.941.000 / 41.489.701.000 = 0,9155751929858449` (resposta `0.92`) e Banco do Brasil `nao-se-aplica-ao-formato`; em `P/tests/integration/test_api_indicadores.py`, a propriedade nas respostas, validada pelo contrato.
-- [ ] T016 [US3] Acrescentar o indicador:
+- [X] T015 [P] [US3] Testes: em `P/tests/unit/test_catalogo.py`, o indicador `giro_do_ativo` (unidade `vezes`, fórmula `receita_liquida / ativo_total`); em `P/tests/unit/test_transformacao_pandas.py` e `test_transformacao_polars.py`, WEG 2024 `37.986.941.000 / 41.489.701.000 = 0,9155751929858449` (resposta `0.92`) e Banco do Brasil `nao-se-aplica-ao-formato`; em `P/tests/integration/test_api_indicadores.py`, a propriedade nas respostas, validada pelo contrato.
+- [X] T016 [US3] Acrescentar o indicador:
   - parte comum: `P/src/indicadores_cvm/catalogo.py` (vazio com receita ausente ou ativo total ausente ou ≤ 0) e `contracts/indicadores-cvm/openapi.yaml` (`IndicadoresAno.giro_do_ativo`);
   - pandas: `P/src/indicadores_cvm/transformacao/pandas_.py`;
   - dbt: `DBT/seeds/termos.csv`, `DBT/dbt_project.yml` e `DBT/macros/indicadores.sql`;
