@@ -86,7 +86,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
   - demonstrações filtradas às contas do catálogo (`CONTAS_USADAS`), sem linhas idênticas, com a escala e a demonstração (consolidada se houver DRE consolidada, senão individual);
   - formato pelas descrições (conjuntos de 1.01 e 3.01), como o R8 do E9;
   - `empresas` (cadastro com as colunas permitidas, cadastro repetido pela ordem das colunas, empresa sem cadastro pelo índice mais recente) e `nomes_anteriores`.
-- [ ] T010 [US1] Em `polars_.py`, o cálculo e a gravação (research R4, R6):
+- [X] T010 [US1] Em `polars_.py`, o cálculo e a gravação (research R4, R6):
   - uma expressão por valor-base do catálogo: soma com sinal dos termos presentes, `conta-ausente` sem nenhum, premissa `soma-parcial` com parte; valor exato em `Decimal(38,10)` × escala, arredondado meio para cima em aritmética inteira e gravado em `DECIMAL(38,2)`;
   - uma expressão por indicador, em `Float64`, nas operações e na ordem do R9 do E9, com os motivos (`base-negativa-ou-zero`, `sem-patrimonio-do-inicio`, `nao-se-aplica-ao-formato`…);
   - `conta-repetida-com-valores-diferentes` marca o documento como `fora_do_padrao`;
