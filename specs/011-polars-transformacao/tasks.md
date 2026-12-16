@@ -53,7 +53,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 **Purpose**: a terceira forma existe na configuração, no despachante, nas verificações e no contrato, mesmo antes de construir a base.
 
-- [ ] T003 [P] Testes em `P/tests/unit/test_config.py`: `INDICADORES_TRANSFORMACAO=polars` é aceito; um valor desconhecido recusa a configuração com uma mensagem que lista `pandas`, `dbt` e `polars` (data-model: "`pandas` (padrão) \| `dbt` \| `polars`").
+- [X] T003 [P] Testes em `P/tests/unit/test_config.py`: `INDICADORES_TRANSFORMACAO=polars` é aceito; um valor desconhecido recusa a configuração com uma mensagem que lista `pandas`, `dbt` e `polars` (data-model: "`pandas` (padrão) \| `dbt` \| `polars`").
 - [ ] T004 Em `P/src/indicadores_cvm/config.py`, acrescentar `polars` a `TRANSFORMACOES`. Em `P/src/indicadores_cvm/transformacao/__init__.py`, despachar `polars` para `transformacao.polars_.transformar` (módulo criado com a assinatura `transformar(brutos, cadastro, destino) -> list[Verificacao]` e, por enquanto, `NotImplementedError`) e atualizar o docstring para três formas. Em `P/src/indicadores_cvm/transformacao/verificacoes.py`, `verificar(destino, "polars")` usa as consultas da forma pandas (research R7).
 - [ ] T005 Em `contracts/indicadores-cvm/openapi.yaml`, trocar `enum: [dbt, pandas]` por `enum: [dbt, pandas, polars]` em `EstadoBase.transformacao` e em `Carga.transformacao`, e acrescentar `polars` aos valores do rótulo `transformacao` na descrição das métricas ([mudancas-no-contrato.md](contracts/mudancas-no-contrato.md)). Rodar `uv run pytest tests/unit/test_contrato.py` e `uvx --from openapi-spec-validator openapi-spec-validator contracts/indicadores-cvm/openapi.yaml`.
 
