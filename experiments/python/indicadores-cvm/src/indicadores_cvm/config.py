@@ -13,7 +13,7 @@ from pathlib import Path
 
 PREFIXO = "INDICADORES_"
 URL_CVM_PADRAO = "https://dados.cvm.gov.br/dados/CIA_ABERTA"
-TRANSFORMACOES = ("pandas", "dbt")
+TRANSFORMACOES = ("pandas", "dbt", "polars")
 INTERVALO_MAX_ANOS = 20
 
 
@@ -45,7 +45,7 @@ class Configuracao:
         def escolha(nome: str, valor_padrao: str, opcoes: tuple[str, ...]) -> str:
             valor = texto(nome, valor_padrao)
             if valor not in opcoes:
-                raise ValueError(f"{PREFIXO}{nome} precisa ser {' ou '.join(opcoes)}, recebi {valor!r}")
+                raise ValueError(f"{PREFIXO}{nome} precisa ser {', '.join(opcoes[:-1])} ou {opcoes[-1]}, recebi {valor!r}")
             return valor
 
         def url(nome: str, valor_padrao: str) -> str:

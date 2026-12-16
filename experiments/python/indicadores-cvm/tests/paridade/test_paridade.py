@@ -1,4 +1,4 @@
-"""Paridade: as formas `pandas` e `dbt` produzem a mesma base, bit a bit (SC-004; research.md R2, R9).
+"""Paridade: as formas `pandas`, `dbt` e `polars` produzem a mesma base, bit a bit (E9 SC-004; E11 FR-003).
 
 Cada forma constrói a base das fixtures e roda as suas verificações; depois, cada tabela final é comparada linha a
 linha, ordenada pela chave: os `DOUBLE` pelos 8 bytes (`struct.pack("<d", x)`), os `DECIMAL` como `Decimal`, os nulos
@@ -7,6 +7,7 @@ como nulos. Uma diferença mostra a tabela, a chave, a coluna e os dois valores.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -19,7 +20,8 @@ from tests.conftest import ZIPS_REAIS, arquivo_fixture, caminho_fixture, extrair
 
 pytestmark = pytest.mark.dbt
 
-FORMAS = ("pandas", "dbt")
+FORMAS = ("pandas", "dbt", "polars")
+OUTRAS = FORMAS[1:]
 
 
 def construir_com(forma: str, pasta: Path, zips: dict[int, str]) -> Path:
@@ -39,8 +41,15 @@ def bases(tmp_path_factory):
     return {forma: construir_com(forma, pasta / forma, ZIPS_REAIS) for forma in FORMAS}
 
 
-def test_as_duas_formas_produzem_a_mesma_base(bases):
-    achadas = diferencas(bases["pandas"], bases["dbt"])
+def iguais_a_pandas(bases: dict[str, Path]) -> None:
+    """Cada forma comparada com a pandas; a mensagem diz qual forma divergiu."""
+    achadas = [f"{forma}: {a}" for forma in OUTRAS for a in diferencas(bases["pandas"], bases[forma])]
+    assert not achadas, "\n".join(achadas[:50])
+
+
+@pytest.mark.parametrize("forma", OUTRAS)
+def test_as_formas_produzem_a_mesma_base(bases, forma):
+    achadas = diferencas(bases["pandas"], bases[forma])
     assert not achadas, "\n".join(achadas[:50])
 
 
@@ -68,7 +77,7 @@ def test_a_comparacao_acha_uma_diferenca(bases, tmp_path):
 
 
 def test_soma_parcial(tmp_path, monkeypatch):
-    """Sem a linha 1.01.02 (aplicações financeiras) da WEG em 2024, o caixa é soma parcial nas duas formas."""
+    """Sem a linha 1.01.02 (aplicações financeiras) da WEG em 2024, o caixa é soma parcial nas três formas."""
     import tests.conftest as base_dos_testes
 
     def sem_aplicacoes(texto: str) -> str:
@@ -83,8 +92,7 @@ def test_soma_parcial(tmp_path, monkeypatch):
     monkeypatch.setattr(base_dos_testes, "caminho_fixture",
                         lambda nome: alterado if nome == alterado.name else original(nome))
     construidas = {forma: construir_com(forma, tmp_path / forma, {2024: alterado.name}) for forma in FORMAS}
-    achadas = diferencas(construidas["pandas"], construidas["dbt"])
-    assert not achadas, "\n".join(achadas[:50])
+    iguais_a_pandas(construidas)
     with duckdb.connect(str(construidas["dbt"]), read_only=True) as conexao:
         assert conexao.execute("select codigo_cvm, ano, campo, premissa from premissas_aplicadas").fetchall() == [
             ("005410", 2024, "caixa", "soma-parcial")
@@ -115,10 +123,10 @@ def test_aspas_soltas_sao_texto(tmp_path, monkeypatch):
                         lambda nome: alterado if nome == alterado.name else original(nome))
     construidas = {forma: construir_com(forma, tmp_path / forma, {2024: alterado.name}) for forma in FORMAS}
     referencia = construir_com("pandas", tmp_path / "referencia", {2024: "dfp_cia_aberta_2024.zip"})
-    achadas = diferencas(construidas["pandas"], construidas["dbt"])
-    assert not achadas, "\n".join(achadas[:50])
-    numeros = [a for a in diferencas(referencia, construidas["dbt"]) if not a.startswith("arquivos ")]
-    assert not numeros, "as aspas na descrição não mudam nenhum número"
+    iguais_a_pandas(construidas)
+    for forma in OUTRAS:
+        numeros = [a for a in diferencas(referencia, construidas[forma]) if not a.startswith("arquivos ")]
+        assert not numeros, f"{forma}: as aspas na descrição não mudam nenhum número"
 
 
 @pytest.mark.parametrize("nome_zip", [
@@ -128,5 +136,33 @@ def test_aspas_soltas_sao_texto(tmp_path, monkeypatch):
 ])
 def test_sinteticos(tmp_path, nome_zip):
     construidas = {forma: construir_com(forma, tmp_path / forma, {2024: nome_zip}) for forma in FORMAS}
-    achadas = diferencas(construidas["pandas"], construidas["dbt"])
-    assert not achadas, "\n".join(achadas[:50])
+    iguais_a_pandas(construidas)
+
+
+def test_empate_no_arredondamento(tmp_path, monkeypatch):
+    """Meio centavo exato na Vivara (escala UNIDADE): as três formas arredondam meio para cima, para longe do zero.
+
+    Com meio para o par, 0,125 daria 0,12 e 0,005 daria 0,00 (E11, research R4).
+    """
+    import tests.conftest as base_dos_testes
+
+    def com_empates(texto: str) -> str:
+        # DRE 3.01 da Vivara: ÚLTIMO 2577113417 → …,125; PENÚLTIMO 2186974709 → …,005
+        conta = ";3.01;Receita de Venda de Bens e/ou Serviços;"
+        for antes, depois in (("2577113417.0000000000", "2577113417.1250000000"),
+                              ("2186974709.0000000000", "2186974709.0050000000")):
+            assert texto.count(f"{conta}{antes};") == 1
+            texto = texto.replace(f"{conta}{antes};", f"{conta}{depois};")
+        return texto
+
+    alterado = zip_modificado(tmp_path / "dfp_2024_empate.zip", "dfp_cia_aberta_2024.zip",
+                              "dfp_cia_aberta_DRE_con_2024.csv", com_empates)
+    original = base_dos_testes.caminho_fixture
+    monkeypatch.setattr(base_dos_testes, "caminho_fixture",
+                        lambda nome: alterado if nome == alterado.name else original(nome))
+    construidas = {forma: construir_com(forma, tmp_path / forma, {2024: alterado.name}) for forma in FORMAS}
+    iguais_a_pandas(construidas)
+    with duckdb.connect(str(construidas["polars"]), read_only=True) as conexao:
+        assert conexao.execute(
+            "select receita_liquida, receita_anterior from resultados where codigo_cvm = '024805' and ano = 2024"
+        ).fetchone() == (Decimal("2577113417.13"), Decimal("2186974709.01"))

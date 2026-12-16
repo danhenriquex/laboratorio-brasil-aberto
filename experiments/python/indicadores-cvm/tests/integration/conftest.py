@@ -42,11 +42,11 @@ def pedir(cliente):
     return _pedir
 
 
-@pytest.fixture(scope="session", params=["pandas", pytest.param("dbt", marks=pytest.mark.dbt)])
+@pytest.fixture(scope="session", params=["pandas", pytest.param("dbt", marks=pytest.mark.dbt), "polars"])
 def base_fixtures(request, tmp_path_factory):
     """A pasta de dados com a base das fixtures de 2023 e 2024, construída uma vez por sessão com cada forma.
 
-    Os testes que usam a base rodam duas vezes: as respostas não dependem da forma que construiu a base (R2).
+    Os testes que usam a base rodam uma vez por forma: as respostas não dependem da forma que construiu a base (R2).
     """
     from indicadores_cvm.base import publicar
     from tests.conftest import ZIPS_REAIS, construir_base

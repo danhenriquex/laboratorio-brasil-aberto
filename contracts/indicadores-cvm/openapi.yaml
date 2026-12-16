@@ -340,7 +340,7 @@ paths:
         - `indicadores_cvm_e2_consultas_total{resultado}`: `ok`, `falha`, `lenta`, `inesperada`.
         - `indicadores_cvm_e2_copia_total{resultado}`: `acerto`, `falta`, `vencida_servida`.
         - `indicadores_cvm_anos_carregados`: gauge.
-        - `indicadores_cvm_cargas_total{resultado,transformacao}`: `concluida`, `inalterada`, `falhou`.
+        - `indicadores_cvm_cargas_total{resultado,transformacao}`: `concluida`, `inalterada`, `falhou`; `transformacao` é `pandas`, `dbt` ou `polars`.
         - `indicadores_cvm_carga_etapa_segundos{etapa,transformacao}`: histograma; `download`, `extracao`, `transformacao`, `verificacao`.
         - `indicadores_cvm_verificacao_falhas{teste}`: gauge, da última carga concluída.
       responses:
@@ -672,7 +672,7 @@ components:
         transformacao:
           description: A forma de transformação que produziu a base atual.
           oneOf:
-            - { enum: [dbt, pandas] }
+            - { enum: [dbt, pandas, polars] }
             - { type: 'null' }
         carregada_em:
           oneOf:
@@ -714,7 +714,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Ano' }
         estado: { enum: [na_fila, baixando, transformando, verificando, concluida, inalterada, falhou] }
-        transformacao: { enum: [dbt, pandas] }
+        transformacao: { enum: [dbt, pandas, polars] }
         etapas:
           type: object
           required: [download_s, extracao_s, transformacao_s, verificacao_s]

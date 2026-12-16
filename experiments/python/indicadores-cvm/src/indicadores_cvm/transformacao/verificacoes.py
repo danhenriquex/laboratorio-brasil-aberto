@@ -47,7 +47,8 @@ VERIFICACOES: tuple[tuple[str, str, str], ...] = (
 def verificar(destino: Path, forma: str = "pandas") -> list[Verificacao]:
     """Roda as verificações na base `destino` e grava o resultado na tabela `verificacoes`.
 
-    Na forma `pandas`, as consultas acima; na forma `dbt`, os testes do projeto dbt, com os mesmos nomes e severidades.
+    Nas formas `pandas` e `polars`, as consultas acima; na forma `dbt`, os testes do projeto dbt, com os mesmos nomes e
+    severidades (E11, research R7).
     """
     if forma == "dbt":
         from indicadores_cvm.transformacao import dbt_

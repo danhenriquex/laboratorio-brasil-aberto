@@ -1,7 +1,7 @@
-"""As duas formas de transformar os arquivos da CVM nas tabelas finais (research.md R2; data-model.md).
+"""As três formas de transformar os arquivos da CVM nas tabelas finais (E9 research.md R2; E11 research.md R2).
 
-`pandas` e `dbt` recebem os mesmos arquivos e escrevem exatamente as mesmas tabelas, com os mesmos tipos. Depois de
-qualquer uma, `construir` acrescenta a tabela `arquivos` (procedência, igual nas duas formas).
+`pandas`, `dbt` e `polars` recebem os mesmos arquivos e escrevem exatamente as mesmas tabelas, com os mesmos tipos.
+Depois de qualquer uma, `construir` acrescenta a tabela `arquivos` (procedência, igual nas três formas).
 """
 
 from __future__ import annotations
@@ -34,6 +34,10 @@ def transformar(forma: str, brutos: dict[int, Path], cadastro: Path, destino: Pa
 
         dbt_.transformar(brutos, cadastro, destino)
         return []
+    if forma == "polars":
+        from indicadores_cvm.transformacao import polars_
+
+        return polars_.transformar(brutos, cadastro, destino)
     raise ValueError(f"forma de transformação desconhecida: {forma!r}")
 
 
