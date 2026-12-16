@@ -111,7 +111,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - as três versões em `encoding`, a licença CC BY 4.0, o formato HTML UTF-8 e as contagens de anotações;
   - a ausência de ETag e Last-Modified;
   - o aviso sobre o nome de servidor nas propriedades do documento.
-- [ ] T008 [P] [US1] Escrever `discovery/fichas/planalto-legislacao.md`:
+- [X] T008 [P] [US1] Escrever `discovery/fichas/planalto-legislacao.md`:
   - a conexão encerrada para clientes identificados (com o User-Agent do laboratório e o padrão do curl) e a decisão de não contornar;
   - o `robots.txt` 404;
   - a estrutura do HTML (FrontPage, latin-1, `<strike>`/`<s>`, anotações com link);
