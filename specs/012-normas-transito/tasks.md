@@ -52,7 +52,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 **Purpose**: board e esqueleto do projeto.
 
 - [X] T001 Puxar as issues do E10, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup, fundação e US1" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia. Se algum passo falhar, pare e avise o usuário.
-- [ ] T002 Criar o projeto `uv` em `P/`:
+- [X] T002 Criar o projeto `uv` em `P/`:
   - `P/pyproject.toml` com as dependências de `E3/pyproject.toml` (fastapi, uvicorn, httpx, prometheus-client; dev: pytest, respx, jsonschema, pyyaml, openapi-spec-validator), o script `normas-transito = "normas_transito.__main__:main"` e os mesmos `[tool.pytest.ini_options]`;
   - `P/src/normas_transito/__init__.py`, `__main__.py` e `P/README.md` (propósito, comandos, variáveis);
   - `P/uv.lock` com `uv lock`;

@@ -1,0 +1,37 @@
+[project]
+name = "normas-transito"
+version = "0.1.0"
+description = "E10 — serviço de normas de trânsito: texto vigente, alterações e vigência dos dispositivos do CTB, roteiro e orientações oficiais, com procedência."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+    "prometheus-client>=0.20",
+]
+
+[project.scripts]
+normas-transito = "normas_transito.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "respx>=0.21",
+    "jsonschema>=4",
+    "pyyaml>=6",
+    "openapi-spec-validator>=0.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/normas_transito"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+# O Starlette 1.x recomenda o pacote httpx2 no TestClient; o aviso não afeta os testes.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
