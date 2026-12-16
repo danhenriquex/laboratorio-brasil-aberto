@@ -35,8 +35,16 @@ A base é a do E9 ([data-model do E9](../010-indicadores-cvm/data-model.md)): as
       mediana: { transformacao_s, verificacao_s, total_s, memoria_max_mb }
     }
   },
-  linhas: { pandas: {...}, dbt: {...}, polars: { "polars_.py", "verificacoes.py", total } },
-  paridade: { dbt: [diferenças], polars: [diferenças] }    # comparadas à base pandas; vazio = idênticas
+  dados: { por_ano: [ { ano, empresas, documentos, linhas_lidas } ], documentos_entregues },
+  linhas_de_codigo: {
+    dbt: { sql, yaml, total },
+    pandas: { "pandas_.py", "tabelas.py", "verificacoes.py", total },
+    polars: { "polars_.py", "tabelas.py", "verificacoes.py", total }
+  },
+  paridade: {                                              # cada forma comparada à base pandas
+    identicas,                                             # verdadeiro só se nenhuma forma tiver diferença
+    dbt | polars: { identicas, diferencas (até 50), total_de_diferencas }
+  }
 }
 ```
 
