@@ -45,7 +45,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 **Purpose**: board e dependência.
 
 - [X] T001 Puxar as issues do E11, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup e fundação" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia, com `gh project item-edit`. Se algum passo falhar, pare e avise o usuário.
-- [ ] T002 Acrescentar `polars>=2.2,<3` às dependências de `P/pyproject.toml` e atualizar `P/uv.lock` com `uv lock`. Conferir no lock qual pacote traz o Arrow usado na passagem polars → DuckDB (`pyarrow` ou o suporte nativo do DuckDB a quadros polars) e, se nenhum, acrescentar o mínimo necessário. Acrescentar a forma `polars` ao `P/README.md` (seção das formas de transformar) (research R1, R2).
+- [X] T002 Acrescentar `polars>=2.2,<3` às dependências de `P/pyproject.toml` e atualizar `P/uv.lock` com `uv lock`. Conferir no lock qual pacote traz o Arrow usado na passagem polars → DuckDB (`pyarrow` ou o suporte nativo do DuckDB a quadros polars) e, se nenhum, acrescentar o mínimo necessário. Acrescentar a forma `polars` ao `P/README.md` (seção das formas de transformar) (research R1, R2).
 
 ---
 
