@@ -103,7 +103,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 **Independent Test**: `uv run pytest tests/unit/test_medir.py` passa, e `uv run python scripts/medir_transformacoes.py --anos 2023-2024 --repeticoes 1` (com os arquivos reais) gera o JSON com as três formas e a paridade.
 
-- [ ] T012 [P] [US2] Em `P/tests/unit/test_medir.py`: a medição com as fixtures traz `pandas`, `dbt` e `polars` em `formas`; `linhas.polars` conta `polars_.py` e `verificacoes.py` com `linhas_python`; o `ambiente` traz `polars` e `polars_threads`; com uma base adulterada, `paridade` lista a diferença e o resultado não é marcado como válido.
+- [X] T012 [P] [US2] Em `P/tests/unit/test_medir.py`: a medição com as fixtures traz `pandas`, `dbt` e `polars` em `formas`; `linhas.polars` conta `polars_.py` e `verificacoes.py` com `linhas_python`; o `ambiente` traz `polars` e `polars_threads`; com uma base adulterada, `paridade` lista a diferença e o resultado não é marcado como válido.
 - [ ] T013 [US2] Em `P/scripts/medir_transformacoes.py`: `FORMAS = ("pandas", "dbt", "polars")`; memória do polars pelo processo (threads, não subprocessos); `linhas` com a forma polars; `ambiente` com a versão do polars e `pl.thread_pool_size()`; `paridade` como dicionário `{dbt: [...], polars: [...]}` comparado à base pandas, no formato de [data-model.md](data-model.md).
 - [ ] T014 [US2] Medição preliminar com os arquivos reais de 2023 e 2024, três repetições, registrada em `specs/011-polars-transformacao/medicoes.md` com o ambiente, a tabela das três formas (transformação, verificação, total, memória máxima) e as linhas das regras.
 
