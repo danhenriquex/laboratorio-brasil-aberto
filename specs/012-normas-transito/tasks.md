@@ -93,7 +93,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - rota inexistente → 404 `urn:brasil-aberto:problema:nao-encontrado`, com `cobertura`;
   - `X-Correlation-Id` devolvido ou gerado;
   - um erro interno → 500 sem detalhes internos.
-- [ ] T006 Em `P/src/normas_transito/api.py`, criar a aplicação FastAPI a partir de `E3/src/proposicoes_camara/api.py`, com correlação, problem+json, `/health`, `/metrics` e o tratamento de 404 genérico com `cobertura`. `cobertura` é um texto fixo em `P/src/normas_transito/textos.py`, que também guarda o `AVISO` do contrato e as mensagens "Não encontrei…". Todo texto fixo do serviço fica nesse módulo (para o teste do SC-007).
+- [X] T006 Em `P/src/normas_transito/api.py`, criar a aplicação FastAPI a partir de `E3/src/proposicoes_camara/api.py`, com correlação, problem+json, `/health`, `/metrics` e o tratamento de 404 genérico com `cobertura`. `cobertura` é um texto fixo em `P/src/normas_transito/textos.py`, que também guarda o `AVISO` do contrato e as mensagens "Não encontrei…". Todo texto fixo do serviço fica nesse módulo (para o teste do SC-007).
 
 **Checkpoint**: `uv run pytest` passa, e `uv run normas-transito` responde `/health`.
 

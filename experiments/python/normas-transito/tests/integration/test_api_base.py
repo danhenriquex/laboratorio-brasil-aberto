@@ -17,8 +17,8 @@ def test_correlacao_devolvida(cliente):
 
 
 def test_correlacao_invalida_e_trocada(cliente):
-    r = cliente.get("/health", headers={"X-Correlation-Id": "inválido com espaço"})
-    assert r.headers["X-Correlation-Id"] != "inválido com espaço"
+    r = cliente.get("/health", headers={"X-Correlation-Id": "invalido com espaco"})
+    assert r.headers["X-Correlation-Id"] != "invalido com espaco"
     assert len(r.headers["X-Correlation-Id"]) == 36
 
 
