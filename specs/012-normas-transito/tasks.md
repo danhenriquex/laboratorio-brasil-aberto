@@ -105,7 +105,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 **Independent Test**: cada afirmação de acesso, formato e termos nas fichas aponta para a página oficial ou para uma sondagem datada, com o grau (confirmado, parcial, não verificado).
 
-- [ ] T007 [P] [US1] Escrever `discovery/fichas/normas-leg-br.md` no modelo `discovery/fichas/_TEMPLATE.md`, a partir da research (R3, R4, R8) e de `specs/012-normas-transito/sondagem-2026-12-16/`:
+- [X] T007 [P] [US1] Escrever `discovery/fichas/normas-leg-br.md` no modelo `discovery/fichas/_TEMPLATE.md`, a partir da research (R3, R4, R8) e de `specs/012-normas-transito/sondagem-2026-12-16/`:
   - as rotas `/api/public/normas?urn=…&tipo_documento=maior-detalhe`, `/api/public/metadados/simples` e `/api/public/binario/{uuid}/texto`;
   - o 404 de `/api/binario/` e o 400 sem `tipo_documento`;
   - as três versões em `encoding`, a licença CC BY 4.0, o formato HTML UTF-8 e as contagens de anotações;
