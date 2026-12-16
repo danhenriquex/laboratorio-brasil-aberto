@@ -114,6 +114,9 @@ def test_weg_2024(base):
     # margem bruta (US5, indicador novo): DRE 3.03 / 3.01 = 12813845 / 37986941 = 0,337322... → 33,73%
     assert r["resultado_bruto"] == reais(12813845)
     assert r["margem_bruta"] == float(reais(12813845)) / float(reais(37986941))
+    # giro do ativo (E11, indicador novo): DRE 3.01 / BPA 1 = 37986941 / 41489701 = 0,9155751929858449
+    assert r["ativo_total"] == reais(41489701)
+    assert r["giro_do_ativo"] == float(reais(37986941)) / float(reais(41489701)) == 0.9155751929858449
 
 
 def test_magalu_2024_sem_nao_controladores(base):
@@ -140,7 +143,7 @@ def test_banco_do_brasil_formato_financeiro(base):
         "ativo_circulante",
         "passivo_circulante", "divida_bruta", "caixa", "receita_anterior", "lucro_anterior",
         "patrimonio_controladores_inicio", "margem_liquida", "roe", "divida_liquida_sobre_pl",
-        "liquidez_corrente", "crescimento_receita", "crescimento_lucro",
+        "liquidez_corrente", "crescimento_receita", "crescimento_lucro", "giro_do_ativo",
     }
     assert {c for c in nulos if r[c] is not None} == set()
     assert motivos(base, "001023", 2024) == dict.fromkeys(nulos, "nao-se-aplica-ao-formato")

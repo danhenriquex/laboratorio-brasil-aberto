@@ -99,7 +99,7 @@ def test_catalogo_sem_base(pedir):
     r = pedir("GET", "/v1/indicadores")
     assert r.status_code == 200
     dados = r.json()["dados"]
-    assert len(dados["valores"]) == 14 and len(dados["indicadores"]) == 7
+    assert len(dados["valores"]) == 14 and len(dados["indicadores"]) == 8
 
 
 def test_indicadores_com_base_vazia_e_ano_nao_carregado(pedir):
@@ -126,3 +126,13 @@ def test_margem_bruta_da_weg_e_do_banco(pedir_com_base):
     banco = indicadores(pedir_com_base, "1023", "?inicio=2024&fim=2024").json()["dados"]["anos"][0]
     assert banco["indicadores"]["margem_bruta"]["motivo"] == "nao-se-aplica-ao-formato"
     assert banco["valores"]["resultado_bruto"]["motivo"] == "nao-se-aplica-ao-formato"
+
+
+def test_giro_do_ativo_da_weg_e_do_banco(pedir_com_base):
+    """O indicador novo do E11 (US3): receita sobre o ativo total, só no plano geral."""
+    weg = indicadores(pedir_com_base, "5410", "?inicio=2024&fim=2024").json()["dados"]["anos"][0]
+    # 37986941 / 41489701 = 0,91557... → 0.92
+    assert weg["indicadores"]["giro_do_ativo"] == {"valor": "0.92", "unidade": "razao", "motivo": None}
+    banco = indicadores(pedir_com_base, "1023", "?inicio=2024&fim=2024").json()["dados"]["anos"][0]
+    assert banco["indicadores"]["giro_do_ativo"] == {"valor": None, "unidade": "razao",
+                                                     "motivo": "nao-se-aplica-ao-formato"}
