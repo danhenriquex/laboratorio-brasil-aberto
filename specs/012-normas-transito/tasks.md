@@ -134,7 +134,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - o que cobre, se cita o CTB, se usa "acidente" ou "sinistro", e termos de uso.
 
   Escolher de 2 a 4 páginas para a US4 e descartar com o motivo as que não são oficiais ou que bloqueiam o cliente identificado.
-- [ ] T012 [US1] Atualizar `discovery/sources.json`:
+- [X] T012 [US1] Atualizar `discovery/sources.json`:
   - `planalto-legislacao` e `lexml`: `verification`, `access_hypothesis`, `probe_url` e `notes` conferidos, com apontamento para as fichas;
   - novas entradas `normas-leg-br`, `senado-legislacao` e uma por órgão de orientação escolhido.
 
