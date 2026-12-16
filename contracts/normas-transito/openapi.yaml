@@ -327,7 +327,8 @@ components:
       enum: [em_vigor, revogado, vetado]
     Nivel:
       type: string
-      enum: [artigo, caput, paragrafo, inciso, alinea, item]
+      enum: [artigo, caput, paragrafo, inciso, alinea, item, sancao]
+      description: '`sancao` são as linhas "Infração - …", "Penalidade - …", "Medida administrativa - …" e "Penas - …".'
     Dispositivo:
       type: object
       required: [id, rotulo, nivel, rotulo_fonte, texto, estado, vigencia, alteracoes, subdispositivos, tipo]
@@ -335,8 +336,12 @@ components:
       properties:
         id:
           type: string
-          pattern: '^art[1-9]\d{0,3}(-[A-Z])?(_[a-z0-9A-Z-]+)*$'
-          description: Convenção do serviço, inspirada na identificação de dispositivos do LexML (`art176_cpt_inc5`).
+          pattern: '^art\d+(-\d{1,3})*(_(cpt|(par|inc|ali|ite)\d+(-\d{1,3})*|dpg\d+))*$'
+          description: |
+            Identificador no padrão LexML (Parte 3, Tabela 3; Parte 2, item 4.3.6): `art176_cpt_inc5`. Números sempre
+            arábicos: letra de artigo ou parágrafo vira número (`art312-A` → `art312-1`, `§ 1º-A` → `par1-1`), parágrafo
+            único é `par1`, alínea "a" é `ali1`. As linhas de sanção (infração, penalidade, medida administrativa,
+            penas), que a Lei Complementar nº 95/1998 não prevê, usam o identificador genérico `dpgN`.
         rotulo: { type: string, minLength: 1 }
         nivel: { $ref: '#/components/schemas/Nivel' }
         rotulo_fonte: { type: string }

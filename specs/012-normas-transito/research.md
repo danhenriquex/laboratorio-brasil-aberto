@@ -105,7 +105,14 @@ Observado no arquivo inteiro (2.704 parágrafos):
 
 - **Decisão:** o pedido usa parâmetros com os rótulos da lei:
   `GET /v1/normas/ctb/dispositivo?artigo=176&inciso=V`, com `artigo` (`176`, `312-A`), `paragrafo` (`1`, `1-A`, `unico`), `inciso` (romano: `V`), `alinea` (`a`) e `item` (`1`). Cada nível exige o anterior, exceto `inciso` direto no artigo (incisos do caput).
-- **Na resposta:** o dispositivo ganha um `id` inspirado na identificação de dispositivos do LexML (`art176_cpt_inc5`, `art61_par1u`, `art312-A`) e o rótulo por extenso ("art. 176, inciso V"). Como o LexML escreve os artigos com letra e os parágrafos acrescidos ficou [não verificado]: a ficha confere, e o `id` do serviço é documentado no contrato como convenção própria. O serviço não consulta o LexML.
+- **Na resposta:** o dispositivo ganha um `id` no padrão LexML e o rótulo por extenso ("art. 176, inciso V"). O padrão foi conferido em 2026-12-16 na Parte 2 (item 4.3.6) e na Parte 3 (Tabela 3) da documentação oficial (`discovery/fichas/lexml.md`) [confirmado]:
+  - números sempre arábicos: `art312-A` → `art312-1`, alínea "a" → `ali1`;
+  - parágrafo único → `par1`;
+  - incisos do caput → `art176_cpt_inc5`;
+  - itens → `iteN`;
+  - as linhas de sanção, que a Lei Complementar nº 95/1998 não prevê, usam o identificador genérico `dpgN`.
+
+  O serviço não consulta o LexML.
 - **Pedido de artigo inteiro:** devolve o caput e todos os subdispositivos, cada um com texto, estado e alterações.
 - **Norma:** o caminho aceita `ctb` e `lei-9503-1997`. Qualquer outra norma (`resolucao-contran-…`, `lei-estadual-…`) devolve 404 com "não encontrei" e o que o serviço cobre (FR-007).
 - **Sem texto livre:** o serviço não aceita perguntas em texto. Isso cumpre a FR-013 por construção: não há onde a pessoa escrever dados do acidente. As perguntas sobre casos concretos do SC-003 viram pedidos de tema inexistente (`GET /v1/roteiros/vou-ser-multado`), que respondem "não encontrei". O RESULTS registra esse limite, que volta à pauta no RAG.

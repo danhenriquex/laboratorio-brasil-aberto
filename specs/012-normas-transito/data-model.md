@@ -25,9 +25,9 @@ Uma parte endereçável do CTB.
 
 | Campo | Tipo | Regra |
 |---|---|---|
-| `id` | texto | convenção do serviço inspirada no LexML: `art176`, `art176_cpt_inc5`, `art2_par1u`, `art61_par1_inc2_alia_item1` |
+| `id` | texto | padrão LexML (Parte 3, Tabela 3): `art176`, `art176_cpt_inc5`, `art2_par1` (parágrafo único), `art312-1` (art. 312-A), `art96_cpt_inc2_ali6_ite1`; sanções `art176_dpg1` |
 | `rotulo` | texto | por extenso: "art. 176, inciso V" |
-| `nivel` | enum | `artigo`, `caput`, `paragrafo`, `inciso`, `alinea`, `item` |
+| `nivel` | enum | `artigo`, `caput`, `paragrafo`, `inciso`, `alinea`, `item`, `sancao` |
 | `rotulo_fonte` | texto | o rótulo como aparece no texto (`V -`, `§ 1º-A.`, `Parágrafo único.`) |
 | `texto` | texto ou nulo | o texto vigente sem o rótulo e sem as anotações; nulo quando revogado ou vetado |
 | `estado` | enum | `em_vigor`, `revogado`, `vetado` |
@@ -38,6 +38,7 @@ Uma parte endereçável do CTB.
 **Regras:**
 
 - `estado = revogado` quando a última alteração do próprio dispositivo é do tipo `revogado`; `vetado` quando o parágrafo só traz o rótulo e `(VETADO)`. Nos dois casos, `texto` é nulo e a resposta diz "não está em vigor" (FR-006).
+- As linhas de sanção (`Infração - …`, `Penalidade - …`, `Medida administrativa - …`, `Penas - …`) são subdispositivos de nível `sancao` do parágrafo em curso, ou do artigo quando não há parágrafo antes delas, numeradas `dpg1`, `dpg2`… na ordem.
 - Um artigo é endereçado com `nivel = artigo`. Ele não tem texto próprio: o texto é o do `caput`, que é o primeiro subdispositivo.
 - O caminho do `id` é único na árvore. Um rótulo repetido no mesmo nível derruba a leitura (FR-012).
 
