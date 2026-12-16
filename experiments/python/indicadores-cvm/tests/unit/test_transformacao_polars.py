@@ -129,6 +129,8 @@ def test_weg_2024(base):
     assert r["resultado_bruto"] == reais(12813845)
     assert round(r["margem_bruta"] * 100, 2) == 33.73
     assert r["margem_bruta"] == float(reais(12813845)) / float(reais(37986941))
+    assert r["ativo_total"] == reais(41489701)
+    assert r["giro_do_ativo"] == float(reais(37986941)) / float(reais(41489701)) == 0.9155751929858449
 
 
 def test_banco_do_brasil_nao_se_aplica_ao_formato(base):
@@ -139,7 +141,7 @@ def test_banco_do_brasil_nao_se_aplica_ao_formato(base):
     motivos = dict(base.execute(
         "select campo, motivo from motivos where codigo_cvm = '001023' and ano = 2024"
     ).fetchall())
-    assert motivos["receita_liquida"] == motivos["roe"] == "nao-se-aplica-ao-formato"
+    assert motivos["receita_liquida"] == motivos["roe"] == motivos["giro_do_ativo"] == "nao-se-aplica-ao-formato"
     assert "lucro_liquido" not in motivos
 
 
