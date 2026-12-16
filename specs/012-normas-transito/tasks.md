@@ -77,7 +77,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 **Purpose**: fixtures, contrato e a casca da API, antes das histórias de código (US2 a US4). A US1 não depende desta fase.
 
-- [ ] T004 [P] Montar as fixtures em `P/tests/fixtures/`:
+- [X] T004 [P] Montar as fixtures em `P/tests/fixtures/`:
   - **Extrato da compilação:** `compilacao-extrato.html`, com só o `<body>`. Gerar com um script manual em `P/scripts/gerar_extrato.py` (com rede, User-Agent identificado), que baixa a compilação vigente (research R3) e guarda os parágrafos destes artigos com o contexto (título, capítulo) acima de cada um:
     - arts. 1º e 9º;
     - art. 124, que tem o inciso IX revogado pela Lei nº 9.602/1998;
