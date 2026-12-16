@@ -129,7 +129,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - as 78 "vides" por tipo e os itens com o dispositivo;
   - a documentação em `/dadosabertos/v3/api-docs`;
   - o uso só na conferência (research R3, R5).
-- [ ] T011 [US1] Sondar as páginas de orientação candidatas com o User-Agent identificado: Polícia Rodoviária Federal e Secretaria Nacional de Trânsito no gov.br, e Detrans só se tiverem página oficial estável sobre o que fazer num sinistro. Escrever `discovery/fichas/orientacoes-transito.md` com uma tabela por página:
+- [X] T011 [US1] Sondar as páginas de orientação candidatas com o User-Agent identificado: Polícia Rodoviária Federal e Secretaria Nacional de Trânsito no gov.br, e Detrans só se tiverem página oficial estável sobre o que fazer num sinistro. Escrever `discovery/fichas/orientacoes-transito.md` com uma tabela por página:
   - órgão, título, endereço, status HTTP e data;
   - o que cobre, se cita o CTB, se usa "acidente" ou "sinistro", e termos de uso.
 
