@@ -609,6 +609,7 @@ components:
             liquidez_corrente: { $ref: '#/components/schemas/ValorIndicador' }
             crescimento_receita: { $ref: '#/components/schemas/ValorIndicador' }
             crescimento_lucro: { $ref: '#/components/schemas/ValorIndicador' }
+            giro_do_ativo: { $ref: '#/components/schemas/ValorIndicador' }
         comparacao:
           description: Presente só com `comparar=true`, ano entregue e ano fechado na Selic e no IPCA.
           oneOf:

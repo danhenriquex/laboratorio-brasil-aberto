@@ -205,6 +205,14 @@ def calcular_indicadores(calculo: Calculo) -> None:
         else:
             calculo.indicadores[indicador] = f(atual) / f(anterior) - 1.0
 
+    # giro_do_ativo = receita_liquida / ativo_total
+    if v["receita_liquida"] is None or v["ativo_total"] is None:
+        _vazio(calculo, "giro_do_ativo", "conta-ausente")
+    elif v["ativo_total"] <= 0:
+        _vazio(calculo, "giro_do_ativo", "denominador-zero-ou-negativo")
+    else:
+        _razao(calculo, "giro_do_ativo", f("receita_liquida"), f("ativo_total"))
+
 
 def calcular(demonstracao: str, formato: str, contas: dict, fator: Decimal) -> Calculo:
     calculo = Calculo()

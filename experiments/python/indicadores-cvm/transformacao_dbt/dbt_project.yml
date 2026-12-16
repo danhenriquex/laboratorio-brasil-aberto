@@ -21,7 +21,7 @@ vars:
             ativo_total, ativo_circulante, passivo_circulante, divida_bruta, caixa, receita_anterior, lucro_anterior,
             patrimonio_controladores_inicio]
   indicadores: [margem_liquida, margem_bruta, roe, divida_liquida_sobre_pl, liquidez_corrente, crescimento_receita,
-                crescimento_lucro]
+                crescimento_lucro, giro_do_ativo]
 
 models:
   transformacao_dbt:
