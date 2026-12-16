@@ -89,7 +89,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - **Estruturas quebradas** (para FR-012): `quebrado-fora-de-ordem.html`, `quebrado-rotulo-repetido.html` e `quebrado-paragrafo-sem-artigo.html`.
 
   Teste `P/tests/unit/test_fixtures_sem_dados_pessoais.py`: nenhum arquivo de `P/tests/fixtures/` nem de `specs/012-normas-transito/sondagem-2026-12-16/` contém `DocumentProperties`, `o:Author` ou `o:LastAuthor` (research R8).
-- [ ] T005 [P] Testes em `P/tests/unit/test_contrato.py`: o contrato é válido (`openapi-spec-validator`), e `/health` e `/metrics` respondem conforme o contrato. Teste em `P/tests/integration/test_api_base.py`:
+- [X] T005 [P] Testes em `P/tests/unit/test_contrato.py`: o contrato é válido (`openapi-spec-validator`), e `/health` e `/metrics` respondem conforme o contrato. Teste em `P/tests/integration/test_api_base.py`:
   - rota inexistente → 404 `urn:brasil-aberto:problema:nao-encontrado`, com `cobertura`;
   - `X-Correlation-Id` devolvido ou gerado;
   - um erro interno → 500 sem detalhes internos.
