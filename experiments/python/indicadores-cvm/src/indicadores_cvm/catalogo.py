@@ -192,6 +192,13 @@ INDICADORES: tuple[DefinicaoIndicador, ...] = (
         "%",
         "base ausente ou ≤ 0",
     ),
+    DefinicaoIndicador(
+        "giro_do_ativo",
+        "Giro do ativo",
+        "receita_liquida / ativo_total",
+        "razao",
+        "receita ausente, ativo total ausente ou ≤ 0",
+    ),
 )
 
 PREMISSAS_GERAIS: tuple[Premissa, ...] = (

@@ -16,7 +16,7 @@ def test_valores_com_os_ids_do_contrato():
 
 
 def test_indicadores_com_os_ids_do_contrato():
-    assert len(catalogo.INDICADORES) == 7
+    assert len(catalogo.INDICADORES) == 8
     assert [i.id for i in catalogo.INDICADORES] == INDICADORES_DO_CONTRATO
 
 
@@ -85,6 +85,7 @@ def test_so_ativo_total_e_lucros_valem_fora_do_formato_geral():
     ("liquidez_corrente", "ativo_circulante / passivo_circulante", "razao", "passivo circulante ausente ou ≤ 0"),
     ("crescimento_receita", "receita_liquida / receita_anterior − 1", "%", "base ausente ou ≤ 0"),
     ("crescimento_lucro", "lucro_liquido / lucro_anterior − 1", "%", "base ausente ou ≤ 0"),
+    ("giro_do_ativo", "receita_liquida / ativo_total", "razao", "receita ausente, ativo total ausente ou ≤ 0"),
 ])
 def test_formulas_unidades_e_vazios_do_r9(indicador, formula, unidade, vazio_quando):
     definicao = catalogo.indicador(indicador)

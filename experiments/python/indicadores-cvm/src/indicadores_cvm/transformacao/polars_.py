@@ -379,6 +379,10 @@ def _indicadores(geral: pl.Expr) -> dict[str, tuple[pl.Expr, pl.Expr]]:
              (c("lucro_anterior") <= 0, "base-negativa-ou-zero")],
             f("lucro_liquido") / f("lucro_anterior") - 1.0,
         ),
+        "giro_do_ativo": montar(
+            [(nulo("receita_liquida", "ativo_total"), "conta-ausente"), (c("ativo_total") <= 0, denominador)],
+            f("receita_liquida") / f("ativo_total"),
+        ),
     }
     faltam = set(INDICADORES) - set(indicadores)
     if faltam:
