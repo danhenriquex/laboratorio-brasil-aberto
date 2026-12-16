@@ -85,6 +85,12 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Transformação declarativa contra imperativa:** as mesmas regras em dbt e em pandas saíram idênticas em 16 anos. O tempo empatou com muitos anos, mas o dbt pagou memória, partida e ciclo de teste. O ganho real da segunda forma foi revelar que a primeira dependia da ordem das linhas.
 
   No produto (ADR 0004 e [ADR 0005](adr/0005-transformacao-de-dados-no-produto.md)), isso é o módulo de ingestão: transformação em Python, verificações como consultas antes de publicar, troca atômica e pedido condicional à origem. A ingestão agendada (Dagster, no estudo) só acrescenta quem dispara a carga. A lição: num pipeline, a validação fica entre construir e publicar, e os testes que mais ensinam são os que rodam sobre os dados reais. [RESULTS](../specs/010-indicadores-cvm/RESULTS.md).
+- **E11 (2026-12-15):** implementações intercambiáveis atrás da mesma fronteira, comparadas por paridade. A transformação do E9 ganhou uma terceira implementação (polars), escolhida por configuração:
+  - **A fronteira é o dado, não o código:** as três formas não compartilham funções, compartilham a base que gravam. O teste de paridade confere tabela a tabela, bit a bit, então trocar a implementação é uma decisão de custo, não de risco.
+  - **Detalhes que quebram a paridade:** a polars arredonda decimais meio para o par, e as outras formas, meio para cima. Sem um teste com meio centavo exato, a diferença só apareceria num empate raro dos dados reais.
+  - **Otimizar o que está no caminho de alguém:** a polars transformou 16 anos cerca de 5 vezes mais rápido (2,7 s contra 13,6 s), com 2,7 vezes a memória. A carga roda em segundo plano e é dominada pelo download, então o tempo cortado não chega a ninguém, e a memória a mais é custo de máquina.
+
+  No produto ([ADR 0005](adr/0005-transformacao-de-dados-no-produto.md), "Revisão no E11"), a decisão se mantém. A lição: medir as alternativas atrás da mesma fronteira torna a troca barata no dia em que o gargalo mudar de lugar, e esse dia é o critério para trocar, não a ferramenta mais rápida. [RESULTS](../specs/011-polars-transformacao/RESULTS.md).
 
 ## 7. Glossário
 

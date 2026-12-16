@@ -137,7 +137,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
   - `scripts/medir_transformacoes.py --anos 2023-2024 --repeticoes 3` e `--anos 2010-2025 --repeticoes 3`, com as três formas na mesma rodada (SC-001 a SC-003);
   - uma carga real de 2010 a 2025 pelo serviço com `INDICADORES_TRANSFORMACAO=polars` e o p95 de 200 pedidos de indicadores de uma empresa em 10 anos, sem o E2 (SC-004).
 - [X] T019 [P] Criar `specs/011-polars-transformacao/RESULTS.md` a partir de `docs/templates/RESULTS.md`: a resposta à pergunta com os números das três formas, o esforço do indicador novo (ou o corte da US3), o que o polars exigiu (latin-1, arredondamento, determinismo) e o checklist da constituição.
-- [ ] T020 [P] Registrar as decisões: seção "Revisão no E11" em `docs/adr/0005-transformacao-de-dados-no-produto.md`, pelo critério do research R11; entrada do E11 em "Diário por experimento" de `docs/system-design.md`; em `docs/roteiro.md`, a linha do E11 na tabela e o experimento do polars marcado como feito nos "Experimentos futuros".
+- [X] T020 [P] Registrar as decisões: seção "Revisão no E11" em `docs/adr/0005-transformacao-de-dados-no-produto.md`, pelo critério do research R11; entrada do E11 em "Diário por experimento" de `docs/system-design.md`; em `docs/roteiro.md`, a linha do E11 na tabela e o experimento do polars marcado como feito nos "Experimentos futuros".
 - [ ] T021 Rodar o `/speckit-converge` até `Converged`. Depois, fechar as sub-issues restantes, conferir as issues mãe e entregar ao usuário o título e a descrição do PR do fechamento para a `develop`, com `Closes #<mãe>`, sem atribuição ao Claude. Push e PR só quando o usuário pedir.
 
 ---
