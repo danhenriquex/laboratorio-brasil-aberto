@@ -124,7 +124,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - o OAI-PMH 503.
 
   Conferir na documentação oficial do padrão LexML como são identificados os dispositivos (artigo com letra, parágrafo único, caput) e registrar o grau. Se a documentação estiver acessível, ajustar a descrição do `id` em `contracts/normas-transito/openapi.yaml` e em `data-model.md`. Se não, manter "convenção do serviço inspirada no LexML".
-- [ ] T010 [P] [US1] Escrever `discovery/fichas/senado-legislacao.md`:
+- [X] T010 [P] [US1] Escrever `discovery/fichas/senado-legislacao.md`:
   - `https://legis.senado.leg.br/dadosabertos/legislacao/lista` e `/legislacao/{codigo}` (código 551379 do CTB, XML e `.json`);
   - as 78 "vides" por tipo e os itens com o dispositivo;
   - a documentação em `/dadosabertos/v3/api-docs`;
