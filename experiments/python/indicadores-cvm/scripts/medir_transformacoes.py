@@ -1,13 +1,13 @@
-"""Mede as duas formas de transformar com os mesmos arquivos (research.md R16; US5).
+"""Mede as três formas de transformar com os mesmos arquivos (E9 research.md R16; E11 R8).
 
     uv run python scripts/medir_transformacoes.py --anos 2023-2024 --repeticoes 3 --dados dados/medicoes
 
 - Baixa da CVM os anos e o cadastro que ainda não estão em `<dados>/arquivos` (rede de verdade: é um script, não um
   teste) e extrai os CSVs uma vez, fora da medição.
 - Constrói a base com cada forma, `--repeticoes` vezes. Cada construção roda num processo próprio, para que a memória
-  máxima (`resource.getrusage`) seja só dela: `RUSAGE_SELF` desse processo para o pandas e `RUSAGE_CHILDREN` (os
-  subprocessos do dbt) para o dbt.
-- Compara as duas bases bit a bit, como o teste de paridade.
+  máxima (`resource.getrusage`) seja só dela: `RUSAGE_SELF` desse processo para o pandas e o polars (que usa
+  threads, não subprocessos) e `RUSAGE_CHILDREN` (os subprocessos do dbt) para o dbt.
+- Compara a base de cada forma com a da pandas, bit a bit, como o teste de paridade.
 - Conta as linhas das regras de cada forma, sem comentários, docstrings nem linhas vazias.
 - Grava tudo num JSON (por padrão `<dados>/medicoes-<data>.json`).
 """
@@ -34,7 +34,7 @@ from importlib import metadata
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-FORMAS = ("pandas", "dbt")
+FORMAS = ("pandas", "dbt", "polars")
 ETAPAS = ("transformacao_s", "verificacao_s", "total_s", "memoria_max_mb")
 
 
@@ -70,18 +70,23 @@ def linhas_yaml(texto: str) -> int:
 
 
 def linhas_de_codigo(raiz: Path = RAIZ) -> dict:
-    """As regras de cada forma. Ficam de fora o catálogo (`catalogo.py` e a semente `termos.csv`, os mesmos dados nas
-    duas) e o código comum (leitura da base, `arquivos`, a chamada do subprocesso em `dbt_.py`)."""
+    """As regras de cada forma. Ficam de fora o catálogo (`catalogo.py` e a semente `termos.csv`, os mesmos dados em
+    todas) e o código comum (leitura da base, `arquivos`, a chamada do subprocesso em `dbt_.py`). `tabelas.py` (a DDL)
+    e `verificacoes.py` contam nas duas formas em Python que os usam; no dbt, os equivalentes são SQL e YAML."""
     projeto = raiz / "transformacao_dbt"
     sql = sum(linhas_sql(p.read_text(encoding="utf-8")) for p in sorted(projeto.rglob("*.sql"))
               if "target" not in p.parts)
     yaml = sum(linhas_yaml(p.read_text(encoding="utf-8")) for p in sorted(projeto.rglob("*.yml"))
                if "target" not in p.parts)
     pacote = raiz / "src" / "indicadores_cvm" / "transformacao"
-    pandas_ = {nome: linhas_python((pacote / nome).read_text(encoding="utf-8")) for nome in ("pandas_.py", "verificacoes.py")}
+    def python(*nomes: str) -> dict:
+        contagem = {nome: linhas_python((pacote / nome).read_text(encoding="utf-8")) for nome in nomes}
+        return {**contagem, "total": sum(contagem.values())}
+
     return {
         "dbt": {"sql": sql, "yaml": yaml, "total": sql + yaml},
-        "pandas": {**pandas_, "total": sum(pandas_.values())},
+        "pandas": python("pandas_.py", "tabelas.py", "verificacoes.py"),
+        "polars": python("polars_.py", "tabelas.py", "verificacoes.py"),
     }
 
 
@@ -160,8 +165,6 @@ def _resumo_dos_dados(base: Path) -> dict:
 
 def medir(brutos: dict[int, Path], cadastro: Path, arquivos: dict, pasta: Path, repeticoes: int,
           formas: tuple[str, ...] = FORMAS) -> dict:
-    from indicadores_cvm.transformacao.comparar import diferencas
-
     pasta.mkdir(parents=True, exist_ok=True)
     resultado: dict = {"formas": {}}
     bases = {}
@@ -181,20 +184,35 @@ def medir(brutos: dict[int, Path], cadastro: Path, arquivos: dict, pasta: Path, 
             "repeticoes": rodadas,
             "mediana": {e: statistics.median(r[e] for r in rodadas) for e in ETAPAS},
         }
-    if len(bases) == 2:
-        achadas = diferencas(bases["pandas"], bases["dbt"])
-        resultado["paridade"] = {"identicas": not achadas, "diferencas": achadas[:50], "total_de_diferencas": len(achadas)}
+    if "pandas" in bases and len(bases) > 1:
+        resultado["paridade"] = comparar_com_pandas(bases)
     resultado["dados"] = _resumo_dos_dados(next(iter(bases.values())))
     resultado["linhas_de_codigo"] = linhas_de_codigo()
     return resultado
 
 
+def comparar_com_pandas(bases: dict[str, Path]) -> dict:
+    """Cada forma comparada com a base pandas; `identicas` só se nenhuma tiver diferença."""
+    from indicadores_cvm.transformacao.comparar import diferencas
+
+    paridade: dict = {}
+    for forma, base in bases.items():
+        if forma == "pandas":
+            continue
+        achadas = diferencas(bases["pandas"], base)
+        paridade[forma] = {"identicas": not achadas, "diferencas": achadas[:50], "total_de_diferencas": len(achadas)}
+    return {"identicas": all(p["identicas"] for p in paridade.values()), **paridade}
+
+
 def _versoes() -> dict:
+    import polars as pl
+
     return {
         "python": platform.python_version(),
         "plataforma": platform.platform(),
         "cpus": os.cpu_count(),
-        **{pacote: metadata.version(pacote) for pacote in ("duckdb", "pandas", "dbt-core", "dbt-duckdb")},
+        **{pacote: metadata.version(pacote) for pacote in ("duckdb", "pandas", "dbt-core", "dbt-duckdb", "polars")},
+        "polars_threads": pl.thread_pool_size(),
     }
 
 
