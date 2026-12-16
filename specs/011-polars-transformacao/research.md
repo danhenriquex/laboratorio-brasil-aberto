@@ -80,3 +80,8 @@ A sondagem é de 2026-12-15, num ambiente isolado (`uv run --no-project --with p
 
 - **Decisão:** a ADR 0005 ganha uma seção "Revisão no E11", com os números das três formas, em qualquer resultado. Ela só muda de decisão se a terceira forma for melhor em tempo ou memória com 16 anos sem perder em tamanho das regras, esforço do indicador novo e ciclo de teste. Se mudar, o status da ADR registra a revisão e o motivo.
 - **Razão:** a constituição pede comparação sem vencedor declarado antes de medir, e a ADR 0005 foi escrita sem medir esta opção.
+
+## Decisões da implementação
+
+- **Passagem ao DuckDB por Parquet (T002):** o DuckDB só lê um quadro do polars, direto ou pela interface de cápsula do Arrow, com o `pyarrow` instalado. Sem ele: `No module named 'pyarrow'` **[confirmado por execução]**. Em vez de acrescentar essa dependência, cada tabela final é escrita em Parquet numa pasta de trabalho e inserida com `insert into … select … from read_parquet(…)`, nas tabelas criadas pela DDL da forma pandas. O `DECIMAL(38,2)` atravessa sem perda. O custo entra no tempo medido da forma.
+
