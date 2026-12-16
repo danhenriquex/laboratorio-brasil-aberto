@@ -47,7 +47,7 @@ Mesmas regras, mesmos casos de referência, mesmas verificações. Detalhes em [
 | SC-002 tempo e memória com 2 e 16 anos | ✅ | tabela acima, mediana de 3 repetições, as três formas na mesma rodada |
 | SC-003 tamanho das regras com a mesma contagem | ✅ | 414, 458 e 455 linhas, pela função `linhas_python` e pelas regras de SQL e YAML do E9 |
 | SC-004 p95 < 500 ms com a polars, sem o E2 | ✅ | 9,7 ms em 200 pedidos de 10 anos, depois de uma carga real de 16 anos com a polars |
-| SC-005 suíte com a rede bloqueada, três formas | ✅ | 489 testes, três vezes seguidas (136 a 141 s cada); 76 rodam com a forma polars |
+| SC-005 suíte com a rede bloqueada, três formas | ✅ | 489 testes, três vezes seguidas (136 a 141 s cada); 503 depois da convergência, com as falhas da API também na forma polars |
 | SC-006 RESULTS com os números e a decisão da ADR | ✅ | este documento e a seção "Revisão no E11" da ADR 0005 |
 | SC-007 esforço do indicador novo | ✅ | `giro_do_ativo` nas três formas, bases idênticas depois da mudança |
 
@@ -70,7 +70,7 @@ Da polars, o comportamento usado foi conferido por execução, não pela documen
 ```bash
 cd experiments/python/indicadores-cvm
 uv sync
-uv run pytest                                                    # 489 testes, rede bloqueada
+uv run pytest                                                    # 503 testes, rede bloqueada
 INDICADORES_TRANSFORMACAO=polars uv run indicadores-cvm --base-exemplo
 curl -s 'localhost:8009/v1/empresas/9512/indicadores?inicio=2023&fim=2024'
 uv run python scripts/medir_transformacoes.py --anos 2010-2025 --repeticoes 3
@@ -102,6 +102,7 @@ GET /v1/empresas/9512/indicadores?inicio=2024&fim=2024  → 200
 
 ## O que falhou ou surpreendeu
 
+- **Número ilegível vira nulo em silêncio.** `str.to_decimal` devolve nulo para um texto que não é número, ou vazio, sem erro. A pandas para a transformação nesse caso. Na polars, a conta viraria `conta-ausente` e a carga seria concluída com um motivo falso. A paridade não pegou, porque os dados reais e as fixtures não têm esse caso. Quem achou foi a convergência, comparando o caso de borda da spec com os testes de falha, que ainda não rodavam com a polars. A forma agora para a transformação, e os testes de falha da API rodam com as três formas.
 - **O arredondamento padrão da polars é diferente.** O cast e o `round` de decimais arredondam meio para o par (0,125 → 0,12). A pandas e o DuckDB arredondam meio para cima. Sem a aritmética inteira, as formas divergiriam justamente nos empates. Um teste com meio centavo exato na Vivara (escala `UNIDADE`) cobre isso.
 - **A leitura adiada não serve para os arquivos da CVM como estão.** `scan_csv` só aceita UTF-8, e os arquivos são latin-1. A forma lê cada arquivo inteiro com `read_csv`, que converte o encoding antes. A leitura com filtro empurrado para o arquivo exigiria converter para UTF-8 antes.
 - **A memória cresce com o volume e não vem das threads.** Só ler já leva o processo a 565 MB com 16 anos. A causa não foi determinada.
