@@ -57,7 +57,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - `P/src/normas_transito/__init__.py`, `__main__.py` e `P/README.md` (propósito, comandos, variáveis);
   - `P/uv.lock` com `uv lock`;
   - no `.gitignore` da raiz, a linha `experiments/python/normas-transito/dados/` (research R6).
-- [ ] T003 Copiar e adaptar de `E3/src/proposicoes_camara/` para `P/src/normas_transito/`: `erros.py` (problem+json, com o campo opcional `cobertura` no 404), `registro.py` (sem gravar parâmetros além de rótulos de dispositivo e tema; research R8), `metricas.py` (nomes do contrato: `normas_transito_pedidos_total`, `normas_transito_erros_total`, `normas_transito_copia_total`, `normas_transito_fonte_duracao_segundos`, `normas_transito_leitura_anotacoes`) e `relogio.py`. Escrever `config.py` com estas variáveis:
+- [X] T003 Copiar e adaptar de `E3/src/proposicoes_camara/` para `P/src/normas_transito/`: `erros.py` (problem+json, com o campo opcional `cobertura` no 404), `registro.py` (sem gravar parâmetros além de rótulos de dispositivo e tema; research R8), `metricas.py` (nomes do contrato: `normas_transito_pedidos_total`, `normas_transito_erros_total`, `normas_transito_copia_total`, `normas_transito_fonte_duracao_segundos`, `normas_transito_leitura_anotacoes`) e `relogio.py`. Escrever `config.py` com estas variáveis:
 
   | Variável | Padrão |
   |---|---|
