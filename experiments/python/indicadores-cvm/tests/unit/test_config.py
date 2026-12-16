@@ -38,8 +38,12 @@ def test_leitura_de_cada_variavel(tmp_path):
     assert (c.intervalo_max_anos, c.host, c.porta) == (5, "0.0.0.0", 9009)
 
 
+def test_transformacao_polars_aceita():
+    assert Configuracao.do_ambiente({"INDICADORES_TRANSFORMACAO": "polars"}).transformacao == "polars"
+
+
 def test_transformacao_desconhecida_recusada():
-    with pytest.raises(ValueError, match="INDICADORES_TRANSFORMACAO.*pandas.*dbt"):
+    with pytest.raises(ValueError, match="INDICADORES_TRANSFORMACAO.*pandas.*dbt.*polars"):
         Configuracao.do_ambiente({"INDICADORES_TRANSFORMACAO": "spark"})
 
 

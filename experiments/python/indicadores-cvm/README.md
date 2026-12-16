@@ -13,14 +13,15 @@ Serviço HTTP que responde "como esta empresa aberta se saiu nos últimos anos, 
 
 As premissas (consolidada quando existe, versão mais recente, comparativo do mesmo documento, formato das instituições financeiras, arredondamento só na resposta) estão em `GET /v1/indicadores` e no `research.md` (R7 a R9).
 
-## Duas formas de transformar
+## Três formas de transformar
 
-A transformação dos CSVs nas tabelas da base existe em duas versões, que produzem tabelas idênticas:
+A transformação dos CSVs nas tabelas da base existe em três versões, que produzem tabelas idênticas:
 
 - `pandas` (padrão): `src/indicadores_cvm/transformacao/pandas_.py`;
-- `dbt`: o projeto em `transformacao_dbt/`, rodado em subprocesso com `dbt-duckdb`.
+- `dbt`: o projeto em `transformacao_dbt/`, rodado em subprocesso com `dbt-duckdb`;
+- `polars`: `src/indicadores_cvm/transformacao/polars_.py`, vetorizada, com a passagem ao DuckDB por Parquet (E11).
 
-A escolha é por `INDICADORES_TRANSFORMACAO`. Comparar as duas é a segunda pergunta do experimento (US5); as medições ficam no `RESULTS.md`.
+A escolha é por `INDICADORES_TRANSFORMACAO`. Comparar pandas e dbt é a segunda pergunta do E9 (US5); a forma polars é o E11 (`specs/011-polars-transformacao/`). As medições ficam no `RESULTS.md` de cada um.
 
 ## Rodar
 
@@ -38,7 +39,7 @@ Para a comparação com a Selic e o IPCA, o serviço do E2 (`experiments/python/
 
 | Variável | Padrão |
 |---|---|
-| `INDICADORES_TRANSFORMACAO` | `pandas` (ou `dbt`) |
+| `INDICADORES_TRANSFORMACAO` | `pandas` (ou `dbt`, ou `polars`) |
 | `INDICADORES_DADOS` | `./dados` |
 | `INDICADORES_URL_CVM` | `https://dados.cvm.gov.br/dados/CIA_ABERTA` |
 | `INDICADORES_URL_E2` | `http://127.0.0.1:8002` |
