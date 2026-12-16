@@ -76,7 +76,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
   - embaralhar a ordem das linhas dos CSVs das fixtures não muda a base (research R5);
   - a base das fixtures (`ZIPS_REAIS`) tem os valores à mão da forma pandas para WEG 2024 (receita 37.986.941.000,00 e margem bruta 33,73%) e o motivo `nao-se-aplica-ao-formato` no Banco do Brasil.
 - [X] T007 [P] [US1] Em `P/tests/paridade/test_paridade.py`, passar `FORMAS` para `("pandas", "dbt", "polars")` e comparar cada forma com a pandas em todos os testes (fixtures, soma parcial, aspas soltas, casos sintéticos). Acrescentar `test_empate_no_arredondamento`: com `zip_modificado`, um `VL_CONTA` da Vivara (escala `UNIDADE`) passa a ter meio centavo exato (por exemplo `…,0050000000`), e as três bases ficam iguais.
-- [ ] T008 [P] [US1] Em `P/tests/integration/conftest.py`, acrescentar `polars` aos parâmetros de `base_fixtures`, para as rotas, as cargas e as falhas rodarem com a terceira forma.
+- [X] T008 [P] [US1] Em `P/tests/integration/conftest.py`, acrescentar `polars` aos parâmetros de `base_fixtures`, para as rotas, as cargas e as falhas rodarem com a terceira forma.
 
 ### Implementation for User Story 1
 
