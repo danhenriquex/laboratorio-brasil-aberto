@@ -132,7 +132,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 ## Phase 6: Polish & Cross-Cutting Concerns (fechamento)
 
-- [ ] T017 Rodar a suíte inteira três vezes seguidas (SC-005), `validar_contrato()`, o `openapi-spec-validator` e `uv run python -m compileall -q P/src`.
+- [X] T017 Rodar a suíte inteira três vezes seguidas (SC-005), `validar_contrato()`, o `openapi-spec-validator` e `uv run python -m compileall -q P/src`.
 - [ ] T018 Execução real, registrada em `specs/011-polars-transformacao/verificacao-real-AAAA-MM-DD.md`:
   - `scripts/medir_transformacoes.py --anos 2023-2024 --repeticoes 3` e `--anos 2010-2025 --repeticoes 3`, com as três formas na mesma rodada (SC-001 a SC-003);
   - uma carga real de 2010 a 2025 pelo serviço com `INDICADORES_TRANSFORMACAO=polars` e o p95 de 200 pedidos de indicadores de uma empresa em 10 anos, sem o E2 (SC-004).
