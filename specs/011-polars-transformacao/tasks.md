@@ -69,7 +69,7 @@ description: "Lista de tarefas do E11 — Terceira forma de transformar os dados
 
 ### Tests for User Story 1
 
-- [ ] T006 [P] [US1] Criar `P/tests/unit/test_transformacao_polars.py`:
+- [X] T006 [P] [US1] Criar `P/tests/unit/test_transformacao_polars.py`:
   - arredondamento dos valores em reais **meio para cima, para longe do zero**: 0,125 → 0,13; −0,125 → −0,13; 0,135 → 0,14; 1,0049999999 → 1,00; 2,5550000001 → 2,56 (research R4);
   - leitura de um CSV latin-1 com `"Senior Notes" Reestruturados` e acentos, sem perder aspas nem acentos (research R3);
   - o cadastro lido tem só as colunas permitidas, mesmo com as colunas do responsável no arquivo (um CSV sintético, sem dados reais);
