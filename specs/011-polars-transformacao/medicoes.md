@@ -42,5 +42,5 @@ No dbt, o processo que chama o subprocesso ficou entre 61 e 68 MB, fora da colun
 ### Leitura preliminar
 
 - Com 2 anos, a polars transforma em cerca de um quarto do tempo da pandas e usa pouco mais que o dobro da memória dela, abaixo do dbt.
-- **Hipótese para a memória, não verificada:** o `read_csv` com `encoding="latin-1"` converte cada arquivo inteiro para UTF-8 em memória antes de ler (research R3). Além disso, cada uma das 8 threads tem os seus buffers. A medição com 16 anos (T017) mostra se a memória cresce com o volume ou fica num patamar. A alternativa do R3 (converter para UTF-8 em fluxo e usar `scan_csv`) fica para depois, se sobrar tempo.
+- **Hipótese para a memória, não verificada:** o `read_csv` com `encoding="latin-1"` converte cada arquivo inteiro para UTF-8 em memória antes de ler (research R3). Além disso, cada uma das 8 threads tem os seus buffers. A medição com 16 anos (T018) mostra se a memória cresce com o volume ou fica num patamar. A alternativa do R3 (converter para UTF-8 em fluxo e usar `scan_csv`) fica para depois, se sobrar tempo.
 - Esta medição ainda não responde à pergunta: falta a de 16 anos, na mesma rodada para as três formas.
