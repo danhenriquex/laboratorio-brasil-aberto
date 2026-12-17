@@ -198,7 +198,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - com cópia → 200, `meta.desatualizado: true`;
   - `POST /v1/operacao/atualizar` → `renovada`, `mesma_versao` e `falhou_mantida_anterior`;
   - `/metrics` com `normas_transito_copia_total{resultado}` e `normas_transito_leitura_anotacoes{tipo}`.
-- [ ] T020 [P] [US2] Teste em `P/tests/unit/test_cautela.py` (SC-007). Percorre os textos de `P/src/normas_transito/textos.py` e de todo `P/curadoria/*.json` que existir, sem diferenciar maiúsculas, e falha se achar uma expressão proibida: "você deve", "recomendamos", "recomenda-se", "o certo é", "procure um advogado", "você será", "você tem direito". Confere também que `AVISO` é idêntico ao `const` do contrato.
+- [X] T020 [P] [US2] Teste em `P/tests/unit/test_cautela.py` (SC-007). Percorre os textos de `P/src/normas_transito/textos.py` e de todo `P/curadoria/*.json` que existir, sem diferenciar maiúsculas, e falha se achar uma expressão proibida: "você deve", "recomendamos", "recomenda-se", "o certo é", "procure um advogado", "você será", "você tem direito". Confere também que `AVISO` é idêntico ao `const` do contrato.
 
 ### Implementation for User Story 2
 
