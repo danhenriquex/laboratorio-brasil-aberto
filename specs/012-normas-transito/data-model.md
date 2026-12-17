@@ -44,7 +44,7 @@ Uma parte endereçável do CTB.
 
 ## Alteracao
 
-Uma anotação da compilação, já lida.
+Uma alteração lida de uma anotação da compilação. Uma anotação pode trazer várias alterações: cada "pel[ao] <norma> nº <número>, de <data>" abre uma (por exemplo, "acrescido pela Lei nº 14.071 …, revogado pela Medida Provisória nº 1.153 …" dá duas). "Convertida na Lei …" não é alteração.
 
 | Campo | Tipo | Regra |
 |---|---|---|
@@ -52,6 +52,7 @@ Uma anotação da compilação, já lida.
 | `norma` | `Norma` ou nulo | nulo em `vetado` sem norma citada |
 | `publicada_em` | data ou nulo | "publicada no DOU de …" |
 | `vigencia_texto` | texto ou nulo | o trecho literal "em vigor …" ou "com prazo de vigência encerrado em …" |
+| `data_vigencia` | data ou nulo | interno: a data de "em vigor em <data>", só quando escrita assim; prazos relativos ficam nulos |
 | `vigencia_futura` | booleano | verdadeiro só quando `vigencia_texto` traz uma data explícita posterior à coleta (R5) |
 | `anotacao_original` | texto | a anotação inteira, sem os parênteses, sempre presente |
 
