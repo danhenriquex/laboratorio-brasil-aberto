@@ -7,14 +7,14 @@ Gerado por `experiments/python/normas-transito/scripts/verificar_compilacao.py` 
 - Texto: https://normas.leg.br/api/public/binario/1bc08fd5-cf68-4863-a4f6-dfd07874aad1/texto
 - Versão (UUID): `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`
 - Tamanho: 801.280 bytes; sha256 `56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5`
-- Coletado em: 2026-12-17T19:14:18Z
-- Tempo de leitura (montagem da árvore): 0.09 s
+- Coletado em: 2026-12-17T19:19:45Z
+- Tempo de leitura (montagem da árvore): 0.08 s
 
 ## Contagens
 
 - Artigos: 391
 - Dispositivos: 2453 (alinea: 84, artigo: 391, caput: 391, inciso: 634, item: 45, paragrafo: 503, sancao: 405)
-- Estados (sem o nível artigo): em_vigor: 1914, revogado: 45, vetado: 103
+- Estados (sem o nível artigo): em_vigor: 1912, revogado: 45, vetado: 105
 - Alterações por tipo: redacao_dada: 265, incluido: 370, revogado: 45, vetado: 106, renumerado: 22, outro: 3
 
 ## Anotações fora da gramática (`outro`): 3
@@ -38,19 +38,19 @@ A última coluna cruza as normas de cada alteração com a lista por dispositivo
 | 2 | alterado | art. 21, inciso XV (`art21_cpt_inc15`) | em_vigor | aplicar a penalidade de suspensão do direito de dirigir, quando prevista de forma específica para a infração cometida, e comunicar a aplica… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
 | 3 | alterado | art. 67, inciso III (`art67_cpt_inc3`) | em_vigor | contrato de seguro contra riscos e sinistros em favor de terceiros; | redacao_dada (Lei nº 14.599/2023) | 14.599: no dispositivo |
 | 4 | alterado | art. 98, § 1º (`art98_par1`) | em_vigor | Os veículos e motores novos ou usados que sofrerem alterações ou conversões são obrigados a atender aos mesmos limites e exigências de emis… | renumerado (Lei nº 14.071/2020) | 14.071: noutro ponto do artigo |
-| 5 | alterado | art. 131, § 5º (`art131_par5`) | em_vigor | Após a inclusão das informações de que trata o § 4º deste artigo no Certificado de Licenciamento Anual, o veículo somente será licenciado m… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 5 | alterado | art. 131, § 4º (`art131_par4`) | em_vigor | As informações referentes às campanhas de chamamento de consumidores para substituição ou reparo de veículos realizadas a partir de 1º de o… | incluido (Lei nº 14.071/2020); redacao_dada (Lei nº 14.229/2021) | 14.071: no dispositivo; 14.229: no dispositivo |
 | 6 | alterado | art. 148-A, § 7º, inciso II (`art148-1_par7_inc2`) | em_vigor | limitar o número de empresas ou o número de locais em que a atividade pode ser exercida; e | incluido (Lei nº 13.103/2015) | 13.103: no dispositivo; só no Senado: 14.440 |
 | 7 | alterado | art. 174, § 1º (`art174_par1`) | em_vigor | As penalidades são aplicáveis aos promotores e aos condutores participantes. | renumerado (Lei nº 12.971/2014) | 12.971: no dispositivo |
 | 8 | alterado | art. 231, inciso V, alínea c (`art231_cpt_inc5_ali3`) | em_vigor | de 801 (oitocentos e um) a 1.000 kg (mil quilogramas) - R$ 21,28 (vinte e um reais e vinte e oito centavos); | redacao_dada (Lei nº 13.281/2016) | 13.281: num ancestral |
-| 9 | alterado | art. 261, inciso I (`art261_cpt_inc1`) | em_vigor | sempre que, conforme a pontuação prevista no art. 259 deste Código, o infrator atingir, no período de 12 (doze) meses, a seguinte contagem … | incluido (Lei nº 13.281/2016); redacao_dada (Lei nº 14.071/2020) | 13.281: num ancestral; 14.071: num ancestral |
+| 9 | alterado | art. 261, caput (`art261_cpt`) | em_vigor | A penalidade de suspensão do direito de dirigir será imposta nos seguintes casos: | redacao_dada (Lei nº 13.281/2016); redacao_dada (Lei nº 13.281/2016) | 13.281: num ancestral |
 | 10 | alterado | art. 271, § 7º (`art271_par7`) | em_vigor | A notificação devolvida por desatualização do endereço do proprietário do veículo ou por recusa desse de recebê-la será considerada recebid… | incluido (Lei nº 13.160/2015) | 13.160: num ancestral |
 | 11 | alterado | art. 285, § 4º (`art285_par4`) | em_vigor | Na apresentação de defesa ou recurso, em qualquer fase do processo, para efeitos de admissibilidade, não serão exigidos documentos ou cópia… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
 | 12 | alterado | art. 320, § 1º (`art320_par1`) | em_vigor | O percentual de cinco por cento do valor das multas de trânsito arrecadadas será depositado, mensalmente, na conta de fundo de âmbito nacio… | renumerado (Lei nº 13.281/2016) | 13.281: noutro ponto do artigo; só no Senado: 13.724 |
 | 13 | revogado ou vetado | art. 1º, § 4º (`art1_par4`) | vetado | — | vetado (sem norma) | sem norma a conferir |
 | 14 | revogado ou vetado | art. 10, inciso XIX (`art10_cpt_inc19`) | vetado | — | vetado (sem norma) | sem norma a conferir |
 | 15 | revogado ou vetado | art. 23, inciso VI (`art23_cpt_inc6`) | vetado | — | vetado (sem norma) | sem norma a conferir |
-| 16 | revogado ou vetado | art. 67-A, § 6º (`art67-1_par6`) | revogado | — | incluido (Lei nº 12.619/2012); revogado (Lei nº 13.103/2015) | 12.619: num ancestral; 13.103: no dispositivo |
-| 17 | revogado ou vetado | art. 138, inciso III (`art138_cpt_inc3`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 16 | revogado ou vetado | art. 67-A, § 7º (`art67-1_par7`) | revogado | — | incluido (Lei nº 12.619/2012); revogado (Lei nº 13.103/2015) | 12.619: num ancestral; 13.103: no dispositivo |
+| 17 | revogado ou vetado | art. 141, § 2º (`art141_par2`) | vetado | — | vetado (sem norma) | sem norma a conferir |
 | 18 | revogado ou vetado | art. 211, parágrafo único (`art211_par1`) | vetado | — | vetado (Lei nº 14.071/2020) | 14.071: no dispositivo |
 | 19 | revogado ou vetado | art. 260, § 3º (`art260_par3`) | revogado | — | revogado (Lei nº 9.602/1998) | 9.602: **não consta** |
 | 20 | revogado ou vetado | art. 283, caput (`art283_cpt`) | vetado | — | vetado (sem norma) | sem norma a conferir |
@@ -77,6 +77,10 @@ A última coluna cruza as normas de cada alteração com a lista por dispositivo
 - Três anotações ficam como `outro`, com o texto original: uma expressão "declarada inconstitucional, em controle
   concentrado" (art. 67-C, § 3º) e dois "Vide Lei nº 14.440" (art. 282-A). Não são alterações de texto no sentido
   da gramática; o serviço as mostra como estão.
+- A conferência com o Planalto (abaixo) achou um defeito: "I - (VETADO); e" (art. 148-A, § 5º, I) e "VII - (VETADO);"
+  (art. 269) saíam `em_vigor` com o texto "; e" e ";". Sem a anotação, sobra só pontuação e conectivo, que agora
+  não contam como texto: os dois saem `vetado`, com texto nulo. O caso entrou no sintético com teste, e o relatório
+  acima foi gerado de novo depois da correção.
 
 ### Alterações contra as "vides" do Senado
 
@@ -88,8 +92,8 @@ Três divergências, examinadas uma a uma:
 
 | Dispositivo | Serviço (compilação) | Senado | Leitura |
 |---|---|---|---|
-| art. 260, § 3º | revogado pela Lei nº 9.602/1998 | sem registro | a compilação traz "(Revogado pela Lei nº 9.602, de 21/1/1998)"; a lista do Senado não cita o art. 260 entre os itens dessa lei. Lacuna do Senado, a confirmar no Planalto |
-| art. 148-A, § 7º, inciso II | incluído pela Lei nº 13.103/2015 | Lei nº 13.103/2015 e Lei nº 14.440/2022 ("Alteração") | a compilação não anota a Lei nº 14.440/2022 nesse inciso. Divergência entre as fontes: só o texto oficial resolve |
+| art. 260, § 3º | revogado pela Lei nº 9.602/1998 | sem registro | o Planalto confirma "(Revogado pela Lei nº 9.602, de 1998)". Lacuna do Senado |
+| art. 148-A, § 7º, inciso II | incluído pela Lei nº 13.103/2015 | Lei nº 13.103/2015 e Lei nº 14.440/2022 ("Alteração") | o Planalto põe a Lei nº 14.440/2022 no § 7º (redação do caput do parágrafo), não no inciso II; o serviço tem a mesma alteração no § 7º. Registro do Senado no nível errado |
 | art. 320, § 1º | renumerado pela Lei nº 13.281/2016 | também Lei nº 13.724/2018 | o Senado classifica como "Alteração Vetada": o veto não mudou o texto, e a compilação não anota esse caso. Não é erro |
 
 ### Texto contra o Planalto
@@ -97,4 +101,29 @@ Três divergências, examinadas uma a uma:
 O Claude não acessa o Planalto (a conexão é encerrada para clientes identificados, e o laboratório não contorna). A
 conferência é feita pelo usuário, no navegador, em https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm.
 
-Resultado: pendente.
+Feita pelo usuário em 2026-12-17, com os trechos copiados do Planalto para os dispositivos abaixo.
+
+| Dispositivo | Planalto | Serviço | Resultado |
+|---|---|---|---|
+| art. 148-A (inteiro) | caput com redação da Lei nº 14.071/2020; § 3º revogado; § 5º, I vetado; § 7º com redação da Lei nº 14.440/2022; §§ 10 e 11 incluídos pela Lei nº 15.153/2025 | o mesmo | confere, depois da correção do "; e" |
+| art. 260, § 3º | revogado pela Lei nº 9.602/1998 | revogado, Lei nº 9.602/1998 | confere |
+| art. 176 | caput com redação da Lei nº 14.599/2023; incisos I a V; sanções | o mesmo | confere na estrutura e nas alterações; duas diferenças de texto (abaixo) |
+| art. 244, § 1º | alíneas a a c direto no parágrafo | o mesmo | confere |
+| art. 312 e art. 312-A | 312 com redação da Lei nº 14.599/2023; 312-A incluído pela Lei nº 13.281/2016, incisos II a IV com redação da Lei nº 14.599/2023 | o mesmo | confere |
+| art. 124 | IX revogado pela Lei nº 9.602/1998; parágrafo único com redação da Lei nº 14.440/2022 | o mesmo (o serviço também lista a inclusão pela Lei nº 13.886/2019) | confere |
+
+**Diferenças de texto entre as fontes** (o serviço reproduz a compilação da Câmara, sem correções, como manda a
+FR-003):
+
+- art. 176, I: compilação "socorro à vitima", Planalto "socorro à vítima".
+- art. 176, V: compilação "de lhe Prestar informações", Planalto "de lhe prestar informações".
+
+**Anotações que o Planalto tem e a compilação não tem** (o serviço mostra o que a fonte anota):
+
+- art. 244: o Planalto marca "Infração" e "Penalidade" do inciso V com redação da Lei nº 14.071/2020; a compilação
+  anota só a "Medida administrativa".
+- art. 148-A, caput: "(Vide Lei nº 14.599, de 2023)"; art. 124, VIII: "(Vide ADIN 2998)". São remissões, não
+  alterações de texto.
+
+Conclusão para o SC-001: nos dispositivos conferidos, texto, estado e alterações batem com o Planalto, exceto as
+duas diferenças de grafia da própria compilação, que o serviço não corrige e que ficam registradas aqui.

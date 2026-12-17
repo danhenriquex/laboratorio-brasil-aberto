@@ -34,6 +34,8 @@ _TITULO = re.compile(
 )
 _NIVEL_TITULO = {"TÍTULO": 0, "CAPÍTULO": 1, "SEÇÃO": 2, "SUBSEÇÃO": 3}
 _FIM = re.compile(r"^Brasília,")
+# "I - (VETADO); e": sem a anotação, sobra só pontuação e conectivo, que não são texto (art. 148-A, § 5º, I)
+_SO_PONTUACAO = re.compile(r"[\s;:.,]*(?:e|ou)?[\s;:.,]*")
 _ANOTACAO_SEM_LINK = re.compile(r"^\s*(VETAD|Vetad|REVOGAD|Revogad)")
 
 
@@ -212,6 +214,8 @@ class _Montagem:
         if id_ in self.indice:
             raise ErroLeitura(f"a compilação tem o dispositivo {rotulo} repetido")
         contexto = self.artigo.contexto if self.artigo and pai is not None else [t for _, t in self.contexto]
+        if texto and _SO_PONTUACAO.fullmatch(texto):
+            texto = ""
         no = No(id_, nivel, rotulo, rotulo_fonte, texto or None, contexto, pai)
         if pai is not None:
             pai.filhos.append(no)

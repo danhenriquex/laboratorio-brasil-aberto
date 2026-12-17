@@ -138,6 +138,8 @@ def test_casos_dificeis_do_sintetico(sintetico):
         "Medida Administrativa -",
         "remoção do veículo.",
     )
+    # "I - (VETADO); e": o que sobra sem a anotação não é texto (art. 148-A, § 5º, I)
+    assert (i["art6_par2_inc1"].estado, i["art6_par2_inc1"].texto) == ("vetado", None)
     assert sintetico.ignorados == []
 
 
