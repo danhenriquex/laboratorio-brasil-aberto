@@ -159,7 +159,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - `vigencia_futura` verdadeiro só com data explícita posterior à coleta ("em vigor em 1º/1/2099"), e falso para prazos relativos ("180 dias após a publicação"), **sem somar dias**;
   - MP com vigência encerrada, MP convertida;
   - anotação fora da gramática → `outro`, com `anotacao_original` preenchida e sem exceção.
-- [ ] T014 [P] [US2] Testes em `P/tests/unit/test_leitura.py`:
+- [X] T014 [P] [US2] Testes em `P/tests/unit/test_leitura.py`:
   - **Art. 176 do extrato:** caput "Deixar o condutor envolvido em sinistro com vítima:", sem rótulo e sem anotação; incisos I a V; alteração `redacao_dada` da Lei nº 14.599/2023 no caput; "Prestar" com maiúscula mantido no inciso V.
   - **Art. 312-A:** `incluido`, com `publicada_em` 2016-05-05.
   - **Estados:** art. 124, IX `revogado` com `texto` nulo; um `§ (VETADO)` `vetado`; uma expressão vetada **não** muda o estado de um dispositivo vigente.
