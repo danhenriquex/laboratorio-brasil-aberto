@@ -193,7 +193,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
     - 4 resoluções do Contran;
     - 3 leis estaduais ou municipais;
     - 3 temas que são casos concretos em `/v1/roteiros/{tema}`, que continuam 404 depois da US3: `vou-ser-multado`, `quem-paga-o-conserto`, `perco-a-carteira`.
-- [ ] T019 [P] [US2] Testes em `P/tests/integration/test_api_falhas.py` e `P/tests/integration/test_api_operacao.py`:
+- [X] T019 [P] [US2] Testes em `P/tests/integration/test_api_falhas.py` e `P/tests/integration/test_api_operacao.py`:
   - fonte fora do ar sem cópia → 502; lenta sem cópia → 504; ambos com "Não encontrei" no `detail`;
   - com cópia → 200, `meta.desatualizado: true`;
   - `POST /v1/operacao/atualizar` → `renovada`, `mesma_versao` e `falhou_mantida_anterior`;
