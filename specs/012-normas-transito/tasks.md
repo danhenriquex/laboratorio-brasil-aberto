@@ -174,7 +174,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - **Norma:** `ctb` e `lei-9503-1997` aceitas; outras → não encontrei.
   - **Vigência** (data-model "Vigencia"): `desde` e `descricao` da última alteração que deu o texto; texto original → `desde` nulo e `descricao` citando o art. 340; sem dado → "a fonte não informa a vigência desta alteração".
   - **Citação:** como no contrato, com a norma "Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro)".
-- [ ] T016 [P] [US2] Testes em `P/tests/unit/test_fonte_normas.py`, com `respx`:
+- [X] T016 [P] [US2] Testes em `P/tests/unit/test_fonte_normas.py`, com `respx`:
   - os metadados levam à versão `Current`, e o endereço do binário é montado como `/api/public/binario/{uuid}/texto` (não o `contentUrl` de `/api/binario/`);
   - o User-Agent é `laboratorio-brasil-aberto/0.1`;
   - estouro do prazo → fonte lenta;
