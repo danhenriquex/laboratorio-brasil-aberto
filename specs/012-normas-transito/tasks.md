@@ -247,7 +247,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] Escrever `P/curadoria/roteiro-acidente.json` (data-model "Roteiro"). Ler na compilação real o capítulo de normas gerais de circulação e conduta, o de infrações e o de crimes de trânsito. Escolher os dispositivos por assunto:
+- [X] T030 [US3] Escrever `P/curadoria/roteiro-acidente.json` (data-model "Roteiro"). Ler na compilação real o capítulo de normas gerais de circulação e conduta, o de infrações e o de crimes de trânsito. Escolher os dispositivos por assunto:
   - socorro e conduta no local: art. 176 e art. 177;
   - sinalização e remoção do veículo;
   - crimes ligados a sinistros: arts. 302 a 305 e 312;
