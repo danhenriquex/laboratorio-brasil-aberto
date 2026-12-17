@@ -203,7 +203,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 ### Implementation for User Story 2
 
 - [X] T021 [US2] Implementar `P/src/normas_transito/anotacoes.py`: dataclasses `Norma` e `Alteracao` (data-model) e a função que lê uma anotação, até T013 passar.
-- [ ] T022 [US2] Implementar `P/src/normas_transito/leitura.py` com `html.parser`:
+- [X] T022 [US2] Implementar `P/src/normas_transito/leitura.py` com `html.parser`:
   - percorrer só o `<body>`, um parágrafo por vez, separando o texto das anotações (`<a><span>` em itálico, entre parênteses);
   - montar a árvore pelo rótulo (research R4) e registrar o contexto;
   - definir os estados;
