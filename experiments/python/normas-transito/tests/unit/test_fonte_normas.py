@@ -29,7 +29,7 @@ async def com_cliente(func, **config):
         await cliente.fechar()
 
 
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_versao_vigente_usa_o_caminho_publico():
     rota = respx.get(URL_METADADOS).mock(return_value=httpx.Response(200, json=fixture_json("metadados-maior-detalhe.json")))
     v = rodar(com_cliente(lambda c: c.versao_vigente()))
@@ -43,7 +43,7 @@ def test_versao_vigente_usa_o_caminho_publico():
     assert v.url_metadados == str(pedido.url)
 
 
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_baixar_o_texto():
     rota = respx.get(URL_TEXTO).mock(
         return_value=httpx.Response(200, content=ler_fixture("sintetico.html"), headers={"Content-Type": "text/html"})
@@ -52,7 +52,7 @@ def test_baixar_o_texto():
     assert rota.calls.last.request.headers["User-Agent"] == "laboratorio-brasil-aberto/0.1"
 
 
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_prazo_estourado_e_fonte_lenta():
     async def devagar(request):
         await asyncio.sleep(1)
@@ -68,7 +68,7 @@ def test_prazo_estourado_e_fonte_lenta():
     [httpx.Response(503, text="fora"), httpx.Response(500, json={}), httpx.ConnectError("recusada")],
     ids=["503", "500", "conexao"],
 )
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_fonte_indisponivel(resposta):
     if isinstance(resposta, Exception):
         respx.get(URL_METADADOS).mock(side_effect=resposta)
@@ -94,14 +94,14 @@ def _sem_current():
     ],
     ids=["sem-current", "nao-json", "400", "contentUrl-estranho"],
 )
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_resposta_inesperada_nos_metadados(resposta):
     respx.get(URL_METADADOS).mock(return_value=resposta)
     with pytest.raises(RespostaInesperada):
         rodar(com_cliente(lambda c: c.versao_vigente()))
 
 
-@respx.mock(assert_all_mocked=True)
+@respx.mock
 def test_binario_que_nao_e_html():
     respx.get(URL_TEXTO).mock(
         return_value=httpx.Response(200, content=json.dumps({"x": 1}).encode(), headers={"Content-Type": "application/json"})
@@ -116,7 +116,7 @@ def test_medicao_por_recurso():
     async def func(c):
         return await c.versao_vigente()
 
-    with respx.mock(assert_all_mocked=True):
+    with respx.mock:
         respx.get(URL_METADADOS).mock(
             return_value=httpx.Response(200, json=fixture_json("metadados-maior-detalhe.json"))
         )
