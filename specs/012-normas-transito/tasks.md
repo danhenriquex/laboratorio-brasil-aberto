@@ -235,7 +235,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] Testes em `P/tests/unit/test_roteiro.py`:
+- [X] T028 [P] [US3] Testes em `P/tests/unit/test_roteiro.py`:
   - `P/curadoria/roteiro-acidente.json` carrega, com `tema`, `titulo`, `nota_terminologia`, `revisado_em` e `assuntos[].itens[]` (`motivo` e parâmetros do dispositivo);
   - todo dispositivo citado existe no extrato das fixtures;
   - um item curado que foi revogado na fonte sai com `estado: revogado` (US3, cenário 2, com uma variação do extrato);
