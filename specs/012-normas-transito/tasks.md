@@ -152,7 +152,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 2
 
-- [ ] T013 [P] [US2] Testes em `P/tests/unit/test_anotacoes.py`, para a gramática de `(<nível> <ação> pela <norma>, de <data>[, publicada no DOU de <data>][, em vigor <texto>])`, com as anotações reais do extrato e as do sintético:
+- [X] T013 [P] [US2] Testes em `P/tests/unit/test_anotacoes.py`, para a gramática de `(<nível> <ação> pela <norma>, de <data>[, publicada no DOU de <data>][, em vigor <texto>])`, com as anotações reais do extrato e as do sintético:
   - o mapeamento de `tipo` (data-model: "`acrescido` → `incluido`; `com redação dada` → `redacao_dada`; `revogado` → `revogado`; `VETADO`, `vetada` → `vetado`; `renumerado`, `transformado` → `renumerado`; o resto → `outro`");
   - `Norma.data` de `19/6/2023` → `2023-06-19`; `numero` como na fonte (`14.599`);
   - `publicada_em` e `vigencia_texto` literal;
