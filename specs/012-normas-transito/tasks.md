@@ -166,7 +166,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - **Contexto:** os títulos e capítulos acima do artigo.
   - **Só o `<body>`:** um HTML com `<o:DocumentProperties>` no `<head>` não leva nada dele para a árvore.
   - **Falha explícita (FR-012):** `ErroLeitura` para os três arquivos `quebrado-*` e para menos artigos que `minimo_artigos`.
-- [ ] T015 [P] [US2] Testes em `P/tests/unit/test_dispositivos.py`:
+- [X] T015 [P] [US2] Testes em `P/tests/unit/test_dispositivos.py`:
   - **Parâmetros:** validação como no contrato (`artigo` `^[1-9]\d{0,3}(-[A-Z])?$`, `paragrafo` número, número com letra ou `unico`, `inciso` romano, `alinea` minúscula, `item` número). Cada nível exige o anterior: `alinea` sem `inciso` e `item` sem `alinea` → entrada inválida. `inciso` sem `paragrafo` é inciso do caput.
   - **`id` e `rotulo`:** `art176_cpt_inc5` / "art. 176, inciso V"; `art2_par1` / "art. 2º, parágrafo único"; `art312-1` / "art. 312-A"; `art96_cpt_inc2_ali6_ite1`; sanções `dpgN` (padrão LexML, research R7).
   - **Artigo inteiro:** `nivel = artigo`, com `texto` nulo e o caput como primeiro subdispositivo.
