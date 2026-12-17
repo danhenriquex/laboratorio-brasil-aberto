@@ -180,7 +180,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - estouro do prazo → fonte lenta;
   - 5xx ou conexão recusada → fonte indisponível;
   - JSON sem versão `Current` ou binário que não é `text/html` → resposta inesperada.
-- [ ] T017 [P] [US2] Testes em `P/tests/unit/test_copia.py`, com relógio e fonte falsos:
+- [X] T017 [P] [US2] Testes em `P/tests/unit/test_copia.py`, com relógio e fonte falsos:
   - **Estados:** "`ausente` → `valida` (até 24 h) → `vencida`".
   - **Renovação:** UUID igual → não baixa o binário (`mesma_versao`); UUID novo → grava `ctb-compilacao.html` e `ctb-compilacao.json` (`url`, `uuid`, `coletado_em`, `sha256`, `tamanho`) e troca a árvore.
   - **Falhas:** falha da fonte ou `ErroLeitura` → mantém a anterior, marcada `desatualizado` (`falhou_mantida_anterior`), sem sobrescrever o disco.
