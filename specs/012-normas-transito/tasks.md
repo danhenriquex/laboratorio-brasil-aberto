@@ -215,7 +215,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 - [X] T024 [US2] Implementar `P/src/normas_transito/fonte_normas.py`, com httpx assíncrono, prazo, User-Agent identificado e erros de domínio, até T016 passar.
 - [X] T025 [US2] Implementar `P/src/normas_transito/copia.py`: arquivo em disco, validade, renovação por UUID e consulta única, adaptando a consulta única de `E3/src/proposicoes_camara/cache.py`. Atualizar as métricas de cópia e de anotações por tipo. Até T017 passar.
 - [X] T026 [US2] Em `P/src/normas_transito/api.py`, criar `GET /v1/normas/{norma}/dispositivo` e `POST /v1/operacao/atualizar` conforme o contrato, até T018, T019 e T020 passarem. Rodar a suíte inteira.
-- [ ] T027 [US2] Escrever `P/scripts/verificar_compilacao.py` (manual, com rede) e rodá-lo contra a fonte real. Ele baixa a compilação vigente, lê com `minimo_artigos=341` e imprime:
+- [X] T027 [US2] Escrever `P/scripts/verificar_compilacao.py` (manual, com rede) e rodá-lo contra a fonte real. Ele baixa a compilação vigente, lê com `minimo_artigos=341` e imprime:
   - artigos, dispositivos e estados;
   - alterações por tipo e as anotações `outro`, com o texto;
   - tempo de leitura;
