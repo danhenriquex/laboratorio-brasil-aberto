@@ -1,0 +1,468 @@
+openapi: 3.1.0
+info:
+  title: Serviço de normas de trânsito
+  version: 1.0.0
+  summary: Texto vigente, alterações e vigência dos dispositivos do Código de Trânsito Brasileiro, com o roteiro "acidente de trânsito" e orientações de órgãos públicos.
+  description: |
+    Contrato do E10 do Laboratório Brasil Aberto.
+    Especificação: specs/012-normas-transito/spec.md. Decisões: specs/012-normas-transito/research.md.
+
+    - Cobertura: só o Código de Trânsito Brasileiro (Lei nº 9.503, de 23 de setembro de 1997), no texto vigente, e as
+      normas que o alteraram, como aparecem nas anotações da compilação. Resoluções do Contran, leis estaduais e
+      municipais, portarias, jurisprudência e casos concretos ficam fora: o serviço responde "não encontrei".
+    - Fonte: a compilação vigente da Câmara dos Deputados publicada no normas.leg.br (Senado Federal e Câmara dos
+      Deputados), licença CC BY 4.0 declarada nos metadados (research R3, R8).
+    - O texto é o da fonte, sem as anotações e sem correções. A vigência é a que a fonte escreve: o serviço não
+      calcula prazos de vacância (research R5).
+    - Texto da lei e orientação de órgão público ficam em campos separados e rotulados. Nenhuma resposta é
+      aconselhamento jurídico, e toda resposta com conteúdo traz `aviso` (Constituição VIII).
+    - O serviço não aceita texto livre: os pedidos têm só rótulos de dispositivo e temas (FR-013).
+    - Toda resposta com dados traz `meta` (procedência). `coletado_em` é o momento em que a compilação servida foi
+      obtida da fonte; `desatualizado` é verdadeiro quando a renovação falhou e a cópia anterior foi servida.
+    - Datas são `AAAA-MM-DD`. Instantes são UTC.
+    - Erros seguem `application/problem+json` (RFC 9457).
+    - Todo pedido aceita o cabeçalho `X-Correlation-Id`, e toda resposta o devolve.
+servers:
+  - url: http://127.0.0.1:8010
+    description: execução local (NORMAS_TRANSITO_HOST e NORMAS_TRANSITO_PORTA)
+tags:
+  - name: dispositivos
+  - name: roteiros
+  - name: operacao
+paths:
+  /v1/normas/{norma}/dispositivo:
+    get:
+      tags: [dispositivos]
+      operationId: obterDispositivo
+      summary: O texto vigente de um dispositivo, com estado, alterações, vigência e citação.
+      description: |
+        - `norma` aceita `ctb` e `lei-9503-1997`. Qualquer outro valor responde 404 com "não encontrei" e a cobertura.
+        - Cada nível exige o anterior: `alinea` exige `inciso`, `item` exige `alinea`. `inciso` sem `paragrafo` é
+          inciso do caput.
+        - Sem `paragrafo`, `inciso`, `alinea` e `item`, a resposta traz o artigo inteiro: o caput e todos os
+          subdispositivos.
+        - Um dispositivo revogado ou vetado responde 200, com `estado` e `texto` nulo; ele não é apresentado como
+          texto vigente.
+        - Um dispositivo que não existe responde 404 com "não encontrei".
+      parameters:
+        - name: norma
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 60, pattern: '^[a-z0-9-]+$' }
+        - name: artigo
+          in: query
+          required: true
+          description: Número do artigo, com a letra quando houver (`176`, `312-A`).
+          schema: { type: string, pattern: '^[1-9]\d{0,3}(-[A-Z])?$' }
+        - name: paragrafo
+          in: query
+          required: false
+          description: Número do parágrafo, com a letra quando houver (`1`, `1-A`), ou `unico`.
+          schema: { type: string, pattern: '^([1-9]\d{0,2}(-[A-Z])?|unico)$' }
+        - name: inciso
+          in: query
+          required: false
+          description: Inciso em algarismos romanos maiúsculos, com a letra quando houver (`V`, `XII-A`).
+          schema: { type: string, pattern: '^[IVXLC]{1,8}(-[A-Z])?$' }
+        - name: alinea
+          in: query
+          required: false
+          schema: { type: string, pattern: '^[a-z](-[A-Z])?$' }
+        - name: item
+          in: query
+          required: false
+          schema: { type: string, pattern: '^[1-9]\d{0,2}$' }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: O dispositivo pedido.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaDispositivo' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrei' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/roteiros/{tema}:
+    get:
+      tags: [roteiros]
+      operationId: obterRoteiro
+      summary: Os dispositivos do CTB sobre um tema, agrupados por assunto, com o texto vigente.
+      description: |
+        - Tema coberto: `acidente-de-transito`. Qualquer outro tema (inclusive perguntas sobre casos concretos, como
+          `vou-ser-multado`) responde 404 com "não encontrei" e a cobertura.
+        - A lista de dispositivos é uma curadoria registrada, com o motivo de cada item. O texto vem da compilação na
+          hora da resposta.
+      parameters:
+        - name: tema
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 60, pattern: '^[a-z0-9-]+$' }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: O roteiro do tema.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaRoteiro' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrei' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/roteiros/{tema}/orientacoes:
+    get:
+      tags: [roteiros]
+      operationId: obterOrientacoes
+      summary: Orientações publicadas por órgãos públicos sobre o tema, separadas do texto da lei (US4).
+      description: |
+        - Cada orientação é uma cópia literal guardada, com o órgão, o endereço oficial e a data da coleta. Ela não é
+          norma e sai rotulada como `orientacao_orgao_publico`.
+        - Os dispositivos que a orientação cita saem com o texto vigente, ao lado.
+        - Tema sem orientação guardada responde 404 com "não encontrei".
+      parameters:
+        - name: tema
+          in: path
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 60, pattern: '^[a-z0-9-]+$' }
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: As orientações do tema.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaOrientacoes' }
+        '400': { $ref: '#/components/responses/EntradaInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrei' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /v1/operacao/atualizar:
+    post:
+      tags: [operacao]
+      operationId: atualizarCopia
+      summary: Força a renovação da cópia da compilação e diz o que aconteceu.
+      description: |
+        Busca os metadados, compara o identificador da versão vigente e só baixa o texto se ele mudou. Uma falha da
+        fonte ou da leitura mantém a cópia anterior.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Resultado da renovação.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespostaAtualizacao' }
+        '502': { $ref: '#/components/responses/ErroFonte' }
+        '504': { $ref: '#/components/responses/FonteLenta' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+  /health:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Indica que o serviço está no ar. Nunca consulta a fonte.
+      responses:
+        '200':
+          description: Serviço no ar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                additionalProperties: false
+                properties:
+                  status: { const: ok }
+  /metrics:
+    get:
+      tags: [operacao]
+      operationId: metricas
+      summary: Métricas no formato texto do Prometheus.
+      description: |
+        - `normas_transito_pedidos_total{rota,status}`: contador; `rota` é o modelo da rota.
+        - `normas_transito_erros_total{tipo}`: contador; `tipo` é o final do URN do problema.
+        - `normas_transito_copia_total{resultado}`: contador; `resultado` é `acerto`, `renovada`, `mesma_versao` ou `desatualizado`.
+        - `normas_transito_fonte_duracao_segundos{recurso}`: histograma; `recurso` é `metadados` ou `compilacao`.
+        - `normas_transito_leitura_anotacoes{tipo}`: medidor; anotações lidas por tipo na cópia em uso, inclusive `outro`.
+      responses:
+        '200':
+          description: Métricas.
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Identificador de correlação. Se ausente ou inválido, o serviço gera um.
+      schema: { type: string }
+  headers:
+    CorrelationId:
+      description: O identificador recebido ou o gerado pelo serviço.
+      required: true
+      schema: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+  responses:
+    EntradaInvalida:
+      description: Parâmetro mal formado ou nível sem o anterior. A fonte não é consultada.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NaoEncontrei:
+      description: |
+        A norma, o tema ou o dispositivo não estão na cobertura do serviço ou não existem na fonte, ou a rota não
+        existe. O `detail` começa com "Não encontrei" e `cobertura` diz o que o serviço cobre.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroFonte:
+      description: A fonte está indisponível, respondeu algo inesperado ou mudou a estrutura do texto, e não havia cópia guardada para servir.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    FonteLenta:
+      description: A fonte não respondeu dentro do prazo (`NORMAS_TRANSITO_PRAZO_FONTE_S`, padrão 15 s), e não havia cópia guardada para servir.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      description: Falha inesperada do próprio serviço.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+  schemas:
+    Data: { type: string, format: date, pattern: '^\d{4}-\d{2}-\d{2}$' }
+    Instante:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$'
+    Aviso:
+      const: Texto oficial e orientação publicada, com a fonte. Não é aconselhamento jurídico nem interpretação para um caso concreto.
+    Meta:
+      type: object
+      description: Procedência da compilação servida (Constituição II).
+      required: [fonte, url_fonte, url_metadados, licenca, versao, sha256, coletado_em, desatualizado]
+      additionalProperties: false
+      properties:
+        fonte: { const: normas.leg.br — compilação vigente da Câmara dos Deputados }
+        url_fonte:
+          type: string
+          format: uri
+          description: Endereço público do texto compilado (`https://normas.leg.br/api/public/binario/{uuid}/texto`).
+        url_metadados: { type: string, format: uri }
+        licenca: { const: 'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)' }
+        versao: { type: string, description: 'Identificador (UUID) da versão vigente da compilação nos metadados.' }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+        desatualizado:
+          type: boolean
+          description: true somente quando a renovação falhou e a cópia anterior foi servida.
+    Norma:
+      type: object
+      required: [tipo, numero, data, publicada_em, urn, url]
+      additionalProperties: false
+      properties:
+        tipo: { type: string, minLength: 1 }
+        numero: { type: string, minLength: 1 }
+        data: { $ref: '#/components/schemas/Data' }
+        publicada_em: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+        urn: { type: [string, 'null'] }
+        url: { type: [string, 'null'], format: uri }
+    Citacao:
+      type: object
+      description: Como citar o trecho (FR-004).
+      required: [norma, dispositivo, fonte, url, coletado_em]
+      additionalProperties: false
+      properties:
+        norma: { const: 'Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro)' }
+        dispositivo: { type: string, minLength: 1, description: 'Rótulo por extenso, por exemplo "art. 176, inciso V".' }
+        fonte: { type: string, minLength: 1 }
+        url: { type: string, format: uri }
+        coletado_em: { $ref: '#/components/schemas/Instante' }
+    TipoAlteracao:
+      type: string
+      enum: [redacao_dada, incluido, revogado, vetado, renumerado, outro]
+    Alteracao:
+      type: object
+      required: [tipo, norma, publicada_em, vigencia_texto, vigencia_futura, anotacao_original]
+      additionalProperties: false
+      properties:
+        tipo: { $ref: '#/components/schemas/TipoAlteracao' }
+        norma: { oneOf: [{ $ref: '#/components/schemas/Norma' }, { type: 'null' }] }
+        publicada_em: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+        vigencia_texto: { type: [string, 'null'], description: 'Trecho literal da fonte sobre a vigência.' }
+        vigencia_futura:
+          type: boolean
+          description: true só quando a fonte traz uma data explícita de vigência posterior à coleta.
+        anotacao_original: { type: string, minLength: 1 }
+    Vigencia:
+      type: object
+      required: [desde, descricao, aviso]
+      additionalProperties: false
+      properties:
+        desde: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+        descricao: { type: string, minLength: 1 }
+        aviso: { type: [string, 'null'] }
+    Estado:
+      type: string
+      enum: [em_vigor, revogado, vetado]
+    Nivel:
+      type: string
+      enum: [artigo, caput, paragrafo, inciso, alinea, item, sancao]
+      description: '`sancao` são as linhas "Infração - …", "Penalidade - …", "Medida administrativa - …" e "Penas - …".'
+    Dispositivo:
+      type: object
+      required: [id, rotulo, nivel, rotulo_fonte, texto, estado, vigencia, alteracoes, subdispositivos, tipo]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: '^art\d+(-\d{1,3})*(_(cpt|(par|inc|ali|ite)\d+(-\d{1,3})*|dpg\d+))*$'
+          description: |
+            Identificador no padrão LexML (Parte 3, Tabela 3; Parte 2, item 4.3.6): `art176_cpt_inc5`. Números sempre
+            arábicos: letra de artigo ou parágrafo vira número (`art312-A` → `art312-1`, `§ 1º-A` → `par1-1`), parágrafo
+            único é `par1`, alínea "a" é `ali1`. As linhas de sanção (infração, penalidade, medida administrativa,
+            penas), que a Lei Complementar nº 95/1998 não prevê, usam o identificador genérico `dpgN`.
+        rotulo: { type: string, minLength: 1 }
+        nivel: { $ref: '#/components/schemas/Nivel' }
+        rotulo_fonte: { type: string }
+        texto: { type: [string, 'null'], description: 'Texto vigente; nulo quando revogado, vetado ou no nível artigo.' }
+        estado: { $ref: '#/components/schemas/Estado' }
+        vigencia: { $ref: '#/components/schemas/Vigencia' }
+        alteracoes:
+          type: array
+          items: { $ref: '#/components/schemas/Alteracao' }
+        subdispositivos:
+          type: array
+          items: { $ref: '#/components/schemas/Dispositivo' }
+        tipo: { const: texto_legal }
+    RespostaDispositivo:
+      type: object
+      required: [dados, citacao, contexto, aviso, meta]
+      additionalProperties: false
+      properties:
+        dados: { $ref: '#/components/schemas/Dispositivo' }
+        citacao: { $ref: '#/components/schemas/Citacao' }
+        contexto:
+          type: array
+          description: Títulos, capítulos e seções acima do artigo, como aparecem na fonte.
+          items: { type: string }
+        aviso: { $ref: '#/components/schemas/Aviso' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    ItemRoteiro:
+      type: object
+      required: [motivo, dispositivo, citacao]
+      additionalProperties: false
+      properties:
+        motivo: { type: string, minLength: 1, description: 'Por que o item está no roteiro (o assunto do dispositivo).' }
+        dispositivo: { $ref: '#/components/schemas/Dispositivo' }
+        citacao: { $ref: '#/components/schemas/Citacao' }
+    RespostaRoteiro:
+      type: object
+      required: [tema, titulo, nota_terminologia, revisado_em, assuntos, aviso, meta]
+      additionalProperties: false
+      properties:
+        tema: { const: acidente-de-transito }
+        titulo: { type: string }
+        nota_terminologia: { type: string }
+        revisado_em: { $ref: '#/components/schemas/Data' }
+        assuntos:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [nome, itens]
+            additionalProperties: false
+            properties:
+              nome: { type: string, minLength: 1 }
+              itens:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/ItemRoteiro' }
+        aviso: { $ref: '#/components/schemas/Aviso' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    Orientacao:
+      type: object
+      required: [tipo, orgao, titulo, url, coletado_em, conferido_em, copia_guardada, trecho, dispositivos_citados, nota_divergencia]
+      additionalProperties: false
+      properties:
+        tipo: { const: orientacao_orgao_publico }
+        orgao: { type: string, minLength: 1 }
+        titulo: { type: string, minLength: 1 }
+        url: { type: string, format: uri }
+        coletado_em: { $ref: '#/components/schemas/Data' }
+        conferido_em: { oneOf: [{ $ref: '#/components/schemas/Data' }, { type: 'null' }] }
+        copia_guardada: { const: true }
+        trecho: { type: string, minLength: 1, description: 'Cópia literal da página na data da coleta.' }
+        dispositivos_citados:
+          type: array
+          items:
+            type: object
+            required: [dispositivo, citacao]
+            additionalProperties: false
+            properties:
+              dispositivo: { $ref: '#/components/schemas/Dispositivo' }
+              citacao: { $ref: '#/components/schemas/Citacao' }
+        nota_divergencia: { type: [string, 'null'] }
+    RespostaOrientacoes:
+      type: object
+      required: [tema, orientacoes, aviso, meta]
+      additionalProperties: false
+      properties:
+        tema: { const: acidente-de-transito }
+        orientacoes:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Orientacao' }
+        aviso: { $ref: '#/components/schemas/Aviso' }
+        meta: { $ref: '#/components/schemas/Meta' }
+    RespostaAtualizacao:
+      type: object
+      required: [resultado, meta]
+      additionalProperties: false
+      properties:
+        resultado:
+          type: string
+          enum: [renovada, mesma_versao, falhou_mantida_anterior]
+        detalhe: { type: string }
+        meta: { $ref: '#/components/schemas/Meta' }
+    Problema:
+      type: object
+      description: RFC 9457.
+      required: [type, title, status, detail, correlacao_id]
+      properties:
+        type:
+          type: string
+          enum:
+            - urn:brasil-aberto:problema:entrada-invalida
+            - urn:brasil-aberto:problema:nao-encontrado
+            - urn:brasil-aberto:problema:fonte-indisponivel
+            - urn:brasil-aberto:problema:fonte-lenta
+            - urn:brasil-aberto:problema:resposta-inesperada-da-fonte
+            - urn:brasil-aberto:problema:erro-interno
+        title: { type: string, minLength: 1 }
+        status: { type: integer, enum: [400, 404, 500, 502, 504] }
+        detail: { type: string, minLength: 1 }
+        correlacao_id: { type: string, pattern: '^[A-Za-z0-9._-]{1,64}$' }
+        cobertura:
+          type: string
+          description: 'Presente no 404: o que o serviço cobre.'

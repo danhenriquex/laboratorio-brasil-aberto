@@ -20,3 +20,6 @@ experiments/go/localidades/localidades
 
 # E8 (Rust): saída do cargo
 experiments/rust/localidades/target/
+
+# E10: cópia guardada da compilação do CTB
+experiments/python/normas-transito/dados/
