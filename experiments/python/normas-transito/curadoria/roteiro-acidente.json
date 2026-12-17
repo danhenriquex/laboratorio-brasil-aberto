@@ -1,0 +1,93 @@
+{
+  "tema": "acidente-de-transito",
+  "titulo": "Acidente de trânsito (sinistro, no CTB)",
+  "nota_terminologia": "A Lei nº 14.599, de 19 de junho de 2023, deu nova redação a dispositivos do Código de Trânsito Brasileiro, e o texto vigente usa “sinistro de trânsito” onde a redação anterior usava “acidente” (por exemplo, nos arts. 176, 177, 178, 301, 304, 305 e 312, conforme as anotações da compilação). O tema mantém o nome “acidente de trânsito”, de uso corrente; os textos mostrados são os vigentes.",
+  "revisado_em": "2026-12-17",
+  "assuntos": [
+    {
+      "nome": "Conduta do condutor no local do sinistro",
+      "itens": [
+        {
+          "dispositivo": {"artigo": "176"},
+          "motivo": "Trata da conduta do condutor envolvido em sinistro com vítima (socorro, segurança do local, preservação do local, remoção do veículo e identificação), com as sanções da infração."
+        },
+        {
+          "dispositivo": {"artigo": "177"},
+          "motivo": "Trata do socorro à vítima de sinistro de trânsito quando solicitado pela autoridade e seus agentes, com as sanções da infração."
+        },
+        {
+          "dispositivo": {"artigo": "178"},
+          "motivo": "Trata da remoção do veículo do local em sinistro sem vítima, quando necessária à segurança e à fluidez do trânsito, com as sanções da infração."
+        }
+      ]
+    },
+    {
+      "nome": "Sinalização do veículo imobilizado",
+      "itens": [
+        {
+          "dispositivo": {"artigo": "46"},
+          "motivo": "Trata da sinalização de advertência quando um veículo fica imobilizado no leito viário em situação de emergência."
+        },
+        {
+          "dispositivo": {"artigo": "40", "inciso": "V"},
+          "motivo": "Trata do uso do pisca-alerta, inclusive em imobilizações ou situações de emergência."
+        }
+      ]
+    },
+    {
+      "nome": "Exames e perícia relacionados ao sinistro",
+      "itens": [
+        {
+          "dispositivo": {"artigo": "160", "paragrafo": "1"},
+          "motivo": "Trata da possibilidade de novos exames para o condutor envolvido em sinistro grave."
+        },
+        {
+          "dispositivo": {"artigo": "277"},
+          "motivo": "Trata de testes, exames e perícias para certificar a influência de álcool ou de substância psicoativa no condutor envolvido em sinistro."
+        },
+        {
+          "dispositivo": {"artigo": "279"},
+          "motivo": "Trata de quem pode retirar o registro do registrador instantâneo de velocidade e tempo em sinistro com vítima."
+        }
+      ]
+    },
+    {
+      "nome": "Crimes de trânsito ligados a sinistros",
+      "itens": [
+        {
+          "dispositivo": {"artigo": "301"},
+          "motivo": "Trata da prisão em flagrante e da fiança nos sinistros com vítima, conforme o condutor preste socorro."
+        },
+        {
+          "dispositivo": {"artigo": "302"},
+          "motivo": "Trata do homicídio culposo na direção de veículo automotor, com as causas de aumento de pena."
+        },
+        {
+          "dispositivo": {"artigo": "303"},
+          "motivo": "Trata da lesão corporal culposa na direção de veículo automotor."
+        },
+        {
+          "dispositivo": {"artigo": "304"},
+          "motivo": "Trata da omissão de socorro à vítima pelo condutor na ocasião do sinistro."
+        },
+        {
+          "dispositivo": {"artigo": "305"},
+          "motivo": "Trata do afastamento do condutor do local do sinistro para fugir à responsabilidade penal ou civil."
+        },
+        {
+          "dispositivo": {"artigo": "312"},
+          "motivo": "Trata da alteração artificiosa do estado de lugar, de coisa ou de pessoa, em sinistro com vítima, durante procedimento policial ou processo penal."
+        }
+      ]
+    },
+    {
+      "nome": "Penas nos crimes de trânsito",
+      "itens": [
+        {
+          "dispositivo": {"artigo": "312-A"},
+          "motivo": "Trata da prestação de serviço à comunidade como pena substitutiva nos crimes dos arts. 302 a 312."
+        }
+      ]
+    }
+  ]
+}

@@ -28,7 +28,7 @@ import httpx
 URL_BASE = "https://normas.leg.br/api/public"
 URN = "urn:lex:br:federal:lei:1997-09-23;9503"
 USER_AGENT = "laboratorio-brasil-aberto/0.1"
-ARTIGOS = "1,9,96,124,176,177,187,302,303,304,305,312,312-A,340"
+ARTIGOS = "1,9,40,46,96,124,160,176,177,178,187,277,279,301,302,303,304,305,312,312-A,340"
 PADRAO_SAIDA = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "compilacao-extrato.html"
 
 _PARAGRAFO = re.compile(r"<(p|h\d)(?:\s[^>]*)?>.*?</\1>", re.S)

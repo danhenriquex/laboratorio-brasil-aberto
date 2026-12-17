@@ -235,26 +235,26 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] Testes em `P/tests/unit/test_roteiro.py`:
+- [X] T028 [P] [US3] Testes em `P/tests/unit/test_roteiro.py`:
   - `P/curadoria/roteiro-acidente.json` carrega, com `tema`, `titulo`, `nota_terminologia`, `revisado_em` e `assuntos[].itens[]` (`motivo` e parâmetros do dispositivo);
   - todo dispositivo citado existe no extrato das fixtures;
   - um item curado que foi revogado na fonte sai com `estado: revogado` (US3, cenário 2, com uma variação do extrato);
   - um item que não existe na fonte derruba a montagem com uma mensagem clara.
-- [ ] T029 [P] [US3] Testes em `P/tests/integration/test_api_roteiro.py`:
+- [X] T029 [P] [US3] Testes em `P/tests/integration/test_api_roteiro.py`:
   - `GET /v1/roteiros/acidente-de-transito` → 200 validado pelo contrato, com `aviso` e `meta`;
   - `nota_terminologia` cita a Lei nº 14.599/2023;
   - temas desconhecidos → 404 "Não encontrei" com `cobertura`.
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] Escrever `P/curadoria/roteiro-acidente.json` (data-model "Roteiro"). Ler na compilação real o capítulo de normas gerais de circulação e conduta, o de infrações e o de crimes de trânsito. Escolher os dispositivos por assunto:
+- [X] T030 [US3] Escrever `P/curadoria/roteiro-acidente.json` (data-model "Roteiro"). Ler na compilação real o capítulo de normas gerais de circulação e conduta, o de infrações e o de crimes de trânsito. Escolher os dispositivos por assunto:
   - socorro e conduta no local: art. 176 e art. 177;
   - sinalização e remoção do veículo;
   - crimes ligados a sinistros: arts. 302 a 305 e 312;
   - penas: art. 312-A.
 
   Cada item leva um `motivo` que descreve o assunto do dispositivo, sem conselho. Se a escolha incluir dispositivos fora do extrato, ampliar `P/scripts/gerar_extrato.py` e regenerar `P/tests/fixtures/compilacao-extrato.html` (T004), mantendo só o `<body>`.
-- [ ] T031 [US3] Implementar `P/src/normas_transito/roteiro.py` e a rota `GET /v1/roteiros/{tema}` em `P/src/normas_transito/api.py`, montando cada item com `dispositivos.py`, até T028, T029 e T020 passarem.
+- [X] T031 [US3] Implementar `P/src/normas_transito/roteiro.py` e a rota `GET /v1/roteiros/{tema}` em `P/src/normas_transito/api.py`, montando cada item com `dispositivos.py`, até T028, T029 e T020 passarem.
 
 **Checkpoint**: US3 completa; parar para o usuário aprovar o PR da US3.
 
