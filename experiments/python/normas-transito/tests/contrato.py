@@ -26,20 +26,23 @@ def validar_contrato() -> None:
     validar_especificacao(_documento())
 
 
-def _resolver(no: Any, documento: dict[str, Any]) -> Any:
-    """Substitui os `$ref` locais pelo conteúdo, recursivamente."""
-    if isinstance(no, dict):
-        if "$ref" in no:
-            caminho = no["$ref"].removeprefix("#/").split("/")
-            alvo: Any = documento
-            for parte in caminho:
-                alvo = alvo[parte]
-            extra = {k: v for k, v in no.items() if k != "$ref"}
-            return _resolver({**alvo, **extra}, documento)
-        return {k: _resolver(v, documento) for k, v in no.items()}
-    if isinstance(no, list):
-        return [_resolver(v, documento) for v in no]
+def _seguir(no: Any, documento: dict[str, Any]) -> Any:
+    """Segue os `$ref` locais do próprio nó, sem descer nos filhos."""
+    while isinstance(no, dict) and "$ref" in no:
+        alvo: Any = documento
+        for parte in no["$ref"].removeprefix("#/").split("/"):
+            alvo = alvo[parte]
+        no = {**alvo, **{k: v for k, v in no.items() if k != "$ref"}}
     return no
+
+
+def _resolver(no: Any, documento: dict[str, Any]) -> Any:
+    """O schema com os `components` do contrato ao lado, para o jsonschema resolver os `$ref`.
+
+    O E3 expandia os `$ref` recursivamente; aqui o `Dispositivo` é recursivo (`subdispositivos`), e a expansão não
+    termina.
+    """
+    return {**_seguir(no, documento), "components": documento["components"]}
 
 
 _VERIFICADOR = FormatChecker(formats=("date", "date-time"))
@@ -65,11 +68,11 @@ def schema_da_resposta(metodo: str, modelo_da_rota: str, status: int, tipo: str)
     resposta = operacao["responses"].get(str(status))
     if resposta is None:
         raise AssertionError(f"status {status} não está no contrato de {metodo} {modelo_da_rota}")
-    resposta = _resolver(resposta, documento)
+    resposta = _seguir(resposta, documento)
     conteudo = resposta.get("content", {})
     if tipo not in conteudo:
         raise AssertionError(f"Content-Type {tipo} não está no contrato de {metodo} {modelo_da_rota} {status}")
-    return conteudo[tipo]["schema"]
+    return _resolver(conteudo[tipo]["schema"], documento)
 
 
 def validar_corpo(schema: dict[str, Any], corpo: Any) -> None:

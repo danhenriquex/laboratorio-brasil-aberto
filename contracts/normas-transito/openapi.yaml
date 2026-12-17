@@ -37,8 +37,8 @@ paths:
       summary: O texto vigente de um dispositivo, com estado, alterações, vigência e citação.
       description: |
         - `norma` aceita `ctb` e `lei-9503-1997`. Qualquer outro valor responde 404 com "não encontrei" e a cobertura.
-        - Cada nível exige o anterior: `alinea` exige `inciso`, `item` exige `alinea`. `inciso` sem `paragrafo` é
-          inciso do caput.
+        - Cada nível exige o anterior: `alinea` exige `inciso` ou `paragrafo` (há alíneas direto num parágrafo, como no
+          art. 244, § 1º), `item` exige `alinea`. `inciso` sem `paragrafo` é inciso do caput.
         - Sem `paragrafo`, `inciso`, `alinea` e `item`, a resposta traz o artigo inteiro: o caput e todos os
           subdispositivos.
         - Um dispositivo revogado ou vetado responde 200, com `estado` e `texto` nulo; ele não é apresentado como

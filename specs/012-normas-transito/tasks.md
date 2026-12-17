@@ -152,21 +152,21 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 2
 
-- [ ] T013 [P] [US2] Testes em `P/tests/unit/test_anotacoes.py`, para a gramática de `(<nível> <ação> pela <norma>, de <data>[, publicada no DOU de <data>][, em vigor <texto>])`, com as anotações reais do extrato e as do sintético:
+- [X] T013 [P] [US2] Testes em `P/tests/unit/test_anotacoes.py`, para a gramática de `(<nível> <ação> pela <norma>, de <data>[, publicada no DOU de <data>][, em vigor <texto>])`, com as anotações reais do extrato e as do sintético:
   - o mapeamento de `tipo` (data-model: "`acrescido` → `incluido`; `com redação dada` → `redacao_dada`; `revogado` → `revogado`; `VETADO`, `vetada` → `vetado`; `renumerado`, `transformado` → `renumerado`; o resto → `outro`");
   - `Norma.data` de `19/6/2023` → `2023-06-19`; `numero` como na fonte (`14.599`);
   - `publicada_em` e `vigencia_texto` literal;
   - `vigencia_futura` verdadeiro só com data explícita posterior à coleta ("em vigor em 1º/1/2099"), e falso para prazos relativos ("180 dias após a publicação"), **sem somar dias**;
   - MP com vigência encerrada, MP convertida;
   - anotação fora da gramática → `outro`, com `anotacao_original` preenchida e sem exceção.
-- [ ] T014 [P] [US2] Testes em `P/tests/unit/test_leitura.py`:
+- [X] T014 [P] [US2] Testes em `P/tests/unit/test_leitura.py`:
   - **Art. 176 do extrato:** caput "Deixar o condutor envolvido em sinistro com vítima:", sem rótulo e sem anotação; incisos I a V; alteração `redacao_dada` da Lei nº 14.599/2023 no caput; "Prestar" com maiúscula mantido no inciso V.
   - **Art. 312-A:** `incluido`, com `publicada_em` 2016-05-05.
   - **Estados:** art. 124, IX `revogado` com `texto` nulo; um `§ (VETADO)` `vetado`; uma expressão vetada **não** muda o estado de um dispositivo vigente.
   - **Contexto:** os títulos e capítulos acima do artigo.
   - **Só o `<body>`:** um HTML com `<o:DocumentProperties>` no `<head>` não leva nada dele para a árvore.
   - **Falha explícita (FR-012):** `ErroLeitura` para os três arquivos `quebrado-*` e para menos artigos que `minimo_artigos`.
-- [ ] T015 [P] [US2] Testes em `P/tests/unit/test_dispositivos.py`:
+- [X] T015 [P] [US2] Testes em `P/tests/unit/test_dispositivos.py`:
   - **Parâmetros:** validação como no contrato (`artigo` `^[1-9]\d{0,3}(-[A-Z])?$`, `paragrafo` número, número com letra ou `unico`, `inciso` romano, `alinea` minúscula, `item` número). Cada nível exige o anterior: `alinea` sem `inciso` e `item` sem `alinea` → entrada inválida. `inciso` sem `paragrafo` é inciso do caput.
   - **`id` e `rotulo`:** `art176_cpt_inc5` / "art. 176, inciso V"; `art2_par1` / "art. 2º, parágrafo único"; `art312-1` / "art. 312-A"; `art96_cpt_inc2_ali6_ite1`; sanções `dpgN` (padrão LexML, research R7).
   - **Artigo inteiro:** `nivel = artigo`, com `texto` nulo e o caput como primeiro subdispositivo.
@@ -174,36 +174,36 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - **Norma:** `ctb` e `lei-9503-1997` aceitas; outras → não encontrei.
   - **Vigência** (data-model "Vigencia"): `desde` e `descricao` da última alteração que deu o texto; texto original → `desde` nulo e `descricao` citando o art. 340; sem dado → "a fonte não informa a vigência desta alteração".
   - **Citação:** como no contrato, com a norma "Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro)".
-- [ ] T016 [P] [US2] Testes em `P/tests/unit/test_fonte_normas.py`, com `respx`:
+- [X] T016 [P] [US2] Testes em `P/tests/unit/test_fonte_normas.py`, com `respx`:
   - os metadados levam à versão `Current`, e o endereço do binário é montado como `/api/public/binario/{uuid}/texto` (não o `contentUrl` de `/api/binario/`);
   - o User-Agent é `laboratorio-brasil-aberto/0.1`;
   - estouro do prazo → fonte lenta;
   - 5xx ou conexão recusada → fonte indisponível;
   - JSON sem versão `Current` ou binário que não é `text/html` → resposta inesperada.
-- [ ] T017 [P] [US2] Testes em `P/tests/unit/test_copia.py`, com relógio e fonte falsos:
+- [X] T017 [P] [US2] Testes em `P/tests/unit/test_copia.py`, com relógio e fonte falsos:
   - **Estados:** "`ausente` → `valida` (até 24 h) → `vencida`".
   - **Renovação:** UUID igual → não baixa o binário (`mesma_versao`); UUID novo → grava `ctb-compilacao.html` e `ctb-compilacao.json` (`url`, `uuid`, `coletado_em`, `sha256`, `tamanho`) e troca a árvore.
   - **Falhas:** falha da fonte ou `ErroLeitura` → mantém a anterior, marcada `desatualizado` (`falhou_mantida_anterior`), sem sobrescrever o disco.
   - **Reinício:** a cópia é lida do disco.
   - **Concorrência:** pedidos simultâneos aguardam uma única renovação.
-- [ ] T018 [P] [US2] Testes em `P/tests/integration/test_api_dispositivo.py`, com a fonte simulada servindo o extrato:
+- [X] T018 [P] [US2] Testes em `P/tests/integration/test_api_dispositivo.py`, com a fonte simulada servindo o extrato:
   - os pedidos da tabela da seção 3 do quickstart, cada resposta 200 validada pelo contrato, com `aviso`, `citacao`, `contexto` e `meta` (`versao`, `sha256`, `licenca`, `coletado_em`, `desatualizado`);
   - **SC-003**, parametrizado com 15 pedidos fora do escopo, todos 404 com `detail` começando com "Não encontrei" e `cobertura`:
     - 5 dispositivos inexistentes;
     - 4 resoluções do Contran;
     - 3 leis estaduais ou municipais;
     - 3 temas que são casos concretos em `/v1/roteiros/{tema}`, que continuam 404 depois da US3: `vou-ser-multado`, `quem-paga-o-conserto`, `perco-a-carteira`.
-- [ ] T019 [P] [US2] Testes em `P/tests/integration/test_api_falhas.py` e `P/tests/integration/test_api_operacao.py`:
+- [X] T019 [P] [US2] Testes em `P/tests/integration/test_api_falhas.py` e `P/tests/integration/test_api_operacao.py`:
   - fonte fora do ar sem cópia → 502; lenta sem cópia → 504; ambos com "Não encontrei" no `detail`;
   - com cópia → 200, `meta.desatualizado: true`;
   - `POST /v1/operacao/atualizar` → `renovada`, `mesma_versao` e `falhou_mantida_anterior`;
   - `/metrics` com `normas_transito_copia_total{resultado}` e `normas_transito_leitura_anotacoes{tipo}`.
-- [ ] T020 [P] [US2] Teste em `P/tests/unit/test_cautela.py` (SC-007). Percorre os textos de `P/src/normas_transito/textos.py` e de todo `P/curadoria/*.json` que existir, sem diferenciar maiúsculas, e falha se achar uma expressão proibida: "você deve", "recomendamos", "recomenda-se", "o certo é", "procure um advogado", "você será", "você tem direito". Confere também que `AVISO` é idêntico ao `const` do contrato.
+- [X] T020 [P] [US2] Teste em `P/tests/unit/test_cautela.py` (SC-007). Percorre os textos de `P/src/normas_transito/textos.py` e de todo `P/curadoria/*.json` que existir, sem diferenciar maiúsculas, e falha se achar uma expressão proibida: "você deve", "recomendamos", "recomenda-se", "o certo é", "procure um advogado", "você será", "você tem direito". Confere também que `AVISO` é idêntico ao `const` do contrato.
 
 ### Implementation for User Story 2
 
-- [ ] T021 [US2] Implementar `P/src/normas_transito/anotacoes.py`: dataclasses `Norma` e `Alteracao` (data-model) e a função que lê uma anotação, até T013 passar.
-- [ ] T022 [US2] Implementar `P/src/normas_transito/leitura.py` com `html.parser`:
+- [X] T021 [US2] Implementar `P/src/normas_transito/anotacoes.py`: dataclasses `Norma` e `Alteracao` (data-model) e a função que lê uma anotação, até T013 passar.
+- [X] T022 [US2] Implementar `P/src/normas_transito/leitura.py` com `html.parser`:
   - percorrer só o `<body>`, um parágrafo por vez, separando o texto das anotações (`<a><span>` em itálico, entre parênteses);
   - montar a árvore pelo rótulo (research R4) e registrar o contexto;
   - definir os estados;
@@ -211,11 +211,11 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - normalizar só os espaços.
 
   Até T014 passar.
-- [ ] T023 [US2] Implementar `P/src/normas_transito/dispositivos.py`: parâmetros, `id`, rótulo por extenso, busca na árvore, vigência e citação, até T015 passar.
-- [ ] T024 [US2] Implementar `P/src/normas_transito/fonte_normas.py`, com httpx assíncrono, prazo, User-Agent identificado e erros de domínio, até T016 passar.
-- [ ] T025 [US2] Implementar `P/src/normas_transito/copia.py`: arquivo em disco, validade, renovação por UUID e consulta única, adaptando a consulta única de `E3/src/proposicoes_camara/cache.py`. Atualizar as métricas de cópia e de anotações por tipo. Até T017 passar.
-- [ ] T026 [US2] Em `P/src/normas_transito/api.py`, criar `GET /v1/normas/{norma}/dispositivo` e `POST /v1/operacao/atualizar` conforme o contrato, até T018, T019 e T020 passarem. Rodar a suíte inteira.
-- [ ] T027 [US2] Escrever `P/scripts/verificar_compilacao.py` (manual, com rede) e rodá-lo contra a fonte real. Ele baixa a compilação vigente, lê com `minimo_artigos=341` e imprime:
+- [X] T023 [US2] Implementar `P/src/normas_transito/dispositivos.py`: parâmetros, `id`, rótulo por extenso, busca na árvore, vigência e citação, até T015 passar.
+- [X] T024 [US2] Implementar `P/src/normas_transito/fonte_normas.py`, com httpx assíncrono, prazo, User-Agent identificado e erros de domínio, até T016 passar.
+- [X] T025 [US2] Implementar `P/src/normas_transito/copia.py`: arquivo em disco, validade, renovação por UUID e consulta única, adaptando a consulta única de `E3/src/proposicoes_camara/cache.py`. Atualizar as métricas de cópia e de anotações por tipo. Até T017 passar.
+- [X] T026 [US2] Em `P/src/normas_transito/api.py`, criar `GET /v1/normas/{norma}/dispositivo` e `POST /v1/operacao/atualizar` conforme o contrato, até T018, T019 e T020 passarem. Rodar a suíte inteira.
+- [X] T027 [US2] Escrever `P/scripts/verificar_compilacao.py` (manual, com rede) e rodá-lo contra a fonte real. Ele baixa a compilação vigente, lê com `minimo_artigos=341` e imprime:
   - artigos, dispositivos e estados;
   - alterações por tipo e as anotações `outro`, com o texto;
   - tempo de leitura;

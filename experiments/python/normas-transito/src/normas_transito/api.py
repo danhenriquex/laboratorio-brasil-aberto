@@ -9,6 +9,8 @@ from __future__ import annotations
 import re
 import time
 import uuid
+from contextlib import asynccontextmanager
+from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,14 +18,18 @@ from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
-from normas_transito import registro, textos
+from normas_transito import dispositivos, registro, textos
 from normas_transito.config import Configuracao
+from normas_transito.copia import CopiaGuardada, Estado, instante
 from normas_transito.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
+from normas_transito.fonte_normas import ClienteNormas
 from normas_transito.metricas import Metricas
 from normas_transito.relogio import RelogioSistema
 
 CABECALHO_CORRELACAO = "X-Correlation-Id"
 _CORRELACAO_VALIDA = re.compile(r"[A-Za-z0-9._-]{1,64}", re.ASCII)
+_SAO_PAULO = ZoneInfo("America/Sao_Paulo")
+_PARAMETROS_DO_DISPOSITIVO = ("artigo", "paragrafo", "inciso", "alinea", "item")
 
 
 def correlacao_de(valor: str | None) -> str:
@@ -59,14 +65,42 @@ def _problema_do_pedido(request: Request, erro: ErroDominio) -> JSONResponse:
     return problema(erro, _correlacao(request))
 
 
+def meta(estado: Estado) -> dict:
+    """Procedência da compilação servida (Constituição II)."""
+    info = estado.info
+    return {
+        "fonte": textos.FONTE,
+        "url_fonte": info.url,
+        "url_metadados": info.url_metadados,
+        "licenca": textos.LICENCA,
+        "versao": info.uuid,
+        "sha256": info.sha256,
+        "coletado_em": instante(info.coletado_em),
+        "desatualizado": estado.desatualizado,
+    }
+
+
 def criar_app(config: Configuracao, *, relogio=None) -> FastAPI:
     relogio = relogio or RelogioSistema()
-    app = FastAPI(title="Serviço de normas de trânsito", openapi_url=None, docs_url=None, redoc_url=None)
     metricas = Metricas()
+    cliente = ClienteNormas(config, ao_medir=metricas.observar_fonte)
+    copia = CopiaGuardada(config, cliente, relogio, metricas)
+
+    @asynccontextmanager
+    async def ciclo(_app: FastAPI):
+        try:
+            yield
+        finally:
+            await cliente.fechar()
+
+    app = FastAPI(
+        title="Serviço de normas de trânsito", openapi_url=None, docs_url=None, redoc_url=None, lifespan=ciclo
+    )
     registro.configurar()
     app.state.config = config
     app.state.metricas = metricas
     app.state.relogio = relogio
+    app.state.copia = copia
 
     def modelo_da_rota(request: Request) -> str:
         """Modelo da rota (/v1/normas/{norma}/dispositivo), para não multiplicar séries nem registrar parâmetros."""
@@ -115,6 +149,32 @@ def criar_app(config: Configuracao, *, relogio=None) -> FastAPI:
             detalhe = textos.NAO_ENCONTREI_ROTA.format(metodo=request.method, caminho=request.url.path)
             return _problema_do_pedido(request, NaoEncontrado(detalhe))
         return _problema_do_pedido(request, ErroInterno(textos.ERRO_INTERNO))
+
+    @app.get("/v1/normas/{norma}/dispositivo")
+    async def obter_dispositivo(norma: str, request: Request):
+        parametros = {k: v for k, v in request.query_params.items() if k in _PARAMETROS_DO_DISPOSITIVO}
+        alvo = dispositivos.pedido(norma, parametros)  # entrada inválida não consulta a fonte
+        estado = await copia.obter()
+        request.state.copia = estado.resultado
+        no = dispositivos.buscar(estado.compilacao, alvo)
+        coleta = estado.info.coletado_em.astimezone(_SAO_PAULO).date()
+        return {
+            "dados": dispositivos.serializar(no, coleta),
+            "citacao": dispositivos.citacao(no, estado.info.url, instante(estado.info.coletado_em)),
+            "contexto": no.contexto,
+            "aviso": textos.AVISO,
+            "meta": meta(estado),
+        }
+
+    @app.post("/v1/operacao/atualizar")
+    async def atualizar_copia(request: Request):
+        resultado = await copia.atualizar()
+        estado = copia.estado_atual()
+        request.state.copia = resultado
+        corpo = {"resultado": resultado, "meta": meta(estado)}
+        if resultado == "falhou_mantida_anterior" and copia.ultimo_erro:
+            corpo["detalhe"] = copia.ultimo_erro
+        return corpo
 
     @app.get("/health")
     async def saude():

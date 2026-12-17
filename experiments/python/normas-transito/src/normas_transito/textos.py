@@ -24,3 +24,19 @@ NAO_ENCONTREI_FONTE = "Não encontrei uma cópia da compilação para responder,
 
 ERRO_INTERNO = "erro interno do serviço"
 PEDIDO_INVALIDO = "pedido inválido"
+
+FONTE = "normas.leg.br — compilação vigente da Câmara dos Deputados"
+NORMA_CTB = "Lei nº 9.503, de 23 de setembro de 1997 (Código de Trânsito Brasileiro)"
+LICENCA = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
+
+VIGENCIA_NAO_INFORMADA = "a fonte não informa a vigência desta alteração"
+VIGENCIA_ORIGINAL = (
+    "texto original da Lei nº 9.503/1997, sem alteração anotada na compilação; o art. 340 diz: "
+    "\"Este Código entra em vigor cento e vinte dias após a data de sua publicação.\""
+)
+AVISO_PRAZO_RELATIVO = (
+    "A fonte informa a vigência como um prazo contado da publicação; o serviço não calcula a data."
+)
+AVISO_VIGENCIA_FUTURA = (
+    "A fonte informa vigência futura ({texto}): na data da coleta, este texto ainda não estava em vigor."
+)
