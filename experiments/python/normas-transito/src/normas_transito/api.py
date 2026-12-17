@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
-from normas_transito import dispositivos, registro, textos
+from normas_transito import dispositivos, registro, roteiro, textos
 from normas_transito.config import Configuracao
 from normas_transito.copia import CopiaGuardada, Estado, instante
 from normas_transito.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
@@ -165,6 +165,21 @@ def criar_app(config: Configuracao, *, relogio=None) -> FastAPI:
             "aviso": textos.AVISO,
             "meta": meta(estado),
         }
+
+    roteiros = {tema: roteiro.carregar_roteiro(arquivo) for tema, arquivo in roteiro.TEMAS.items()}
+
+    @app.get("/v1/roteiros/{tema}")
+    async def obter_roteiro(tema: str, request: Request):
+        curadoria = roteiros.get(tema)
+        if curadoria is None:  # tema fora da cobertura não consulta a fonte
+            raise NaoEncontrado(textos.NAO_ENCONTREI_TEMA.format(tema=tema), cobertura=textos.COBERTURA)
+        estado = await copia.obter()
+        request.state.copia = estado.resultado
+        coleta = estado.info.coletado_em.astimezone(_SAO_PAULO).date()
+        corpo = roteiro.montar_roteiro(
+            curadoria, estado.compilacao, coleta, estado.info.url, instante(estado.info.coletado_em)
+        )
+        return {**corpo, "aviso": textos.AVISO, "meta": meta(estado)}
 
     @app.post("/v1/operacao/atualizar")
     async def atualizar_copia(request: Request):

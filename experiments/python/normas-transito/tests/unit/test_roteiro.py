@@ -64,13 +64,14 @@ def test_todo_dispositivo_citado_existe_no_extrato(roteiro, extrato):
 
 
 def test_item_revogado_na_fonte_sai_revogado(roteiro):
+    # o artigo inteiro (caput e sanções) vira uma linha revogada, como a compilação mostra um artigo revogado
     html = ler_fixture("compilacao-extrato.html").decode("utf-8")
-    inicio = html.index("Art. 177.")
-    fim = html.index("</p>", inicio)
+    inicio = html.rindex("<p", 0, html.index("Art. 177."))
+    fim = html.rindex("<p", 0, html.index("Art. 178."))
     variacao = (
         html[:inicio]
-        + 'Art. 177. </span><a href="https://www2.camara.leg.br/x.html"><span style="font-style:italic">'
-        "(Revogado pela Lei nº 99.999, de 1º/6/2098)</span></a>"
+        + '<p><span>Art. 177. </span><a href="https://www2.camara.leg.br/x.html"><span style="font-style:italic">'
+        "(Revogado pela Lei nº 99.999, de 1º/6/2098)</span></a></p>\n"
         + html[fim:]
     )
     montado = montar(roteiro, ler_compilacao(variacao))

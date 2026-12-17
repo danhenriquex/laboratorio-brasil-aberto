@@ -254,7 +254,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - penas: art. 312-A.
 
   Cada item leva um `motivo` que descreve o assunto do dispositivo, sem conselho. Se a escolha incluir dispositivos fora do extrato, ampliar `P/scripts/gerar_extrato.py` e regenerar `P/tests/fixtures/compilacao-extrato.html` (T004), mantendo só o `<body>`.
-- [ ] T031 [US3] Implementar `P/src/normas_transito/roteiro.py` e a rota `GET /v1/roteiros/{tema}` em `P/src/normas_transito/api.py`, montando cada item com `dispositivos.py`, até T028, T029 e T020 passarem.
+- [X] T031 [US3] Implementar `P/src/normas_transito/roteiro.py` e a rota `GET /v1/roteiros/{tema}` em `P/src/normas_transito/api.py`, montando cada item com `dispositivos.py`, até T028, T029 e T020 passarem.
 
 **Checkpoint**: US3 completa; parar para o usuário aprovar o PR da US3.
 
