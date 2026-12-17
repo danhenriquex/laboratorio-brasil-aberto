@@ -186,7 +186,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - **Falhas:** falha da fonte ou `ErroLeitura` → mantém a anterior, marcada `desatualizado` (`falhou_mantida_anterior`), sem sobrescrever o disco.
   - **Reinício:** a cópia é lida do disco.
   - **Concorrência:** pedidos simultâneos aguardam uma única renovação.
-- [ ] T018 [P] [US2] Testes em `P/tests/integration/test_api_dispositivo.py`, com a fonte simulada servindo o extrato:
+- [X] T018 [P] [US2] Testes em `P/tests/integration/test_api_dispositivo.py`, com a fonte simulada servindo o extrato:
   - os pedidos da tabela da seção 3 do quickstart, cada resposta 200 validada pelo contrato, com `aviso`, `citacao`, `contexto` e `meta` (`versao`, `sha256`, `licenca`, `coletado_em`, `desatualizado`);
   - **SC-003**, parametrizado com 15 pedidos fora do escopo, todos 404 com `detail` começando com "Não encontrei" e `cobertura`:
     - 5 dispositivos inexistentes;
