@@ -59,7 +59,7 @@ def test_artigo_176_inteiro(pedir):
 def test_inciso_v_do_176(pedir):
     corpo = consultar(pedir, "artigo=176&inciso=V").json()
     assert corpo["dados"]["id"] == "art176_cpt_inc5"
-    assert corpo["dados"]["texto"].startswith("Prestar")
+    assert corpo["dados"]["texto"].startswith("de identificar-se ao policial e de lhe Prestar")
     assert corpo["citacao"]["dispositivo"] == "art. 176, inciso V"
     assert_resposta_completa(corpo)
 
@@ -67,7 +67,7 @@ def test_inciso_v_do_176(pedir):
 def test_artigo_com_letra(pedir):
     corpo = consultar(pedir, "artigo=312-A").json()
     assert corpo["dados"]["id"] == "art312-1"
-    alteracao = corpo["dados"]["alteracoes"][0]
+    alteracao = corpo["dados"]["subdispositivos"][0]["alteracoes"][0]  # a anotação está no caput
     assert alteracao["tipo"] == "incluido"
     assert alteracao["norma"]["numero"] == "13.281"
     assert alteracao["publicada_em"] == "2016-05-05"
