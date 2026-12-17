@@ -240,7 +240,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - todo dispositivo citado existe no extrato das fixtures;
   - um item curado que foi revogado na fonte sai com `estado: revogado` (US3, cenário 2, com uma variação do extrato);
   - um item que não existe na fonte derruba a montagem com uma mensagem clara.
-- [ ] T029 [P] [US3] Testes em `P/tests/integration/test_api_roteiro.py`:
+- [X] T029 [P] [US3] Testes em `P/tests/integration/test_api_roteiro.py`:
   - `GET /v1/roteiros/acidente-de-transito` → 200 validado pelo contrato, com `aviso` e `meta`;
   - `nota_terminologia` cita a Lei nº 14.599/2023;
   - temas desconhecidos → 404 "Não encontrei" com `cobertura`.
