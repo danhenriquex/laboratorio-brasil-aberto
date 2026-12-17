@@ -36,6 +36,7 @@ def sintetico():
         ({"artigo": "312-A"}, "art312-1", "art. 312-A"),
         ({"artigo": "312-A", "inciso": "II"}, "art312-1_cpt_inc2", "art. 312-A, inciso II"),
         ({"artigo": "302", "paragrafo": "1", "inciso": "XII-A"}, "art302_par1_inc12-1", "art. 302, § 1º, inciso XII-A"),
+        ({"artigo": "244", "paragrafo": "1", "alinea": "a"}, "art244_par1_ali1", "art. 244, § 1º, alínea a"),
         (
             {"artigo": "96", "inciso": "II", "alinea": "f", "item": "12"},
             "art96_cpt_inc2_ali6_ite12",
@@ -68,7 +69,7 @@ def test_norma_fora_da_cobertura(norma):
         {"artigo": "176", "inciso": "v"},
         {"artigo": "176", "inciso": "5"},
         {"artigo": "176", "paragrafo": "único"},
-        {"artigo": "176", "alinea": "a"},  # alínea sem inciso
+        {"artigo": "176", "alinea": "a"},  # alínea sem inciso nem parágrafo
         {"artigo": "96", "inciso": "II", "item": "1"},  # item sem alínea
         {"artigo": "96", "inciso": "II", "alinea": "A"},
         {"artigo": "1", "paragrafo": "0"},

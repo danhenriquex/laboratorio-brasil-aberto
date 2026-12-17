@@ -57,8 +57,8 @@ def pedido(norma: str, params: dict) -> Pedido:
     inciso = _validar(params, "inciso", _INCISO)
     alinea = _validar(params, "alinea", _ALINEA)
     item = _validar(params, "item", _ITEM)
-    if alinea and not inciso:
-        raise EntradaInvalida("o parâmetro alinea exige inciso")
+    if alinea and not (inciso or paragrafo):
+        raise EntradaInvalida("o parâmetro alinea exige inciso ou paragrafo")
     if item and not alinea:
         raise EntradaInvalida("o parâmetro item exige alinea")
 

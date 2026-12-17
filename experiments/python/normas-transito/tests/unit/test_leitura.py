@@ -131,6 +131,14 @@ def test_casos_dificeis_do_sintetico(sintetico):
     ]
     assert i["art3_par1_dpg1"].texto == "detenção, de seis meses a um ano."
     assert i["art4"].estado == "revogado" and i["art4"].filhos[0].texto is None
+    # casos achados na fonte real (art. 244, § 1º; "Medida Administrativa" com maiúscula)
+    assert i["art6_par1_ali1"].texto == "conduzir fora da garupa;"
+    assert i["art6_par1_ali1"].rotulo == "art. 6º, § 1º, alínea a"
+    assert (i["art6_par1_dpg1"].rotulo_fonte, i["art6_par1_dpg1"].texto) == (
+        "Medida Administrativa -",
+        "remoção do veículo.",
+    )
+    assert sintetico.ignorados == []
 
 
 def test_le_so_o_body():

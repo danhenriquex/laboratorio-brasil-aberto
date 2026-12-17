@@ -1,0 +1,100 @@
+# Verificação real da leitura da compilação (2026-12-17)
+
+Gerado por `experiments/python/normas-transito/scripts/verificar_compilacao.py` (T027).
+
+## Fonte
+
+- Texto: https://normas.leg.br/api/public/binario/1bc08fd5-cf68-4863-a4f6-dfd07874aad1/texto
+- Versão (UUID): `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`
+- Tamanho: 801.280 bytes; sha256 `56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5`
+- Coletado em: 2026-12-17T19:14:18Z
+- Tempo de leitura (montagem da árvore): 0.09 s
+
+## Contagens
+
+- Artigos: 391
+- Dispositivos: 2453 (alinea: 84, artigo: 391, caput: 391, inciso: 634, item: 45, paragrafo: 503, sancao: 405)
+- Estados (sem o nível artigo): em_vigor: 1914, revogado: 45, vetado: 103
+- Alterações por tipo: redacao_dada: 265, incluido: 370, revogado: 45, vetado: 106, renumerado: 22, outro: 3
+
+## Anotações fora da gramática (`outro`): 3
+
+- art. 67-C, § 3º: “Expressão “que podem ser fracionadas, usufruídas no veículo e coincidir com os intervalos mencionados no § 1º, observadas no primeiro período 8 (oito) horas ininterruptas de descanso” declarada inconstitucional, em controle concentrado, pelo Supremo Tribunal Federal, pela ADI nº 5.322, publicada no DOU de 12/7/2023, Seção 1, p. 3”
+- art. 282-A, caput: “Vide Lei nº 14.440, de 2/9/2022”
+- art. 282-A, § 5º: “Vide Lei nº 14.440, de 2/9/2022”
+
+## Parágrafos sem rótulo ignorados dentro dos artigos: 0
+
+Nenhum.
+
+## Tabela do SC-001 (30 dispositivos)
+
+A última coluna cruza as normas de cada alteração com a lista por dispositivo do Senado
+(https://legis.senado.leg.br/dadosabertos/legislacao/551379.json, campo `disps`): no próprio dispositivo, num ancestral, noutro ponto do artigo, ou não consta.
+
+| # | Grupo | Dispositivo | Estado | Texto do serviço | Alterações do serviço | Senado |
+|---|---|---|---|---|---|---|
+| 1 | alterado | art. 2º, parágrafo único (`art2_par1`) | em_vigor | Para os efeitos deste Código, são consideradas vias terrestres as praias abertas à circulação pública, as vias internas pertencentes aos co… | redacao_dada (Lei nº 13.146/2015) | 13.146: no dispositivo |
+| 2 | alterado | art. 21, inciso XV (`art21_cpt_inc15`) | em_vigor | aplicar a penalidade de suspensão do direito de dirigir, quando prevista de forma específica para a infração cometida, e comunicar a aplica… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 3 | alterado | art. 67, inciso III (`art67_cpt_inc3`) | em_vigor | contrato de seguro contra riscos e sinistros em favor de terceiros; | redacao_dada (Lei nº 14.599/2023) | 14.599: no dispositivo |
+| 4 | alterado | art. 98, § 1º (`art98_par1`) | em_vigor | Os veículos e motores novos ou usados que sofrerem alterações ou conversões são obrigados a atender aos mesmos limites e exigências de emis… | renumerado (Lei nº 14.071/2020) | 14.071: noutro ponto do artigo |
+| 5 | alterado | art. 131, § 5º (`art131_par5`) | em_vigor | Após a inclusão das informações de que trata o § 4º deste artigo no Certificado de Licenciamento Anual, o veículo somente será licenciado m… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 6 | alterado | art. 148-A, § 7º, inciso II (`art148-1_par7_inc2`) | em_vigor | limitar o número de empresas ou o número de locais em que a atividade pode ser exercida; e | incluido (Lei nº 13.103/2015) | 13.103: no dispositivo; só no Senado: 14.440 |
+| 7 | alterado | art. 174, § 1º (`art174_par1`) | em_vigor | As penalidades são aplicáveis aos promotores e aos condutores participantes. | renumerado (Lei nº 12.971/2014) | 12.971: no dispositivo |
+| 8 | alterado | art. 231, inciso V, alínea c (`art231_cpt_inc5_ali3`) | em_vigor | de 801 (oitocentos e um) a 1.000 kg (mil quilogramas) - R$ 21,28 (vinte e um reais e vinte e oito centavos); | redacao_dada (Lei nº 13.281/2016) | 13.281: num ancestral |
+| 9 | alterado | art. 261, inciso I (`art261_cpt_inc1`) | em_vigor | sempre que, conforme a pontuação prevista no art. 259 deste Código, o infrator atingir, no período de 12 (doze) meses, a seguinte contagem … | incluido (Lei nº 13.281/2016); redacao_dada (Lei nº 14.071/2020) | 13.281: num ancestral; 14.071: num ancestral |
+| 10 | alterado | art. 271, § 7º (`art271_par7`) | em_vigor | A notificação devolvida por desatualização do endereço do proprietário do veículo ou por recusa desse de recebê-la será considerada recebid… | incluido (Lei nº 13.160/2015) | 13.160: num ancestral |
+| 11 | alterado | art. 285, § 4º (`art285_par4`) | em_vigor | Na apresentação de defesa ou recurso, em qualquer fase do processo, para efeitos de admissibilidade, não serão exigidos documentos ou cópia… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 12 | alterado | art. 320, § 1º (`art320_par1`) | em_vigor | O percentual de cinco por cento do valor das multas de trânsito arrecadadas será depositado, mensalmente, na conta de fundo de âmbito nacio… | renumerado (Lei nº 13.281/2016) | 13.281: noutro ponto do artigo; só no Senado: 13.724 |
+| 13 | revogado ou vetado | art. 1º, § 4º (`art1_par4`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 14 | revogado ou vetado | art. 10, inciso XIX (`art10_cpt_inc19`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 15 | revogado ou vetado | art. 23, inciso VI (`art23_cpt_inc6`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 16 | revogado ou vetado | art. 67-A, § 6º (`art67-1_par6`) | revogado | — | incluido (Lei nº 12.619/2012); revogado (Lei nº 13.103/2015) | 12.619: num ancestral; 13.103: no dispositivo |
+| 17 | revogado ou vetado | art. 138, inciso III (`art138_cpt_inc3`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 18 | revogado ou vetado | art. 211, parágrafo único (`art211_par1`) | vetado | — | vetado (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 19 | revogado ou vetado | art. 260, § 3º (`art260_par3`) | revogado | — | revogado (Lei nº 9.602/1998) | 9.602: **não consta** |
+| 20 | revogado ou vetado | art. 283, caput (`art283_cpt`) | vetado | — | vetado (sem norma) | sem norma a conferir |
+| 21 | artigo com letra | art. 7º-A, caput (`art7-1_cpt`) | em_vigor | A autoridade portuária ou a entidade concessionária de porto organizado poderá celebrar convênios com os órgãos previstos no art. 7º, com a… | incluido (Lei nº 12.058/2009) | 12.058: num ancestral |
+| 22 | artigo com letra | art. 67-E, caput (`art67-5_cpt`) | em_vigor | O motorista profissional é responsável por controlar e registrar o tempo de condução estipulado no art. 67-C, com vistas à sua estrita obse… | incluido (Lei nº 13.103/2015) | 13.103: num ancestral |
+| 23 | artigo com letra | art. 134-A, caput (`art134-1_cpt`) | em_vigor | O Contran especificará as bicicletas motorizadas e equiparados não sujeitos ao registro, ao licenciamento e ao emplacamento para circulação… | incluido (Lei nº 14.071/2020) | 14.071: no dispositivo |
+| 24 | artigo com letra | art. 209-A, caput (`art209-1_cpt`) | em_vigor | Evadir-se da cobrança pelo uso de rodovias e vias urbanas para não efetuar o seu pagamento, ou deixar de efetuá-lo na forma estabelecida: | incluido (Lei nº 14.157/2021) | 14.157: no dispositivo |
+| 25 | artigo com letra | art. 290-A, caput (`art290-1_cpt`) | em_vigor | Os prazos processuais de que trata este Código não se suspendem, salvo por motivo de força maior devidamente comprovado, nos termos de regu… | incluido (Lei nº 14.229/2021) | 14.229: num ancestral |
+| 26 | sem alteração anotada | art. 1º, caput (`art1_cpt`) | em_vigor | O trânsito de qualquer natureza nas vias terrestres do território nacional, abertas à circulação, rege-se por este Código. | — | sem norma a conferir |
+| 27 | sem alteração anotada | art. 61, caput (`art61_cpt`) | em_vigor | A velocidade máxima permitida para a via será indicada por meio de sinalização, obedecidas suas características técnicas e as condições de … | — | sem norma a conferir |
+| 28 | sem alteração anotada | art. 125, caput (`art125_cpt`) | em_vigor | As informações sobre o chassi, o monobloco, os agregados e as características originais do veículo deverão ser prestadas ao RENAVAM: | — | sem norma a conferir |
+| 29 | sem alteração anotada | art. 200, caput (`art200_cpt`) | em_vigor | Ultrapassar pela direita veículo de transporte coletivo ou de escolares, parado para embarque ou desembarque de passageiros, salvo quando h… | — | sem norma a conferir |
+| 30 | sem alteração anotada | art. 269, caput (`art269_cpt`) | em_vigor | A autoridade de trânsito ou seus agentes. na esfera das competências estabelecidas neste Código e dentro de sua circunscrição, deverá adota… | — | sem norma a conferir |
+
+## Conferência
+
+### Leitura (FR-012)
+
+- A primeira execução falhou de forma explícita (`ErroLeitura`) no art. 244, § 1º: alíneas direto num parágrafo, sem
+  inciso. A leitura passou a aceitar a alínea sob o parágrafo em curso, o pedido passou a aceitar `alinea` com
+  `paragrafo` (contrato e research R7 atualizados), e o caso entrou em `sintetico.html` com teste.
+- Duas linhas "Medida Administrativa -" (com maiúscula) ficavam fora das sanções; a regra passou a aceitar as duas
+  grafias, também com teste. Depois disso, nenhum parágrafo com texto ficou sem rótulo dentro de um artigo.
+- Três anotações ficam como `outro`, com o texto original: uma expressão "declarada inconstitucional, em controle
+  concentrado" (art. 67-C, § 3º) e dois "Vide Lei nº 14.440" (art. 282-A). Não são alterações de texto no sentido
+  da gramática; o serviço as mostra como estão.
+
+### Alterações contra as "vides" do Senado
+
+Dos 30 dispositivos, 26 conferem ou não têm norma a conferir (vetos sem norma citada e textos sem alteração).
+Quando o Senado registra a norma só num ancestral ou noutro ponto do artigo, é porque a lista dele é menos
+detalhada que a compilação (por exemplo, "Artigo acrescido" registrado no artigo e não no caput).
+
+Três divergências, examinadas uma a uma:
+
+| Dispositivo | Serviço (compilação) | Senado | Leitura |
+|---|---|---|---|
+| art. 260, § 3º | revogado pela Lei nº 9.602/1998 | sem registro | a compilação traz "(Revogado pela Lei nº 9.602, de 21/1/1998)"; a lista do Senado não cita o art. 260 entre os itens dessa lei. Lacuna do Senado, a confirmar no Planalto |
+| art. 148-A, § 7º, inciso II | incluído pela Lei nº 13.103/2015 | Lei nº 13.103/2015 e Lei nº 14.440/2022 ("Alteração") | a compilação não anota a Lei nº 14.440/2022 nesse inciso. Divergência entre as fontes: só o texto oficial resolve |
+| art. 320, § 1º | renumerado pela Lei nº 13.281/2016 | também Lei nº 13.724/2018 | o Senado classifica como "Alteração Vetada": o veto não mudou o texto, e a compilação não anota esse caso. Não é erro |
+
+### Texto contra o Planalto
+
+O Claude não acessa o Planalto (a conexão é encerrada para clientes identificados, e o laboratório não contorna). A
+conferência é feita pelo usuário, no navegador, em https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm.
+
+Resultado: pendente.

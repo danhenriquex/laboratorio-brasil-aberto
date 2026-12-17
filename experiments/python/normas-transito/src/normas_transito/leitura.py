@@ -25,7 +25,7 @@ _ROMANOS = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
 _ARTIGO = re.compile(r"^Art\.\s*(\d+)\s*[º°o]?(?:\s*-\s*([A-Z]))?\s*\.?(?=\s|$)\s*")
 _PARAGRAFO_UNICO = re.compile(r"^Parágrafo único\s*[.\-–]?\s*")
 _PARAGRAFO = re.compile(r"^§\s*(\d+)\s*[º°o]?(?:\s*-\s*([A-Z]))?\s*\.?(?=\s|$)\s*")
-_SANCAO = re.compile(r"^(Infração|Penalidade|Medida administrativa|Penas?)\b\s*(?:[-–—](?=\s|$)\s*)?")
+_SANCAO = re.compile(r"^(Infração|Penalidade|Medida (?i:administrativa)|Penas?)\b\s*(?:[-–—](?=\s|$)\s*)?")
 _INCISO = re.compile(r"^([IVXLC]+)(?:-([A-Z]))?\s*[-–—](?=\s|$)\s*")
 _ALINEA = re.compile(r"^([a-z])(?:-([A-Z]))?\)\s*")
 _ITEM = re.compile(r"^(\d+)\s*(?:[-–—]|\.)(?=\s|$)\s*")
@@ -220,7 +220,8 @@ class _Montagem:
 
     def _exigir(self, no: No | None, nivel: str, rotulo_fonte: str) -> No:
         if no is None:
-            raise ErroLeitura(f"a compilação tem um {nivel} ({rotulo_fonte}) fora de um artigo")
+            onde = f", depois do {self.artigo.rotulo}" if self.artigo else ""
+            raise ErroLeitura(f"a compilação tem {nivel} ({rotulo_fonte}) sem o nível acima{onde}")
         return no
 
     def titulo(self, tipo: str, numero: str) -> None:
@@ -280,7 +281,7 @@ class _Montagem:
             return self.inciso
         if achado := _ALINEA.match(texto_completo):
             fonte = achado.group(0).strip()
-            pai = self._exigir(self.inciso, "alínea", fonte)
+            pai = self._exigir(self.inciso or self.paragrafo, "alínea", fonte)  # art. 244, § 1º: alínea sem inciso
             self.alinea = self._novo(
                 pai, parte_alinea(achado.group(1), achado.group(2)), "alinea", fonte, texto_completo[achado.end() :]
             )

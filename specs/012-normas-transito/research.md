@@ -104,7 +104,7 @@ Observado no arquivo inteiro (2.704 parágrafos):
 ## R7. Endereçamento do dispositivo
 
 - **Decisão:** o pedido usa parâmetros com os rótulos da lei:
-  `GET /v1/normas/ctb/dispositivo?artigo=176&inciso=V`, com `artigo` (`176`, `312-A`), `paragrafo` (`1`, `1-A`, `unico`), `inciso` (romano: `V`), `alinea` (`a`) e `item` (`1`). Cada nível exige o anterior, exceto `inciso` direto no artigo (incisos do caput).
+  `GET /v1/normas/ctb/dispositivo?artigo=176&inciso=V`, com `artigo` (`176`, `312-A`), `paragrafo` (`1`, `1-A`, `unico`), `inciso` (romano: `V`), `alinea` (`a`) e `item` (`1`). Cada nível exige o anterior, exceto `inciso` direto no artigo (incisos do caput) e `alinea` direto num parágrafo, que a compilação real tem (art. 244, § 1º; achado na verificação real da T027).
 - **Na resposta:** o dispositivo ganha um `id` no padrão LexML e o rótulo por extenso ("art. 176, inciso V"). O padrão foi conferido em 2026-12-16 na Parte 2 (item 4.3.6) e na Parte 3 (Tabela 3) da documentação oficial (`discovery/fichas/lexml.md`) [confirmado]:
   - números sempre arábicos: `art312-A` → `art312-1`, alínea "a" → `ali1`;
   - parágrafo único → `par1`;
