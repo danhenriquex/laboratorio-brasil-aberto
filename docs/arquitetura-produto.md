@@ -69,13 +69,13 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 
 | Decisão | Opções em jogo | Vem do laboratório | Situação |
 |---|---|---|---|
-| Plataforma de hospedagem | GCP (ADR 0004), Oracle Always Free, VPS barata, ou combinação (Postgres gerenciado gratuito, Vercel para o front, Modal para lotes e modelos). Limites gratuitos são hipóteses até conferidos na página oficial | Créditos de avaliação do GCP; custo depois deles | pendente (revisaria a ADR 0004) |
+| Plataforma de hospedagem | GCP (ADR 0004), Oracle Always Free, VPS barata, ou combinação (Postgres gerenciado gratuito, Vercel para o front, Modal para lotes e modelos). Limites gratuitos são hipóteses até conferidos na página oficial | Créditos de avaliação do GCP; custo depois deles | **decidido (2026-12-18):** [ADR 0010](adr/0010-hospedagem-e-execucao-do-produto.md), GCP em São Paulo; plano para depois dos créditos em aberto |
 | Portabilidade | Núcleo com interfaces padrão (contêiner, Postgres, OIDC, OpenTelemetry, Terraform); o específico do GCP na borda. Supabase e Vercel descartados para o backend | Contrato como fronteira (ADR 0001, 0003) | **decidido (2026-12-18):** [ADR 0006](adr/0006-portabilidade-do-produto.md) |
 | Fronteira dos módulos | Por fonte ou por domínio | ADR 0003, E5 → E2, E10 | **decidido (2026-12-18):** [ADR 0008](adr/0008-fronteira-dos-modulos-do-produto.md), por domínio, com a fonte como adaptador e schema por módulo |
 | Como os módulos conversam | Interface pública de cada módulo; E5 → E2 vira chamada de função | Pendência da ADR 0004 | **decidido (2026-12-18):** [ADR 0009](adr/0009-comunicacao-entre-modulos-do-produto.md), síncrono por `api.py` com DTOs; eventos só com reação real (*outbox*); import-linter e papel do Postgres por módulo |
 | Armazenamento | Cloud SQL (Postgres) para servir; Parquet no GCS para bruto e histórico | E9, E11 | pendente |
 | Orquestração da ingestão | Dagster ou Cloud Scheduler + Cloud Run Jobs; critério fixado antes de medir | Roteiro | pendente |
-| Execução e cache | Cloud Run; cache por instância ou leitura do Postgres | Discussão de consistência | pendente |
+| Execução e cache | Cloud Run; cache por instância ou leitura do Postgres | Discussão de consistência, E12 | **decidido (2026-12-18):** [ADR 0010](adr/0010-hospedagem-e-execucao-do-produto.md), Cloud SQL g1-small, Keycloak no Cloud Run (instância única, cobrança por pedido), API escalando a zero e sem cache em memória; cerca de US$ 57 por mês |
 | Limitador de saída e fila durável | Tabela no Postgres ou Cloud Tasks | E6 | pendente |
 | Procedência no esquema | Fonte, `conferido_em` e versão em toda tabela servida | Constituição, E10 | pendente |
 | Segredos e autenticação | Secret Manager; OIDC com Keycloak em todos os ambientes | E6 | **decidido (2026-12-18):** [ADR 0007](adr/0007-autenticacao-e-autorizacao-do-produto.md). Falta medir onde o Keycloak roda em produção e quanto custa |
