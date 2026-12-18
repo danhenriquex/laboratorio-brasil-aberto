@@ -33,7 +33,7 @@ Decididos em 2026-12-18. Cada um com o porquê e o conceito de system design por
 | Latência alvo | **decidido** | p95 abaixo de 300 ms na leitura da pergunta 6, medido no servidor. A leitura vem do que foi ingerido, sem fonte externa no caminho (o E10 servia em 2,7 ms da memória). O disparo da ingestão responde 202 em menos de 1 s; a carga não tem meta de latência | Percentis e latência de cauda; no PACELC, servir do guardado é escolher L |
 | Disponibilidade (SLO) | **decidido** | 99,5% ao mês na leitura pública (cerca de 3 h 40 min de orçamento de erro); 99% no login e na área do usuário (cerca de 7 h 18 min). Produto de consulta, sem transação. 99,9% pediria Cloud SQL em alta disponibilidade, fora dos créditos. Login separado porque o Keycloak é operado por nós (ADR 0007) | SLI, SLO e orçamento de erro (SRE) |
 | Frescor máximo por fonte | **decidido** | CVM (DFP): até 7 dias. Selic e IPCA: até 24 h depois da divulgação. Ingestão diária com pedido condicional (E9). Dado além do limite sai marcado `desatualizado`. Frequências das fontes: não verificado nas fichas | SLO de frescor, *bounded staleness*, validação de cache por ETag |
-| Teto de custo mensal no GCP | **em discussão** | Conta nova com os créditos de avaliação do GCP. Valor e prazo dos créditos: não verificado na documentação oficial. Restrição: o desenho precisa caber nos créditos e ter um plano para quando acabarem | Custo como requisito não funcional (FinOps) |
+| Teto de custo mensal no GCP | **em discussão** | Conta nova com os créditos de avaliação do GCP: US$ 300 por 90 dias (confirmado no E12). Restrição: o desenho precisa caber nos créditos e ter um plano para quando acabarem | Custo como requisito não funcional (FinOps) |
 | Retenção de versões | **decidido** | Guardar todas as versões: zips brutos no armazenamento de objetos e a versão do documento em cada linha do Postgres; a leitura usa a mais recente. A CVM apaga as versões antigas (E9), e a versão guardada dá auditoria | Dados imutáveis, modelagem bitemporal |
 
 ### 3. Estimativas
@@ -43,10 +43,10 @@ Estimativa de guardanapo (*back-of-the-envelope*): ordem de grandeza para achar 
 | Item | Situação | Estimativa e porquê | Conceito para estudar |
 |---|---|---|---|
 | Volume da CVM (zips brutos) | **estimado (2026-12-18)** | `HEAD` nos zips: 8,9 MB (2010) a 13,4 MB (2024); 16 anos, cerca de 180 MB. Com todas as versões e os dois anos recentes regravados toda semana (2024 e 2025 mudaram em 13/12/2026), cerca de 1,3 GB por ano | Change data capture (guardar só o que mudou) contra a cópia inteira |
-| Tamanho da base no Postgres | **a medir** | Suposição: cerca de 700 empresas × 16 anos × dezenas de contas, perto de 1 milhão de linhas e algumas centenas de MB com índices | |
+| Tamanho da base no Postgres | **medido (E12, 2026-12-18)** | 8,1 MB e 44.449 linhas com índices; banco do produto com 16 MB e do Keycloak com 14,3 MB. A suposição (1 milhão de linhas) errou por cerca de 50 vezes: uma linha por empresa e ano, não por conta. p95 da pergunta 6: 4,7 ms local | Estimar o formato do dado guardado, não o da fonte |
 | Pedidos por dia | **decidido (2026-12-18)** | 1.000 consultas por dia, pico de 10 vezes a média: menos de 1 pedido por segundo. A escala não é o gargalo; custo e disponibilidade decidem | Pedidos por segundo médio e de pico |
-| Custo mensal | **a medir** | O custo vem do que fica ligado o tempo todo (Cloud SQL e Keycloak com instância mínima), não do tráfego. Preços: não verificado, conferir na calculadora oficial | Serverless contra capacidade provisionada |
-| Memória e partida do Keycloak | **a medir** | Mini-experimento de medição do laboratório | |
+| Custo mensal | **medido (E12, 2026-12-18)** | De US$ 30 a US$ 97 por mês em São Paulo, conforme a combinação; todas cabem nos créditos, menos a com SLA no banco (US$ 133). A cobrança do Cloud Run muda o Keycloak de US$ 56 para US$ 16. Ver [RESULTS do E12](../specs/013-pecas-sempre-ligadas/RESULTS.md) | Serverless contra capacidade provisionada |
+| Memória e partida do Keycloak | **medido (E12, 2026-12-18)** | 768 MiB é o menor limite que funciona (pico 551 MB); 512 MiB morre por falta de memória. Partida a frio de 6 a 7 s | JVM em contêiner: heap como fração do limite |
 | Cota de cada fonte contra a demanda | pendente | Transparência: limite da chave (E6). Fora do primeiro corte | |
 
 ### 4. Modelo por fonte
