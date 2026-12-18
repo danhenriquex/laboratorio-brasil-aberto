@@ -127,3 +127,21 @@ FR-003):
 
 Conclusão para o SC-001: nos dispositivos conferidos, texto, estado e alterações batem com o Planalto, exceto as
 duas diferenças de grafia da própria compilação, que o serviço não corrige e que ficam registradas aqui.
+
+## Orientações de órgãos públicos (T035)
+
+Conferência feita com `experiments/python/normas-transito/scripts/conferir_orientacoes.py --gravar`, com o
+User-Agent identificado, em 2026-12-17 (data de Brasília). Cada linha do trecho guardado em
+`curadoria/orientacoes.json` foi procurada, literalmente, entre os blocos de texto da página.
+
+| Órgão | Página | Trecho presente | Detalhe |
+|---|---|---|---|
+| Polícia Rodoviária Federal | Comunicação de Sinistro de Trânsito | sim | HTTP 200 em 0,2 s |
+| Ministério dos Transportes | Rodovias Federais - Perguntas Frequentes - Acidentes em Rodovias | sim | HTTP 200 em 0,2 s |
+
+- Nenhuma página recusou o cliente identificado. A página do Ministério, que levou 26,8 s na sondagem de 2026-12-16,
+  respondeu em menos de 1 s nas três buscas de 2026-12-17.
+- Os trechos guardados deixam de fora os parágrafos que não tratam do que fazer no sinistro (canais, documentação,
+  avaliação do serviço e causas de acidentes). Dois deles trazem "recomenda-se", expressão que o teste de cautela
+  (SC-007) recusa também em texto citado.
+- `conferido_em` das duas orientações foi atualizado para 2026-12-17.

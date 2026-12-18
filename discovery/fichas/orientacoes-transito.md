@@ -41,7 +41,7 @@ Orientação de órgão público não é norma (Constituição VIII). O serviço
 | Termo usado | "acidente" e "DAT". A página 1 diz que a DAT passou a se chamar Comunicação de Sinistro de Trânsito em 31/07/2025, e o CTB usa "sinistro" desde a Lei nº 14.599/2023. Essas divergências vão para a `nota_divergencia` da curadoria, sem julgar qual texto está certo. | [confirmado] |
 | Data da página | "Publicado em 11/09/2020 10:28 Modificado em 15/02/2024 09:41". | [confirmado] |
 | Termos de uso | CC BY-ND 3.0 (rodapé do gov.br). | [confirmado] |
-| Comportamento | Lenta: 26,8 s na sondagem. | [confirmado] observação |
+| Comportamento | Lenta na sondagem de 2026-12-16 (26,8 s); em 2026-12-17, três buscas responderam em menos de 1 s. O tempo varia. | [confirmado] observação |
 | Identifica uma pessoa? | Não. | [confirmado] |
 
 ## Decisão
