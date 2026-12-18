@@ -60,11 +60,12 @@ Graus de verificação: **[confirmado]** (documento oficial ou observação dire
   - muitas trazem "publicada no DOU de …, em vigor …".
 - **Terminologia:** "sinistro" no lugar de "acidente" desde a Lei nº 14.599/2023 (34 ocorrências).
 
-### Conferência com o Planalto (2026-12-17, confirmado em amostra)
+### Conferência com o Planalto (2026-12-17 e 2026-12-18, confirmado em 47 dispositivos)
 
-Numa amostra conferida pelo usuário no Planalto (arts. 124, 148-A, 176, 244, 260, 312 e 312-A), estrutura, estados e
-alterações batem. A compilação tem erros de grafia que o Planalto não tem (art. 176, I: "vitima"; art. 176, V:
-"Prestar"), e às vezes anota menos que o Planalto (art. 244: "Infração" e "Penalidade" do inciso V sem a anotação
+Numa amostra conferida pelo usuário no Planalto (arts. 124, 148-A, 176, 244, 260, 312 e 312-A) e nos 40 dispositivos
+da lista de conferência (comparados com o PDF da página do Planalto), estrutura, estados e alterações batem. A
+compilação tem erros de grafia que o Planalto não tem (art. 176, I: "vitima"; art. 176, V: "Prestar"; art. 125, I:
+"no e de" por "no caso de"; art. 269, caput: "agentes." por "agentes,"; art. 269, I e art. 302, caput: "veiculo"), e às vezes anota menos que o Planalto (art. 244: "Infração" e "Penalidade" do inciso V sem a anotação
 da Lei nº 14.071/2020). O serviço reproduz a fonte sem corrigir. Detalhes em
 `specs/012-normas-transito/verificacao-real-2026-12-17.md`.
 

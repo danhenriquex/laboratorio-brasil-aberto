@@ -16,6 +16,8 @@ uv run pytest                # suíte sem rede
 uv run normas-transito       # http://127.0.0.1:8010
 ```
 
+Scripts de verificação real (usam rede, não rodam nos testes): `scripts/verificar_compilacao.py` (leitura da compilação inteira), `scripts/medir_p95.py` (tempo de resposta e fonte fora do ar) e `scripts/conferir_orientacoes.py` (trechos das orientações ainda nas páginas). O roteiro de validação completo está em `specs/012-normas-transito/quickstart.md`.
+
 ## Variáveis
 
 | Variável | Padrão | Uso |

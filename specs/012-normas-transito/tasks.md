@@ -289,16 +289,16 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ## Phase 7: Polish & Cross-Cutting Concerns (fechamento)
 
-- [ ] T036 [P] Escrever `P/scripts/medir_p95.py`, que faz 1.000 pedidos alternando dispositivos e o roteiro, com o serviço local e a cópia já guardada. Medir o p95 (SC-006: < 500 ms) e, com `NORMAS_TRANSITO_URL_BASE` inválida e cópia em disco, conferir `desatualizado: true`. Registrar na verificação real.
-- [ ] T037 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta com o serviço real e corrigir o que divergir em `P/README.md` ou no quickstart.
-- [ ] T038 Escrever `specs/012-normas-transito/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [X] T036 [P] Escrever `P/scripts/medir_p95.py`, que faz 1.000 pedidos alternando dispositivos e o roteiro, com o serviço local e a cópia já guardada. Medir o p95 (SC-006: < 500 ms) e, com `NORMAS_TRANSITO_URL_BASE` inválida e cópia em disco, conferir `desatualizado: true`. Registrar na verificação real.
+- [X] T037 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta com o serviço real e corrigir o que divergir em `P/README.md` ou no quickstart.
+- [X] T038 Escrever `specs/012-normas-transito/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta 4;
   - a troca da fonte principal e o motivo (bloqueios do Planalto e do LexML, não contornados);
   - os números da verificação real e o SC-001 a SC-008, um a um;
   - os limites: sem texto livre; vigência só como a fonte escreve, sem cálculo; curadoria não é interpretação; anotações `outro`; orientações como cópia;
   - os próximos passos para o RAG.
-- [ ] T039 Atualizar `docs/roteiro.md` (linha do E10) e `docs/system-design.md` ("Diário por experimento", lição do E10: fonte que bloqueia cliente identificado; cópia por versão em vez de TTL cego; leitor que falha de forma explícita; separação entre texto, orientação e interpretação). Escrever uma ADR em `docs/adr/` só se surgir decisão de arquitetura que valha para o produto (por exemplo, "texto legal vem do normas.leg.br").
-- [ ] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [X] T039 Atualizar `docs/roteiro.md` (linha do E10) e `docs/system-design.md` ("Diário por experimento", lição do E10: fonte que bloqueia cliente identificado; cópia por versão em vez de TTL cego; leitor que falha de forma explícita; separação entre texto, orientação e interpretação). Escrever uma ADR em `docs/adr/` só se surgir decisão de arquitetura que valha para o produto (por exemplo, "texto legal vem do normas.leg.br").
+- [X] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
@@ -370,3 +370,11 @@ Issues criadas em 2026-12-16, no projeto 6. Cada issue mãe tem as tarefas da fa
 | US3 | #324 | T028 #325, T029 #326, T030 #327, T031 #328 |
 | US4 | #329 | T032 #330, T033 #331, T034 #332, T035 #333 |
 | Fechamento (fase 7) | #334 | T036 #335, T037 #336, T038 #337, T039 #338, T040 #339 |
+| Convergência (fase 8) | #334 | T041 #344, T042 #345, T043 #346, T044 #347 |
+
+## Phase 8: Convergence
+
+- [X] T041 Completar a conferência do SC-001: pedir ao usuário que confira no Planalto, no navegador, o texto e as alterações das 28 linhas da tabela de `specs/012-normas-transito/verificacao-real-2026-12-17.md` que ainda não foram conferidas (só art. 148-A, § 7º, II e art. 260, § 3º foram), e registrar o resultado linha a linha na seção "Texto contra o Planalto" per SC-001 (partial)
+- [X] T042 Conferir contra o Planalto, pelo usuário, os 12 itens do roteiro ainda não conferidos (arts. 40, V, 46, 160, § 1º, 177, 178, 277, 279, 301, 302, 303, 304 e 305) e registrar o resultado na verificação real per SC-004 (partial)
+- [X] T043 Fazer `GET /v1/roteiros/{tema}/orientacoes` responder com as orientações guardadas mesmo sem cópia da compilação quando nenhuma orientação cita dispositivo (tornando `meta` anulável em `RespostaOrientacoes` no contrato, com teste de integração da fonte fora do ar sem cópia), ou registrar o limite com o motivo no `RESULTS.md` per Edge case "falha de uma fonte" e US4/AC3 (partial)
+- [X] T044 Ajustar `AVISO_PRAZO_RELATIVO` em `P/src/normas_transito/textos.py` para dizer que a data de entrada em vigor está na norma alteradora, e `VIGENCIA_ORIGINAL` para citar também a publicação da Lei nº 9.503/1997 no DOU de 24/09/1997, mantendo o teste de cautela per plan: research R5 (partial)

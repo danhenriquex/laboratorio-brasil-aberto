@@ -128,6 +128,63 @@ FR-003):
 Conclusão para o SC-001: nos dispositivos conferidos, texto, estado e alterações batem com o Planalto, exceto as
 duas diferenças de grafia da própria compilação, que o serviço não corrige e que ficam registradas aqui.
 
+### Conferência dos 40 dispositivos no Planalto (T041 e T042, 2026-12-18)
+
+Lista em `conferencia-planalto-2026-12-17.md`: 28 dispositivos da tabela do SC-001 (parte A) e 12 itens do roteiro
+(parte B, SC-004). O usuário salvou a página do Planalto em PDF (93 páginas) em 2026-12-18; o texto foi extraído
+localmente e comparado, dispositivo por dispositivo, com o que o serviço lê da compilação. O PDF e o texto extraído
+ficam em `experiments/python/normas-transito/dados/verificacao/` (fora do git).
+
+| Parte | Dispositivos comparados (com filhos) | Revogados ou vetados | Texto diverge |
+|---|---|---|---|
+| A (SC-001) | 48 | 9 | 3 |
+| B (SC-004) | 37 | 3 | 1 |
+
+**Estrutura, estado e alterações:** conferem nos 40 itens. Os 12 revogados e vetados têm o mesmo estado e a mesma
+norma no Planalto (por exemplo art. 261, III, vetado, incluído pela Lei nº 14.304/2022; art. 67-A, § 7º, revogado,
+redação da Lei nº 13.103/2015; art. 302, § 2º, revogado pela Lei nº 13.281/2016). Duas diferenças de forma, ambas
+esperadas:
+
+- o Planalto mostra só a última redação; o serviço lista também as alterações anteriores que a compilação anota;
+- quando a anotação fica no fim do artigo (arts. 7º-A, 134-A, 209-A, 290-A, 279 e 301) ou depois das penas
+  (art. 302, § 3º), o serviço a prende ao artigo ou ao parágrafo, como manda a regra da primeira palavra.
+
+**Diferenças de texto:** quatro, todas presentes no HTML da compilação da Câmara (não são erro de leitura). O serviço
+reproduz a fonte sem corrigir (FR-003):
+
+| Dispositivo | Compilação (serviço) | Planalto |
+|---|---|---|
+| art. 125, I | "no e de veículo nacional" | "no caso de veículo nacional" |
+| art. 269, caput | "agentes. na esfera" | "agentes, na esfera" |
+| art. 269, I | "retenção do veiculo;" | "retenção do veículo;" |
+| art. 302, caput | "direção de veiculo automotor" | "direção de veículo automotor" |
+
+Somadas às duas do art. 176 (acima), a compilação tem seis diferenças de grafia em relação ao Planalto nos
+dispositivos conferidos. A do art. 125, I muda o sentido da frase; as outras são acento ou pontuação.
+
+Conclusão para o SC-001 e o SC-004: nos 40 dispositivos, estrutura, estado e alterações batem com o Planalto. As
+diferenças de texto vêm da fonte e ficam registradas aqui.
+
+## Tempo de resposta e fonte fora do ar (T036, SC-006, 2026-12-18)
+
+`uv run python scripts/medir_p95.py`, num MacBook, com o serviço local e a cópia renovada no início (renovação real
+em 0,94 s). 1.000 pedidos em sequência, alternando oito consultas: artigos, inciso, alínea, o roteiro, as orientações
+e um artigo inexistente (404).
+
+| Medida | Valor |
+|---|---|
+| Respostas | 875 × 200, 125 × 404 |
+| Mediana | 0,9 ms |
+| p95 | 2,7 ms |
+| p99 | 3,3 ms |
+| Máximo | 4,4 ms |
+
+SC-006 atendido (p95 < 500 ms). O tempo é do cliente local, sem rede entre cliente e serviço: mede a leitura da cópia
+já interpretada, não a fonte.
+
+Com `NORMAS_TRANSITO_URL_BASE=http://127.0.0.1:9` (conexão recusada) e validade zero, a consulta respondeu 200 com
+`meta.desatualizado: true`, e `POST /v1/operacao/atualizar` respondeu `falhou_mantida_anterior` (FR-011).
+
 ## Orientações de órgãos públicos (T035)
 
 Conferência feita com `experiments/python/normas-transito/scripts/conferir_orientacoes.py --gravar`, com o
