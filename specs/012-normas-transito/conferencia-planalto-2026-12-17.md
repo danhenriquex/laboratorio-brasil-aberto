@@ -1,5 +1,7 @@
 # Conferência no Planalto: 40 dispositivos (T041 e T042)
 
+> Resultado (2026-12-18): conferido com o PDF da página do Planalto. Estrutura, estado e alterações batem nos 40 itens; quatro diferenças de texto da própria compilação. Detalhes em `verificacao-real-2026-12-17.md`.
+
 Página: https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm (use Ctrl+F com o texto de "Procurar").
 
 O serviço mostra o texto da compilação da Câmara no normas.leg.br, versão `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`. Para cada item, confira o texto vigente e as normas que o alteraram. Anotações do Planalto do tipo "Vide" e "(Vigência)" não são alterações e podem ser ignoradas. Diferença de grafia (acento, maiúscula) conta como divergência: anote.
