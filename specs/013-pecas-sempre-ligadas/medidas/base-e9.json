@@ -1,0 +1,192 @@
+{
+  "base": "base-5c0ea465-2e50-4c4f-87b8-9629651329d8.duckdb",
+  "carga": "5c0ea465-2e50-4c4f-87b8-9629651329d8",
+  "transformacao": "pandas",
+  "etapas_s": {
+    "download": 15.038,
+    "extracao": 0.97,
+    "transformacao": 14.321,
+    "verificacao": 0.086
+  },
+  "tamanho_duckdb_mb": 5.5,
+  "arquivos": [
+    {
+      "ano": 2010,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2010.zip",
+      "sha256": "c6a9c95c2510e8a71bb583084492e9c52c3f423a3be56f1c5d2dd4f6960677ff",
+      "etag": "\"66b13bfb-87d0dd\"",
+      "data_arquivo": "2024-08-05 20:54:19",
+      "coletado_em": "2026-12-18 17:40:42.484540",
+      "empresas": 663,
+      "documentos": 663,
+      "linhas_lidas": 409728
+    },
+    {
+      "ano": 2011,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2011.zip",
+      "sha256": "858423fba40124d7a30abea4e70248f7251e1d2c792e9fcece5a57afd3115f34",
+      "etag": "\"66b13b4e-8cc506\"",
+      "data_arquivo": "2024-08-05 20:51:26",
+      "coletado_em": "2026-12-18 17:40:43.187116",
+      "empresas": 679,
+      "documentos": 679,
+      "linhas_lidas": 421767
+    },
+    {
+      "ano": 2012,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2012.zip",
+      "sha256": "3aff7a726d324d29924887eed45bbc58bc30b66cd9079bafe701d55efdfe0849",
+      "etag": "\"66b13a93-8c6849\"",
+      "data_arquivo": "2024-08-05 20:48:19",
+      "coletado_em": "2026-12-18 17:40:44.573188",
+      "empresas": 662,
+      "documentos": 662,
+      "linhas_lidas": 413680
+    },
+    {
+      "ano": 2013,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2013.zip",
+      "sha256": "ef379ac9aab9567434ca6d36053d8bd1f0a2a47a0c65a2e1d218259da530e224",
+      "etag": "\"66b139e7-8bf1f9\"",
+      "data_arquivo": "2024-08-05 20:45:27",
+      "coletado_em": "2026-12-18 17:40:45.402125",
+      "empresas": 650,
+      "documentos": 650,
+      "linhas_lidas": 408760
+    },
+    {
+      "ano": 2014,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2014.zip",
+      "sha256": "b8795dba134754475a485c0f88b6542face6613bb418d261caa011d90e032f28",
+      "etag": "\"66b13935-8a8c7b\"",
+      "data_arquivo": "2024-08-05 20:42:29",
+      "coletado_em": "2026-12-18 17:40:46.252030",
+      "empresas": 652,
+      "documentos": 652,
+      "linhas_lidas": 405759
+    },
+    {
+      "ano": 2015,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2015.zip",
+      "sha256": "39a7001be9eaa91a6acc83831c816794df4f92441d7702b80da6c4b234352b4e",
+      "etag": "\"66b1387e-8923e7\"",
+      "data_arquivo": "2024-08-05 20:39:26",
+      "coletado_em": "2026-12-18 17:40:46.962050",
+      "empresas": 633,
+      "documentos": 633,
+      "linhas_lidas": 400478
+    },
+    {
+      "ano": 2016,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2016.zip",
+      "sha256": "772f06a73c5fe80534b61365ea5d03f9d8fcce21b87823bd5c9d48699bcf71d5",
+      "etag": "\"66b137ce-9608f3\"",
+      "data_arquivo": "2024-08-05 20:36:30",
+      "coletado_em": "2026-12-18 17:40:47.811468",
+      "empresas": 625,
+      "documentos": 625,
+      "linhas_lidas": 398732
+    },
+    {
+      "ano": 2017,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2017.zip",
+      "sha256": "1ff8185d61759e49b406c55c5d0b593587c2e76e9032c95f836f7fea02fc9d58",
+      "etag": "\"66b13710-9ae417\"",
+      "data_arquivo": "2024-08-05 20:33:20",
+      "coletado_em": "2026-12-18 17:40:48.535539",
+      "empresas": 632,
+      "documentos": 632,
+      "linhas_lidas": 401212
+    },
+    {
+      "ano": 2018,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2018.zip",
+      "sha256": "280dcf5acd7bdb529acc186c9a1195092a1e06cf1e33ddcdca0b11c31261296f",
+      "etag": "\"66b13661-9c37e4\"",
+      "data_arquivo": "2024-08-05 20:30:25",
+      "coletado_em": "2026-12-18 17:40:49.590522",
+      "empresas": 630,
+      "documentos": 630,
+      "linhas_lidas": 396758
+    },
+    {
+      "ano": 2019,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2019.zip",
+      "sha256": "bc82a1162b44686e8953b521e3424a5938b6661ff4655f832db4ea9488296a0d",
+      "etag": "\"66b135ba-aaad76\"",
+      "data_arquivo": "2024-08-05 20:27:38",
+      "coletado_em": "2026-12-18 17:40:50.478855",
+      "empresas": 670,
+      "documentos": 670,
+      "linhas_lidas": 434290
+    },
+    {
+      "ano": 2020,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2020.zip",
+      "sha256": "8fb97d1887aed1e1e2d85e54cb133baf9f65b9f46f60fa8720f09c1f7a74362e",
+      "etag": "\"677123f9-c0d69e\"",
+      "data_arquivo": "2024-12-29 10:27:05",
+      "coletado_em": "2026-12-18 17:40:51.382430",
+      "empresas": 731,
+      "documentos": 731,
+      "linhas_lidas": 487382
+    },
+    {
+      "ano": 2021,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2021.zip",
+      "sha256": "64b8693b709538a0357c5179ae02231cb380d0000956ee57a873a21d4efda2e4",
+      "etag": "\"695106e1-caaed2\"",
+      "data_arquivo": "2025-12-28 10:30:57",
+      "coletado_em": "2026-12-18 17:40:52.257289",
+      "empresas": 766,
+      "documentos": 766,
+      "linhas_lidas": 511385
+    },
+    {
+      "ano": 2022,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2022.zip",
+      "sha256": "27d680427bd4d1da3fbb8d347d83f42b6ac1163cb4c8acee4f3918369903e189",
+      "etag": "\"6b1e75b3-cd3a5d\"",
+      "data_arquivo": "2026-12-13 10:38:43",
+      "coletado_em": "2026-12-18 17:40:53.335510",
+      "empresas": 729,
+      "documentos": 729,
+      "linhas_lidas": 516239
+    },
+    {
+      "ano": 2023,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2023.zip",
+      "sha256": "9e3f6c1efbb859495761e2b7bb285652e0b46fac88b230cdd54a1b1f2ca3901e",
+      "etag": "\"6b1e7469-cef6a6\"",
+      "data_arquivo": "2026-12-13 10:33:13",
+      "coletado_em": "2026-12-18 17:40:54.530071",
+      "empresas": 732,
+      "documentos": 732,
+      "linhas_lidas": 525295
+    },
+    {
+      "ano": 2024,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2024.zip",
+      "sha256": "fd0317a1f507a1ccf13fe6a6cbe696593194a17a16077c1c2447418083274965",
+      "etag": "\"6b1e730c-cc6e50\"",
+      "data_arquivo": "2026-12-13 10:27:24",
+      "coletado_em": "2026-12-18 17:40:55.326496",
+      "empresas": 709,
+      "documentos": 709,
+      "linhas_lidas": 502903
+    },
+    {
+      "ano": 2025,
+      "url": "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC/DFP/DADOS/dfp_cia_aberta_2025.zip",
+      "sha256": "703b4677eef09a6d8c75733d4552cbfc4ad2ed88c8d0c2324174be16255db735",
+      "etag": "\"6b1e71c0-c5776c\"",
+      "data_arquivo": "2026-12-13 10:21:52",
+      "coletado_em": "2026-12-18 17:40:56.153737",
+      "empresas": 674,
+      "documentos": 674,
+      "linhas_lidas": 483340
+    }
+  ],
+  "registrado_em": "2026-12-18T17:41:24.289254+00:00",
+  "metodo": "serviço do E9 (indicadores-cvm) com POST /v1/cargas para 2010 a 2025; verificação manual"
+}
