@@ -165,5 +165,5 @@ Issues criadas em 2026-12-18, no projeto 6. Cada issue mãe tem as tarefas da fa
 
 ## Phase 7: Convergence
 
-- [ ] T031 Refazer o passo a passo do `experiments/python/pecas-sempre-ligadas/README.md` a partir de um ambiente limpo (volume removido, `.env` novo), ao menos `uv run pecas keycloak 768m`, `uv run pecas base` e `uv run pecas custo`, e registrar no `specs/013-pecas-sempre-ligadas/RESULTS.md` se as medidas ficam na mesma ordem de grandeza, retirando a limitação correspondente per SC-006 (partial)
+- [X] T031 Refazer o passo a passo do `experiments/python/pecas-sempre-ligadas/README.md` a partir de um ambiente limpo (volume removido, `.env` novo), ao menos `uv run pecas keycloak 768m`, `uv run pecas base` e `uv run pecas custo`, e registrar no `specs/013-pecas-sempre-ligadas/RESULTS.md` se as medidas ficam na mesma ordem de grandeza, retirando a limitação correspondente per SC-006 (partial)
 - [X] T032 Fazer `custo()` em `experiments/python/pecas-sempre-ligadas/src/pecas/__main__.py` gravar em `specs/013-pecas-sempre-ligadas/medidas/custo.json` a data do cálculo, o método e os arquivos de medida e de preços usados como entrada, e regravar o arquivo per FR-009 (partial)

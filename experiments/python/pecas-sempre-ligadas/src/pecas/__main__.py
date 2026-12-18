@@ -34,6 +34,9 @@ def keycloak(limite: str) -> None:
     partida.compose("up", "-d", "--no-build", "postgres", limite=limite)
     rodada: dict = {"limite_memoria_mb": limite_mb, "configuracao": configuracao, "iniciada_em": agora().isoformat()}
 
+    # As contas de teste moram no banco do Keycloak: num ambiente limpo, precisam existir antes de medir a partida
+    # até o primeiro login (achado da reprodução, T031). O realm é importado nesta primeira subida.
+    partida.preparar(limite)
     partidas = [partida.uma_partida(limite) for _ in range(3)]
     rodada["partidas"] = [vars(p) for p in partidas]
     falha = next((p.falhou for p in partidas if p.falhou), None)

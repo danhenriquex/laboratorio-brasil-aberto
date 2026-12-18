@@ -40,6 +40,21 @@ class Partida:
     falhou: str | None
 
 
+def preparar(limite: str) -> None:
+    """Sobe o Keycloak uma vez, espera ficar pronto e cria as contas de teste (idempotente)."""
+    compose("up", "-d", "--no-build", "keycloak", limite=limite)
+    inicio = time.monotonic()
+    while not pronto(tempo_limite=1.0):
+        if time.monotonic() - inicio > TEMPO_MAXIMO_S:
+            raise RuntimeError(f"Keycloak não ficou pronto em {TEMPO_MAXIMO_S:.0f} s na preparação")
+        time.sleep(0.5)
+    kc = Keycloak()
+    try:
+        kc.preparar_contas()
+    finally:
+        kc.fechar()
+
+
 def uma_partida(limite: str) -> Partida:
     compose("rm", "-sf", "keycloak", limite=limite)
     inicio = time.monotonic()

@@ -1,0 +1,46 @@
+{
+  "base_e9": "base-5c0ea465-2e50-4c4f-87b8-9629651329d8.duckdb",
+  "linhas_copiadas": {
+    "empresas": 1227,
+    "nomes_anteriores": 1278,
+    "documentos": 10837,
+    "resultados": 10831,
+    "motivos": 20235,
+    "premissas_aplicadas": 1,
+    "verificacoes": 8,
+    "arquivos": 16,
+    "series_anuais": 16
+  },
+  "empresas": [
+    "025283",
+    "020567",
+    "025950",
+    "022675",
+    "014869",
+    "023531",
+    "001325",
+    "023396",
+    "025399",
+    "020630"
+  ],
+  "anos": [
+    2022,
+    2023,
+    2024
+  ],
+  "semente": 12,
+  "tabelas": {
+    "resultados": {
+      "linhas": 30,
+      "campos": 720,
+      "diferencas": []
+    },
+    "documentos": {
+      "linhas": 30,
+      "campos": 360,
+      "diferencas": []
+    }
+  },
+  "identica": true,
+  "medido_em": "2026-12-18T18:13:09.543719+00:00"
+}

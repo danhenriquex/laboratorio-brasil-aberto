@@ -106,6 +106,23 @@ Cálculo em `medidas/custo.json` (`uv run pecas custo`), feito a partir de `medi
 - A **forma de cobrança do Cloud Run** pesa mais que a escolha da máquina. Com instância mínima 1, a cobrança por pedido cobra o tempo ocioso 6 vezes mais barato que a cobrança por instância: US$ 16 contra US$ 56 por mês para o mesmo Keycloak.
 - **Todas as opções, menos a com SLA no banco, cabem nos 90 dias de créditos.** A conta que importa vem depois dos créditos: de US$ 30 a US$ 97 por mês, ou seja, de US$ 360 a US$ 1.170 por ano.
 
+## Reprodução do zero (SC-006)
+
+Em 2026-12-18, com o volume do Postgres removido, um `.env` novo e a imagem reconstruída, os comandos do README (`pecas keycloak 768m`, `pecas base`, `pecas custo`) reproduziram as medidas na mesma ordem de grandeza. Saída em [`medidas/reproducao/`](medidas/reproducao/).
+
+| Medida | Original | Reprodução |
+|---|---|---|
+| Keycloak 768 MiB: partidas até o 1º token | 7,65 / 5,68 / 5,87 s | 5,55 / 4,86 / 5,20 s |
+| Keycloak 768 MiB: repouso / pico | 519 / 551 MB | 522 / 548 MB |
+| Logins falhos | 0 de 120 | 0 de 120 |
+| Conferência com o E9 | idêntica | idêntica |
+| Base | 8,1 MB | 8,1 MB |
+| Pergunta 6: p50 / p95 / p99 | 2,5 / 4,7 / 6,7 ms | 2,5 / 3,6 / 4,5 ms |
+| Cache frio | 16,9 ms | 13,5 ms |
+| Custo da combinação recomendada | US$ 57,11 | US$ 57,11 |
+
+A memória do Keycloak e o tamanho da base repetem quase exatamente. Partida e latência variam de 20% a 30%, o que não muda nenhuma conclusão.
+
 ## Fontes e documentação oficial
 Verificadas em 2026-12-18; detalhes, URLs e grau de verificação em [`medidas/precos.json`](medidas/precos.json) e em [`research.md`](research.md).
 - Créditos de avaliação do GCP (US$ 300, 90 dias): confirmado.
@@ -126,12 +143,12 @@ Ver o [README do experimento](../../experiments/python/pecas-sempre-ligadas/READ
 - O `defaultRole` de um realm importado não se aplica sem o papel composto declarado.
 - Na cobrança por pedido, o Cloud Run cobra o tempo ocioso da instância mínima cerca de 6 vezes mais barato que na cobrança por instância.
 - A primeira partida com 512 MiB levou 24 s, sob pressão de memória.
+- **A primeira reprodução do zero falhou** (T031): a medição de partida pedia o login de uma conta de teste antes de criá-la. Na rodada original, as contas já existiam no volume, criadas durante o desenvolvimento. Corrigido com uma preparação que sobe o Keycloak e cria as contas antes das partidas. Um estado esquecido no ambiente é o motivo de refazer do zero.
 
 ## Limitações
 - **Medida local é indício, não verdade de produção:** Apple M1 e Docker Desktop, sem a rede entre Cloud Run e Cloud SQL. A latência no Cloud SQL deve ficar perto de 15 ms por pedido (estimativa, não medida).
 - A carga leve do Keycloak é uma hipótese (1 login por segundo), e a CPU ativa na cobrança por pedido (100 logins por dia de 0,2 s) é estimativa.
 - Preços são de lista, sem impostos nem descontos de uso contínuo. O disco mínimo do Cloud SQL (10 GB) e o disco da VM não foram verificados.
-- O passo a passo do README não foi refeito do zero numa máquina limpa (SC-006); as medidas foram feitas uma vez, com os mesmos comandos.
 
 ## Checklist de conclusão
 - [x] A fonte foi identificada e documentada
