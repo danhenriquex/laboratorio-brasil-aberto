@@ -51,14 +51,19 @@ Estimativa de guardanapo (*back-of-the-envelope*): ordem de grandeza para achar 
 
 ### 4. Modelo por fonte
 
-| Fonte | Ingerir antes ou consultar na hora | Frescor | Situação |
-|---|---|---|---|
-| IBGE (localidades) | | | pendente |
-| BCB (SGS e Focus) | | | pendente |
-| Câmara (proposições) | | | pendente |
-| Portal da Transparência | | | pendente |
-| CVM | só ingestão (arquivos) | | pendente |
-| Normas (normas.leg.br) | cópia por versão (E10) | | pendente |
+Decidido em 2026-12-18. **Conceito para estudar:** buscar na hora (*read-through cache*, *lazy loading*) contra ingerir antes (*eager loading*, ETL agendado). Os critérios são volume, cota da fonte, frequência de mudança, necessidade de cruzar com outra fonte e se o produto pode parar quando a fonte cai. Ingerir é escolher L no PACELC, trocando consistência por frescor com limite (bloco 2).
+
+| Fonte | Modelo | Frequência | Por quê | Situação |
+|---|---|---|---|---|
+| CVM (1º corte) | Ingestão agendada | Diária, com pedido condicional | Só existe como arquivo; o `If-None-Match` devolve 304 barato quase todo dia (E9). Frescor de 7 dias | **decidido** |
+| BCB SGS: Selic e IPCA (1º corte) | Ingestão agendada | Diária | Pequeno e precisa ser cruzado com a CVM no mesmo banco: a chamada ao E2 do E9 vira um JOIN | **decidido** |
+| BCB Focus | Ingestão agendada | Semanal (publicação às segundas: não verificado) | Muda uma vez por semana e é pequeno. Fora do 1º corte | **decidido** |
+| IBGE (localidades) | Ingestão agendada | Mensal | Quase estático (5.570 municípios); tabela de referência para a Transparência | **decidido** |
+| Portal da Transparência | Ingestão agendada, obrigatória | Mensal, com *backfill* aos poucos | A cota decide: um mês de São Paulo consome metade da cota de um minuto (E6) | **decidido** |
+| Câmara (proposições) | Na hora, com cópia guardada | Validade curta | Volume grande e pergunta sobre um projeto específico; ingerir tudo seria caro sem demanda. Revisitar quando entrar no produto | **decidido** |
+| Normas (normas.leg.br) | Cópia por versão | Metadados diários; texto só quando o UUID muda | A versão da fonte é a chave do cache (E10) | **decidido** |
+
+Consequências: quase tudo é ingestão agendada, o que reforça o módulo de ingestão como peça central (ADR 0004) e antecipa a ADR de orquestração (de 6 a 7 jobs com frequências diferentes e dependências, como a Transparência depender do IBGE). A carga histórica da Transparência é um *backfill* com limite de taxa, seguido de carga incremental.
 
 ### 5. ADRs do produto
 
