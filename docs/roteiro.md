@@ -22,6 +22,8 @@ O E4 foi antecipado para logo depois do E1 (2026-11-27), para comparar a ergonom
 
 Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 
+**Fase de arquitetura concluída (2026-12-18).** As decisões estão nas ADRs 0006 a 0014 e em [`arquitetura-produto.md`](arquitetura-produto.md). O produto ganhou repositório próprio, [`brasil-aberto`](https://github.com/danhenriquex/brasil-aberto), e o código dele começa lá. Aqui continuam os experimentos: Dagster sem daemon, trilha de RAG, A1 com A2A e E13.
+
 **Laboratório e produto ([ADR 0004](adr/0004-laboratorio-e-produto-em-repositorios-separados.md), 2026-12-13).** Este repositório é o laboratório. O produto, em produção no GCP, terá repositório próprio, em Python e como monólito modular. A ordem é: terminar os experimentos (o último, o E10, foi concluído em 2026-12-18), fazer uma fase de arquitetura (requisitos não funcionais, estimativas, diagramas e as ADRs do produto) e só então criar o repositório do produto. Ainda falta decidir, na fase de arquitetura, se a ingestão agendada, o MCP e o RAG são experimentados aqui ou já nascem no produto. A fase de arquitetura acontece neste repositório (decidido em 2026-12-18) e é acompanhada em [arquitetura-produto.md](arquitetura-produto.md); o repositório do produto nasce no fim dela.
 
 **Experimentos futuros de engenharia de dados (anotados em 2026-12-15).** Valem como estudo, mesmo que o produto não use a ferramenta, e nenhum trava a fase de arquitetura nem o backend:
