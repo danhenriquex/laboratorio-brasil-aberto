@@ -101,6 +101,13 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
 
   No produto, isso vale para qualquer dado de referência externo (normas, tabelas oficiais): a versão da fonte como chave do cache, servir o último dado bom com aviso, e recusar em vez de adivinhar quando o formato muda. Para o RAG, o dispositivo com id LexML é a unidade de indexação, e a pergunta 4 com resposta conferida vira conjunto de avaliação. [RESULTS](../specs/012-normas-transito/RESULTS.md)
 
+- **E12 (2026-12-18):** estimativa de guardanapo confrontada com medição, e custo como requisito não funcional. O experimento mediu as duas peças que o produto mantém ligadas o tempo todo:
+  - **A estimativa acha a peça, a medição acerta o número:** o guardanapo apontou certo que o custo vem do que fica ligado (Keycloak e Postgres), não do tráfego, mas errou o tamanho da base por cerca de 50 vezes, porque contou as linhas da fonte em vez das linhas guardadas (8,1 MB em vez de centenas de MB).
+  - **JVM em contêiner se mede pelo menor limite que passa:** a memória usada acompanha o limite (heap em fração do limite). Com 768 MiB, o Keycloak aguentou a carga; com 512 MiB, foi morto pelo kernel no primeiro login.
+  - **O modelo de cobrança pesa tanto quanto a máquina:** no Cloud Run com instância mínima, a cobrança por pedido custa 3,5 vezes menos que a por instância para o mesmo Keycloak, ao preço de CPU limitada fora dos pedidos. Serverless contra capacidade provisionada não é binário.
+
+  No produto, o custo entra como requisito não funcional com número: cabe nos créditos, e depois deles fica entre US$ 30 e US$ 97 por mês. [RESULTS](../specs/013-pecas-sempre-ligadas/RESULTS.md)
+
 ## 7. Conceitos discutidos na trilha
 
 Conclusões das discussões da [trilha de estudo](trilha-de-estudo.md), uma por tema, sempre a partir de um caso do laboratório.
