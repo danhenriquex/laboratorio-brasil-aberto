@@ -125,7 +125,7 @@ description: "Lista de tarefas do E12 — Custo das peças sempre ligadas do pro
 - [ ] T026 Fechar `specs/013-pecas-sempre-ligadas/RESULTS.md` pelo modelo `docs/templates/RESULTS.md`: a resposta à pergunta, as medidas, as premissas, os limites (medida local como indício) e os próximos passos
 - [ ] T027 [P] Atualizar o bloco 3 de `docs/arquitetura-produto.md` com as medidas, trocando "a medir" pelos números e mantendo a coluna "Conceito para estudar" (SC-001); atualizar a linha de custo do bloco 2
 - [ ] T028 [P] Acrescentar a entrada do E12 ao "Diário por experimento" de `docs/system-design.md` e a linha e o parágrafo do E12 em `docs/roteiro.md`
-- [ ] T029 [P] Completar `P/README.md` com os comandos de cada passo do `quickstart.md` e conferir que um passo a passo limpo reproduz as medidas na mesma ordem de grandeza (SC-006)
+- [X] T029 [P] Completar `P/README.md` com os comandos de cada passo do `quickstart.md` e conferir que um passo a passo limpo reproduz as medidas na mesma ordem de grandeza (SC-006)
 - [ ] T030 Desligar as peças locais (`docker compose down -v`), conferir que nenhum segredo entrou em `M/` nem no histórico (`git grep` pelos nomes das variáveis de senha) e rodar a suíte final
 
 ---
