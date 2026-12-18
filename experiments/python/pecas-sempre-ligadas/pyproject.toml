@@ -1,0 +1,28 @@
+[project]
+name = "pecas-sempre-ligadas"
+version = "0.1.0"
+description = "E12 — custo das peças sempre ligadas do produto: memória e partida do Keycloak, tamanho da base e latência da pergunta 6 no Postgres, e custo no GCP."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "psycopg[binary]>=3.2",
+    "duckdb>=2",
+]
+
+[project.scripts]
+pecas = "pecas.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pecas"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
