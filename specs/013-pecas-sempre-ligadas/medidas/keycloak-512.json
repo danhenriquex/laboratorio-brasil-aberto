@@ -1,0 +1,136 @@
+{
+  "limite_memoria_mb": 512,
+  "configuracao": {
+    "versao": "26.8.3",
+    "modo": "start --optimized",
+    "limite": "512m",
+    "maquina": {
+      "sistema": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+      "processador": "arm64",
+      "docker": "8 CPUs, 4106539008 bytes"
+    }
+  },
+  "iniciada_em": "2026-12-18T17:34:37.064773+00:00",
+  "partidas": [
+    {
+      "ate_pronto_s": 23.851456915999734,
+      "ate_token_s": 24.42672287499954,
+      "falhou": null
+    },
+    {
+      "ate_pronto_s": 5.030031999998755,
+      "ate_token_s": 5.5856444999990345,
+      "falhou": null
+    },
+    {
+      "ate_pronto_s": 5.4659869169991,
+      "ate_token_s": 5.975311791999047,
+      "falhou": null
+    }
+  ],
+  "papeis_conta_admin": [
+    "admin",
+    "default-roles-produto",
+    "offline_access",
+    "uma_authorization",
+    "usuario"
+  ],
+  "motivo": "memória (OOMKilled) durante a carga, depois de 1 s",
+  "estado": "falhou",
+  "memoria_repouso_mb": 511.1,
+  "memoria_max_mb": 511.8,
+  "amostras_mb": [
+    511.8
+  ],
+  "logins": 2,
+  "logins_falhos": 1,
+  "renovacoes_falhas": 0,
+  "oom_killed": true,
+  "medidas": [
+    {
+      "peca": "keycloak",
+      "grandeza": "partida_s",
+      "valor": 5.98,
+      "estatistica": "mediana",
+      "repeticoes": 3,
+      "limite_memoria_mb": 512,
+      "configuracao": {
+        "versao": "26.8.3",
+        "modo": "start --optimized",
+        "limite": "512m",
+        "maquina": {
+          "sistema": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "processador": "arm64",
+          "docker": "8 CPUs, 4106539008 bytes"
+        }
+      },
+      "metodo": "do `docker compose up` até o primeiro token, contêiner recriado, banco de pé",
+      "medido_em": "2026-12-18 17:40:18.566727+00:00",
+      "extra": {}
+    },
+    {
+      "peca": "keycloak",
+      "grandeza": "memoria_repouso_mb",
+      "valor": 511.1,
+      "estatistica": "unica",
+      "repeticoes": 1,
+      "limite_memoria_mb": 512,
+      "configuracao": {
+        "versao": "26.8.3",
+        "modo": "start --optimized",
+        "limite": "512m",
+        "maquina": {
+          "sistema": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "processador": "arm64",
+          "docker": "8 CPUs, 4106539008 bytes"
+        }
+      },
+      "metodo": "cgroup v2 sem inactive_file, depois de 300 s sem uso",
+      "medido_em": "2026-12-18 17:40:18.566727+00:00",
+      "extra": {}
+    },
+    {
+      "peca": "keycloak",
+      "grandeza": "memoria_max_mb",
+      "valor": 511.8,
+      "estatistica": "max",
+      "repeticoes": 1,
+      "limite_memoria_mb": 512,
+      "configuracao": {
+        "versao": "26.8.3",
+        "modo": "start --optimized",
+        "limite": "512m",
+        "maquina": {
+          "sistema": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "processador": "arm64",
+          "docker": "8 CPUs, 4106539008 bytes"
+        }
+      },
+      "metodo": "máximo das amostras de 1 s durante a carga leve (R5)",
+      "medido_em": "2026-12-18 17:40:18.566727+00:00",
+      "extra": {}
+    },
+    {
+      "peca": "keycloak",
+      "grandeza": "logins_falhos",
+      "valor": 1,
+      "estatistica": "unica",
+      "repeticoes": 2,
+      "limite_memoria_mb": 512,
+      "configuracao": {
+        "versao": "26.8.3",
+        "modo": "start --optimized",
+        "limite": "512m",
+        "maquina": {
+          "sistema": "macOS-15.8.3-arm64-arm-64bit-Mach-O",
+          "processador": "arm64",
+          "docker": "8 CPUs, 4106539008 bytes"
+        }
+      },
+      "metodo": "1 login por segundo por 120 s, renovação por login, JWKS a cada 10 s",
+      "medido_em": "2026-12-18 17:40:18.566727+00:00",
+      "extra": {}
+    }
+  ],
+  "concluida_em": "2026-12-18T17:40:18.567265+00:00"
+}

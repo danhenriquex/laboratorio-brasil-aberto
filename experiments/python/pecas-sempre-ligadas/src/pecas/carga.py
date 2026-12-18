@@ -7,6 +7,7 @@ A memória é amostrada a cada 1 s durante a carga, e o máximo é o que conta p
 
 from __future__ import annotations
 
+import subprocess
 import time
 from dataclasses import dataclass
 
@@ -36,10 +37,12 @@ def repousar_e_ler(repouso_s: int = REPOUSO_S) -> float:
     return ler_contenedor(CONTENEDOR)
 
 
-def carga_leve(duracao_s: int = DURACAO_S) -> tuple[int, int, int, Amostrador]:
+def carga_leve(duracao_s: int = DURACAO_S) -> tuple[int, int, int, Amostrador, float | None]:
+    """Devolve logins, falhas, renovações falhas, o amostrador e, se o contêiner morreu, o segundo em que morreu."""
     amostrador = Amostrador(ler=lambda: ler_contenedor(CONTENEDOR))
     kc = Keycloak(tempo_limite=5.0)
     logins = falhos = renovacoes_falhas = 0
+    morreu_em = None
     try:
         inicio = time.monotonic()
         for segundo in range(duracao_s):
@@ -57,9 +60,13 @@ def carga_leve(duracao_s: int = DURACAO_S) -> tuple[int, int, int, Amostrador]:
                     kc.jwks()
                 except httpx.HTTPError:
                     pass
-            amostrador.amostrar()
+            try:
+                amostrador.amostrar()
+            except subprocess.CalledProcessError:
+                morreu_em = time.monotonic() - inicio  # o contêiner não responde mais: a rodada para aqui
+                break
             proximo = inicio + segundo + 1
             time.sleep(max(proximo - time.monotonic(), 0))
     finally:
         kc.fechar()
-    return logins, falhos, renovacoes_falhas, amostrador
+    return logins, falhos, renovacoes_falhas, amostrador, morreu_em
