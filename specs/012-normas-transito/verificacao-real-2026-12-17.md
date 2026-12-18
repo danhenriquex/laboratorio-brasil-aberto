@@ -165,6 +165,26 @@ dispositivos conferidos. A do art. 125, I muda o sentido da frase; as outras sã
 Conclusão para o SC-001 e o SC-004: nos 40 dispositivos, estrutura, estado e alterações batem com o Planalto. As
 diferenças de texto vêm da fonte e ficam registradas aqui.
 
+## Tempo de resposta e fonte fora do ar (T036, SC-006, 2026-12-18)
+
+`uv run python scripts/medir_p95.py`, num MacBook, com o serviço local e a cópia renovada no início (renovação real
+em 0,94 s). 1.000 pedidos em sequência, alternando oito consultas: artigos, inciso, alínea, o roteiro, as orientações
+e um artigo inexistente (404).
+
+| Medida | Valor |
+|---|---|
+| Respostas | 875 × 200, 125 × 404 |
+| Mediana | 0,9 ms |
+| p95 | 2,7 ms |
+| p99 | 3,3 ms |
+| Máximo | 4,4 ms |
+
+SC-006 atendido (p95 < 500 ms). O tempo é do cliente local, sem rede entre cliente e serviço: mede a leitura da cópia
+já interpretada, não a fonte.
+
+Com `NORMAS_TRANSITO_URL_BASE=http://127.0.0.1:9` (conexão recusada) e validade zero, a consulta respondeu 200 com
+`meta.desatualizado: true`, e `POST /v1/operacao/atualizar` respondeu `falhou_mantida_anterior` (FR-011).
+
 ## Orientações de órgãos públicos (T035)
 
 Conferência feita com `experiments/python/normas-transito/scripts/conferir_orientacoes.py --gravar`, com o

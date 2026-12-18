@@ -289,7 +289,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ## Phase 7: Polish & Cross-Cutting Concerns (fechamento)
 
-- [ ] T036 [P] Escrever `P/scripts/medir_p95.py`, que faz 1.000 pedidos alternando dispositivos e o roteiro, com o serviço local e a cópia já guardada. Medir o p95 (SC-006: < 500 ms) e, com `NORMAS_TRANSITO_URL_BASE` inválida e cópia em disco, conferir `desatualizado: true`. Registrar na verificação real.
+- [X] T036 [P] Escrever `P/scripts/medir_p95.py`, que faz 1.000 pedidos alternando dispositivos e o roteiro, com o serviço local e a cópia já guardada. Medir o p95 (SC-006: < 500 ms) e, com `NORMAS_TRANSITO_URL_BASE` inválida e cópia em disco, conferir `desatualizado: true`. Registrar na verificação real.
 - [ ] T037 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta com o serviço real e corrigir o que divergir em `P/README.md` ou no quickstart.
 - [ ] T038 Escrever `specs/012-normas-transito/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta 4;
