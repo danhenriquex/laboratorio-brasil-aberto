@@ -268,7 +268,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 4
 
-- [ ] T032 [P] [US4] Testes em `P/tests/unit/test_orientacoes.py` e `P/tests/integration/test_api_orientacoes.py`:
+- [X] T032 [P] [US4] Testes em `P/tests/unit/test_orientacoes.py` e `P/tests/integration/test_api_orientacoes.py`:
   - `P/curadoria/orientacoes.json` carrega (data-model "Orientacao": `orgao`, `titulo`, `url`, `coletado_em`, `trecho` literal, `dispositivos_citados`, `conferido_em`, `nota_divergencia`);
   - a URL é de domínio oficial (`gov.br` ou do órgão);
   - na resposta, `tipo = orientacao_orgao_publico` e `copia_guardada = true`;
@@ -279,9 +279,9 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Implementation for User Story 4
 
-- [ ] T033 [US4] Escrever `P/curadoria/orientacoes.json` com as páginas escolhidas em `discovery/fichas/orientacoes-transito.md` (T011). Os trechos são copiados literalmente, com a data. Para cada trecho que cita o CTB com texto diferente do vigente (por exemplo, "acidente" em vez de "sinistro"), escrever a `nota_divergencia`, que descreve a diferença sem julgar.
-- [ ] T034 [US4] Implementar `P/src/normas_transito/orientacoes.py` e a rota `GET /v1/roteiros/{tema}/orientacoes`, até T032 e T020 passarem.
-- [ ] T035 [US4] Escrever `P/scripts/conferir_orientacoes.py` (manual, com rede, User-Agent identificado). Ele busca cada página e diz se o trecho ainda está lá. Rodar e registrar na verificação real. Uma página que bloquear o cliente fica registrada e não é contornada. Atualizar `conferido_em` na curadoria.
+- [X] T033 [US4] Escrever `P/curadoria/orientacoes.json` com as páginas escolhidas em `discovery/fichas/orientacoes-transito.md` (T011). Os trechos são copiados literalmente, com a data. Para cada trecho que cita o CTB com texto diferente do vigente (por exemplo, "acidente" em vez de "sinistro"), escrever a `nota_divergencia`, que descreve a diferença sem julgar.
+- [X] T034 [US4] Implementar `P/src/normas_transito/orientacoes.py` e a rota `GET /v1/roteiros/{tema}/orientacoes`, até T032 e T020 passarem.
+- [X] T035 [US4] Escrever `P/scripts/conferir_orientacoes.py` (manual, com rede, User-Agent identificado). Ele busca cada página e diz se o trecho ainda está lá. Rodar e registrar na verificação real. Uma página que bloquear o cliente fica registrada e não é contornada. Atualizar `conferido_em` na curadoria.
 
 **Checkpoint**: US4 completa; parar para o usuário aprovar o PR da US4. Se o prazo apertar, esta fase sai primeiro, com o corte registrado no `RESULTS.md`.
 
