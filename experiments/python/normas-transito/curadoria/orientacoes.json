@@ -1,0 +1,25 @@
+{
+  "tema": "acidente-de-transito",
+  "orientacoes": [
+    {
+      "orgao": "Polícia Rodoviária Federal",
+      "titulo": "Comunicação de Sinistro de Trânsito",
+      "url": "https://www.gov.br/pt-br/servicos/declarar-acidente-de-transito",
+      "coletado_em": "2026-12-17",
+      "trecho": "Este serviço permite ao usuário acessar o sistema de Comunicação de Sinistro de Trânsito para confecção, acompanhamento, retificação e impressão de documento de registro de sinistros de trânsito ocorridos em rodovias federais sem vítimas.\nA Comunicação de Sinistro de Trânsito pode ser realizada nas seguintes hipóteses:\nNão houve pessoas lesionadas;\nNão houve incêndio em pelo menos um terço de algum dos veículos envolvidos;\nNão ocorreu vazamento ou derramamento de produto perigoso, avaria nas embalagens dos produtos perigosos fracionados ou dano no equipamento de transporte de produto perigoso a granel.\nNomenclatura anterior: Até 31/07/2025, este documento era denominado Declaração de Acidente de Trânsito (DAT).",
+      "dispositivos_citados": [],
+      "conferido_em": null,
+      "nota_divergencia": null
+    },
+    {
+      "orgao": "Ministério dos Transportes",
+      "titulo": "Rodovias Federais - Perguntas Frequentes - Acidentes em Rodovias",
+      "url": "https://www.gov.br/transportes/pt-br/assuntos/transporte-terrestre_/rodovias-federais/rodovias-federais-perguntas-frequentes-acidentes-em-rodovias",
+      "coletado_em": "2026-12-17",
+      "trecho": "1) O que fazer ao se envolver em um acidente sem vítimas numa rodovia federal?\nDeve-se preencher a Declaração de Acidente de Trânsito – DAT, que é um documento oficial emitido pela Polícia Rodoviária Federal (PRF), via internet, pelos próprios usuários (com mais de 18 anos, ou civilmente emancipado) envolvidos direta ou indiretamente na ocorrência de acidentes de trânsito de relevância secundária, ou seja, sem vítimas, que tenha ocorrido em rodovia federal no prazo de até 180 dias da data do acidente.\n2) Como solicitar atendimento em uma rodovia federal?\nNo caso de rodovias públicas, deve-se acionar a Polícia Rodoviária Federal (PRF), por meio do seu número de emergência, 191, informando o local (a BR, o KM e pontos de referência), estado das vítimas, se houver e se há ou não obstrução da rodovia. No caso de rodovias concedidas, deve-se acionar a Polícia Rodoviária Federal (PRF) e o Serviço de Atendimento ao Usuário (SAU) da respectiva concessionária, por meio do número de emergência que deve estar disponível ao longo da rodovia concedida ou aqui!\n3) O que fazer ao se envolver em um acidente com vítimas numa rodovia federal?\nNo caso de rodovias públicas, deve-se ligar para a Polícia Rodoviária Federal- PRF (191), nos casos de vítimas (lesionadas ou mortas), acidentes envolvendo produto perigoso, acidentes que causem danos ao meio ambiente, entre outros, será realizado, obrigatoriamente, o Boletim de Acidente de Trânsito (BAT) pela Polícia Rodoviária Federal – PRF. É de suma importância que jamais haja a movimentação das vítimas. No caso de rodovias concedidas, deve-se acionar o Serviço de Atendimento ao Usuário (SAU) da respectiva concessionária, por meio do número de emergência que deve estar disponível ao longo da rodovia concedida ou aqui!",
+      "dispositivos_citados": [],
+      "conferido_em": null,
+      "nota_divergencia": "A página usa “acidente” e “Declaração de Acidente de Trânsito – DAT”. O texto vigente do Código de Trânsito Brasileiro usa “sinistro” (Lei nº 14.599/2023), e a página da Polícia Rodoviária Federal sobre o mesmo serviço informa que, até 31/07/2025, o documento se chamava Declaração de Acidente de Trânsito (DAT) e hoje se chama Comunicação de Sinistro de Trânsito. A página do Ministério também se refere ao “Código Brasileiro de Trânsito-CBT”, sem citar artigo."
+    }
+  ]
+}
