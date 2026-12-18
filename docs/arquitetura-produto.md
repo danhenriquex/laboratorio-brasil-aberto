@@ -100,4 +100,8 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 
 ## Fechamento da fase
 
+**Concluída em 2026-12-18.** Os blocos 1 a 7 foram decididos, e o repositório do produto foi criado: [`danhenriquex/brasil-aberto`](https://github.com/danhenriquex/brasil-aberto) (privado por enquanto). Ele nasceu com as ADRs do produto renumeradas a partir de 0001 (a 0004 daqui virou a 0001 de lá, só com a parte do produto; a 0001 virou a 0002; a 0005, a 0003; e a 0006 a 0014, as 0004 a 0012), com os blocos 1 a 4 em `docs/requisitos.md` e com os diagramas. O código começa lá pelo Spec Kit com o preset enxuto, pela pergunta 6 de ponta a ponta.
+
+Texto original do critério:
+
 Quando os blocos 1 a 5 estiverem decididos: criar o repositório do produto (nome e visibilidade confirmados antes), levar as ADRs do produto como a numeração inicial de lá e começar pelo primeiro módulo de ponta a ponta.
