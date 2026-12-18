@@ -4,6 +4,8 @@ Material de estudo que cresce com os experimentos. Cada conceito aparece com um 
 
 - **Versão visual:** a página "Monólito, modular e monorepo" no claude.ai (privada; https://claude.ai/artifact/EdMTWkcrYctaVtFcAzyJjy). Ela é gerada a partir deste arquivo: quando ele mudar, peça para atualizá-la.
 - **Como cresce:** no fechamento de cada experimento, o `RESULTS.md` registra o conceito exercitado, e este arquivo ganha a lição na seção "Diário por experimento".
+- **Trilha de estudo:** os temas do curso, o método das conversas e a discussão em andamento estão em [`trilha-de-estudo.md`](trilha-de-estudo.md). As conclusões de cada discussão voltam para cá.
+- **Painel:** `docs/painel/index.html` (artefato privado no claude.ai, https://claude.ai/artifact/GoR3pVsL5BXs2fnw3Au8NM), com a visão geral, as linguagens, as APIs, os fluxogramas e as lições.
 
 ## 1. Repositório não é arquitetura
 
