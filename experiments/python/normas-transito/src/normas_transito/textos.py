@@ -31,11 +31,13 @@ LICENCA = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
 
 VIGENCIA_NAO_INFORMADA = "a fonte não informa a vigência desta alteração"
 VIGENCIA_ORIGINAL = (
-    "texto original da Lei nº 9.503/1997, sem alteração anotada na compilação; o art. 340 diz: "
+    "texto original da Lei nº 9.503/1997, sem alteração anotada na compilação; a lei foi publicada no "
+    "Diário Oficial da União de 24/09/1997 (retificada em 25/09/1997), e o art. 340 diz: "
     "\"Este Código entra em vigor cento e vinte dias após a data de sua publicação.\""
 )
 AVISO_PRAZO_RELATIVO = (
-    "A fonte informa a vigência como um prazo contado da publicação; o serviço não calcula a data."
+    "A fonte informa a vigência como um prazo contado da publicação da norma alteradora; a data de "
+    "entrada em vigor está nessa norma, e o serviço não calcula a data."
 )
 AVISO_VIGENCIA_FUTURA = (
     "A fonte informa vigência futura ({texto}): na data da coleta, este texto ainda não estava em vigor."
