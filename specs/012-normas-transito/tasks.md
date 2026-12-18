@@ -291,7 +291,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 - [X] T036 [P] Escrever `P/scripts/medir_p95.py`, que faz 1.000 pedidos alternando dispositivos e o roteiro, com o serviço local e a cópia já guardada. Medir o p95 (SC-006: < 500 ms) e, com `NORMAS_TRANSITO_URL_BASE` inválida e cópia em disco, conferir `desatualizado: true`. Registrar na verificação real.
 - [X] T037 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta com o serviço real e corrigir o que divergir em `P/README.md` ou no quickstart.
-- [ ] T038 Escrever `specs/012-normas-transito/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [X] T038 Escrever `specs/012-normas-transito/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta 4;
   - a troca da fonte principal e o motivo (bloqueios do Planalto e do LexML, não contornados);
   - os números da verificação real e o SC-001 a SC-008, um a um;
