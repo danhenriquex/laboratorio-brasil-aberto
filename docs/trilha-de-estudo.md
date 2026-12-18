@@ -30,8 +30,8 @@ Ordem combinada: primeiro o que já foi estudado, agora na prática; depois o re
 |---|---|---|---|
 | Tempo e relógios | estudado | `conferido_em` gravado em UTC saiu com o dia seguinte (E10); validade de 24 h da cópia depende do relógio da máquina | Relógio de parede contra monotônico, fuso e data local, quem decide o que é "agora" |
 | Coordenação e ordenação de eventos | estudado | Single flight do E10 (vale num processo); a cota do E6 é uma só para todas as instâncias | Lease, lock, eleição de líder; ZooKeeper, etcd (Raft) no Kubernetes, lock no Postgres |
-| Consistência | **em discussão** | Instâncias com versões diferentes da compilação (E10) | Forte contra eventual; o que é aceitável para texto legal e o que não seria para saldo |
-| CAP e PACELC | pendente | O E10 serve a cópia velha quando a fonte cai (escolhe A) | Sem partição: a validade de 24 h troca consistência por latência |
+| Consistência | discutido | Instâncias com versões diferentes da compilação (E10) | Forte contra eventual; o que é aceitável para texto legal e o que não seria para saldo |
+| CAP e PACELC | **em discussão** | O E10 serve a cópia velha quando a fonte cai (escolhe A) | Sem partição: a validade de 24 h troca consistência por latência |
 | Tipos de falha | pendente | IBGE travado (falha de tempo); IBGE com 200 e `[]`, compilação com erro de digitação (resposta errada) | Parada, omissão, tempo e resposta errada: o que cada serviço detecta |
 | Disponibilidade e tolerância a falhas | pendente | Cópia marcada `desatualizado` (E1, E10); o E2 segue com a Focus quando o SGS cai | SLO, "quantos noves" do produto |
 | Retry, backoff e idempotência | pendente | E6: jitter e Retry-After; E1: prazo total sem nova tentativa | `POST /v1/tarefas` repetido cria duas tarefas? Chave de idempotência |
@@ -84,11 +84,11 @@ Preparação para entrevista de system design e próximos passos, depois das se�
 
 ## Discussão em andamento
 
-**Consistência entre instâncias (E10), aberta em 2026-12-18.** Três instâncias do E10 no Cloud Run, cada uma com a sua cópia da compilação em memória. Às 10h, a Câmara publica uma versão nova. Cada instância só descobre quando a validade de 24 h dela vence, e cada uma venceu num horário diferente.
+**CAP e PACELC (E10), aberta em 2026-12-18.** Continua o caso da consistência (fechado em 2026-12-18, registrado em `system-design.md`, seção 7). As três instâncias do E10 passam a ler a compilação de um Postgres compartilhado (Cloud SQL), escrita por um job agendado.
 
-1. Por algumas horas, duas pessoas podem receber textos de versões diferentes. Que modelo de consistência o serviço oferece hoje?
-2. Isso é aceitável para texto legal? O que mudaria se fosse o saldo de uma conta?
-3. Para que só uma instância baixe a versão nova e as outras usem a mesma cópia, que tipo de coordenação usar? O que o ZooKeeper oferece (lock, eleição de líder, watch) e se é preciso tudo isso.
+1. Uma instância perde a conexão com o Cloud SQL, mas continua recebendo pedidos. Ela deve responder com a cópia que tem em memória (marcada `desatualizado`) ou devolver erro? Em CAP, isso é escolher A ou C. O E10 de hoje já faz essa escolha quando a fonte cai: qual?
+2. Sem partição nenhuma, a validade de 24 h (ou de 1 min, lendo do Postgres) troca o quê pelo quê? É o "E" do PACELC: else, latência ou consistência.
+3. O Cloud SQL com alta disponibilidade replica de forma síncrona para outra zona; a réplica de leitura, de forma assíncrona. Onde cada uma fica no PACELC, e qual você usaria para o texto legal e qual para o saldo?
 
 Resposta de quem estuda: ainda não dada.
 
@@ -98,5 +98,6 @@ Numa sessão nova, diga ao Claude uma destas frases:
 
 - **"Vamos retomar os estudos."** Ele lê este arquivo, segue a "Discussão em andamento" e, se ela estiver fechada, propõe o próximo tema pendente da ordem combinada.
 - **"Vamos retomar o desenvolvimento."** Ele lê `docs/roteiro.md` e o board e segue o fluxo do Spec Kit.
+- **"Vamos retomar a arquitetura."** Ele lê `docs/arquitetura-produto.md` e segue o próximo item pendente da checklist.
 
 Ao fechar uma discussão: atualizar a situação do tema na tabela, registrar a lição em `docs/system-design.md`, trocar a "Discussão em andamento" pela próxima e, quando fizer sentido, atualizar o painel (`docs/painel/index.html`).

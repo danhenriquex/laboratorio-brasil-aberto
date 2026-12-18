@@ -101,7 +101,21 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
 
   No produto, isso vale para qualquer dado de referência externo (normas, tabelas oficiais): a versão da fonte como chave do cache, servir o último dado bom com aviso, e recusar em vez de adivinhar quando o formato muda. Para o RAG, o dispositivo com id LexML é a unidade de indexação, e a pergunta 4 com resposta conferida vira conjunto de avaliação. [RESULTS](../specs/012-normas-transito/RESULTS.md)
 
-## 7. Glossário
+## 7. Conceitos discutidos na trilha
+
+Conclusões das discussões da [trilha de estudo](trilha-de-estudo.md), uma por tema, sempre a partir de um caso do laboratório.
+
+### Consistência (discutido em 2026-12-18)
+
+**Caso:** três instâncias do E10 no Cloud Run, cada uma com a sua cópia da compilação em memória e validade de 24 h. A Câmara publica uma versão nova, e cada instância só descobre quando a sua validade vence.
+
+- **Modelo de hoje: consistência eventual com atraso limitado** (*bounded staleness*), de até cerca de 24 h mais o tempo de baixar a versão nova. Não é forte (duas instâncias servem versões diferentes ao mesmo tempo) e não há **leituras monotônicas**: a mesma pessoa pode ler a versão nova e, no pedido seguinte, cair noutra instância e receber a antiga. O atenuante é que a resposta mostra a versão e a data da cópia, então a inconsistência fica visível.
+- **O modelo se escolhe por dado e por operação.** Texto legal tolera o atraso: a compilação da fonte já atrasa em relação ao Diário Oficial, vigência não é publicação e ninguém escreve no sistema com base na leitura. Saldo não tolera: leitura velha vira escrita errada (dois saques sobre o mesmo saldo), e o erro não se desfaz. A escrita do saldo precisa de uma fonte de verdade única e transação (`SELECT ... FOR UPDATE` ou controle otimista por versão). A pergunta que decide: se alguém agir sobre um valor velho, o que dá errado, e dá para desfazer?
+- **Coordenação: separar exclusão mútua de cópia única.** "Só uma instância baixa" é um lock com **lease** (prazo que expira se o dono morrer). "Todas usam a mesma versão" é um armazenamento compartilhado com a versão atual. O ZooKeeper (e o etcd, com Raft) oferece lock por nó efêmero, eleição de líder e watch para aviso imediato, mas é infraestrutura nova. O Postgres do produto cobre o caso: `pg_try_advisory_lock` ou uma tabela de lease, a cópia gravada com o UUID da versão como chave e `LISTEN/NOTIFY` se for preciso aviso. Como gravar a mesma versão duas vezes não faz mal (idempotência), o lock é só otimização, não protege a correção.
+- **Melhor que coordenar é não precisar:** um job agendado (Cloud Scheduler e Cloud Run Job) baixa e publica, e as instâncias só leem. Um escritor único dispensa o lock, como a carga separada da leitura no E9.
+- **Quando o lock distribuído se justifica:** quando dois donos ao mesmo tempo corrompem dados. Aí ele precisa de **fencing token** (número crescente que o armazenamento confere, recusando o dono antigo que voltou de uma pausa longa achando que ainda tinha o lock).
+
+## 8. Glossário
 
 - **Monólito:** uma aplicação que roda e é implantada como uma unidade só.
 - **Monólito modular:** um monólito dividido em módulos por domínio, com fronteiras e interfaces explícitas.
@@ -112,3 +126,8 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
 - **Acoplamento:** quanto uma mudança numa parte obriga a mudar outra.
 - **Dono dos dados:** o único serviço que lê e escreve um dado; os outros pedem a ele.
 - **Bola de lama:** monólito sem fronteiras, em que tudo depende de tudo.
+- **Consistência forte (linearizável):** depois que um valor muda, toda leitura, em qualquer lugar, devolve o valor novo.
+- **Consistência eventual:** sem novas mudanças, todas as cópias acabam iguais; até lá, leituras podem divergir.
+- **Leituras monotônicas:** quem já leu uma versão nunca recebe depois uma mais antiga.
+- **Lease:** lock com prazo; se o dono some, o prazo vence e outro pode assumir.
+- **Fencing token:** número crescente entregue com o lock, que o armazenamento usa para recusar escritas de um dono antigo.
