@@ -13,5 +13,192 @@
       "compute_engine": "1 e2-micro só em us-west1, us-central1 ou us-east1, 30 GB-mês de disco padrão",
       "cloud_sql": "instância de avaliação de 30 dias"
     }
-  }
+  },
+  "metodo": "Páginas de preço oficiais baixadas em 2026-12-18; as tabelas por região vêm embutidas no HTML. Para cada tabela, vale a linha imediatamente antes do rótulo 'Sao Paulo (southamerica-east1)'. Conferência cruzada: os valores de São Paulo são cerca de 1,5 vez os de us-central1 no Cloud SQL e no Compute Engine, e o Cloud Run de São Paulo é Tier 2 (1,2 vez o Tier 1).",
+  "precos": [
+    {
+      "servico": "cloud_sql",
+      "item": "Enterprise, vCPU-hora",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.06195,
+      "unidade": "vCPU-hora",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "Enterprise, memória",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.0105,
+      "unidade": "GiB-hora",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "db-f1-micro (compartilhada, 0,6 GiB, sem SLA)",
+      "regiao": "southamerica-east1",
+      "valor_usd": 11.534,
+      "unidade": "mês",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "db-g1-small (compartilhada, 1,7 GiB, sem SLA)",
+      "regiao": "southamerica-east1",
+      "valor_usd": 38.325,
+      "unidade": "mês",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "disco SSD",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.255,
+      "unidade": "GiB-mês",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "disco HDD",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.135,
+      "unidade": "GiB-mês",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "backup usado",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.12,
+      "unidade": "GiB-mês",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_sql",
+      "item": "db-f1-micro",
+      "regiao": "us-central1",
+      "valor_usd": 0.0105,
+      "unidade": "hora",
+      "fonte": "https://cloud.google.com/sql/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado",
+      "obs": "para comparação: São Paulo custa 1,5 vez"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "cobrança por instância, CPU",
+      "regiao": "southamerica-east1",
+      "valor_usd": 2.16e-05,
+      "unidade": "vCPU-segundo",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado",
+      "obs": "Tier 2"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "cobrança por instância, memória",
+      "regiao": "southamerica-east1",
+      "valor_usd": 2.4e-06,
+      "unidade": "GiB-segundo",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado",
+      "obs": "Tier 2"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "cobrança por pedido, CPU ativa",
+      "regiao": "southamerica-east1",
+      "valor_usd": 3.36e-05,
+      "unidade": "vCPU-segundo",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "cobrança por pedido, CPU ociosa de instância mínima",
+      "regiao": "southamerica-east1",
+      "valor_usd": 3.5e-06,
+      "unidade": "vCPU-segundo",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "cobrança por pedido, memória ativa ou ociosa de instância mínima",
+      "regiao": "southamerica-east1",
+      "valor_usd": 3.5e-06,
+      "unidade": "GiB-segundo",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "cloud_run",
+      "item": "pedidos",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.4,
+      "unidade": "milhão",
+      "fonte": "https://cloud.google.com/run/pricing",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "compute_engine",
+      "item": "e2-micro (2 vCPU compartilhadas, 1 GiB)",
+      "regiao": "southamerica-east1",
+      "valor_usd": 9.706299,
+      "unidade": "mês",
+      "fonte": "https://cloud.google.com/products/compute/pricing/general-purpose",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "compute_engine",
+      "item": "e2-small (2 vCPU compartilhadas, 2 GiB)",
+      "regiao": "southamerica-east1",
+      "valor_usd": 19.412598,
+      "unidade": "mês",
+      "fonte": "https://cloud.google.com/products/compute/pricing/general-purpose",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "compute_engine",
+      "item": "e2-medium (2 vCPU compartilhadas, 4 GiB)",
+      "regiao": "southamerica-east1",
+      "valor_usd": 38.825196,
+      "unidade": "mês",
+      "fonte": "https://cloud.google.com/products/compute/pricing/general-purpose",
+      "consultado_em": "2026-12-18",
+      "verificacao": "confirmado"
+    },
+    {
+      "servico": "compute_engine",
+      "item": "disco de inicialização balanceado",
+      "regiao": "southamerica-east1",
+      "valor_usd": 0.15,
+      "unidade": "GiB-mês",
+      "fonte": "https://cloud.google.com/products/compute/pricing/storage",
+      "consultado_em": "2026-12-18",
+      "verificacao": "nao_verificado",
+      "obs": "a página não trouxe a tabela de São Paulo no HTML; valor de ordem de grandeza"
+    }
+  ]
 }
