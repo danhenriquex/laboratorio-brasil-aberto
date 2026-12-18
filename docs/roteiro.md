@@ -26,7 +26,7 @@ Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 
 **Experimentos futuros de engenharia de dados (anotados em 2026-12-15).** Valem como estudo, mesmo que o produto não use a ferramenta, e nenhum trava a fase de arquitetura nem o backend:
 - ~~**polars contra pandas e dbt**~~ **feito no E11 (2026-12-15)** ([RESULTS](../specs/011-polars-transformacao/RESULTS.md)): cerca de 5 vezes mais rápido que pandas e dbt com 16 anos, com 2,7 vezes a memória da pandas; a ADR 0005 se manteve. Fica em aberto a leitura em UTF-8 com `scan_csv`, que pode baixar a memória.
-- **Ingestão agendada com Dagster e Postgres:** Postgres é a direção do produto, e Dagster é o candidato a orquestrador, a decidir por critério na fase de arquitetura.
+- **Ingestão agendada com Dagster e Postgres:** prova da [ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md) (2026-12-18): CVM e SGS como ativos, as verificações do E9 como *asset checks*, execução pela linha de comando sem daemon e a interface lendo o histórico no Postgres.
 - **Delta Lake e lakehouse:** tabelas versionadas sobre arquivos (viagem no tempo, esquema evoluindo), contra a base DuckDB reconstruída inteira do E9. As versões que somem da CVM são um bom caso.
 - **MCP e RAG:** depois do backend, com as perguntas desta página como conjunto de avaliação.
 
