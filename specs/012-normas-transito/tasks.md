@@ -297,7 +297,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
   - os números da verificação real e o SC-001 a SC-008, um a um;
   - os limites: sem texto livre; vigência só como a fonte escreve, sem cálculo; curadoria não é interpretação; anotações `outro`; orientações como cópia;
   - os próximos passos para o RAG.
-- [ ] T039 Atualizar `docs/roteiro.md` (linha do E10) e `docs/system-design.md` ("Diário por experimento", lição do E10: fonte que bloqueia cliente identificado; cópia por versão em vez de TTL cego; leitor que falha de forma explícita; separação entre texto, orientação e interpretação). Escrever uma ADR em `docs/adr/` só se surgir decisão de arquitetura que valha para o produto (por exemplo, "texto legal vem do normas.leg.br").
+- [X] T039 Atualizar `docs/roteiro.md` (linha do E10) e `docs/system-design.md` ("Diário por experimento", lição do E10: fonte que bloqueia cliente identificado; cópia por versão em vez de TTL cego; leitor que falha de forma explícita; separação entre texto, orientação e interpretação). Escrever uma ADR em `docs/adr/` só se surgir decisão de arquitetura que valha para o produto (por exemplo, "texto legal vem do normas.leg.br").
 - [ ] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
