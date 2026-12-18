@@ -268,7 +268,7 @@ description: "Lista de tarefas do E10 — Normas de trânsito"
 
 ### Tests for User Story 4
 
-- [ ] T032 [P] [US4] Testes em `P/tests/unit/test_orientacoes.py` e `P/tests/integration/test_api_orientacoes.py`:
+- [X] T032 [P] [US4] Testes em `P/tests/unit/test_orientacoes.py` e `P/tests/integration/test_api_orientacoes.py`:
   - `P/curadoria/orientacoes.json` carrega (data-model "Orientacao": `orgao`, `titulo`, `url`, `coletado_em`, `trecho` literal, `dispositivos_citados`, `conferido_em`, `nota_divergencia`);
   - a URL é de domínio oficial (`gov.br` ou do órgão);
   - na resposta, `tipo = orientacao_orgao_publico` e `copia_guardada = true`;
