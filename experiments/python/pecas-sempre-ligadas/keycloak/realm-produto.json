@@ -1,0 +1,43 @@
+{
+  "realm": "produto",
+  "displayName": "Produto (E12, medição local)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "usuario", "description": "Pessoa com conta: lista de empresas acompanhadas (ADR 0007)" },
+      { "name": "admin", "description": "Administração: disparar a ingestão e ver o estado das cargas (ADR 0007)" }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-produto",
+    "composite": true,
+    "composites": { "realm": ["usuario"] }
+  },
+  "clients": [
+    {
+      "clientId": "produto-web",
+      "name": "Front do produto",
+      "description": "Client público do produto: Authorization Code com PKCE S256 (ADR 0007)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "redirectUris": ["http://localhost/*"],
+      "webOrigins": ["http://localhost"],
+      "attributes": { "pkce.code.challenge.method": "S256" }
+    },
+    {
+      "clientId": "medicao",
+      "name": "Medição do E12",
+      "description": "Só para medição: login por senha (direct access grant) na carga leve. Não existe no produto (research R5).",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false
+    }
+  ]
+}
