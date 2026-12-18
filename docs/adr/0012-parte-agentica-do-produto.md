@@ -20,7 +20,7 @@ O roteiro deixava MCP, RAG e chatbot para depois do backend, mas a arquitetura p
 
 ## Prova no laboratório
 Respondendo, para esta parte, à pendência da ADR 0004 ("experimentar aqui antes ou nascer no produto"): experimenta-se aqui antes.
-- **Experimentos de RAG R1 a R7** (baseline, divisão por artigo, híbrido, reranker, parent-child, gate de abstenção, GraphRAG), mudando uma coisa por vez, sobre o mesmo conjunto de referência. O ChromaDB pode servir de comparação.
+- **Trilha de RAG R0 a R9** (conjunto de avaliação, embeddings, divisão do texto, busca híbrida, reranker, transformação da pergunta, contexto no trecho, gate de abstenção, RAG agêntico, GraphRAG), mudando uma coisa por vez sobre o mesmo conjunto de referência e detalhada no roteiro. O ChromaDB pode servir de comparação.
 - **Prova do MCP:** servidor sobre serviços do laboratório, cliente em memória e remoto com OAuth pelo Keycloak; custo da camada de protocolo.
 - **Comparação de modelos:** qualidade, latência e custo por mil respostas no conjunto de referência, via LiteLLM. Nenhum preço de token é assumido antes de medir.
 - **Conjunto de referência:** as perguntas do roteiro e as respostas conferidas do E10.

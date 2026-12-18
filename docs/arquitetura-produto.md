@@ -88,7 +88,7 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 
 | Item | Situação | Notas |
 |---|---|---|
-| Ingestão agendada, MCP e RAG: experimentar aqui antes ou nascer no produto | **decidido (2026-12-18)** | Experimentar aqui antes: a ingestão pelo experimento de Dagster ([ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md)); MCP, RAG (R1 a R7) e comparação de modelos pelos experimentos da [ADR 0012](adr/0012-parte-agentica-do-produto.md) |
+| Ingestão agendada, MCP e RAG: experimentar aqui antes ou nascer no produto | **decidido (2026-12-18)** | Experimentar aqui antes: a ingestão pelo experimento de Dagster ([ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md)); MCP, RAG (R0 a R9) e comparação de modelos pelos experimentos da [ADR 0012](adr/0012-parte-agentica-do-produto.md) |
 
 ### 7. Diagramas
 
