@@ -38,13 +38,16 @@ def copiar(caminho_duckdb: Path, csv_series: Path) -> dict[str, int]:
     with psycopg.connect(conexao_pg(senha), autocommit=True) as pg:
         pg.execute((RAIZ / "sql" / "esquema.sql").read_text())
     linhas = {}
-    with duckdb.connect(str(caminho_duckdb), read_only=True) as origem:
-        origem.execute("install postgres; load postgres;")
-        origem.execute(f"attach '{conexao_pg(senha)}' as pg (type postgres)")
+    # Conexão em memória que anexa os dois: o E9 só para leitura e o Postgres para escrita. Abrir o arquivo do E9 como
+    # conexão principal em modo de leitura deixaria o Postgres anexado também só para leitura.
+    with duckdb.connect() as ponte:
+        ponte.execute("install postgres; load postgres;")
+        ponte.execute(f"attach '{caminho_duckdb}' as e9 (read_only)")
+        ponte.execute(f"attach '{conexao_pg(senha)}' as pg (type postgres)")
         for tabela in TABELAS:
-            origem.execute(f"insert into pg.public.{tabela} select * from {tabela}")
-            linhas[tabela] = origem.execute(f"select count(*) from {tabela}").fetchone()[0]
-        origem.execute("detach pg")
+            ponte.execute(f"insert into pg.public.{tabela} select * from e9.{tabela}")
+            linhas[tabela] = ponte.execute(f"select count(*) from e9.{tabela}").fetchone()[0]
+        ponte.execute("detach pg")
     with psycopg.connect(conexao_pg(senha), autocommit=True) as pg:
         with csv_series.open() as arquivo, pg.cursor().copy(
             "copy series_anuais (ano, selic_ano, ipca_ano, fonte, coletado_em) from stdin"
