@@ -94,9 +94,9 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 
 | Item | Situação |
 |---|---|
-| Contexto e contêineres (C4) | pendente |
-| Fluxo de ingestão | pendente |
-| Fluxo de leitura | pendente |
+| Contexto e contêineres (C4) | **feito (2026-12-18):** [arquitetura-diagramas.md](arquitetura-diagramas.md), seções 1 e 2 |
+| Fluxo de ingestão | **feito (2026-12-18):** [arquitetura-diagramas.md](arquitetura-diagramas.md), seção 3 |
+| Fluxo de leitura | **feito (2026-12-18):** [arquitetura-diagramas.md](arquitetura-diagramas.md), seções 4 (pergunta 6) e 5 (chat) |
 
 ## Fechamento da fase
 
