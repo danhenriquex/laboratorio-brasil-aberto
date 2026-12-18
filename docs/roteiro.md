@@ -28,7 +28,22 @@ Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 - ~~**polars contra pandas e dbt**~~ **feito no E11 (2026-12-15)** ([RESULTS](../specs/011-polars-transformacao/RESULTS.md)): cerca de 5 vezes mais rápido que pandas e dbt com 16 anos, com 2,7 vezes a memória da pandas; a ADR 0005 se manteve. Fica em aberto a leitura em UTF-8 com `scan_csv`, que pode baixar a memória.
 - **Ingestão agendada com Dagster e Postgres:** prova da [ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md) (2026-12-18): CVM e SGS como ativos, as verificações do E9 como *asset checks*, execução pela linha de comando sem daemon e a interface lendo o histórico no Postgres.
 - **Delta Lake e lakehouse:** tabelas versionadas sobre arquivos (viagem no tempo, esquema evoluindo), contra a base DuckDB reconstruída inteira do E9. As versões que somem da CVM são um bom caso.
-- **MCP e RAG:** provas da [ADR 0012](adr/0012-parte-agentica-do-produto.md) (2026-12-18), com as perguntas desta página e as respostas conferidas do E10 como conjunto de referência: experimentos de RAG R1 a R7 (baseline, divisão por artigo, híbrido, reranker, parent-child, gate de abstenção, GraphRAG), prova do MCP (cliente em memória e remoto com OAuth pelo Keycloak) e comparação de modelos via LiteLLM (qualidade, latência e custo por mil respostas).
+- **MCP e RAG:** provas da [ADR 0012](adr/0012-parte-agentica-do-produto.md): prova do MCP (cliente em memória e remoto com OAuth pelo Keycloak) e comparação de modelos via LiteLLM (qualidade, latência e custo por mil respostas), mais a trilha de RAG e o experimento de agentes abaixo.
+
+**Trilha de RAG (anotada em 2026-12-18).** Estudo de IA mais largo do que o produto precisa: o produto leva só o vencedor medido. Regra: mudar uma coisa por vez, sempre no mesmo conjunto de avaliação, registrando cada rodada.
+- **R0, conjunto de avaliação:** perguntas da pergunta 4 com os dispositivos certos marcados (respostas conferidas do E10) e as perguntas deste roteiro. Métricas: recall@k, MRR, nDCG e fidelidade da resposta. Vem antes de tudo.
+- **R1, embeddings:** modelos comerciais contra abertos multilíngues (por exemplo, BGE-M3 e multilingual-e5) em português jurídico: qualidade, dimensão, espaço no `pgvector`, latência e custo.
+- **R2, divisão do texto:** tamanho fixo, por dispositivo (estrutura da lei) e semântica.
+- **R3, busca densa, esparsa e híbrida:** só vetor, só termos (BM25 ou `tsvector`) e as duas fundidas (RRF); opcional, esparsa aprendida (SPLADE).
+- **R4, reranker:** cross-encoder ou *late interaction* (ColBERT) sobre os 30 primeiros.
+- **R5, transformar a pergunta:** reescrita, múltiplas consultas e HyDE.
+- **R6, contexto no trecho:** pai e filho, e *contextual retrieval*.
+- **R7, gate de abstenção:** "não encontrei" quando a resposta não está nos documentos.
+- **R8, RAG agêntico:** o agente decide se busca, quantas vezes e com que consulta.
+- **R9, GraphRAG:** leis que citam e alteram leis, para perguntas de vários saltos.
+
+**Agentes (anotado em 2026-12-18).**
+- **A1, um agente com ferramentas contra agentes especialistas por A2A:** um agente de normas e outro de economia e empresas, coordenados por um terceiro, conversando pelo protocolo A2A, contra o agente único com ferramentas por MCP da ADR 0012. Medir qualidade nas perguntas que cruzam áreas, latência, custo em tokens e complexidade de operar. O produto não usa A2A enquanto não houver agentes independentes, de donos diferentes, para coordenar.
 
 **Experimentos futuros de infraestrutura (anotados em 2026-12-18).** Estudo de comportamento, sem obrigação de encaixar no produto: o produto roda no Cloud Run ([ADR 0010](adr/0010-hospedagem-e-execucao-do-produto.md)) e não precisa de Kubernetes. Tudo local, sem nuvem (ADR 0004):
 - **E13, as peças do produto num Kubernetes local** (kind ou k3d): pergunta "o que o Kubernetes dá a mais que o Cloud Run para estas peças, e quanto custa operar isso?". Deployment, Service e Ingress, probes de saúde, ConfigMap e Secret, limites de memória (os 768 MiB do E12 em `resources.limits`), HPA, logs e eventos do cluster, e o Keycloak com 2 réplicas em cluster, derrubando uma para ver se a sessão sobrevive. Observabilidade com o kube-prometheus-stack (Prometheus, Grafana e Alertmanager): métricas dos pods quando a memória aperta, consultas em PromQL, um painel e um alerta disparando quando a probe falha. O produto não usa essas peças ([ADR 0014](adr/0014-observabilidade-e-entrega-do-produto.md)); aqui são estudo. O foco é observar: o que o control loop faz quando um pod morre, falta memória ou a probe falha. Entra depois da fase de arquitetura.
