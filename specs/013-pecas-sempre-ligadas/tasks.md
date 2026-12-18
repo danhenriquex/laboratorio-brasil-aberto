@@ -62,8 +62,8 @@ description: "Lista de tarefas do E12 — Custo das peças sempre ligadas do pro
 
 **Purpose**: as funções puras que todas as histórias usam, com testes sem rede.
 
-- [ ] T006 [P] Escrever `P/tests/unit/test_estatistica.py` e implementar `P/src/pecas/estatistica.py`: `mediana` e `percentil(valores, p)` por interpolação linear (o método padrão do numpy, citado na docstring), com erro para lista vazia. Casos: lista de 1 item, valores repetidos, p50/p95/p99 de 1 a 100
-- [ ] T007 [P] Escrever `P/tests/unit/test_memoria.py` e implementar `P/src/pecas/memoria.py`: ler `memory.current` e `memory.stat` do cgroup v2 do contêiner (via `docker exec ... cat /sys/fs/cgroup/...`), uso = `memory.current − inactive_file` em MB (research R4), e um amostrador que lê a cada 1 s e guarda o máximo. Testes com o conteúdo de `memory.stat` fixo como texto
+- [X] T006 [P] Escrever `P/tests/unit/test_estatistica.py` e implementar `P/src/pecas/estatistica.py`: `mediana` e `percentil(valores, p)` por interpolação linear (o método padrão do numpy, citado na docstring), com erro para lista vazia. Casos: lista de 1 item, valores repetidos, p50/p95/p99 de 1 a 100
+- [X] T007 [P] Escrever `P/tests/unit/test_memoria.py` e implementar `P/src/pecas/memoria.py`: ler `memory.current` e `memory.stat` do cgroup v2 do contêiner (via `docker exec ... cat /sys/fs/cgroup/...`), uso = `memory.current − inactive_file` em MB (research R4), e um amostrador que lê a cada 1 s e guarda o máximo. Testes com o conteúdo de `memory.stat` fixo como texto
 - [ ] T008 [P] Escrever `P/tests/unit/test_medidas.py` e implementar `P/src/pecas/medidas.py`: gravar uma Medida em JSON em `M/` com os campos do data-model. Regras: "`valor` não negativo", "`repeticoes` ≥ 1; partida ≥ 3 (FR-001); latência ≥ 100 (SC-003)", "`limite_memoria_mb` obrigatório para o Keycloak (R4)", `medido_em` em UTC. Recusar a gravação se algum campo tiver o valor de uma variável de senha do ambiente
 
 **Checkpoint**: `uv run pytest` passa sem rede.
