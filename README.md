@@ -4,11 +4,25 @@ Laboratório pessoal para explorar o Brasil por meio de dados públicos e fontes
 
 Explorar → coletar → entender → experimentar → comparar → decidir.
 
-## O que já vem pronto
-- Spec Kit inicializado para o **Claude Code** (skills em `.claude/skills/`, templates e scripts em `.specify/`).
-- **Constituição** do projeto em `.specify/memory/constitution.md`, baseada nos princípios do documento de discovery.
-- **Catálogo inicial de fontes** em `discovery/sources.json`, com grau de verificação por fonte, e template de ficha em `discovery/fichas/`.
-- **Roteiro** de experimentos (`docs/roteiro.md`), prompt pronto do E0 (`docs/prompts/`), templates de resultados e ADR, e o ADR 0001 (rascunho) com as convenções de API.
+## Estado atual (18/12/2026)
+- **13 experimentos concluídos** (E0 a E12), em Python, Java, Go e Rust, respondendo as seis perguntas-guia só com fontes oficiais. Cada um tem `RESULTS.md` em `specs/`.
+- **Fase de arquitetura do produto concluída:** monólito modular em Python no GCP, decidido nas ADRs 0006 a 0014. O próximo passo é o repositório do produto, começando pela pergunta 6 de ponta a ponta.
+- **Próximos estudos no laboratório:** Dagster sem daemon, trilha de RAG (R0 a R9), agentes com A2A (A1) e Kubernetes local (E13).
+
+## Onde está cada coisa
+| O quê | Onde |
+|---|---|
+| Painel do laboratório (visão geral, linha do tempo, linguagens, APIs, fluxogramas, system design e arquitetura) | [`docs/painel/index.html`](docs/painel/index.html): abra no navegador |
+| Roteiro e próximos experimentos | [`docs/roteiro.md`](docs/roteiro.md) |
+| Arquitetura do produto: checklist e decisões | [`docs/arquitetura-produto.md`](docs/arquitetura-produto.md) |
+| Diagramas (C4, ingestão, leitura e chat) | [`docs/arquitetura-diagramas.md`](docs/arquitetura-diagramas.md) |
+| Decisões de arquitetura (ADRs) | [`docs/adr/`](docs/adr/) |
+| Lições de system design por experimento | [`docs/system-design.md`](docs/system-design.md) |
+| Trilha de estudo (temas, perguntas e respostas) | [`docs/trilha-de-estudo.md`](docs/trilha-de-estudo.md) |
+| Regras do projeto | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) |
+| Fontes: catálogo e fichas | [`discovery/sources.json`](discovery/sources.json) e [`discovery/fichas/`](discovery/fichas/) |
+| Contratos OpenAPI | [`contracts/`](contracts/) |
+| Código dos experimentos | `experiments/<linguagem>/` |
 
 ## Preparação (macOS)
 1. Instale as ferramentas, se ainda não tiver:

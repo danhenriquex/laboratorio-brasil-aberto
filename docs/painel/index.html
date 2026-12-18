@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laboratório Brasil Aberto</title>
-<meta name="claude:search" content="Painel de um laboratório de dados públicos brasileiros: doze experimentos em Python, Java, Go e Rust, com abas para a visão geral, a comparação das linguagens, as APIs de cada serviço, fluxogramas dos mecanismos e as lições de system design. Parece um relatório técnico de arquitetura com mapa de fontes, gráficos de barras e diagramas de fluxo.">
+<meta name="claude:search" content="Painel de um laboratório de dados públicos brasileiros: treze experimentos em Python, Java, Go e Rust, com abas para a visão geral, a comparação das linguagens, as APIs de cada serviço, fluxogramas dos mecanismos, as lições de system design e a arquitetura decidida do produto. Parece um relatório técnico de arquitetura com mapa de fontes, gráficos de barras e diagramas de fluxo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .prox{counter-reset:p;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
 .prox div{background:var(--bg);padding:14px 16px;display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px}
 .prox div:first-child{background:var(--hi);color:#141413}
+#arq div:first-child{background:var(--bg);color:inherit}
 @media(max-width:600px){.prox div{grid-template-columns:1fr}.tl .r{grid-template-columns:110px minmax(0,1fr)}.tl .ax{margin-left:122px}}
 footer{color:var(--mute);font-size:14px}
 </style>
@@ -83,10 +84,10 @@ footer{color:var(--mute);font-size:14px}
 </div></nav>
 
 <section data-aba="visao" class="band"><div class="wrap">
-<h1>Doze experimentos, seis perguntas respondidas só com fontes oficiais</h1>
+<h1>Treze experimentos, seis perguntas respondidas só com fontes oficiais</h1>
 <p class="lead">Laboratório Brasil Aberto, de 24/11 a 18/12/2026. Cada serviço lê uma fonte pública, devolve o dado com fonte e data de coleta e se comporta de forma previsível quando a fonte falha.</p>
 <div class="kpis">
-<div><b>12</b><span>experimentos concluídos</span></div>
+<div><b>13</b><span>experimentos concluídos</span></div>
 <div><b>4</b><span>linguagens: Python, Java, Go e Rust</span></div>
 <div><b>7</b><span>contratos OpenAPI</span></div>
 <div><b>6</b><span>perguntas-guia respondidas</span></div>
@@ -96,7 +97,7 @@ footer{color:var(--mute);font-size:14px}
 <figcaption>Fonte → serviço → pergunta. A linha tracejada é comunicação entre serviços: o E5 e o E9 pedem a Selic e o IPCA ao serviço do E2, em vez de falar com o Banco Central. As cores dos serviços indicam a linguagem.</figcaption>
 </figure>
 <h2 style="margin-top:40px">Linha do tempo</h2>
-<p>Do inventário das fontes ao texto legal: primeiro o mesmo serviço em quatro linguagens, depois um tema de system design por experimento.</p>
+<p>Do inventário das fontes ao custo do produto: primeiro o mesmo serviço em quatro linguagens, depois um tema de system design por experimento, e por fim a medição que fechou a arquitetura.</p>
 <div class="tl" id="tl"></div>
 <div class="tl"><div class="ax"><span>24/11</span><span>1/12</span><span>8/12</span><span>18/12</span></div></div>
 </div></section>
@@ -127,12 +128,15 @@ footer{color:var(--mute);font-size:14px}
 <h1>Um conceito de system design por experimento</h1>
 <p class="lead">O laboratório também é estudo de arquitetura. Cada experimento exercitou um conceito, e a lição está em <code>docs/system-design.md</code>.</p>
 <div class="cards" id="licoes"></div>
-<h2 style="margin-top:40px">Próxima fase: arquitetura do produto</h2>
-<p>O produto será um monólito modular no GCP (ADR 0004), mas já nasce distribuído: várias instâncias, banco pela rede, fontes externas e ingestão agendada. Os temas, na ordem combinada:</p>
+<h2 style="margin-top:40px">Arquitetura do produto: decidida em 18/12</h2>
+<p>Monólito modular em Python no GCP, em São Paulo, com núcleo portável. As decisões estão nas ADRs 0006 a 0014 e os diagramas em <code>docs/arquitetura-diagramas.md</code>. O próximo passo é o repositório do produto, começando pela pergunta 6 de ponta a ponta.</p>
+<div class="prox" id="arq"></div>
+<h2 style="margin-top:40px">Trilha de estudo de system design</h2>
+<p>Temas discutidos com perguntas e respostas, em <code>docs/trilha-de-estudo.md</code>. A consistência foi discutida; CAP e PACELC estão em andamento.</p>
 <div class="prox" id="prox"></div>
 </div></section>
 
-<footer class="band"><div class="wrap">Dados dos <code>RESULTS.md</code> de cada experimento em <code>specs/</code>, dos contratos em <code>contracts/</code> e de <code>docs/system-design.md</code>. Atualizado em 18/12/2026.</div></footer>
+<footer class="band"><div class="wrap">Dados dos <code>RESULTS.md</code> de cada experimento em <code>specs/</code>, dos contratos em <code>contracts/</code> e de <code>docs/system-design.md</code>. Arquitetura em <code>docs/arquitetura-produto.md</code> e <code>docs/adr/</code>. Atualizado em 18/12/2026.</div></footer>
 
 <script>
 {
@@ -165,7 +169,7 @@ document.getElementById('mapa').innerHTML=s;
 
 /* ---------- linha do tempo ---------- */
 const ini=Date.UTC(2026,10,24),fim=Date.UTC(2026,11,19),pct=d=>(Date.UTC(2026,d[0]-1,d[1])-ini)/(fim-ini)*100;
-const tl=[['E0 Inventário','py',[11,24],[11,25]],['E1 Localidades','py',[11,26],[11,26]],['E4 Localidades','java',[11,27],[11,27]],['E7 Localidades','go',[11,27],[11,28]],['E8 Localidades','rust',[11,28],[11,28]],['E2 Séries BCB','py',[12,5],[12,13]],['E3 Proposições','py',[12,13],[12,13]],['E5 Simulador','java',[12,13],[12,13]],['E6 Transparência','py',[12,13],[12,14]],['E9 Indicadores CVM','py',[12,15],[12,15]],['E11 polars','py',[12,15],[12,15]],['E10 Normas','py',[12,16],[12,18]]];
+const tl=[['E0 Inventário','py',[11,24],[11,25]],['E1 Localidades','py',[11,26],[11,26]],['E4 Localidades','java',[11,27],[11,27]],['E7 Localidades','go',[11,27],[11,28]],['E8 Localidades','rust',[11,28],[11,28]],['E2 Séries BCB','py',[12,5],[12,13]],['E3 Proposições','py',[12,13],[12,13]],['E5 Simulador','java',[12,13],[12,13]],['E6 Transparência','py',[12,13],[12,14]],['E9 Indicadores CVM','py',[12,15],[12,15]],['E11 polars','py',[12,15],[12,15]],['E10 Normas','py',[12,16],[12,18]],['E12 Custo das peças','py',[12,18],[12,18]]];
 document.getElementById('tl').innerHTML=tl.map(([n,l,a,b])=>{const x=pct(a),w=Math.max(pct([b[0],b[1]+1])-x,1.5);return `<div class="r"><span>${n}</span><div class="trk"><div class="bar ${l}" style="left:${x}%;width:${w}%" title="${L[l]}"></div></div></div>`}).join('');
 
 /* ---------- métricas ---------- */
@@ -253,9 +257,12 @@ const lic=[['E0','Inventário das fontes','Ler a fonte de verdade','As quatro fo
 ['E6','Portal da Transparência','Cota, fila e backoff','Desenhar a partir da cota: janela deslizante abaixo do limite, prioridade para quem espera, tarefas assíncronas e a chave que nunca aparece em resposta ou registro.'],
 ['E9','Indicadores da CVM','ETL e troca atômica','Arquivo como fonte, pedido condicional, base reconstruída ao lado, testes nos dados antes de publicar e troca do ponteiro.'],
 ['E11','polars no serviço do E9','Implementações intercambiáveis','A fronteira é o dado: três formas, bases idênticas bit a bit. A polars foi 5 vezes mais rápida com 2,7 vezes a memória, e a decisão não mudou.'],
-['E10','Normas de trânsito','Cache por versão e falha explícita','A versão da fonte é a chave do cache; o leitor recusa a cópia inteira em vez de servir metade; texto da lei, orientação e curadoria ficam separados.']];
+['E10','Normas de trânsito','Cache por versão e falha explícita','A versão da fonte é a chave do cache; o leitor recusa a cópia inteira em vez de servir metade; texto da lei, orientação e curadoria ficam separados.'],
+['E12','Custo das peças sempre ligadas','Estimativa contra medição','O guardanapo achou a peça que pesa (o que fica ligado), mas errou o tamanho da base por 50 vezes. Keycloak em 768 MiB, base de 8,1 MB, p95 de 4,7 ms, cerca de US$ 57 por mês.']];
 document.getElementById('licoes').innerHTML=lic.map(([e,n,c,t])=>`<article class="card"><div class="tag">${e} · ${n}</div><h3 style="margin-top:4px">${c}</h3><p style="margin:0">${t}</p></article>`).join('');
-const prox=[['1. Tempo e relógios','Relógio de parede contra monotônico, fuso e data local (o conferido_em que saiu com o dia seguinte em UTC), relógios lógicos e quem decide o que é "agora".'],['2. Coordenação','O single flight do E10 vale num processo; com três instâncias, seriam três downloads. Locks, leases, idempotência e eleição de líder.'],['3. Consistência e replicação','O que o Postgres garante e o que não garante, e quanto tempo de versões diferentes entre instâncias é aceitável.'],['4. Falhas','Retry, timeout, backoff, circuit breaker e servir o último dado bom com aviso.'],['5. Fechamento','Requisitos não funcionais, estimativas, diagramas e as ADRs do produto.']];
+const prox=[['Tempo e relógios · estudado','Relógio de parede contra monotônico, fuso e data local (o conferido_em que saiu com o dia seguinte em UTC).'],['Coordenação · estudado','O single flight do E10 vale num processo; locks, leases, idempotência e eleição de líder.'],['Consistência · discutido','Forte contra eventual, leituras monotônicas e o modelo escolhido por dado: texto legal tolera atraso, saldo não.'],['CAP e PACELC · em andamento','Na partição, disponibilidade ou consistência; sem ela, latência ou consistência.'],['Próximos','Tipos de falha, disponibilidade, retry e idempotência, partições, concorrência, observabilidade, protocolos e armazenamento.']];
+const arq=[['Portabilidade · ADR 0006','Núcleo portável, GCP nas bordas: contêiner, Postgres, OIDC, OpenTelemetry e Terraform.'],['Login · ADR 0007','Keycloak em todos os ambientes; leitura pública, lista de acompanhadas e papel de admin.'],['Módulos · ADR 0008 e 0009','Por domínio, schema por módulo; interface pública síncrona, verificada por import-linter e por papel do Postgres.'],['Hospedagem · ADR 0010','Cloud SQL g1-small, Keycloak no Cloud Run com instância única, API escalando a zero, front em React com Vite; desligado depois dos créditos.'],['Dados · ADR 0011 e 0013','Lote em Python com Dagster como biblioteca, disparado pelo Cloud Scheduler; sem Kafka nem Spark; limitador do E6 e uma carga por fonte.'],['IA · ADR 0012','MCP como fronteira das ferramentas, RAG no Postgres com pgvector, chat só com login; trilha de RAG R0 a R9 e A2A no laboratório.'],['Operação · ADR 0014','OpenTelemetry com serviços gerenciados, SLO de frescor, GitHub Actions e Terraform em duas pilhas.']];
+document.getElementById('arq').innerHTML=arq.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
 document.getElementById('prox').innerHTML=prox.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
 
 /* ---------- abas ---------- */
