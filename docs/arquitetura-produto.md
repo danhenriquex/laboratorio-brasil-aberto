@@ -81,8 +81,8 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 | Limitador de saída e fila durável | Tabela no Postgres ou Cloud Tasks | E6 | **decidido (2026-12-18):** [ADR 0013](adr/0013-limitador-de-saida-e-trabalho-pendente-do-produto.md), limitador do E6 no adaptador, uma carga por fonte com lock consultivo do Postgres, partições do Dagster como fila durável; sem Cloud Tasks |
 | Procedência no esquema | Fonte, `conferido_em` e versão em toda tabela servida | Constituição, E10 | pendente |
 | Segredos e autenticação | Secret Manager; OIDC com Keycloak em todos os ambientes | E6 | **decidido (2026-12-18):** [ADR 0007](adr/0007-autenticacao-e-autorizacao-do-produto.md). Falta medir onde o Keycloak roda em produção e quanto custa |
-| Observabilidade | Logs estruturados, métricas, traces (OpenTelemetry) | `/metrics`, id de correlação | pendente |
-| CI/CD e infraestrutura como código | Terraform ou não; ambientes | — | pendente |
+| Observabilidade | Logs estruturados, métricas, traces (OpenTelemetry) | `/metrics`, id de correlação | **decidido (2026-12-18):** [ADR 0014](adr/0014-observabilidade-e-entrega-do-produto.md), OpenTelemetry com Cloud Logging, Trace e Monitoring; SLO de frescor; alertas por consumo do orçamento de erro e de billing; sem Prometheus nem Grafana no produto |
+| CI/CD e infraestrutura como código | Terraform ou não; ambientes | — | **decidido (2026-12-18):** [ADR 0014](adr/0014-observabilidade-e-entrega-do-produto.md), GitHub Actions com Workload Identity Federation; Terraform em pilha permanente e efêmera; Alembic expandir e contrair; divisão de tráfego; um ambiente na nuvem |
 
 ### 6. Pendência de rota
 
