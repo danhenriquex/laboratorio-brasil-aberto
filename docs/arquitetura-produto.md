@@ -76,6 +76,7 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 | Como os módulos conversam | Interface pública de cada módulo; E5 → E2 vira chamada de função | Pendência da ADR 0004 | **decidido (2026-12-18):** [ADR 0009](adr/0009-comunicacao-entre-modulos-do-produto.md), síncrono por `api.py` com DTOs; eventos só com reação real (*outbox*); import-linter e papel do Postgres por módulo |
 | Armazenamento | Cloud SQL (Postgres) para servir; Parquet no GCS para bruto e histórico | E9, E11 | pendente |
 | Orquestração da ingestão | Dagster ou Cloud Scheduler + Cloud Run Jobs; critério fixado antes de medir | Roteiro, E6, E9, E12 | **decidido (2026-12-18):** [ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md), lote em Python, Dagster como biblioteca sem daemon, disparado pelo Cloud Scheduler; sem Kafka nem Spark; prova no experimento de Dagster |
+| Parte agêntica: MCP, RAG e chat | Onde mora, como o agente chega aos dados, onde ficam os vetores, provedor, quem usa, guardrails | Quadro de arquitetura do usuário, E5, E10 | **decidido (2026-12-18):** [ADR 0012](adr/0012-parte-agentica-do-produto.md), módulo `assistente`; MCP como fronteira das ferramentas, com o chat como cliente em memória; `pgvector` e busca textual no Postgres; LiteLLM como biblioteca e Langfuse gerenciado; chat só com login e cota |
 | Execução e cache | Cloud Run; cache por instância ou leitura do Postgres | Discussão de consistência, E12 | **decidido (2026-12-18):** [ADR 0010](adr/0010-hospedagem-e-execucao-do-produto.md), Cloud SQL g1-small, Keycloak no Cloud Run (instância única, cobrança por pedido), API escalando a zero e sem cache em memória; cerca de US$ 57 por mês |
 | Limitador de saída e fila durável | Tabela no Postgres ou Cloud Tasks | E6 | pendente |
 | Procedência no esquema | Fonte, `conferido_em` e versão em toda tabela servida | Constituição, E10 | pendente |
@@ -87,7 +88,7 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 
 | Item | Situação | Notas |
 |---|---|---|
-| Ingestão agendada, MCP e RAG: experimentar aqui antes ou nascer no produto | pendente | Deixado para esta fase pela ADR 0004 |
+| Ingestão agendada, MCP e RAG: experimentar aqui antes ou nascer no produto | **decidido (2026-12-18)** | Experimentar aqui antes: a ingestão pelo experimento de Dagster ([ADR 0011](adr/0011-orquestracao-e-pipeline-de-dados-do-produto.md)); MCP, RAG (R1 a R7) e comparação de modelos pelos experimentos da [ADR 0012](adr/0012-parte-agentica-do-produto.md) |
 
 ### 7. Diagramas
 
