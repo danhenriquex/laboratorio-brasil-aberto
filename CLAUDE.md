@@ -7,7 +7,7 @@ Laboratório pessoal para explorar dados públicos brasileiros e experimentar te
 - Fluxo do Spec Kit: `/speckit-specify` (o quê, sem tecnologia), `/speckit-plan` (o como), `/speckit-tasks`, `/speckit-implement`, `/speckit-converge` (repita implement e converge até `Converged`).
 - Cada experimento tem uma pergunta, um timebox e um `RESULTS.md` (modelo em `docs/templates/RESULTS.md`). Decisões de arquitetura viram ADR em `docs/adr/`.
 - O roteiro está em `docs/roteiro.md` e o catálogo de fontes em `discovery/sources.json`.
-- O laboratório também serve para estudar system design. O material fica em `docs/system-design.md`; no fechamento de cada experimento, acrescente a lição em "Diário por experimento".
+- O laboratório também serve para estudar system design. O material fica em `docs/system-design.md`; no fechamento de cada experimento, acrescente a lição em "Diário por experimento". A trilha de estudo (método, temas e discussão em andamento) fica em `docs/trilha-de-estudo.md`: "retomar os estudos" começa por lá, e "retomar o desenvolvimento" começa por `docs/roteiro.md`.
 
 ## Regras que mais importam
 - Testes automatizados nunca chamam APIs reais. Use fixtures ou respostas simuladas (`respx` em Python).

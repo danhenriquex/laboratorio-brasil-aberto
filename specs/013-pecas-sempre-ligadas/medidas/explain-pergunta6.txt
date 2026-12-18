@@ -1,0 +1,66 @@
+select codigo_cvm, cnpj, nome, nome_comercial, situacao, data_registro, data_cancelamento, setor
+from empresas where codigo_cvm = %(codigo)s
+Index Scan using empresas_pkey on empresas  (cost=0.28..8.29 rows=1 width=126) (actual time=0.036..0.036 rows=1.00 loops=1)
+  Index Cond: ((codigo_cvm)::text = '009512'::text)
+  Index Searches: 1
+  Buffers: shared hit=3
+Planning Time: 0.079 ms
+Execution Time: 0.046 ms
+
+select nome, primeiro_ano, ultimo_ano from nomes_anteriores where codigo_cvm = %(codigo)s order by primeiro_ano
+Sort  (cost=8.30..8.31 rows=1 width=38) (actual time=0.020..0.020 rows=1.00 loops=1)
+  Sort Key: primeiro_ano
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3
+  ->  Index Scan using nomes_anteriores_empresa on nomes_anteriores  (cost=0.28..8.29 rows=1 width=38) (actual time=0.017..0.017 rows=1.00 loops=1)
+        Index Cond: ((codigo_cvm)::text = '009512'::text)
+        Index Searches: 1
+        Buffers: shared hit=3
+Planning Time: 0.034 ms
+Execution Time: 0.025 ms
+
+select * from documentos where codigo_cvm = %(codigo)s and ano between %(inicio)s and %(fim)s order by ano
+Index Scan using documentos_pkey on documentos  (cost=0.29..34.89 rows=16 width=207) (actual time=0.013..0.015 rows=16.00 loops=1)
+  Index Cond: (((codigo_cvm)::text = '009512'::text) AND (ano >= '2010'::smallint) AND (ano <= '2025'::smallint))
+  Index Searches: 1
+  Buffers: shared hit=3
+Planning Time: 0.037 ms
+Execution Time: 0.020 ms
+
+select * from resultados where codigo_cvm = %(codigo)s and ano between %(inicio)s and %(fim)s
+Index Scan using resultados_pkey on resultados  (cost=0.29..35.00 rows=16 width=178) (actual time=0.008..0.010 rows=16.00 loops=1)
+  Index Cond: (((codigo_cvm)::text = '009512'::text) AND (ano >= '2010'::smallint) AND (ano <= '2025'::smallint))
+  Index Searches: 1
+  Buffers: shared hit=3
+Planning Time: 0.040 ms
+Execution Time: 0.023 ms
+
+select ano, campo, motivo from motivos where codigo_cvm = %(codigo)s and ano between %(inicio)s and %(fim)s
+Index Scan using motivos_empresa_ano on motivos  (cost=0.29..26.04 rows=11 width=44) (actual time=0.006..0.007 rows=3.00 loops=1)
+  Index Cond: (((codigo_cvm)::text = '009512'::text) AND (ano >= '2010'::smallint) AND (ano <= '2025'::smallint))
+  Index Searches: 1
+  Buffers: shared hit=3
+Planning Time: 0.027 ms
+Execution Time: 0.011 ms
+
+select ano, campo, premissa from premissas_aplicadas
+where codigo_cvm = %(codigo)s and ano between %(inicio)s and %(fim)s order by campo, premissa
+Sort  (cost=1.03..1.03 rows=1 width=23) (actual time=0.008..0.008 rows=0.00 loops=1)
+  Sort Key: campo, premissa
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1
+  ->  Seq Scan on premissas_aplicadas  (cost=0.00..1.02 rows=1 width=23) (actual time=0.006..0.006 rows=0.00 loops=1)
+        Filter: ((ano >= '2010'::smallint) AND (ano <= '2025'::smallint) AND ((codigo_cvm)::text = '009512'::text))
+        Rows Removed by Filter: 1
+        Buffers: shared hit=1
+Planning Time: 0.030 ms
+Execution Time: 0.013 ms
+
+select ano, selic_ano, ipca_ano, fonte, coletado_em from series_anuais where ano between %(inicio)s and %(fim)s
+Seq Scan on series_anuais  (cost=0.00..1.24 rows=16 width=146) (actual time=0.004..0.005 rows=16.00 loops=1)
+  Filter: ((ano >= '2010'::smallint) AND (ano <= '2025'::smallint))
+  Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.033 ms
+Execution Time: 0.009 ms
