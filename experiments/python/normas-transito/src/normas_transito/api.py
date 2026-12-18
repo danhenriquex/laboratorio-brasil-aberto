@@ -18,7 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.routing import Match
 
-from normas_transito import dispositivos, registro, roteiro, textos
+from normas_transito import dispositivos, orientacoes, registro, roteiro, textos
 from normas_transito.config import Configuracao
 from normas_transito.copia import CopiaGuardada, Estado, instante
 from normas_transito.erros import EntradaInvalida, ErroDominio, ErroInterno, NaoEncontrado
@@ -180,6 +180,21 @@ def criar_app(config: Configuracao, *, relogio=None) -> FastAPI:
             curadoria, estado.compilacao, coleta, estado.info.url, instante(estado.info.coletado_em)
         )
         return {**corpo, "aviso": textos.AVISO, "meta": meta(estado)}
+
+    curadorias = {tema: orientacoes.carregar_orientacoes(arquivo) for tema, arquivo in orientacoes.TEMAS.items()}
+
+    @app.get("/v1/roteiros/{tema}/orientacoes")
+    async def obter_orientacoes(tema: str, request: Request):
+        curadoria = curadorias.get(tema)
+        if curadoria is None:  # tema sem orientações não consulta a fonte
+            raise NaoEncontrado(textos.NAO_ENCONTREI_ORIENTACOES.format(tema=tema), cobertura=textos.COBERTURA)
+        estado = await copia.obter()
+        request.state.copia = estado.resultado
+        coleta = estado.info.coletado_em.astimezone(_SAO_PAULO).date()
+        lista = orientacoes.montar_orientacoes(
+            curadoria, estado.compilacao, coleta, estado.info.url, instante(estado.info.coletado_em)
+        )
+        return {"tema": curadoria["tema"], "orientacoes": lista, "aviso": textos.AVISO, "meta": meta(estado)}
 
     @app.post("/v1/operacao/atualizar")
     async def atualizar_copia(request: Request):
