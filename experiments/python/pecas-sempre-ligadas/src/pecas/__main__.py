@@ -171,7 +171,12 @@ def custo() -> None:
                  "fora_da_conta": "API e ingestão no Cloud Run por pedido, escalando a zero (dentro do nível gratuito na premissa de tráfego), e "
                                   "zips no armazenamento de objetos (centavos por mês); preços desses itens em São Paulo: não verificado",
                  "creditos": {"valor_usd": creditos["valor_usd"], "prazo_dias": creditos["prazo_dias"]},
-                 "horas_por_mes": 730, "regiao": "southamerica-east1"}
+                 "horas_por_mes": 730, "regiao": "southamerica-east1",
+                 "calculado_em": datetime.now(UTC).isoformat(),
+                 "metodo": "custo mensal = preço de lista × quantidade × (730 h ou 2.628.000 s por mês, ou mensal direto), "
+                           "menos o nível gratuito quando se aplica; meses cobertos = menor entre o prazo dos créditos e "
+                           "o valor dividido pelo custo mensal",
+                 "entradas": ["precos.json", "keycloak-768.json", "keycloak-512.json", "keycloak-1024.json", "tamanho.json"]}
     for nome, opcoes in combinacoes.items():
         total = sum(o.mensal() for o in opcoes)
         resultado["combinacoes"][nome] = {

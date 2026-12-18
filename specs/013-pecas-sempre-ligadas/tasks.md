@@ -161,9 +161,9 @@ Issues criadas em 2026-12-18, no projeto 6. Cada issue mãe tem as tarefas da fa
 | Setup, fundação e US1 (fases 1 a 3) | #350 | T001 #351, T002 #352, T003 #353, T004 #354, T005 #355, T006 #356, T007 #357, T008 #358, T009 #359, T010 #360, T011 #361, T012 #362, T013 #363 |
 | US2 | #364 | T014 #365, T015 #366, T016 #367, T017 #368, T018 #369, T019 #370, T020 #371, T021 #372 |
 | US3 | #373 | T022 #374, T023 #375, T024 #376, T025 #377 |
-| Fechamento (fase 6) | #378 | T026 #379, T027 #380, T028 #381, T029 #382, T030 #383 |
+| Fechamento (fase 6) | #378 | T026 #379, T027 #380, T028 #381, T029 #382, T030 #383, T031 #384, T032 #385 |
 
 ## Phase 7: Convergence
 
 - [ ] T031 Refazer o passo a passo do `experiments/python/pecas-sempre-ligadas/README.md` a partir de um ambiente limpo (volume removido, `.env` novo), ao menos `uv run pecas keycloak 768m`, `uv run pecas base` e `uv run pecas custo`, e registrar no `specs/013-pecas-sempre-ligadas/RESULTS.md` se as medidas ficam na mesma ordem de grandeza, retirando a limitação correspondente per SC-006 (partial)
-- [ ] T032 Fazer `custo()` em `experiments/python/pecas-sempre-ligadas/src/pecas/__main__.py` gravar em `specs/013-pecas-sempre-ligadas/medidas/custo.json` a data do cálculo, o método e os arquivos de medida e de preços usados como entrada, e regravar o arquivo per FR-009 (partial)
+- [X] T032 Fazer `custo()` em `experiments/python/pecas-sempre-ligadas/src/pecas/__main__.py` gravar em `specs/013-pecas-sempre-ligadas/medidas/custo.json` a data do cálculo, o método e os arquivos de medida e de preços usados como entrada, e regravar o arquivo per FR-009 (partial)

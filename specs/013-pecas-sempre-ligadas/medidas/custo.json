@@ -292,5 +292,14 @@
     "prazo_dias": 90
   },
   "horas_por_mes": 730,
-  "regiao": "southamerica-east1"
+  "regiao": "southamerica-east1",
+  "calculado_em": "2026-12-18T17:55:04.942500+00:00",
+  "metodo": "custo mensal = preço de lista × quantidade × (730 h ou 2.628.000 s por mês, ou mensal direto), menos o nível gratuito quando se aplica; meses cobertos = menor entre o prazo dos créditos e o valor dividido pelo custo mensal",
+  "entradas": [
+    "precos.json",
+    "keycloak-768.json",
+    "keycloak-512.json",
+    "keycloak-1024.json",
+    "tamanho.json"
+  ]
 }
