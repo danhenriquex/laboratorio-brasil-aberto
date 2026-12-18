@@ -1,0 +1,296 @@
+{
+  "pecas": [
+    {
+      "opcao": "cloud_sql_db_f1_micro",
+      "configuracao": {
+        "maquina": "db-f1-micro",
+        "memoria_gib": 0.6,
+        "disco_gb": 10
+      },
+      "folga": "base de 8.1 MB e bancos de 30 MB: o disco mínimo sobra; a memória é para conexões e cache",
+      "perde": "0,6 GiB para produto e Keycloak juntos; máquina compartilhada, fora do SLA",
+      "itens": [
+        {
+          "descricao": "db-f1-micro",
+          "quantidade": 1,
+          "preco_unitario": 11.534,
+          "por": "mes",
+          "mensal_usd": 11.53
+        },
+        {
+          "descricao": "disco SSD",
+          "quantidade": 10,
+          "preco_unitario": 0.255,
+          "por": "mes",
+          "mensal_usd": 2.55
+        },
+        {
+          "descricao": "backup usado",
+          "quantidade": 1,
+          "preco_unitario": 0.12,
+          "por": "mes",
+          "mensal_usd": 0.12
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 14.2
+    },
+    {
+      "opcao": "cloud_sql_db_g1_small",
+      "configuracao": {
+        "maquina": "db-g1-small",
+        "memoria_gib": 1.7,
+        "disco_gb": 10
+      },
+      "folga": "base de 8.1 MB e bancos de 30 MB: o disco mínimo sobra; a memória é para conexões e cache",
+      "perde": "máquina compartilhada, fora do SLA do Cloud SQL",
+      "itens": [
+        {
+          "descricao": "db-g1-small",
+          "quantidade": 1,
+          "preco_unitario": 38.325,
+          "por": "mes",
+          "mensal_usd": 38.33
+        },
+        {
+          "descricao": "disco SSD",
+          "quantidade": 10,
+          "preco_unitario": 0.255,
+          "por": "mes",
+          "mensal_usd": 2.55
+        },
+        {
+          "descricao": "backup usado",
+          "quantidade": 1,
+          "preco_unitario": 0.12,
+          "por": "mes",
+          "mensal_usd": 0.12
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 41.0
+    },
+    {
+      "opcao": "cloud_sql_enterprise_1vcpu",
+      "configuracao": {
+        "maquina": "1 vCPU, 3,75 GiB",
+        "disco_gb": 10
+      },
+      "folga": "base de 8.1 MB e bancos de 30 MB: o disco mínimo sobra; a memória é para conexões e cache",
+      "perde": "nada de capacidade; é a menor máquina dedicada, coberta pelo SLA (3,75 GiB por vCPU: não verificado)",
+      "itens": [
+        {
+          "descricao": "vCPU",
+          "quantidade": 1,
+          "preco_unitario": 0.06195,
+          "por": "hora",
+          "mensal_usd": 45.22
+        },
+        {
+          "descricao": "memória",
+          "quantidade": 3.75,
+          "preco_unitario": 0.0105,
+          "por": "hora",
+          "mensal_usd": 28.74
+        },
+        {
+          "descricao": "disco SSD",
+          "quantidade": 10,
+          "preco_unitario": 0.255,
+          "por": "mes",
+          "mensal_usd": 2.55
+        },
+        {
+          "descricao": "backup usado",
+          "quantidade": 1,
+          "preco_unitario": 0.12,
+          "por": "mes",
+          "mensal_usd": 0.12
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 76.64
+    },
+    {
+      "opcao": "keycloak_cloud_run_instancia_min1",
+      "configuracao": {
+        "cpu": 1,
+        "memoria_mib": 768,
+        "instancias_minimas": 1,
+        "cobranca": "por instância"
+      },
+      "folga": "pico medido 551 MB com 768 MiB; 512 MiB morreu por memória (OOMKilled) na carga leve",
+      "perde": "nada: CPU sempre alocada; é a configuração recomendada para processos com trabalho em segundo plano",
+      "itens": [
+        {
+          "descricao": "CPU",
+          "quantidade": 1,
+          "preco_unitario": 2.16e-05,
+          "por": "segundo",
+          "mensal_usd": 56.76
+        },
+        {
+          "descricao": "memória",
+          "quantidade": 0.75,
+          "preco_unitario": 2.4e-06,
+          "por": "segundo",
+          "mensal_usd": 4.73
+        }
+      ],
+      "gratuito_mensal_usd": 5.22,
+      "custo_mensal_usd": 56.28
+    },
+    {
+      "opcao": "keycloak_cloud_run_pedido_min1",
+      "configuracao": {
+        "cpu": 1,
+        "memoria_mib": 768,
+        "instancias_minimas": 1,
+        "cobranca": "por pedido"
+      },
+      "folga": "pico medido 551 MB com 768 MiB; 512 MiB morreu por memória (OOMKilled) na carga leve",
+      "perde": "a CPU fica limitada fora dos pedidos: as tarefas em segundo plano do Keycloak (expiração de sessões) andam devagar",
+      "itens": [
+        {
+          "descricao": "CPU ociosa (instância mínima)",
+          "quantidade": 1,
+          "preco_unitario": 3.5e-06,
+          "por": "segundo",
+          "mensal_usd": 9.2
+        },
+        {
+          "descricao": "memória ociosa (instância mínima)",
+          "quantidade": 0.75,
+          "preco_unitario": 3.5e-06,
+          "por": "segundo",
+          "mensal_usd": 6.9
+        },
+        {
+          "descricao": "CPU ativa: 100 logins por dia de ~0,2 s (estimativa)",
+          "quantidade": 600.0,
+          "preco_unitario": 3.36e-05,
+          "por": "mes",
+          "mensal_usd": 0.02
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 16.12
+    },
+    {
+      "opcao": "keycloak_vm_e2_small",
+      "configuracao": {
+        "maquina": "e2-small",
+        "disco_gb": 10
+      },
+      "folga": "2 GiB para um pico de 551 MB",
+      "perde": "operar a VM: atualizações do sistema, TLS, reinício e monitoramento por nossa conta",
+      "itens": [
+        {
+          "descricao": "e2-small",
+          "quantidade": 1,
+          "preco_unitario": 19.412598,
+          "por": "mes",
+          "mensal_usd": 19.41
+        },
+        {
+          "descricao": "disco",
+          "quantidade": 10,
+          "preco_unitario": 0.15,
+          "por": "mes",
+          "mensal_usd": 1.5
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 20.91
+    },
+    {
+      "opcao": "tudo_numa_vm_e2_medium",
+      "configuracao": {
+        "maquina": "e2-medium",
+        "disco_gb": 20
+      },
+      "folga": "4 GiB para Keycloak (551 MB), Postgres e a API",
+      "perde": "tudo do Keycloak na VM, mais backup do Postgres, um único ponto de falha e nenhuma das peças gerenciadas que o projeto quer exercitar",
+      "itens": [
+        {
+          "descricao": "e2-medium",
+          "quantidade": 1,
+          "preco_unitario": 38.825196,
+          "por": "mes",
+          "mensal_usd": 38.83
+        },
+        {
+          "descricao": "disco",
+          "quantidade": 20,
+          "preco_unitario": 0.15,
+          "por": "mes",
+          "mensal_usd": 3.0
+        }
+      ],
+      "gratuito_mensal_usd": 0.0,
+      "custo_mensal_usd": 41.83
+    }
+  ],
+  "combinacoes": {
+    "recomendada_gerenciada": {
+      "pecas": [
+        "cloud_sql_db_g1_small",
+        "keycloak_cloud_run_instancia_min1"
+      ],
+      "custo_mensal_usd": 97.27,
+      "meses_cobertos": 3.0,
+      "credito_usado_no_prazo_usd": 291.81
+    },
+    "gerenciada_economica": {
+      "pecas": [
+        "cloud_sql_db_g1_small",
+        "keycloak_cloud_run_pedido_min1"
+      ],
+      "custo_mensal_usd": 57.11,
+      "meses_cobertos": 3.0,
+      "credito_usado_no_prazo_usd": 171.33
+    },
+    "minima": {
+      "pecas": [
+        "cloud_sql_db_f1_micro",
+        "keycloak_cloud_run_pedido_min1"
+      ],
+      "custo_mensal_usd": 30.32,
+      "meses_cobertos": 3.0,
+      "credito_usado_no_prazo_usd": 90.96
+    },
+    "com_sla_no_banco": {
+      "pecas": [
+        "cloud_sql_enterprise_1vcpu",
+        "keycloak_cloud_run_instancia_min1"
+      ],
+      "custo_mensal_usd": 132.91,
+      "meses_cobertos": 2.26,
+      "credito_usado_no_prazo_usd": 300
+    },
+    "keycloak_em_vm": {
+      "pecas": [
+        "cloud_sql_db_g1_small",
+        "keycloak_vm_e2_small"
+      ],
+      "custo_mensal_usd": 61.91,
+      "meses_cobertos": 3.0,
+      "credito_usado_no_prazo_usd": 185.72
+    },
+    "tudo_numa_vm": {
+      "pecas": [
+        "tudo_numa_vm_e2_medium"
+      ],
+      "custo_mensal_usd": 41.83,
+      "meses_cobertos": 3.0,
+      "credito_usado_no_prazo_usd": 125.48
+    }
+  },
+  "fora_da_conta": "API e ingestão no Cloud Run por pedido, escalando a zero (dentro do nível gratuito na premissa de tráfego), e zips no armazenamento de objetos (centavos por mês); preços desses itens em São Paulo: não verificado",
+  "creditos": {
+    "valor_usd": 300,
+    "prazo_dias": 90
+  },
+  "horas_por_mes": 730,
+  "regiao": "southamerica-east1"
+}

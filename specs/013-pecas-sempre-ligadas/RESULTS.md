@@ -53,3 +53,41 @@ O banco `produto` inteiro ocupa 16 MB, e o banco `keycloak`, 14,3 MB.
 | 2,5 ms | **4,7 ms** | 6,7 ms | 9,9 ms | 16,9 ms |
 
 Todas as consultas usam índice (chave primária ou `(codigo_cvm, ano)`), com tempo de execução no servidor abaixo de 0,05 ms cada. O resto é ida e volta entre cliente e banco: sete consultas em sequência. **A meta de 300 ms tem folga de cerca de 60 vezes.** No Cloud SQL, cada ida e volta passa pela rede (não medido aqui); mesmo a 2 ms por consulta, seriam cerca de 15 ms por pedido. Se um dia isso pesar, as sete consultas viram uma ou duas.
+
+## Custo (US3)
+
+Cálculo em `medidas/custo.json` (`uv run pecas custo`), feito a partir de `medidas/precos.json`. Os preços são de lista do GCP em São Paulo (`southamerica-east1`), conferidos em 2026-12-18. O mês tem 730 horas. Créditos: US$ 300 por 90 dias (confirmado).
+
+**Dimensionamento a partir das medidas:**
+- **Keycloak com 768 MiB:** é o menor limite que passou, com pico de 551 MB. Com 512 MiB, ele morreu por falta de memória.
+- **Postgres:** a base inteira (produto e Keycloak) ocupa cerca de 30 MB. O que dimensiona a máquina são as conexões e o cache, não os dados. Por isso o disco fica no mínimo de 10 GB (o mínimo é não verificado).
+
+**Peças:**
+
+| Peça | US$/mês |
+|---|---|
+| Cloud SQL db-f1-micro (0,6 GiB, compartilhada, sem SLA) | 14,20 |
+| Cloud SQL db-g1-small (1,7 GiB, compartilhada, sem SLA) | 41,00 |
+| Cloud SQL Enterprise com 1 vCPU (dedicada, com SLA) | 76,64 |
+| Keycloak no Cloud Run, instância mínima 1, cobrança por instância (descontado o nível gratuito) | 56,28 |
+| Keycloak no Cloud Run, instância mínima 1, cobrança por pedido (ocioso mais 100 logins por dia, estimativa) | 16,12 |
+| Keycloak em VM e2-small | 20,91 |
+| Tudo numa VM e2-medium (Keycloak, Postgres e API) | 41,83 |
+
+**Combinações:**
+
+| Combinação | US$/mês | Meses cobertos pelos créditos | O que perde |
+|---|---|---|---|
+| Cloud SQL g1-small + Keycloak no Cloud Run por instância | 97,27 | 3,0 (usa US$ 292 dos 300) | Banco sem SLA. Quase sem folga nos créditos |
+| Cloud SQL g1-small + Keycloak no Cloud Run por pedido | **57,11** | 3,0 (usa US$ 171) | A CPU fica limitada fora dos pedidos, então as tarefas de fundo do Keycloak andam devagar. Banco sem SLA |
+| Cloud SQL f1-micro + Keycloak no Cloud Run por pedido | 30,32 | 3,0 (usa US$ 91) | 0,6 GiB para os dois bancos. Sem SLA |
+| Cloud SQL Enterprise + Keycloak por instância | 132,91 | **2,26 (os créditos acabam por volta do dia 68)** | Nada técnico. É a única com SLA no banco |
+| Cloud SQL g1-small + Keycloak em VM e2-small | 61,91 | 3,0 (usa US$ 186) | Operar a VM: atualizações, TLS e reinício por nossa conta |
+| Tudo numa VM e2-medium | 41,83 | 3,0 (usa US$ 125) | Ponto único de falha, backup manual e nenhuma peça gerenciada |
+
+**Fica fora da conta:** a API e a ingestão no Cloud Run por pedido, que escalam a zero e cabem no nível gratuito com a premissa de 1.000 consultas por dia, e os zips no armazenamento de objetos, que custam centavos. Os preços desses itens em São Paulo são **não verificados**.
+
+**Leitura:**
+- O custo vem das duas peças sempre ligadas, como a estimativa de guardanapo previa.
+- A **forma de cobrança do Cloud Run** pesa mais que a escolha da máquina. Com instância mínima 1, a cobrança por pedido cobra o tempo ocioso 6 vezes mais barato que a cobrança por instância: US$ 16 contra US$ 56 por mês para o mesmo Keycloak.
+- **Todas as opções, menos a com SLA no banco, cabem nos 90 dias de créditos.** A conta que importa vem depois dos créditos: de US$ 30 a US$ 97 por mês, ou seja, de US$ 360 a US$ 1.170 por ano.
