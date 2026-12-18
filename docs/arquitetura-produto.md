@@ -56,7 +56,7 @@ Decidido em 2026-12-18. **Conceito para estudar:** buscar na hora (*read-through
 | Fonte | Modelo | Frequência | Por quê | Situação |
 |---|---|---|---|---|
 | CVM (1º corte) | Ingestão agendada | Diária, com pedido condicional | Só existe como arquivo; o `If-None-Match` devolve 304 barato quase todo dia (E9). Frescor de 7 dias | **decidido** |
-| BCB SGS: Selic e IPCA (1º corte) | Ingestão agendada | Diária | Pequeno e precisa ser cruzado com a CVM no mesmo banco: a chamada ao E2 do E9 vira um JOIN | **decidido** |
+| BCB SGS: Selic e IPCA (1º corte) | Ingestão agendada | Diária | Pequeno e precisa ser cruzado com a CVM: a chamada ao E2 do E9 vira uma chamada à interface do módulo `economia`, no mesmo processo (ADR 0008) | **decidido** |
 | BCB Focus | Ingestão agendada | Semanal (publicação às segundas: não verificado) | Muda uma vez por semana e é pequeno. Fora do 1º corte | **decidido** |
 | IBGE (localidades) | Ingestão agendada | Mensal | Quase estático (5.570 municípios); tabela de referência para a Transparência | **decidido** |
 | Portal da Transparência | Ingestão agendada, obrigatória | Mensal, com *backfill* aos poucos | A cota decide: um mês de São Paulo consome metade da cota de um minuto (E6) | **decidido** |
@@ -71,7 +71,7 @@ Consequências: quase tudo é ingestão agendada, o que reforça o módulo de in
 |---|---|---|---|
 | Plataforma de hospedagem | GCP (ADR 0004), Oracle Always Free, VPS barata, ou combinação (Postgres gerenciado gratuito, Vercel para o front, Modal para lotes e modelos). Limites gratuitos são hipóteses até conferidos na página oficial | Créditos de avaliação do GCP; custo depois deles | pendente (revisaria a ADR 0004) |
 | Portabilidade | Núcleo com interfaces padrão (contêiner, Postgres, OIDC, OpenTelemetry, Terraform); o específico do GCP na borda. Supabase e Vercel descartados para o backend | Contrato como fronteira (ADR 0001, 0003) | **decidido (2026-12-18):** [ADR 0006](adr/0006-portabilidade-do-produto.md) |
-| Fronteira dos módulos | Por fonte ou por domínio | ADR 0003, E5 → E2 | pendente |
+| Fronteira dos módulos | Por fonte ou por domínio | ADR 0003, E5 → E2, E10 | **decidido (2026-12-18):** [ADR 0008](adr/0008-fronteira-dos-modulos-do-produto.md), por domínio, com a fonte como adaptador e schema por módulo |
 | Como os módulos conversam | Interface pública de cada módulo; E5 → E2 vira chamada de função | Pendência da ADR 0004 | pendente |
 | Armazenamento | Cloud SQL (Postgres) para servir; Parquet no GCS para bruto e histórico | E9, E11 | pendente |
 | Orquestração da ingestão | Dagster ou Cloud Scheduler + Cloud Run Jobs; critério fixado antes de medir | Roteiro | pendente |
