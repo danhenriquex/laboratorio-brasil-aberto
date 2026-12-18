@@ -7,6 +7,10 @@ Pesquisa feita em 2026-12-18. Grau de verificação conforme a Constituição II
 - **Decisão:** Keycloak na série 26.8 (imagem oficial `quay.io/keycloak/keycloak`, tag exata fixada na T001 da implementação) e Postgres 18, imagem oficial `postgres:18`.
 - **Por quê:** a medida precisa valer para o produto. O Postgres 19 saiu em 19/11/2026 (página de notas de versão do postgresql.org, **parcial**: páginas em cache divergem), mas não confirmei se o Cloud SQL já oferece o 19. O 18 é a versão anterior, madura, e muito provavelmente está no Cloud SQL. A versão oferecida pelo Cloud SQL é conferida na documentação oficial na implementação; se o 19 estiver disponível, a decisão é registrada lá. Keycloak 26.8.2 aparece como a mais recente em fontes de terceiros (**parcial**); a tag é conferida em keycloak.org.
 - **Alternativas:** Postgres 19 (mais novo, mas possivelmente fora do Cloud SQL ainda); Keycloak em modo `start-dev` (descartado como medida: não é o modo de produção, ver R3).
+- **Conferência na implementação (T001, 2026-12-18):**
+  - **Keycloak 26.8.3**, a mais recente da série 26.8: tags ativas no registro oficial (`quay.io/keycloak/keycloak`, API de tags) e página de downloads de keycloak.org. **Confirmado.**
+  - **Cloud SQL:** a página oficial "Database versions and version policies" (docs.cloud.google.com/sql/docs/postgres/db-versions, atualizada em 2026-12-18) lista o **PostgreSQL 18 como padrão, na versão 18.6**, e o **19.0 em Preview** desde 17/12/2026, sob os termos de oferta pré-GA. **Confirmado.**
+  - **Decisão mantida: Postgres 18, imagem oficial `postgres:18.6`**, a mesma versão menor do Cloud SQL. O 19 fica de fora porque ainda está em Preview, com suporte limitado, e o produto deve nascer numa versão GA. (A imagem oficial já tem 18.7; usar 18.6 mantém a paridade com o Cloud SQL.)
 
 ## R2. Referência oficial de memória do Keycloak
 
