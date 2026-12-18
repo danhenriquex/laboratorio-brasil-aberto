@@ -1,6 +1,20 @@
 # Resultados: E12 — Custo das peças sempre ligadas do produto
 
-> Rascunho em construção: as seções entram tarefa a tarefa (T013, T021, T025) e o fechamento é a T026.
+- **Pergunta que o experimento respondia:** quanto custa por mês manter ligados o provedor de identidade (Keycloak, ADR 0007) e o banco relacional (Postgres) do produto, dimensionados pelo que consomem de fato, e isso cabe nos créditos de avaliação do GCP? A consulta da pergunta 6 cumpre o p95 de 300 ms?
+- **Timebox previsto / usado:** 1 dia / 1 dia (2026-12-18), com spec, plano, tarefas, medição e fechamento.
+- **Linguagem e ferramentas:** Python 3.15.3 via `uv`, httpx, psycopg 3, DuckDB (ponte E9 → Postgres), pytest. Keycloak 26.8.3 e Postgres 18.6 em Docker Compose, com limite de memória por contêiner.
+- **Data de conclusão:** 2026-12-18.
+
+## Resposta à pergunta
+
+**Cabe nos créditos, e a pergunta 6 tem folga de cerca de 60 vezes. O custo depois dos créditos fica entre US$ 30 e US$ 97 por mês, conforme a forma de rodar o Keycloak e o tamanho do banco.**
+
+- **Keycloak:** precisa de **768 MiB**. Com 512 MiB, morre por falta de memória no primeiro login sob carga. A partida a frio leva de 6 a 7 s, o que justifica instância mínima 1.
+- **Base:** **8,1 MB** no Postgres (44.449 linhas, com índices), conferida campo a campo contra o E9. A estimativa de guardanapo errou por cerca de 50 vezes, porque contou o formato da fonte e não o do dado guardado.
+- **Pergunta 6:** **p95 de 4,7 ms** localmente, contra a meta de 300 ms.
+- **Custo:** com os US$ 300 por 90 dias, todas as combinações cabem, exceto a com SLA no banco (Cloud SQL Enterprise), que esgota os créditos por volta do dia 68. A peça que mais pesa é o Keycloak sempre ligado, e a **forma de cobrança do Cloud Run** muda o seu custo em 3,5 vezes (US$ 16 contra US$ 56 por mês).
+
+A escolha entre as combinações é da fase de arquitetura (bloco 5, "Plataforma de hospedagem" e "Execução"), não deste experimento. Ele entrega os números e o que cada opção perde.
 
 ## Keycloak (US1)
 
@@ -91,3 +105,48 @@ Cálculo em `medidas/custo.json` (`uv run pecas custo`), feito a partir de `medi
 - O custo vem das duas peças sempre ligadas, como a estimativa de guardanapo previa.
 - A **forma de cobrança do Cloud Run** pesa mais que a escolha da máquina. Com instância mínima 1, a cobrança por pedido cobra o tempo ocioso 6 vezes mais barato que a cobrança por instância: US$ 16 contra US$ 56 por mês para o mesmo Keycloak.
 - **Todas as opções, menos a com SLA no banco, cabem nos 90 dias de créditos.** A conta que importa vem depois dos créditos: de US$ 30 a US$ 97 por mês, ou seja, de US$ 360 a US$ 1.170 por ano.
+
+## Fontes e documentação oficial
+Verificadas em 2026-12-18; detalhes, URLs e grau de verificação em [`medidas/precos.json`](medidas/precos.json) e em [`research.md`](research.md).
+- Créditos de avaliação do GCP (US$ 300, 90 dias): confirmado.
+- Preços do Cloud SQL, Cloud Run e Compute Engine em `southamerica-east1`: confirmados, exceto o disco da VM (não verificado).
+- Versões: Keycloak 26.8.3 (quay.io e keycloak.org) e Postgres 18.6, padrão do Cloud SQL (o 19 está em Preview desde 2026-12-17).
+- Dimensionamento oficial do Keycloak: parcial (o guia cita cerca de 1.250 MB por pod para alta disponibilidade).
+
+## Como executar localmente
+Ver o [README do experimento](../../experiments/python/pecas-sempre-ligadas/README.md): `uv run pecas keycloak <limite>`, `uv run pecas base` e `uv run pecas custo`.
+
+## O que funcionou
+- Medir a JVM pelo menor limite que passa, e não pelo uso sem limite, deu um número que vira configuração.
+- Copiar a base do E9 por uma ponte DuckDB em memória e conferir 1.080 campos garantiu que a medida de tamanho e latência é sobre o dado real.
+- Guardar cada preço com fonte, região e data permitiu recalcular o custo sem nova pesquisa.
+
+## O que falhou ou surpreendeu
+- A estimativa do tamanho da base errou por cerca de 50 vezes.
+- O `defaultRole` de um realm importado não se aplica sem o papel composto declarado.
+- Na cobrança por pedido, o Cloud Run cobra o tempo ocioso da instância mínima cerca de 6 vezes mais barato que na cobrança por instância.
+- A primeira partida com 512 MiB levou 24 s, sob pressão de memória.
+
+## Limitações
+- **Medida local é indício, não verdade de produção:** Apple M1 e Docker Desktop, sem a rede entre Cloud Run e Cloud SQL. A latência no Cloud SQL deve ficar perto de 15 ms por pedido (estimativa, não medida).
+- A carga leve do Keycloak é uma hipótese (1 login por segundo), e a CPU ativa na cobrança por pedido (100 logins por dia de 0,2 s) é estimativa.
+- Preços são de lista, sem impostos nem descontos de uso contínuo. O disco mínimo do Cloud SQL (10 GB) e o disco da VM não foram verificados.
+- O passo a passo do README não foi refeito do zero numa máquina limpa (SC-006); as medidas foram feitas uma vez, com os mesmos comandos.
+
+## Checklist de conclusão
+- [x] A fonte foi identificada e documentada
+- [x] As condições de acesso foram verificadas
+- [x] O dado foi consumido ou baixado
+- [x] A estrutura dos dados foi inspecionada
+- [x] Os casos de erro foram testados (512 MiB e conferência com diferença)
+- [x] O resultado pode ser reproduzido
+- [x] As limitações estão registradas
+- [x] A utilidade do experimento foi avaliada
+
+## Conceito de system design exercitado
+**Estimativa de guardanapo confrontada com medição, e custo como requisito não funcional.** O custo de um sistema pequeno vem do que fica ligado o tempo todo (capacidade provisionada), não do tráfego. A estimativa serve para achar a peça que domina; a medição corrige a ordem de grandeza. A entrada está no "Diário por experimento" de `docs/system-design.md`.
+
+## Decisões e próximos passos
+- Atualiza o bloco 3 de `docs/arquitetura-produto.md` e alimenta as decisões de hospedagem e execução do bloco 5.
+- ADRs da fase de arquitetura escritas durante o experimento: 0008 (fronteira dos módulos) e 0009 (comunicação entre módulos).
+- Próximo: decidir a combinação de hospedagem e o plano para depois dos créditos.
