@@ -23,7 +23,7 @@ Na ordem de dependência: cada bloco dá critério ao seguinte.
 | Quais das 6 perguntas do roteiro o produto responde primeiro | **decidido (2026-12-18)** | A pergunta 6: desempenho de uma empresa aberta comparado com a Selic e a inflação. Exercita o modelo inteiro: ingestão de arquivos (CVM), transformação com verificações (ADR 0005), Postgres, procedência e dependência entre módulos (empresas usa economia) |
 | Primeiro módulo de ponta a ponta | **decidido (2026-12-18)** | Empresas (CVM), com o mínimo de economia (Selic e IPCA do BCB) de que ele depende |
 | Quem usa: público anônimo ou com login | **decidido (2026-12-18):** [ADR 0007](adr/0007-autenticacao-e-autorizacao-do-produto.md) | Leitura pública sem login; login para a lista de empresas acompanhadas (papel `usuario`) e para a administração da ingestão (papel `admin`) |
-| Front do 1º corte: web, celular (React Native com Expo) ou os dois; e a parte agêntica (chat) entra em qual | pendente | O celular pede outro client público no Keycloak (PKCE, ADR 0007). Ideia original no quadro de arquitetura do usuário: web com painéis e app em Expo, os dois com chat |
+| Front do 1º corte: web, celular (React Native com Expo) ou os dois; e a parte agêntica (chat) entra em qual | **decidido (2026-12-18):** [ADR 0010](adr/0010-hospedagem-e-execucao-do-produto.md), item 8 | Web primeiro, em React com Vite e TypeScript, como SPA estática, com o chat (só com login, ADR 0012); Expo depois do 1º corte, reaproveitando o cliente da API gerado do OpenAPI. Next.js volta se SEO das páginas públicas ou BFF no login passarem a importar |
 
 ### 2. Requisitos não funcionais
 

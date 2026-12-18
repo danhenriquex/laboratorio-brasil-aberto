@@ -20,8 +20,11 @@ O E12 mostrou que o custo do produto vem das peças sempre ligadas (banco e Keyc
    - **Ao religar:** `terraform apply`, restaurar os dumps e rodar a ingestão incremental para alcançar o presente. Se um dump faltar, a base do produto se reconstrói dos zips guardados (a CVM apaga versões antigas, então os zips, e não a fonte, são a cópia de segurança).
    - **Ensaio obrigatório:** destruir e religar pelo menos uma vez ainda dentro dos créditos, medindo o tempo. Um restauro nunca testado não é plano.
 
+8. **Front (acrescentado em 2026-12-18): web primeiro, em React com Vite e TypeScript, como SPA estática**, servida como arquivos (Firebase Hosting ou bucket do armazenamento de objetos; limites e custo: não verificado, a fechar com CI/CD), sem servidor próprio. Login pelo client público `produto-web` com PKCE (ADR 0007), sem reabrir aquela decisão. O cliente TypeScript da API é gerado a partir do OpenAPI, para ser reaproveitado pelo app em React Native (Expo), que vem depois do 1º corte.
+
 ## Gatilhos de revisão (decisões reversíveis)
 - **Keycloak com tarefas de fundo atrasadas** (sessões que não expiram, limpeza lenta) por causa da CPU limitada fora dos pedidos: passar para a cobrança por instância (cerca de US$ 56 em vez de US$ 16 por mês).
+- **Páginas públicas precisarem de SEO ou de chegar prontas ao compartilhar o link, ou o login subir para o padrão BFF** (tokens em cookie `httpOnly` num servidor do front): migrar o front para Next.js, reaproveitando os componentes React.
 - **Mais de 5% dos pedidos da API com partida a frio** no tráfego real: API com mínimo 1 (cerca de US$ 10 a 14 por mês, estimativa).
 - **Memória ou conexões do Cloud SQL no limite:** subir de máquina.
 
@@ -35,4 +38,6 @@ O E12 mostrou que o custo do produto vem das peças sempre ligadas (banco e Keyc
 - **Componente com estado em plataforma sem estado:** sem descoberta entre instâncias, um componente com cache de sessão fica limitado a uma réplica.
 - **Infraestrutura como código e ambiente efêmero** (*cattle, not pets*): se o ambiente se recria por código, desligá-lo deixa de ser risco. O que precisa de cuidado são os dados, e por isso se separa o que é descartável (máquinas) do que é estado (bucket e dumps).
 - **RPO e RTO:** quanto dado se aceita perder (RPO: o que mudou depois do último dump) e quanto tempo se leva para voltar (RTO: o tempo do ensaio). Backup sem restauro testado não tem RTO conhecido.
+- **CSR, SSR e SSG:** quem monta o HTML e quando, trocando custo de servidor, tempo até o primeiro conteúdo e SEO.
+- **BFF (*backend for frontend*):** servidor dedicado à interface, que guarda os tokens; apontado pelas recomendações de OAuth para navegador como o mais seguro.
 - **SLA contra SLO:** o SLA é o que o provedor promete pagar; o SLO é o que nós nos comprometemos a entregar, e pode existir sem SLA por baixo.
