@@ -370,3 +370,11 @@ Issues criadas em 2026-12-16, no projeto 6. Cada issue mãe tem as tarefas da fa
 | US3 | #324 | T028 #325, T029 #326, T030 #327, T031 #328 |
 | US4 | #329 | T032 #330, T033 #331, T034 #332, T035 #333 |
 | Fechamento (fase 7) | #334 | T036 #335, T037 #336, T038 #337, T039 #338, T040 #339 |
+| Convergência (fase 8) | #334 | T041 #344, T042 #345, T043 #346, T044 #347 |
+
+## Phase 8: Convergence
+
+- [ ] T041 Completar a conferência do SC-001: pedir ao usuário que confira no Planalto, no navegador, o texto e as alterações das 28 linhas da tabela de `specs/012-normas-transito/verificacao-real-2026-12-17.md` que ainda não foram conferidas (só art. 148-A, § 7º, II e art. 260, § 3º foram), e registrar o resultado linha a linha na seção "Texto contra o Planalto" per SC-001 (partial)
+- [ ] T042 Conferir contra o Planalto, pelo usuário, os 12 itens do roteiro ainda não conferidos (arts. 40, V, 46, 160, § 1º, 177, 178, 277, 279, 301, 302, 303, 304 e 305) e registrar o resultado na verificação real per SC-004 (partial)
+- [ ] T043 Fazer `GET /v1/roteiros/{tema}/orientacoes` responder com as orientações guardadas mesmo sem cópia da compilação quando nenhuma orientação cita dispositivo (tornando `meta` anulável em `RespostaOrientacoes` no contrato, com teste de integração da fonte fora do ar sem cópia), ou registrar o limite com o motivo no `RESULTS.md` per Edge case "falha de uma fonte" e US4/AC3 (partial)
+- [ ] T044 Ajustar `AVISO_PRAZO_RELATIVO` em `P/src/normas_transito/textos.py` para dizer que a data de entrada em vigor está na norma alteradora, e `VIGENCIA_ORIGINAL` para citar também a publicação da Lei nº 9.503/1997 no DOU de 24/09/1997, mantendo o teste de cautela per plan: research R5 (partial)
