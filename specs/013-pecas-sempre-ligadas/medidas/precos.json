@@ -1,0 +1,17 @@
+{
+  "creditos": {
+    "valor_usd": 300,
+    "prazo_dias": 90,
+    "fonte": "https://docs.cloud.google.com/free/docs/free-cloud-features",
+    "consultado_em": "2026-12-18",
+    "pagina_atualizada_em": "2026-12-15",
+    "verificacao": "confirmado",
+    "restricoes": "O crédito não paga Gemini/Vertex AI (contas a partir de 16/11/2026), Gemini API no AI Studio, modelos de parceiros nem Antigravity. Conta de avaliação não pode usar GPU, Marketplace, aumento de cota nem imagens Windows. Cloud SQL, Cloud Run e Compute Engine estão cobertos. Sem upgrade, a conta é fechada ao fim dos 90 dias ou do crédito.",
+    "nivel_gratuito": {
+      "cloud_run_baseado_em_pedidos": "2 milhões de pedidos, 360.000 GB-s de memória e 180.000 vCPU-s por mês",
+      "cloud_run_baseado_em_instancia": "240.000 vCPU-s e 450.000 GiB-s por mês, a preço de us-central1 (página de preços do Cloud Run)",
+      "compute_engine": "1 e2-micro só em us-west1, us-central1 ou us-east1, 30 GB-mês de disco padrão",
+      "cloud_sql": "instância de avaliação de 30 dias"
+    }
+  }
+}
