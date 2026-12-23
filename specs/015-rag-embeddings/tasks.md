@@ -82,7 +82,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - a rodada sobre o índice guardado.
 
   O schema vai para `P/src/rag_trilha/esquemas/indice.schema.json`. O cache antigo do R0 (`dados/vetores/<modelo>/<versao>.npz`) deixa de ser lido, e o BGE-M3 é reindexado na T005. Rode a suíte inteira.
-- [ ] T004 Estender `indexar` e `rodar` em `P/src/rag_trilha/__main__.py`:
+- [x] T004 Estender `indexar` e `rodar` em `P/src/rag_trilha/__main__.py`:
   - `indexar --refazer`;
   - as recusas novas de `S/contracts/cli.md`;
   - a saída de `indexar` com as medidas.

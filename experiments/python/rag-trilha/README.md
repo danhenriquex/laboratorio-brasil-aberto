@@ -1,6 +1,6 @@
-# rag-trilha — R0 da trilha de RAG
+# rag-trilha — R0 e R1 da trilha de RAG
 
-O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). A spec é a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md).
+O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) e a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings).
 
 - **O conjunto** (`conjunto/perguntas.yaml`): perguntas sobre o CTB com relevância em três níveis por dispositivo e o comportamento esperado, conferidas contra a versão do corpus do E10 e aprovadas por quem estuda.
 - **O medidor**: roda uma configuração (`configuracoes/*.yaml`) sobre o conjunto, grava a rodada em `rodadas/` e compara rodadas pergunta a pergunta.
@@ -16,8 +16,8 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `conferir` | Valida o conjunto contra o schema e o corpus |
 | `revisar` | Gera `conjunto/revisao.md` |
 | `aprovar <id>... --por <nome>` | Marca perguntas como conferidas |
-| `indexar <configuracao>` | Calcula os vetores do corpus |
-| `rodar <configuracao> [--so-busca]` | Roda a busca e, sem `--so-busca`, a resposta e o juiz |
+| `indexar <configuracao> [--refazer]` | Vetoriza o corpus e as perguntas com o formato da configuração e grava o índice do modelo, com o estado e as medidas. Um índice completo não é refeito sem `--refazer` |
+| `rodar <configuracao> [--so-busca]` | Roda a busca sobre o índice guardado (sem vetorizar nada) e, sem `--so-busca`, a resposta e o juiz. Recusa índice ausente, incompleto ou de outro formato |
 | `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta (a resposta se compara pelo `rodada.json`) |
 | `amostra <rodada>` / `concordancia <rodada>` | Amostra para quem estuda e o acordo com o juiz |
 | `orcamento` | Gasto acumulado, teto e lançamentos |
@@ -31,6 +31,22 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `prova-da-trava` | A `r0-v2` com teto mínimo: a rodada fica `incompleta` antes da primeira chamada, sem gasto |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
+
+## O índice e o formato (R1)
+
+`indexar` grava em `<dados>/vetores/<modelo com / trocado por -->/<versão do corpus>/` os vetores dos trechos (`trechos.npz`), os das perguntas (`perguntas.npz`) e o `indice.json`, que é copiado para `indices/<modelo>.json` e versionado. O `indice.json` traz o estado (`completo` ou `incompleto`, com o motivo), a dimensão, o tamanho dos vetores, o tempo, a latência de vetorizar uma pergunta (p50 e p95), e, no modelo local, o pico de memória, o tamanho do modelo em disco e quantos trechos passaram do limite de tokens. Schema: [`indice.schema.json`](../../../specs/015-rag-embeddings/contracts/indice.schema.json).
+
+O formato diz como o modelo quer a pergunta e o trecho; só `{texto}` é trocado. Sem o bloco, o texto vai puro:
+
+```yaml
+embedding:
+  modelo: intfloat/multilingual-e5-large
+  formato:
+    pergunta: "query: {texto}"
+    trecho: "passage: {texto}"
+```
+
+Mudar o formato pede `indexar --refazer`; a rodada recusa um índice feito com outro formato.
 
 ## Variáveis
 

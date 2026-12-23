@@ -14,7 +14,9 @@ O R1 estende o [contrato do R0](../../014-rag-conjunto-avaliacao/contracts/cli.m
 | Situação | Comando | Mensagem (resumo) | Saída |
 |---|---|---|---|
 | Índice ausente ou incompleto | `rodar` | `índice de <modelo> incompleto ou ausente; rode indexar <configuracao>` | 2 |
-| Índice com formato diferente do da configuração | `rodar` | `o índice de <modelo> foi feito com outro formato; rode indexar --refazer` | 2 |
+| Índice com formato diferente do da configuração | `rodar` | `o índice de <modelo> foi feito com outro formato; rode indexar --refazer <configuracao>` | 2 |
+| Índice de outro texto do corpus, ou pergunta aprovada que não está no índice | `rodar` | `o índice de <modelo> não bate com o corpus …` ou `a pergunta <id> não está no índice de <modelo>; rode indexar --refazer` | 2 |
+| Falha do modelo local no meio | `indexar` | `índice de <modelo> incompleto: <erro>`; o `indice.json` fica `incompleto`, com o motivo | 3 |
 | Configuração `openrouter` sem `preco` ou sem `teto_por_indexacao_usd` | `indexar` | `a configuração <nome> não tem <campo>` | 2 |
 | Chave ausente | `indexar` com `openrouter` | `defina OPENROUTER_API_KEY no .env` | 2 |
 | Teto da indexação ou do orçamento atingido | `indexar` | índice gravado como `incompleto`, com o motivo; o gasto vai para o orçamento | 3 |
