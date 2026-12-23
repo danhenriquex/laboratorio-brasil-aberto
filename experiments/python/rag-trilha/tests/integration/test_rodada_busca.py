@@ -39,7 +39,7 @@ NAO_APROVADA = {"id": "lit-02", "texto": "O que diz o art. 302?", "tipo": "liter
                 "marcacoes": [{"dispositivo": "art302_cpt", "nivel": "essencial"}]}
 
 
-def _fabrica(modelo: str):
+def _fabrica(modelo: str, _dir_dados=None):
     return EmbeddingFalso(nome=modelo)
 
 

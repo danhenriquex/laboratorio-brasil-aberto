@@ -179,7 +179,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - `trecho: dispositivo`;
   - `busca: densa_exata`;
   - `k_contexto: 10`.
-- [ ] T024 [US2] Implementar `P/src/rag_trilha/rodada.py` (estados `em_andamento`, `completa` e `incompleta`; gravação em `P/rodadas/<data>-<configuracao>/`) e os comandos `indexar` e `rodar --so-busca` em `P/src/rag_trilha/__main__.py`.
+- [x] T024 [US2] Implementar `P/src/rag_trilha/rodada.py` (estados `em_andamento`, `completa` e `incompleta`; gravação em `P/rodadas/<data>-<configuracao>/`) e os comandos `indexar` e `rodar --so-busca` em `P/src/rag_trilha/__main__.py`.
 - [ ] T025 [US2] Implementar `P/src/rag_trilha/comparacao.py` e o comando `comparar`.
 - [ ] T026 [US2] Verificação real da busca, registrada em `S/verificacao-real-<data>.md`:
   - `indexar r0-ponto-de-partida` com o BGE-M3, medindo o tempo e o espaço;
