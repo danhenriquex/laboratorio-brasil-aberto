@@ -59,7 +59,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - `P/uv.lock` com `uv lock`.
   - **Conferir que o PyTorch instala no 3.13 nesta máquina** (research R1). Sem roda, trocar para o 3.12 e registrar o motivo na T040.
   - No `.gitignore` da raiz, a linha `experiments/python/rag-trilha/dados/`.
-- [ ] T003 [P] Preparar a base dos testes e da configuração:
+- [x] T003 [P] Preparar a base dos testes e da configuração:
   - copiar `E10/tests/conftest.py` (rede bloqueada) para `P/tests/conftest.py`, e `E10/tests/fixtures/compilacao-extrato.html` para `P/tests/fixtures/`;
   - escrever `P/src/rag_trilha/config.py`, que lê o `.env` da raiz do laboratório e o ambiente, com estas variáveis:
 
