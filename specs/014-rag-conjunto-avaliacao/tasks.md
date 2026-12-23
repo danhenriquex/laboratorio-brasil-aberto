@@ -282,7 +282,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - na seção do R0, a situação "feito", os números e o link para o `RESULTS.md`;
   - na "Discussão em andamento", abrir a hipótese do R1 (embeddings), com os números do ponto de partida por tipo como referência;
   - na seção 8 de `docs/trilha-de-estudo.md`, o R0 como "feito".
-- [ ] T039 Atualizar `docs/roteiro.md` (R0 feito, com o link) e `docs/system-design.md` ("Diário por experimento", lição do R0: separar a busca da resposta na medição; relevância condicionada aos fatos; o que o código confere e o que o juiz julga; orçamento travado no código). Escrever uma ADR só se surgir decisão que valha para o produto.
+- [x] T039 Atualizar `docs/roteiro.md` (R0 feito, com o link) e `docs/system-design.md` ("Diário por experimento", lição do R0: separar a busca da resposta na medição; relevância condicionada aos fatos; o que o código confere e o que o juiz julga; orçamento travado no código). Escrever uma ADR só se surgir decisão que valha para o produto.
 - [ ] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`. Se a T002 trocou a versão do Python, registrar o motivo no `RESULTS.md`.
 
 ---

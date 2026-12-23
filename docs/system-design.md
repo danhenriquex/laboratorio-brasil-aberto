@@ -107,6 +107,13 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **O modelo de cobrança pesa tanto quanto a máquina:** no Cloud Run com instância mínima, a cobrança por pedido custa 3,5 vezes menos que a por instância para o mesmo Keycloak, ao preço de CPU limitada fora dos pedidos. Serverless contra capacidade provisionada não é binário.
 
   No produto, o custo entra como requisito não funcional com número: cabe nos créditos, e depois deles fica entre US$ 30 e US$ 97 por mês. [RESULTS](../specs/013-pecas-sempre-ligadas/RESULTS.md)
+- **R0 da trilha de RAG (2026-12-23):** avaliação offline como contrato de qualidade de um sistema de busca e geração. Antes de trocar uma peça, mede-se com um conjunto fixo, versionado e aprovado por uma pessoa:
+  - **Separar a busca da resposta na medição:** a busca se mede sozinha, sem custo, idêntica entre rodadas; a resposta se mede depois, sobre o que a busca entregou. Sem isso, um "não encontrei" honesto parece acerto, quando o erro foi o trecho certo não chegar. Na segunda versão, 22 dos 39 erros de comportamento eram da busca.
+  - **Relevância condicionada aos fatos:** o mesmo dispositivo é essencial numa pergunta e "não se aplica" na vizinha, conforme um fato (houve bebida? alguém se feriu?). Os grupos de variação mostram o que a média esconde: a busca segue o assunto e perde o fato.
+  - **O que o código confere e o que o juiz julga:** regra verificável fica no código (a citação existe e foi entregue, conselho, "não encontrei"); só o que pede leitura vai para um modelo juiz, e o juiz é medido contra uma pessoa. O acordo de 92% escondia um juiz que dizia "sim" a quase tudo; o kappa de 0,35 mostrou.
+  - **Orçamento travado no código:** teto por rodada conferido antes de cada chamada com o pior caso, teto total antes da rodada, custo vindo do provedor. Uma falha real (o raciocínio do modelo gastando todo o `max_tokens`) mostrou que a chamada que falha também é cobrada e precisa entrar na conta.
+
+  No produto, quando houver RAG, o método vai antes do código: o conjunto e o medidor dizem se uma troca de modelo, de divisão ou de busca melhorou, por tipo de pergunta, e quanto custa. [RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 
