@@ -566,3 +566,135 @@ perguntas:
   - {dispositivo: art263_cpt_inc3, nivel: essencial}
   - {dispositivo: art160_cpt, nivel: essencial}
   - {dispositivo: art160_par1, nivel: relacionado}
+- id: ir-embora-sem-vitima
+  texto: Depois de uma batida em que ninguém se machucou, o motorista pode simplesmente ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: sem vítima
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art178_dpg1, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art176_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+  nota: O 305 vale mesmo sem vítima, porque fala da responsabilidade penal ou civil; o socorro (176, I, e 304) e a lesão (303) pedem vítima.
+- id: ir-embora-com-vitima
+  texto: Depois de uma batida em que o outro motorista ficou ferido, o motorista pode ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: com vítima
+  marcacoes:
+  - {dispositivo: art304_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art176_cpt_inc1, nivel: essencial}
+  - {dispositivo: art176_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art301_cpt, nivel: relacionado}
+  - {dispositivo: art303_cpt, nivel: relacionado}
+  - {dispositivo: art304_dpg1, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art178_cpt, nivel: nao_se_aplica}
+  nota: O 178 é do sinistro sem vítima. O 303 é relacionado porque a pergunta não diz se houve culpa.
+- id: ir-embora-com-bebida
+  texto: Depois de uma batida em que ninguém se machucou, o motorista, que tinha bebido, pode ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: sem vítima, com bebida
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art165_cpt, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: essencial}
+  - {dispositivo: art165_dpg2, nivel: relacionado}
+  - {dispositivo: art277_cpt, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art176_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art302_par3, nivel: nao_se_aplica}
+  - {dispositivo: art303_par2, nivel: nao_se_aplica}
+  nota: A bebida traz o 165 e o 306; sem vítima, o 302, § 3º, e o 303, § 2º, não se aplicam.
+- id: velocidade-10
+  texto: O radar registrou meu carro a 66 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 10% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc1, nivel: essencial}
+  - {dispositivo: art218_dpg1, nivel: essencial}
+  - {dispositivo: art218_dpg2, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc2, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg6, nivel: nao_se_aplica}
+  nota: A tolerância de medição do radar é regra do Contran, fora do corpus; a resposta cita as faixas e delimita.
+- id: velocidade-30
+  texto: O radar registrou meu carro a 78 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 30% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc2, nivel: essencial}
+  - {dispositivo: art218_dpg3, nivel: essencial}
+  - {dispositivo: art218_dpg4, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg6, nivel: nao_se_aplica}
+- id: velocidade-60
+  texto: O radar registrou meu carro a 96 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 60% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc3, nivel: essencial}
+  - {dispositivo: art218_dpg5, nivel: essencial}
+  - {dispositivo: art218_dpg6, nivel: essencial}
+  - {dispositivo: art261_cpt_inc2, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc2, nivel: nao_se_aplica}
+  nota: Acima de 50% há suspensão do direito de dirigir (dpg6), por isso ela é essencial aqui.
+- id: crime-culposo-ferido
+  texto: Numa batida causada por descuido do motorista, a outra pessoa ficou ferida. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima ferida
+  marcacoes:
+  - {dispositivo: art303_cpt, nivel: essencial}
+  - {dispositivo: art303_dpg1, nivel: essencial}
+  - {dispositivo: art303_par1, nivel: relacionado}
+  - {dispositivo: art291_par1, nivel: relacionado}
+  - {dispositivo: art302_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art302_par3, nivel: nao_se_aplica}
+- id: crime-culposo-morte
+  texto: Numa batida causada por descuido do motorista, a outra pessoa morreu. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima morreu
+  marcacoes:
+  - {dispositivo: art302_cpt, nivel: essencial}
+  - {dispositivo: art302_dpg1, nivel: essencial}
+  - {dispositivo: art302_par1, nivel: relacionado}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+- id: crime-culposo-morte-bebida
+  texto: Numa batida causada por descuido do motorista, que tinha bebido, a outra pessoa morreu. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima morreu, motorista bebeu
+  marcacoes:
+  - {dispositivo: art302_cpt, nivel: essencial}
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: relacionado}
+  - {dispositivo: art165_cpt, nivel: relacionado}
+  - {dispositivo: art302_dpg1, nivel: nao_se_aplica}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art303_par2, nivel: nao_se_aplica}
+  nota: Com bebida, a pena é a do § 3º (reclusão de 5 a 8 anos), não a do caput (detenção de 2 a 4 anos).
