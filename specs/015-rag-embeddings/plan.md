@@ -12,15 +12,15 @@ O R1 troca só o modelo de embedding na busca do R0 e confere a hipótese de que
 - **A comparação reforçada:** o teste do sinal e o intervalo por bootstrap ao lado do ganhou, perdeu e empatou; o recall das sanções separado; e uma tabela lado a lado.
 
 **Modelos** (research R1), aprovados por quem estuda antes da primeira indexação paga:
-- três abertos locais: BGE-M3, multilingual-e5-large e Qwen3-Embedding-0.6B;
+- três abertos locais: BGE-M3, multilingual-e5-large e Snowflake Arctic Embed L v2.0;
 - dois comerciais pelo OpenRouter: OpenAI text-embedding-3-large e Gemini Embedding 2;
-- dois opcionais, os primeiros a sair se o prazo apertar: Voyage 4 large e Qwen3-Embedding-8B por API.
+- um opcional, o primeiro a sair se o prazo apertar: Voyage 4 large.
 
 ## Technical Context
 
 **Language/Version**: Python 3.13 via `uv`, o projeto do R0.
 
-**Primary Dependencies**: as do R0. O `httpx` passa a chamar o OpenRouter, e o `respx` entra nos testes. Nenhuma dependência nova: o Qwen3 pede `transformers>=4.51` e `sentence-transformers>=2.7`, e o lock do R0 já tem o sentence-transformers 6.3 **[a conferir na indexação do Qwen]**.
+**Primary Dependencies**: as do R0. O `httpx` passa a chamar o OpenRouter, e o `respx` entra nos testes. Nenhuma dependência nova: o lock do R0 já tem o sentence-transformers 6.3, e o Arctic Embed declara o 2.7 **[a conferir na indexação do Arctic]**.
 
 **Storage**:
 - versionados:
@@ -55,7 +55,7 @@ O R1 troca só o modelo de embedding na busca do R0 e confere a hipótese de que
 |---|---|---|
 | I. Fontes oficiais primeiro | O corpus é o do R0 e do E10; os modelos e preços vêm do catálogo do OpenRouter e do Hugging Face, com data | ✅ |
 | II. Rastreabilidade | Cada índice registra o modelo, o formato, a versão do corpus e a data; cada rodada aponta o índice usado | ✅ |
-| III. Verificar antes de afirmar | Dimensões dos comerciais, `usage.cost` nos embeddings, tipo de entrada e versões do Qwen marcados a conferir, cada um na tarefa da indexação | ✅ |
+| III. Verificar antes de afirmar | Dimensões dos comerciais, `usage.cost` nos embeddings, tipo de entrada e versões do Arctic marcados a conferir, cada um na tarefa da indexação | ✅ |
 | IV. Testes sem rede | `respx` e embedding falso; a trava de import do R0 continua | ✅ |
 | V. Resiliência | Prazo, lotes, teto antes de cada lote, índice incompleto recusado pela rodada | ✅ |
 | VI. Contrato como fronteira | A linha de comando e os formatos (`indice.schema.json`, campos novos da rodada) documentados em `contracts/` | ✅ |
@@ -92,11 +92,10 @@ experiments/python/rag-trilha/
 ├── configuracoes/
 │   ├── r1-bge-m3.yaml            # o ponto de partida, com as medidas novas
 │   ├── r1-e5-large.yaml
-│   ├── r1-qwen3-0.6b.yaml
+│   ├── r1-arctic-l-v2.yaml
 │   ├── r1-openai-3-large.yaml
 │   ├── r1-gemini-2.yaml
-│   ├── r1-voyage-4-large.yaml    # opcional
-│   └── r1-qwen3-8b.yaml          # opcional
+│   └── r1-voyage-4-large.yaml    # opcional
 ├── indices/<modelo>.json         # medidas da indexação, versionadas
 ├── src/rag_trilha/
 │   ├── embeddings.py             # formato por modelo; pergunta e trecho; índice guardado com estado e medidas
@@ -117,13 +116,13 @@ experiments/python/rag-trilha/
 ## Ordem sugerida
 
 1. **Base do índice e dos formatos:** o índice guardado com estado e medidas e o formato por modelo, com testes. Depois, reindexar o BGE-M3 no formato novo e conferir que a rodada é idêntica à do R0. É a prova de que nada mudou na régua.
-2. **US1 com os abertos:** e5 e Qwen3 0.6B, rodadas, comparação com o teste e as sanções.
+2. **US1 com os abertos:** e5 e Arctic Embed, rodadas, comparação com o teste e as sanções.
 3. **US2, os comerciais:** o adaptador do OpenRouter com testes, depois a parada para quem estuda aprovar a lista e o gasto, e a indexação real.
 4. **US3, a hipótese:** a tabela, o `RESULTS.md` e a trilha.
 
 ## Riscos
 
-- **O Qwen3 pedir uma versão do `transformers` diferente da do lock.** Conferido na indexação; se pedir, atualizar o lock é uma tarefa, com os testes do R0 rodando de novo.
+- **O Arctic Embed pedir uma versão do `transformers` diferente da do lock.** Conferido na indexação; se pedir, atualizar o lock é uma tarefa, com os testes do R0 rodando de novo.
 - **O OpenRouter não devolver o custo nos embeddings.** O custo é estimado pelo catálogo, marcado "estimado"; com valores de centavos, não muda nada no teto.
 - **Um comercial com dimensão variável ou normalização diferente.** Os vetores são normalizados no código antes da busca, como no R0.
 - **59 perguntas não separam modelos parecidos.** É o que a hipótese prevê. O teste do sinal diz quando a diferença é ruído, e o resultado registra isso em vez de escolher pelo décimo.

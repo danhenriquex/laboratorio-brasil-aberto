@@ -30,9 +30,9 @@ Esperado: 59 empates e as mesmas métricas do R0 (recall@30 0,474), com o teste 
 
 ```bash
 uv run rag-trilha indexar r1-e5-large
-uv run rag-trilha indexar r1-qwen3-0.6b
+uv run rag-trilha indexar r1-arctic-l-v2
 uv run rag-trilha rodar r1-e5-large --so-busca      # duas vezes: métricas iguais
-uv run rag-trilha rodar r1-qwen3-0.6b --so-busca
+uv run rag-trilha rodar r1-arctic-l-v2 --so-busca
 uv run rag-trilha comparar <rodada-r1-bge-m3> <rodada-r1-e5-large>
 ```
 
@@ -62,7 +62,7 @@ Para ver a trava sem gastar: baixar o `teto_por_indexacao_usd` para US$ 0,00001 
 ## 5. A hipótese (US3; SC-005, SC-006)
 
 ```bash
-uv run rag-trilha tabela <rodada-bge-m3> <rodada-e5> <rodada-qwen3> <rodada-openai> <rodada-gemini> --saida ../../../specs/015-rag-embeddings/tabela.md
+uv run rag-trilha tabela <rodada-bge-m3> <rodada-e5> <rodada-arctic> <rodada-openai> <rodada-gemini> --saida ../../../specs/015-rag-embeddings/tabela.md
 ```
 
 Esperado:

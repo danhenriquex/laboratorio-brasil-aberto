@@ -10,11 +10,10 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
   |---|---|---|---|---|---|
   | `BAAI/bge-m3` | local | cerca de 568 M | 1.024 | MIT | a base do R0 |
   | `intfloat/multilingual-e5-large` | local | 560 M | 1.024 | MIT | aberto multilíngue clássico |
-  | `Qwen/Qwen3-Embedding-0.6B` | local | 596 M | até 1.024 | Apache 2.0 | aberto recente, com instrução |
+  | `Snowflake/snowflake-arctic-embed-l-v2.0` | local | 568 M | 1.024 | Apache 2.0 | aberto feito para busca, sobre a mesma base do BGE-M3 |
   | `openai/text-embedding-3-large` | OpenRouter | não divulgado | 3.072 **[a conferir na indexação]** | comercial | comercial de referência |
   | `google/gemini-embedding-2` | OpenRouter | não divulgado | **[a conferir na indexação]** | comercial | comercial recente |
   | `mongodb/voyage-4-large` | OpenRouter | não divulgado | **[a conferir na indexação]** | comercial | opcional (primeiro corte) |
-  | `qwen/qwen3-embedding-8b` | OpenRouter | 8 B | **[a conferir na indexação]** | pesos abertos (Apache 2.0) | opcional: o mesmo Qwen, 13 vezes maior |
 
   Quem estuda aprova esta lista antes da primeira indexação paga (FR-001).
 
@@ -23,9 +22,10 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
   - **Os comerciais** estão no catálogo de embeddings do OpenRouter (`/api/v1/embeddings/models`, 43 modelos em 2026-12-23):
     - o OpenAI é o comercial mais usado como referência;
     - o Gemini Embedding 2 é o mais recente de um grande provedor;
-    - o Voyage é feito para busca;
-    - o Qwen3 8B responde se o tamanho, sozinho, muda o resultado dentro da mesma família.
+    - o Voyage é feito para busca.
+  - **O Arctic Embed** foi construído sobre a mesma base do BGE-M3 (`bge-m3-retromae`), com outro treino para busca. Ele mostra quanto o treino muda o resultado com a mesma arquitetura.
 - **Descartados:**
+  - `Qwen/Qwen3-Embedding-0.6B` e `qwen/qwen3-embedding-8b`: estavam no plano e saíram por decisão de quem estuda (2026-12-23);
   - `google/embeddinggemma-300m`: exige login e aceite de termos no Hugging Face;
   - `perplexity-ai/pplx-embed-v1-0.6b` e `jinaai/jina-embeddings-v3`: exigem `trust_remote_code`, ou seja, rodar código do repositório do modelo; o jina também é não comercial;
   - `cohere/embed-5-pro`: o mesmo preço do Voyage, sem trazer um contraste novo;
@@ -35,13 +35,13 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
 
 - **Decisão:** um `POST` em `https://openrouter.ai/api/v1/embeddings`, no formato da OpenAI (`model`, `input` em lista), com a chave `OPENROUTER_API_KEY` que o R0 já usa. A chamada sai pelo `httpx`, que já é dependência, com prazo, lotes de 64 textos e tratamento de erro como o do adaptador do R0.
 - **Motivo:**
-  - o catálogo do OpenRouter tem os quatro modelos, então não é preciso chave nova;
+  - o catálogo do OpenRouter tem os três modelos, então não é preciso chave nova;
   - o `httpx` dá controle do corpo e do custo, e os testes simulam a chamada com o `respx`, como no E10;
   - o LiteLLM traria de volta a armadilha do import com rede.
 - **A conferir na implementação:**
   - se a resposta traz `usage.cost`, como nas chamadas de chat do R0; sem ele, o custo é estimado pelos tokens (`usage.prompt_tokens`) e pelo preço do catálogo, marcado "estimado";
-  - se algum modelo aceita um tipo de entrada (pergunta ou documento) pelo OpenRouter. O catálogo lista `supported_parameters` vazio para os quatro. Sem ele, pergunta e trecho vão como texto puro, e isso fica registrado.
-- **Alternativas:** a chave de cada provedor (quatro chaves novas, sem ganho para a medição); o LiteLLM `embedding()`.
+  - se algum modelo aceita um tipo de entrada (pergunta ou documento) pelo OpenRouter. O catálogo lista `supported_parameters` vazio para os três. Sem ele, pergunta e trecho vão como texto puro, e isso fica registrado.
+- **Alternativas:** a chave de cada provedor (três chaves novas, sem ganho para a medição); o LiteLLM `embedding()`.
 
 ## R3. O formato de pergunta e de trecho
 
@@ -51,12 +51,12 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
   |---|---|---|---|
   | BGE-M3 | texto puro | texto puro | como no R0 |
   | multilingual-e5-large | `query: <pergunta>` | `passage: <trecho>` | cartão do modelo: "Each input text should start with 'query: ' or 'passage: '" |
-  | Qwen3-Embedding-0.6B e 8B | `Instruct: Given a question about Brazilian traffic law, retrieve the provisions of the law that answer it\nQuery:<pergunta>` | texto puro | cartão: instrução na pergunta, nenhuma no documento, e "write their instructions in English" em contexto multilíngue |
+  | Arctic Embed L v2.0 | `query: <pergunta>` | texto puro | `config_sentence_transformers.json` do modelo (`prompts.query = "query: "`) e o cartão: prefixo só na pergunta |
   | comerciais | texto puro | texto puro | R2 |
 
   O formato fica na configuração (`embedding.formato`).
-- **Motivo:** cada modelo foi treinado com um formato; usar outro mede o modelo mal usado (FR-002). A instrução do Qwen troca o "web search query" genérico pela tarefa do conjunto, como o cartão recomenda.
-- **Alternativas:** a instrução em português para o Qwen; fica para depois, se o Qwen se destacar.
+- **Motivo:** cada modelo foi treinado com um formato; usar outro mede o modelo mal usado (FR-002). 
+- **Alternativas:** usar os modelos sem o formato; mediria o modelo mal usado.
 
 ## R4. Vetores guardados
 
@@ -89,7 +89,7 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
 ## R6. Custo e teto
 
 - **Decisão:**
-  - **Preços** do catálogo do OpenRouter em 2026-12-23, por milhão de tokens de entrada: OpenAI US$ 0,13; Gemini US$ 0,20; Voyage US$ 0,12; Qwen3 8B US$ 0,01.
+  - **Preços** do catálogo do OpenRouter em 2026-12-23, por milhão de tokens de entrada: OpenAI US$ 0,13; Gemini US$ 0,20; Voyage US$ 0,12.
   - **Tamanho do que se vetoriza:** o corpus tem 245.439 caracteres, entre 61 mil e 82 mil tokens; as perguntas, 5.628 caracteres.
 
   | Modelo | Corpus no pior caso (82 mil tokens) |
@@ -97,9 +97,8 @@ Conferido em 2026-12-23. Os catálogos e preços mudam: cada item diz de onde ve
   | OpenAI 3-large | US$ 0,011 |
   | Gemini 2 | US$ 0,016 |
   | Voyage 4 large | US$ 0,010 |
-  | Qwen3 8B | US$ 0,001 |
 
-  Os quatro somam menos de US$ 0,04, contra o teto de US$ 0,50 do SC-004.
+  Os três somam menos de US$ 0,04, contra o teto de US$ 0,50 do SC-004.
   - **Trava:**
     - cada configuração comercial tem `teto_por_indexacao_usd: 0.10`;
     - antes de cada lote, o código confere o gasto da indexação mais o pior caso do lote (caracteres ÷ 3 × preço) contra esse teto, e o total do orçamento contra os US$ 2,00;

@@ -123,9 +123,9 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - o teste e as sanções em `P/src/rag_trilha/comparacao.py`.
 
   Atualizar `R0/contracts/rodada.schema.json` com os campos novos. Rode a suíte inteira.
-- [ ] T008 [P] [US1] Criar `P/configuracoes/r1-e5-large.yaml` e `P/configuracoes/r1-qwen3-0.6b.yaml`, com os formatos do research R3. Conferir no lock que o `transformers` atende ao `>=4.51` do Qwen3. Se não atender, atualizar o lock e rodar a suíte; se o PyTorch mudar com isso, pare e avise o usuário.
+- [ ] T008 [P] [US1] Criar `P/configuracoes/r1-e5-large.yaml` e `P/configuracoes/r1-arctic-l-v2.yaml`, com os formatos do research R3. Conferir no lock que o `sentence-transformers` e o `transformers` atendem ao Arctic Embed. Se não atender, atualizar o lock e rodar a suíte; se o PyTorch mudar com isso, pare e avise o usuário.
 - [ ] T009 [US1] **Verificação real dos abertos** (sem custo):
-  - `indexar` e `rodar --so-busca` duas vezes para o e5 e o Qwen3 0.6B;
+  - `indexar` e `rodar --so-busca` duas vezes para o e5 e o Arctic Embed;
   - `comparar` cada um com o BGE-M3 da T005.
 
   Registrar em `S/verificacao-real-<data>.md`:
@@ -168,7 +168,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - `rodar --so-busca` funciona com a rede bloqueada e sem nova chamada;
   - a chave não aparece em nenhum arquivo gravado.
 - [ ] T013 [US2] **Parada para quem estuda: aprovar os modelos e o gasto.**
-  - Criar `P/configuracoes/r1-openai-3-large.yaml` e `P/configuracoes/r1-gemini-2.yaml`, e os opcionais `r1-voyage-4-large.yaml` e `r1-qwen3-8b.yaml`. Todos com o preço do catálogo do OpenRouter na data e `teto_por_indexacao_usd: 0.10`.
+  - Criar `P/configuracoes/r1-openai-3-large.yaml` e `P/configuracoes/r1-gemini-2.yaml`, e o opcional `r1-voyage-4-large.yaml`. Todos com o preço do catálogo do OpenRouter na data e `teto_por_indexacao_usd: 0.10`.
   - Reconferir no catálogo (`/api/v1/embeddings/models`) que os modelos continuam lá, com os preços.
   - Apresentar ao usuário a lista, os preços e a estimativa de gasto (research R6), e esperar a aprovação. Ele pode tirar ou trocar modelos.
 - [ ] T014 [US2] **Verificação real dos comerciais** (gasto real, dentro dos tetos):
@@ -253,7 +253,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 3. **US3 e fechamento** (T015 a T022): a hipótese conferida. Um PR para a US3 e outro para o fechamento.
 
 **Timebox:** 2 sessões curtas. Se apertar, saem nesta ordem:
-- os opcionais da T013 (Voyage e Qwen3 8B);
+- o opcional da T013 (Voyage);
 - depois o Gemini.
 
 O corte vai para o `RESULTS.md`.
