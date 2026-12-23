@@ -1,0 +1,21 @@
+# O ponto de partida com o redator e o juiz da r0-v2, depois do julgamento da amostra (só a versão do prompt muda)
+nome: r0-v2
+embedding:
+  modelo: BAAI/bge-m3
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10
+prompt:
+  versao: r0-v2
+redator:
+  modelo: deepseek/deepseek-v4.1-flash-1214
+  # o raciocínio conta no max_tokens; com 1500, a cc-10 voltou vazia e a cc-07 cortada na primeira rodada real
+  max_tokens: 4000
+  raciocinio: {effort: low}
+  preco: {entrada_por_milhao: 0.02, saida_por_milhao: 0.10}
+juiz:
+  modelo: google/gemini-3.5-flash-lite
+  max_tokens: 1500
+  raciocinio: {effort: low}
+  preco: {entrada_por_milhao: 0.30, saida_por_milhao: 2.50}
+teto_por_rodada_usd: 0.50

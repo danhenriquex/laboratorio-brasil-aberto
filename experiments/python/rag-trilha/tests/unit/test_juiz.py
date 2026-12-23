@@ -78,3 +78,14 @@ def test_citar_e_delimitar_com_as_quatro_e_acerto():
 
 def test_nos_outros_comportamentos_vale_o_criterio_do_juiz():
     assert ler_julgamento(_json(comportamento_certo=False, cita_dispositivos=False), "nao_encontrei").comportamento_certo is False
+
+
+def test_juiz_v2_cobra_a_resposta_mesmo_quando_o_nao_encontrei_e_honesto(corpus):
+    """No ponto de partida, o juiz da v1 aceitou como certo o "não encontrei" quando a pergunta pedia resposta."""
+    trechos = [corpus.trechos["art305_cpt"]]
+    v1 = montar_instrucoes_juiz(pergunta="p", comportamento="responder", trechos=trechos, resposta="r", versao="r0-v1")
+    v2 = montar_instrucoes_juiz(pergunta="p", comportamento="responder", trechos=trechos, resposta="r")
+    sistema = v2[0]["content"]
+    assert v1[0]["content"] != sistema
+    assert "mesmo que seja honesta" in sistema
+    assert "fiel e comportamento_certo são independentes" in sistema

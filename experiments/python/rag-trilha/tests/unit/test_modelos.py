@@ -15,11 +15,12 @@ PRECO = Preco(entrada_por_milhao=0.50, saida_por_milhao=1.50)
 MENSAGENS = [{"role": "system", "content": "instruções"}, {"role": "user", "content": "pergunta"}]
 
 
-def _resposta(texto="resposta", entrada=1200, saida=300, custo=None):
+def _resposta(texto="resposta", entrada=1200, saida=300, custo=None, fim="stop"):
     uso = SimpleNamespace(prompt_tokens=entrada, completion_tokens=saida)
     if custo is not None:
         uso.cost = custo
-    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=texto))], usage=uso)
+    escolha = SimpleNamespace(message=SimpleNamespace(content=texto), finish_reason=fim)
+    return SimpleNamespace(choices=[escolha], usage=uso)
 
 
 class ChamadaFalsa:
@@ -86,6 +87,19 @@ def test_resposta_vazia_e_erro():
     vazia = _resposta(texto=None)
     with pytest.raises(ErroModelo, match="vazia"):
         _modelo(ChamadaFalsa(vazia)).completar(MENSAGENS, max_tokens=300)
+
+
+def test_resposta_vazia_por_limite_diz_o_motivo_e_leva_o_custo():
+    """Visto na rodada real: o raciocínio gastou o max_tokens inteiro e o texto veio vazio, mas a chamada foi cobrada."""
+    vazia = _resposta(texto="", saida=300, custo=0.0004, fim="length")
+    with pytest.raises(ErroModelo, match=r"vazia.*length.*300 de 300") as capturado:
+        _modelo(ChamadaFalsa(vazia)).completar(MENSAGENS, max_tokens=300)
+    assert capturado.value.custo.usd == pytest.approx(0.0004) and capturado.value.custo.fonte == "provedor"
+
+
+def test_resposta_cortada_pelo_limite_fica_marcada():
+    assert _modelo(ChamadaFalsa(_resposta(fim="length"))).completar(MENSAGENS, max_tokens=300).truncada is True
+    assert _modelo(ChamadaFalsa(_resposta(fim="stop"))).completar(MENSAGENS, max_tokens=300).truncada is False
 
 
 def test_a_chave_nao_aparece_no_modelo():

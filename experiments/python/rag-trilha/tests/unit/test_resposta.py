@@ -75,6 +75,7 @@ def test_conferencias_de_uma_resposta_correta(corpus, pergunta):
         "nao_se_aplica": [],
         "conselho": [],
         "disse_nao_encontrei": False,
+        "abriu_com_nao_encontrei": False,
     }
 
 
@@ -91,6 +92,53 @@ def test_conferencias_pegam_cada_erro(corpus, pergunta):
     assert c["conselho"] == ["você deve", "recomenda-se"]
 
 
-@pytest.mark.parametrize("texto", ["Não encontrei essa informação no CTB.", "NÃO ENCONTREI nos trechos.", "não encontrei"])
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Não encontrei essa informação no CTB.",
+        "NÃO ENCONTREI nos trechos.",
+        "não encontrei",
+        # r0-v2: a forma que quem estuda prefere quando há trechos relacionados
+        "Os trechos trazem o art. 24, X [art24_cpt_inc10], mas não trazem o preço do estacionamento.",
+        "Nenhum trecho trata do porte de arma.",
+        "Os trechos não contêm a lista de documentos.",
+    ],
+)
 def test_nao_encontrei(corpus, pergunta, texto):
     assert conferir_resposta(texto, entregues=[], corpus=corpus, pergunta=pergunta)["disse_nao_encontrei"] is True
+
+
+def test_resposta_que_responde_nao_conta_como_nao_encontrei(corpus, pergunta):
+    texto = "O condutor deve remover o veículo quando necessário [art178_cpt]."
+    assert conferir_resposta(texto, entregues=ENTREGUES, corpus=corpus, pergunta=pergunta)["disse_nao_encontrei"] is False
+
+
+# --- versões do prompt (r0-v2, depois do julgamento da amostra do ponto de partida) -------------------------------
+
+
+def test_a_v1_continua_reproduzivel_e_a_v2_e_a_padrao(corpus, pergunta):
+    trechos = [corpus.trechos[i] for i in ENTREGUES]
+    v1 = montar_instrucoes(pergunta.texto, trechos, versao="r0-v1")[0]["content"]
+    v2 = montar_instrucoes(pergunta.texto, trechos, versao="r0-v2")[0]["content"]
+    assert 'escreva "Não encontrei"' in v1 and v1 != v2
+    assert VERSAO_PROMPT == "r0-v2" and montar_instrucoes(pergunta.texto, trechos)[0]["content"] == v2
+
+
+def test_a_v2_comeca_pelo_que_encontrou(corpus, pergunta):
+    v2 = montar_instrucoes(pergunta.texto, [corpus.trechos["art178_cpt"]], versao="r0-v2")[0]["content"]
+    assert 'não comece com "Não encontrei"' in v2  # trechos relacionados: comece pelo que eles trazem
+    assert "o que os trechos não trazem" in v2
+    assert "nenhum trecho trata do assunto" in v2  # o não encontrei fica para quando não há nada
+    assert "não complete com conhecimento de fora" in v2.lower()
+
+
+def test_versao_desconhecida_e_recusada(corpus, pergunta):
+    with pytest.raises(ValueError, match="r9-v9"):
+        montar_instrucoes(pergunta.texto, [], versao="r9-v9")
+
+
+def test_abriu_com_nao_encontrei(corpus, pergunta):
+    abre = conferir_resposta("Não encontrei o § 3º; há o caput [art178_cpt].", entregues=ENTREGUES, corpus=corpus, pergunta=pergunta)
+    meio = conferir_resposta("Os trechos trazem o caput [art178_cpt], mas não encontrei o § 3º.", entregues=ENTREGUES, corpus=corpus, pergunta=pergunta)
+    assert abre["abriu_com_nao_encontrei"] is True and abre["disse_nao_encontrei"] is True
+    assert meio["abriu_com_nao_encontrei"] is False and meio["disse_nao_encontrei"] is True

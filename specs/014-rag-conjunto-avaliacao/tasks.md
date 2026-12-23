@@ -255,7 +255,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 **Independent Test**: o `RESULTS.md` traz as métricas por tipo, a resposta, a latência p95, o custo, a configuração e a versão do corpus.
 
-- [ ] T034 [US4] **Rodada completa e parada para quem estuda.**
+- [x] T034 [US4] **Rodada completa e parada para quem estuda.**
   - `rag-trilha orcamento`, depois `rag-trilha rodar r0-ponto-de-partida` (gasto real, dentro dos tetos), depois `rag-trilha orcamento`.
   - `rag-trilha amostra <rodada> --n 20 --semente 14` e apresentar `amostra.md` ao usuário para ele julgar.
   - Com o julgamento dele, `rag-trilha concordancia <rodada>`.

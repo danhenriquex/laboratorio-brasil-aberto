@@ -1,0 +1,27 @@
+{
+  "teto_total_usd": 2.0,
+  "gasto_usd": 0.188932,
+  "lancamentos": [
+    {
+      "rodada": "2026-12-23-193646-r0-ponto-de-partida",
+      "custo_usd": 0.04837180664999999,
+      "tokens_entrada": 144151,
+      "tokens_saida": 30084,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-23-194434-r0-ponto-de-partida",
+      "custo_usd": 0.06839712106000001,
+      "tokens_entrada": 198664,
+      "tokens_saida": 44305,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-23-203056-r0-v2",
+      "custo_usd": 0.07216348665000001,
+      "tokens_entrada": 222969,
+      "tokens_saida": 51233,
+      "fonte": "provedor"
+    }
+  ]
+}

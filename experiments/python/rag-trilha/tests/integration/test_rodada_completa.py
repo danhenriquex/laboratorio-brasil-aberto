@@ -31,10 +31,12 @@ JULGAMENTO_OK = json.dumps(
 class ChamadaFalsa:
     """Imita o `litellm.completion`: o redator cita o primeiro trecho; o juiz devolve o julgamento."""
 
-    def __init__(self, custo=0.001, julgamento=JULGAMENTO_OK, falhar_na=None):
+    def __init__(self, custo=0.001, julgamento=JULGAMENTO_OK, falhar_na=None, vazia_na=None, cortada_na=None):
         self.custo = custo
         self.julgamento = julgamento
         self.falhar_na = falhar_na
+        self.vazia_na = vazia_na
+        self.cortada_na = cortada_na
         self.chamadas = 0
 
     def __call__(self, **argumentos):
@@ -49,8 +51,12 @@ class ChamadaFalsa:
         else:
             primeiro = re.search(r"\[(art[0-9a-z_-]+)\]", usuario).group(1)
             texto = f"O dispositivo trata disso [{primeiro}]."
+        if self.vazia_na == self.chamadas:
+            texto = ""
+        fim = "length" if self.cortada_na == self.chamadas or self.vazia_na == self.chamadas else "stop"
         uso = SimpleNamespace(prompt_tokens=1000, completion_tokens=100, cost=self.custo)
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=texto))], usage=uso)
+        escolha = SimpleNamespace(message=SimpleNamespace(content=texto), finish_reason=fim)
+        return SimpleNamespace(choices=[escolha], usage=uso)
 
 
 def _fabrica_modelo(chamada):
@@ -172,3 +178,22 @@ def test_orcamento_total_recusa_a_rodada(completa, capsys):
     assert main(["rodar", "teste"], fabrica_embedding=_fabrica, fabrica_modelo=_fabrica_modelo(chamada)) == 3
     assert "passa do teto US$ 2,00" in capsys.readouterr().err
     assert chamada.chamadas == 0 and not (completa / "rodadas").exists()
+
+
+def test_resposta_vazia_deixa_incompleta_e_lanca_o_custo_dela(completa, capsys):
+    chamada = ChamadaFalsa(vazia_na=3)  # o redator da segunda pergunta
+    assert main(["rodar", "teste"], fabrica_embedding=_fabrica, fabrica_modelo=_fabrica_modelo(chamada)) == 3
+    pasta, rodada = _rodada(completa)
+    assert rodada["estado"] == "incompleta" and "length" in rodada["motivo"]
+    assert rodada["custo"]["usd"] == pytest.approx(0.003)  # as duas chamadas da primeira pergunta e a vazia, que foi cobrada
+    orcamento = json.loads((completa / "orcamento.json").read_text(encoding="utf-8"))
+    assert orcamento["lancamentos"][0]["custo_usd"] == pytest.approx(0.003)
+
+
+def test_resposta_cortada_fica_marcada_e_contada(completa):
+    chamada = ChamadaFalsa(cortada_na=1)  # o redator da primeira pergunta
+    assert main(["rodar", "teste"], fabrica_embedding=_fabrica, fabrica_modelo=_fabrica_modelo(chamada)) == 0
+    pasta, rodada = _rodada(completa)
+    linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert linhas[0]["resposta"]["truncada"] is True and linhas[1]["resposta"]["truncada"] is False
+    assert rodada["metricas"]["total"]["resposta"]["truncadas"] == 1
