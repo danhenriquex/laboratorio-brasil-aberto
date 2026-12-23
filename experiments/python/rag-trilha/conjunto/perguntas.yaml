@@ -476,3 +476,93 @@ perguntas:
   - {dispositivo: art252_cpt_inc6, nivel: relacionado}
   - {dispositivo: art258_cpt_inc1, nivel: relacionado}
   nota: Se parar no sinal conta como dirigir é avaliação do caso; a resposta cita e delimita.
+- id: vs-01
+  texto: Qual lei deu a redação atual ao art. 305 do CTB, e o que ele diz hoje?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  nota: A alteração (Lei nº 14.599/2023) está na anotação do próprio caput; o salto é do texto para a norma que o alterou.
+- id: vs-02
+  texto: Desde quando o CTB prevê reclusão para o homicídio culposo ao volante sob efeito de álcool, e por qual lei?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art302_cpt, nivel: relacionado}
+  nota: Lei nº 13.546/2017, em vigor 120 dias após a publicação de 20/12/2017.
+- id: vs-03
+  texto: Que lei tornou gravíssima a infração de dirigir segurando o celular?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: relacionado}
+  nota: Lei nº 13.281/2016, em vigor 180 dias após a publicação.
+- id: vs-04
+  texto: Qual lei mudou a contagem de pontos para suspensão para 20, 30 ou 40 pontos, conforme as infrações gravíssimas?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: essencial}
+  nota: Lei nº 14.071/2020, em vigor 180 dias após a publicação.
+- id: vs-05
+  texto: O § 1º do art. 303 aumenta a pena nas hipóteses do § 1º do art. 302. Quais são essas hipóteses?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art303_par1, nivel: essencial}
+  - {dispositivo: art302_par1_inc1, nivel: essencial}
+  - {dispositivo: art302_par1_inc2, nivel: essencial}
+  - {dispositivo: art302_par1_inc3, nivel: essencial}
+  - {dispositivo: art302_par1_inc4, nivel: essencial}
+  - {dispositivo: art302_par1, nivel: relacionado}
+- id: vs-06
+  texto: O § 3º do art. 277 remete às penalidades do art. 165-A. Quais são elas?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art277_par3, nivel: essencial}
+  - {dispositivo: art165-1_dpg1, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: essencial}
+  - {dispositivo: art165-1_cpt, nivel: relacionado}
+- id: vs-07
+  texto: O parágrafo único do art. 307 fala do prazo do § 1º do art. 293. Que prazo é esse, e para fazer o quê?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art307_par1, nivel: essencial}
+  - {dispositivo: art293_par1, nivel: essencial}
+  - {dispositivo: art307_dpg1, nivel: relacionado}
+- id: vs-08
+  texto: O § 9º do art. 261 diz que quem dirige depois de notificado da suspensão incorre na infração do inciso II do art. 162. Qual é essa infração e qual a penalidade?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_par9, nivel: essencial}
+  - {dispositivo: art162_cpt_inc2, nivel: essencial}
+  - {dispositivo: art162_dpg4, nivel: essencial}
+  - {dispositivo: art162_dpg5, nivel: essencial}
+  - {dispositivo: art162_dpg6, nivel: relacionado}
+- id: vs-09
+  texto: O art. 167 pune quem não usa o cinto "conforme previsto no art. 65". O que diz o art. 65?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art65_cpt, nivel: essencial}
+  - {dispositivo: art167_cpt, nivel: essencial}
+  - {dispositivo: art167_dpg1, nivel: relacionado}
+- id: vs-10
+  texto: O inciso III do art. 263 prevê a cassação por condenação judicial, "observado o disposto no art. 160". O que o art. 160 exige?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art263_cpt_inc3, nivel: essencial}
+  - {dispositivo: art160_cpt, nivel: essencial}
+  - {dispositivo: art160_par1, nivel: relacionado}
