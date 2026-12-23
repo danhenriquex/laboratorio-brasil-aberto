@@ -109,7 +109,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - **grupos:** um grupo em que todas as perguntas têm o mesmo conjunto de essenciais é recusado (FR-002);
   - **aprovação:** pergunta sem `conferida_por` não entra na lista para rodar (FR-006);
   - **contagem:** a saída de `conferir` traz as perguntas por tipo, os grupos e as que faltam aprovar.
-- [ ] T007 [P] [US1] Testes em `P/tests/unit/test_revisao.py`:
+- [x] T007 [P] [US1] Testes em `P/tests/unit/test_revisao.py`:
   - o `revisao.md` gerado traz cada pergunta com o tipo, o comportamento, o fato (se houver) e, por nível, cada dispositivo com o rótulo, o estado e o texto do corpus;
   - `aprovar` grava `conferida_por` e `conferida_em` (data do dia) só nas perguntas pedidas, preserva o resto do YAML e sobe `versao_do_conjunto` quando muda uma pergunta já aprovada.
 
