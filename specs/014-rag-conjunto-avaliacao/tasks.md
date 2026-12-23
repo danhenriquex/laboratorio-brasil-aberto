@@ -354,3 +354,8 @@ Issues criadas em 2026-12-23, no projeto 6, com as labels `agentic` e `R0`. Cada
 | US3 (medição da resposta) | #418 | T027 #419, T028 #420, T029 #421, T030 #422, T031 #423, T032 #424, T033 #425 |
 | US4 (ponto de partida medido) | #426 | T034 #427 |
 | Fechamento | #428 | T035 #429, T036 #430, T037 #431, T038 #432, T039 #433, T040 #434 |
+
+## Phase 8: Convergence
+
+- [x] T041 Registrar a US4 em `S/verificacao-real-2026-12-23.md`: a primeira rodada incompleta (resposta vazia pelo `max_tokens`), a rodada completa da r0-v1, a amostra e a concordância, a r0-v2 e a prova da trava, com custo e tempos, per T034 (partial)
+- [x] T042 Registrar em `S/research.md` a decisão da r0-v2, tomada no R0 a pedido de quem estuda depois da amostra (e não no R1, como previa o critério do SC-006): os prompts versionados, o juiz que cobra a resposta e a regra do "não encontrei", per T034 / SC-006 (unrequested)
