@@ -61,7 +61,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Purpose**: o índice com estado e medidas, e a prova de que a régua do R0 não mudou. Bloqueia todas as histórias.
 
-- [ ] T002 [P] Testes em `P/tests/unit/test_formatos.py` e `P/tests/unit/test_indice.py`:
+- [x] T002 [P] Testes em `P/tests/unit/test_formatos.py` e `P/tests/unit/test_indice.py`:
   - **formato** (research R3; data-model "Configuração"):
     - `{texto}` é trocado pela pergunta ou pelo trecho, e nada mais é interpretado;
     - sem `formato`, vale `{texto}` nos dois;
