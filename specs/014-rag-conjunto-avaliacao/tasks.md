@@ -48,7 +48,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 **Purpose**: board e esqueleto do projeto.
 
-- [ ] T001 Puxar as issues do R0, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup, fundação e US1" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia. Se algum passo falhar, pare e avise o usuário.
+- [x] T001 Puxar as issues do R0, criadas logo depois do `/speckit-tasks` (tabela "Board"). Atribuir a issue mãe de "Setup, fundação e US1" ao usuário e preencher no projeto 6 Status "In progress" e Start date do dia. Se algum passo falhar, pare e avise o usuário.
 - [ ] T002 Criar o projeto `uv` em `P/`:
   - `P/pyproject.toml` com:
     - `requires-python = ">=3.13"`;
