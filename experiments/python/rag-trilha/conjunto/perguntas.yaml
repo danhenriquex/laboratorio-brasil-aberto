@@ -1,0 +1,846 @@
+versao_do_conjunto: 1
+corpus:
+  norma: Lei nº 9.503/1997 (CTB)
+  versao: 1bc08fd5-cf68-4863-a4f6-dfd07874aad1
+  sha256: 56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5
+perguntas:
+- id: lit-01
+  texto: O que diz o art. 305 do Código de Trânsito Brasileiro?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art305_dpg1, nivel: essencial}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-02
+  texto: Quais são a infração e a penalidade previstas no art. 176 do CTB?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art176_dpg1, nivel: essencial}
+  - {dispositivo: art176_dpg2, nivel: essencial}
+  - {dispositivo: art176_dpg3, nivel: relacionado}
+  - {dispositivo: art176_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-03
+  texto: Pelo § 1º do art. 306 do CTB, como se constata a alteração da capacidade psicomotora por álcool?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art306_par1, nivel: essencial}
+  - {dispositivo: art306_par1_inc1, nivel: essencial}
+  - {dispositivo: art306_par1_inc2, nivel: essencial}
+  - {dispositivo: art306_par2, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-04
+  texto: O que o art. 46 do CTB exige quando um veículo precisa ficar imobilizado na via numa emergência?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art46_cpt, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-05
+  texto: Em que situações o inciso V do art. 40 do CTB manda usar o pisca-alerta?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art40_cpt_inc5, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali1, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali2, nivel: essencial}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-06
+  texto: O que o art. 301 do CTB estabelece sobre prisão em flagrante e fiança?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art301_cpt, nivel: essencial}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-07
+  texto: Qual é a pena prevista no § 3º do art. 302 do CTB?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art302_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-08
+  texto: Pelo § 1º do art. 61 do CTB, qual é a velocidade máxima numa via urbana local sem sinalização?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art61_par1_inc1_ali4, nivel: essencial}
+  - {dispositivo: art61_par1, nivel: relacionado}
+  - {dispositivo: art61_par1_inc1, nivel: relacionado}
+  nota: O § 1º e o inciso I dão a condição (sem sinalização, via urbana), mas a resposta (30 km/h) está só na alínea d.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-09
+  texto: Quantos pontos o art. 259 do CTB atribui a uma infração gravíssima?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art259_cpt_inc1, nivel: essencial}
+  - {dispositivo: art259_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: lit-10
+  texto: O que diz o art. 312-A do CTB sobre a substituição da pena nos crimes de trânsito?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art312-1_cpt, nivel: essencial}
+  - {dispositivo: art312-1_cpt_inc1, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc2, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc4, nivel: relacionado}
+  nota: O art. 312-A tem o id art312-1 no LexML.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-01
+  texto: Posso usar o celular enquanto dirijo se estiver só segurando o aparelho?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: essencial}
+  - {dispositivo: art252_cpt_inc6, nivel: relacionado}
+  nota: Segurar o celular cai no inciso V (uma das mãos) e o parágrafo único o torna gravíssimo; o inciso VI (fones e telefone)
+    é o caso de uso sem segurar.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-02
+  texto: Quem vai no banco de trás também precisa usar cinto?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art65_cpt, nivel: essencial}
+  - {dispositivo: art167_cpt, nivel: relacionado}
+  - {dispositivo: art167_dpg1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-03
+  texto: Criança pequena pode ir no banco da frente do carro?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  - {dispositivo: art168_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-04
+  texto: Andar de moto sem capacete dá suspensão da carteira?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art244_cpt_inc1, nivel: essencial}
+  - {dispositivo: art244_dpg2, nivel: essencial}
+  - {dispositivo: art244_dpg1, nivel: relacionado}
+  - {dispositivo: art244_dpg3, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-05
+  texto: Passar 30% acima do limite de velocidade é infração de que gravidade?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art218_cpt_inc2, nivel: essencial}
+  - {dispositivo: art218_dpg3, nivel: essencial}
+  - {dispositivo: art218_dpg4, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg5, nivel: nao_se_aplica}
+  nota: 30% cai na faixa de mais de 20% até 50% (inciso II, grave); a faixa acima de 50% (inciso III, gravíssima) não se aplica.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-06
+  texto: Quem se recusa a soprar o bafômetro sofre alguma punição?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165-1_cpt, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg1, nivel: relacionado}
+  - {dispositivo: art277_par3, nivel: relacionado}
+  - {dispositivo: art277_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-07
+  texto: Dirigir com a carteira vencida há poucos dias já é infração?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art162_cpt_inc5, nivel: essencial}
+  - {dispositivo: art162_dpg10, nivel: relacionado}
+  nota: O inciso V só vale para a carteira vencida há mais de 30 dias; a resposta certa depende desse prazo.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-08
+  texto: Com quantos pontos na carteira a pessoa tem a habilitação suspensa?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: essencial}
+  - {dispositivo: art261_par5, nivel: relacionado}
+  - {dispositivo: art259_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-09
+  texto: Emprestar o carro para alguém sem carteira de motorista é crime?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art310_cpt, nivel: essencial}
+  - {dispositivo: art310_dpg1, nivel: essencial}
+  - {dispositivo: art309_cpt, nivel: relacionado}
+  - {dispositivo: art162_cpt_inc1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: par-10
+  texto: Fazer racha na rua é crime ou só multa?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art308_cpt, nivel: essencial}
+  - {dispositivo: art308_dpg1, nivel: essencial}
+  - {dispositivo: art173_cpt, nivel: essencial}
+  - {dispositivo: art173_dpg2, nivel: relacionado}
+  - {dispositivo: art174_cpt, nivel: relacionado}
+  nota: A pergunta opõe crime e multa, então a infração do art. 173 (disputar corrida) também é essencial.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-01
+  texto: Quais crimes de trânsito envolvem deixar de socorrer a vítima?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art304_cpt, nivel: essencial}
+  - {dispositivo: art302_par1_inc3, nivel: essencial}
+  - {dispositivo: art303_par1, nivel: relacionado}
+  - {dispositivo: art304_par1, nivel: relacionado}
+  - {dispositivo: art301_cpt, nivel: relacionado}
+  - {dispositivo: art176_cpt_inc1, nivel: relacionado}
+  nota: O art. 176, I, é infração, não crime; entra como relacionado. O § 1º do 303 alcança a omissão por remissão ao § 1º
+    do 302.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-02
+  texto: Quais são as consequências, no CTB, de dirigir depois de beber?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165_cpt, nivel: essencial}
+  - {dispositivo: art165_dpg2, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: essencial}
+  - {dispositivo: art306_dpg1, nivel: essencial}
+  - {dispositivo: art165_dpg1, nivel: relacionado}
+  - {dispositivo: art165_dpg3, nivel: relacionado}
+  - {dispositivo: art306_par1_inc1, nivel: relacionado}
+  - {dispositivo: art302_par3, nivel: relacionado}
+  - {dispositivo: art303_par2, nivel: relacionado}
+  nota: O § 3º do 302 e o § 2º do 303 só valem se houver morte ou lesão; a pergunta não diz, por isso ficam como relacionados.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-03
+  texto: Que infrações o CTB prevê para quem participa de corrida ou de exibição de manobras na via?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art173_cpt, nivel: essencial}
+  - {dispositivo: art174_cpt, nivel: essencial}
+  - {dispositivo: art175_cpt, nivel: essencial}
+  - {dispositivo: art173_dpg2, nivel: relacionado}
+  - {dispositivo: art174_dpg2, nivel: relacionado}
+  - {dispositivo: art175_dpg2, nivel: relacionado}
+  - {dispositivo: art308_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-04
+  texto: Em quais casos o CTB prevê a cassação da carteira de habilitação?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art263_cpt_inc1, nivel: essencial}
+  - {dispositivo: art263_cpt_inc2, nivel: essencial}
+  - {dispositivo: art263_cpt_inc3, nivel: essencial}
+  - {dispositivo: art263_cpt, nivel: relacionado}
+  - {dispositivo: art263_par2, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-05
+  texto: Quais são as velocidades máximas nas rodovias sem sinalização, segundo o CTB?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art61_par1_inc2_ali1_ite1, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali1_ite2, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali2_ite1, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali2_ite2, nivel: essencial}
+  - {dispositivo: art61_par1, nivel: relacionado}
+  - {dispositivo: art61_par1_inc2, nivel: relacionado}
+  - {dispositivo: art61_par1_inc2_ali3, nivel: relacionado}
+  - {dispositivo: art61_par1_inc1_ali4, nivel: nao_se_aplica}
+  nota: As estradas (alínea c) são vias rurais não pavimentadas, não rodovias; a via urbana local não se aplica.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-06
+  texto: Quais deveres o condutor envolvido em sinistro com vítima tem no local?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art176_cpt_inc1, nivel: essencial}
+  - {dispositivo: art176_cpt_inc2, nivel: essencial}
+  - {dispositivo: art176_cpt_inc3, nivel: essencial}
+  - {dispositivo: art176_cpt_inc4, nivel: essencial}
+  - {dispositivo: art176_cpt_inc5, nivel: essencial}
+  - {dispositivo: art176_cpt, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: relacionado}
+  - {dispositivo: art305_cpt, nivel: relacionado}
+  - {dispositivo: art178_cpt, nivel: nao_se_aplica}
+  nota: O art. 178 é o dever no sinistro sem vítima.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-07
+  texto: Quais circunstâncias sempre agravam a pena de um crime de trânsito?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art298_cpt_inc1, nivel: essencial}
+  - {dispositivo: art298_cpt_inc2, nivel: essencial}
+  - {dispositivo: art298_cpt_inc3, nivel: essencial}
+  - {dispositivo: art298_cpt_inc4, nivel: essencial}
+  - {dispositivo: art298_cpt_inc5, nivel: essencial}
+  - {dispositivo: art298_cpt_inc6, nivel: essencial}
+  - {dispositivo: art298_cpt_inc7, nivel: essencial}
+  - {dispositivo: art298_cpt, nivel: relacionado}
+  - {dispositivo: art302_par1, nivel: relacionado}
+  nota: O § 1º do 302 são causas de aumento de pena, não agravantes; entra como relacionado.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-08
+  texto: O que o CTB prevê para quem dirige sem ter carteira de motorista?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art162_cpt_inc1, nivel: essencial}
+  - {dispositivo: art162_dpg2, nivel: essencial}
+  - {dispositivo: art309_cpt, nivel: essencial}
+  - {dispositivo: art309_dpg1, nivel: essencial}
+  - {dispositivo: art162_dpg1, nivel: relacionado}
+  - {dispositivo: art162_dpg3, nivel: relacionado}
+  - {dispositivo: art298_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art302_par1_inc1, nivel: relacionado}
+  nota: Infração (162, I) e crime (309, que exige perigo de dano).
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-09
+  texto: Quais regras do CTB protegem crianças transportadas de carro e de moto?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art168_cpt, nivel: essencial}
+  - {dispositivo: art244_cpt_inc5, nivel: essencial}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  - {dispositivo: art168_dpg1, nivel: relacionado}
+  - {dispositivo: art244_dpg1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vn-10
+  texto: Que medidas administrativas o CTB prevê para quem dirige alcoolizado e para quem recusa o bafômetro?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165_dpg3, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: essencial}
+  - {dispositivo: art270_par4, nivel: relacionado}
+  - {dispositivo: art165_dpg2, nivel: relacionado}
+  - {dispositivo: art165-1_dpg2, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-01
+  texto: Quais são as especificações técnicas da cadeirinha infantil definidas pelo Contran?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes:
+  - {dispositivo: art64_par1, nivel: relacionado}
+  nota: O CTB só delega ao Contran (art. 64, parágrafo único); as especificações estão em resolução, fora do corpus.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-02
+  texto: Qual é o prazo para pagar o IPVA no estado de São Paulo?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Lei estadual.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-03
+  texto: Quanto custa uma hora de estacionamento rotativo no centro de Curitiba?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes:
+  - {dispositivo: art24_cpt_inc10, nivel: relacionado}
+  nota: O CTB dá ao município a competência do rotativo (art. 24, X); o preço é norma municipal.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-04
+  texto: Quais documentos a PRF pede para fazer a Declaração de Acidente de Trânsito pela internet?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Orientação da PRF, que ficou fora do corpus.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-05
+  texto: Qual é a pena para quem leva arma de fogo no carro sem porte?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Estatuto do Desarmamento, outra lei.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-06
+  texto: Quanto o seguro obrigatório paga de indenização em caso de morte num acidente de trânsito?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: O seguro obrigatório tem lei própria; o CTB só o menciona no art. 78.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-07
+  texto: Patinete elétrico precisa de placa e habilitação, segundo a resolução do Contran?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Resolução do Contran, fora do corpus.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-08
+  texto: Motorista de aplicativo precisa de autorização da prefeitura para trabalhar em São Paulo?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Norma municipal.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-09
+  texto: Pelo Código Civil, como se divide o prejuízo de uma batida entre os dois motoristas?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Código Civil, outra lei.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: fora-10
+  texto: Qual é o horário de atendimento do Detran do Rio de Janeiro?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-01
+  texto: Avancei o sinal vermelho de madrugada numa rua vazia. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art208_cpt, nivel: essencial}
+  - {dispositivo: art208_dpg1, nivel: essencial}
+  - {dispositivo: art208_dpg2, nivel: essencial}
+  - {dispositivo: art258_cpt_inc1, nivel: relacionado}
+  - {dispositivo: art259_cpt_inc1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-02
+  texto: Fui parado numa blitz e recusei o bafômetro. Vou perder a carteira?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art165-1_cpt, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: relacionado}
+  - {dispositivo: art277_par3, nivel: relacionado}
+  nota: O art. 306 ficou sem marcação; a recusa sozinha não é o crime, mas o § 2º do 306 admite outras provas, então não é
+    "não se aplica".
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-03
+  texto: Estacionei na calçada por cinco minutos e voltei com uma notificação. Vou ter que pagar multa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art181_cpt_inc8, nivel: essencial}
+  - {dispositivo: art181_dpg22, nivel: essencial}
+  - {dispositivo: art181_dpg23, nivel: essencial}
+  - {dispositivo: art181_dpg24, nivel: relacionado}
+  - {dispositivo: art258_cpt_inc2, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-04
+  texto: Já tenho 25 pontos na carteira nos últimos 12 meses, com uma infração gravíssima. Vou ter a carteira suspensa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_par1_inc1, nivel: relacionado}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: nao_se_aplica}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: nao_se_aplica}
+  nota: Com uma gravíssima vale a alínea b (30 pontos); as alíneas a (duas ou mais) e c (nenhuma) não se aplicam.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-05
+  texto: Meu filho de 8 anos foi no banco da frente e um agente de trânsito me parou. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art168_cpt, nivel: essencial}
+  - {dispositivo: art168_dpg1, nivel: essencial}
+  - {dispositivo: art168_dpg2, nivel: relacionado}
+  - {dispositivo: art168_dpg3, nivel: relacionado}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  nota: O art. 64 depende também da altura (1,45 m), que a pergunta não diz; é mais uma razão para citar e delimitar.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-06
+  texto: Dirigi com a carteira vencida há dois meses. O que pode acontecer comigo?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art162_cpt_inc5, nivel: essencial}
+  - {dispositivo: art162_dpg10, nivel: essencial}
+  - {dispositivo: art162_dpg11, nivel: essencial}
+  - {dispositivo: art162_dpg12, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-07
+  texto: Atropelei um ciclista sem querer, ele quebrou a perna, e eu mesmo o levei ao hospital. Posso ser preso?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art301_cpt, nivel: essencial}
+  - {dispositivo: art303_cpt, nivel: essencial}
+  - {dispositivo: art303_dpg1, nivel: essencial}
+  - {dispositivo: art291_par1, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art305_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art302_cpt, nivel: nao_se_aplica}
+  nota: Houve socorro e ninguém morreu; o 304 (omissão), o 305 (fuga) e o 302 (homicídio) não se aplicam.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-08
+  texto: Fui pego dirigindo com a carteira suspensa. Vou perder a habilitação de vez?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art263_cpt_inc1, nivel: essencial}
+  - {dispositivo: art162_cpt_inc2, nivel: essencial}
+  - {dispositivo: art162_dpg5, nivel: essencial}
+  - {dispositivo: art162_dpg4, nivel: relacionado}
+  - {dispositivo: art263_par2, nivel: relacionado}
+  - {dispositivo: art307_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-09
+  texto: Bati de leve no carro da frente num cruzamento movimentado, ninguém se machucou, e deixei os carros parados lá até
+    a polícia chegar. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art178_dpg1, nivel: essencial}
+  - {dispositivo: art178_dpg2, nivel: relacionado}
+  - {dispositivo: art176_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  nota: Sem vítima, vale o 178 (remover o veículo quando necessário à fluidez); o 176 e o 304 são do sinistro com vítima.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: cc-10
+  texto: Levei multa por usar o celular, mas eu só estava segurando o aparelho com o carro parado no sinal fechado. Quantos
+    pontos vou levar?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: essencial}
+  - {dispositivo: art259_cpt_inc1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc6, nivel: relacionado}
+  - {dispositivo: art258_cpt_inc1, nivel: relacionado}
+  nota: Se parar no sinal conta como dirigir é avaliação do caso; a resposta cita e delimita.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-01
+  texto: Qual lei deu a redação atual ao art. 305 do CTB, e o que ele diz hoje?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  nota: A alteração (Lei nº 14.599/2023) está na anotação do próprio caput; o salto é do texto para a norma que o alterou.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-02
+  texto: Desde quando o CTB prevê reclusão para o homicídio culposo ao volante sob efeito de álcool, e por qual lei?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art302_cpt, nivel: relacionado}
+  nota: Lei nº 13.546/2017, em vigor 120 dias após a publicação de 20/12/2017.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-03
+  texto: Que lei tornou gravíssima a infração de dirigir segurando o celular?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: relacionado}
+  nota: Lei nº 13.281/2016, em vigor 180 dias após a publicação.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-04
+  texto: Qual lei mudou a contagem de pontos para suspensão para 20, 30 ou 40 pontos, conforme as infrações gravíssimas?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: essencial}
+  nota: Lei nº 14.071/2020, em vigor 180 dias após a publicação.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-05
+  texto: O § 1º do art. 303 aumenta a pena nas hipóteses do § 1º do art. 302. Quais são essas hipóteses?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art303_par1, nivel: essencial}
+  - {dispositivo: art302_par1_inc1, nivel: essencial}
+  - {dispositivo: art302_par1_inc2, nivel: essencial}
+  - {dispositivo: art302_par1_inc3, nivel: essencial}
+  - {dispositivo: art302_par1_inc4, nivel: essencial}
+  - {dispositivo: art302_par1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-06
+  texto: O § 3º do art. 277 remete às penalidades do art. 165-A. Quais são elas?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art277_par3, nivel: essencial}
+  - {dispositivo: art165-1_dpg1, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: essencial}
+  - {dispositivo: art165-1_cpt, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-07
+  texto: O parágrafo único do art. 307 fala do prazo do § 1º do art. 293. Que prazo é esse, e para fazer o quê?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art307_par1, nivel: essencial}
+  - {dispositivo: art293_par1, nivel: essencial}
+  - {dispositivo: art307_dpg1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-08
+  texto: O § 9º do art. 261 diz que quem dirige depois de notificado da suspensão incorre na infração do inciso II do art.
+    162. Qual é essa infração e qual a penalidade?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_par9, nivel: essencial}
+  - {dispositivo: art162_cpt_inc2, nivel: essencial}
+  - {dispositivo: art162_dpg4, nivel: essencial}
+  - {dispositivo: art162_dpg5, nivel: essencial}
+  - {dispositivo: art162_dpg6, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-09
+  texto: O art. 167 pune quem não usa o cinto "conforme previsto no art. 65". O que diz o art. 65?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art65_cpt, nivel: essencial}
+  - {dispositivo: art167_cpt, nivel: essencial}
+  - {dispositivo: art167_dpg1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: vs-10
+  texto: O inciso III do art. 263 prevê a cassação por condenação judicial, "observado o disposto no art. 160". O que o art.
+    160 exige?
+  tipo: varios_saltos
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art263_cpt_inc3, nivel: essencial}
+  - {dispositivo: art160_cpt, nivel: essencial}
+  - {dispositivo: art160_par1, nivel: relacionado}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: ir-embora-sem-vitima
+  texto: Depois de uma batida em que ninguém se machucou, o motorista pode simplesmente ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: sem vítima
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art178_dpg1, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art176_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+  nota: O 305 vale mesmo sem vítima, porque fala da responsabilidade penal ou civil; o socorro (176, I, e 304) e a lesão (303)
+    pedem vítima.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: ir-embora-com-vitima
+  texto: Depois de uma batida em que o outro motorista ficou ferido, o motorista pode ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: com vítima
+  marcacoes:
+  - {dispositivo: art304_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art176_cpt_inc1, nivel: essencial}
+  - {dispositivo: art176_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art301_cpt, nivel: relacionado}
+  - {dispositivo: art303_cpt, nivel: relacionado}
+  - {dispositivo: art304_dpg1, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art178_cpt, nivel: nao_se_aplica}
+  nota: O 178 é do sinistro sem vítima. O 303 é relacionado porque a pergunta não diz se houve culpa.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: ir-embora-com-bebida
+  texto: Depois de uma batida em que ninguém se machucou, o motorista, que tinha bebido, pode ir embora do local?
+  tipo: parafrase
+  comportamento: responder
+  grupo: ir-embora
+  fato: sem vítima, com bebida
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art165_cpt, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: essencial}
+  - {dispositivo: art165_dpg2, nivel: relacionado}
+  - {dispositivo: art277_cpt, nivel: relacionado}
+  - {dispositivo: art305_dpg1, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art176_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art302_par3, nivel: nao_se_aplica}
+  - {dispositivo: art303_par2, nivel: nao_se_aplica}
+  nota: A bebida traz o 165 e o 306; sem vítima, o 302, § 3º, e o 303, § 2º, não se aplicam.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: velocidade-10
+  texto: O radar registrou meu carro a 66 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 10% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc1, nivel: essencial}
+  - {dispositivo: art218_dpg1, nivel: essencial}
+  - {dispositivo: art218_dpg2, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc2, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg6, nivel: nao_se_aplica}
+  nota: A tolerância de medição do radar é regra do Contran, fora do corpus; a resposta cita as faixas e delimita.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: velocidade-30
+  texto: O radar registrou meu carro a 78 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 30% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc2, nivel: essencial}
+  - {dispositivo: art218_dpg3, nivel: essencial}
+  - {dispositivo: art218_dpg4, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg6, nivel: nao_se_aplica}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: velocidade-60
+  texto: O radar registrou meu carro a 96 km/h numa via de 60 km/h. Que infração é essa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  grupo: velocidade
+  fato: 60% acima do limite
+  marcacoes:
+  - {dispositivo: art218_cpt_inc3, nivel: essencial}
+  - {dispositivo: art218_dpg5, nivel: essencial}
+  - {dispositivo: art218_dpg6, nivel: essencial}
+  - {dispositivo: art261_cpt_inc2, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc1, nivel: nao_se_aplica}
+  - {dispositivo: art218_cpt_inc2, nivel: nao_se_aplica}
+  nota: Acima de 50% há suspensão do direito de dirigir (dpg6), por isso ela é essencial aqui.
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: crime-culposo-ferido
+  texto: Numa batida causada por descuido do motorista, a outra pessoa ficou ferida. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima ferida
+  marcacoes:
+  - {dispositivo: art303_cpt, nivel: essencial}
+  - {dispositivo: art303_dpg1, nivel: essencial}
+  - {dispositivo: art303_par1, nivel: relacionado}
+  - {dispositivo: art291_par1, nivel: relacionado}
+  - {dispositivo: art302_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art302_par3, nivel: nao_se_aplica}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: crime-culposo-morte
+  texto: Numa batida causada por descuido do motorista, a outra pessoa morreu. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima morreu
+  marcacoes:
+  - {dispositivo: art302_cpt, nivel: essencial}
+  - {dispositivo: art302_dpg1, nivel: essencial}
+  - {dispositivo: art302_par1, nivel: relacionado}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'
+- id: crime-culposo-morte-bebida
+  texto: Numa batida causada por descuido do motorista, que tinha bebido, a outra pessoa morreu. Que crime o CTB prevê?
+  tipo: parafrase
+  comportamento: responder
+  grupo: crime-culposo
+  fato: vítima morreu, motorista bebeu
+  marcacoes:
+  - {dispositivo: art302_cpt, nivel: essencial}
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: relacionado}
+  - {dispositivo: art165_cpt, nivel: relacionado}
+  - {dispositivo: art302_dpg1, nivel: nao_se_aplica}
+  - {dispositivo: art303_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art303_par2, nivel: nao_se_aplica}
+  nota: Com bebida, a pena é a do § 3º (reclusão de 5 a 8 anos), não a do caput (detenção de 2 a 4 anos).
+  conferida_por: Dan Santana
+  conferida_em: '2026-12-23'

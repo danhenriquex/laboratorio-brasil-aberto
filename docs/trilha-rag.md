@@ -103,7 +103,37 @@ flowchart LR
 
 **Saída do R0.** O conjunto versionado, com os dispositivos conferidos contra o E10, e um medidor que roda qualquer configuração sobre ele e grava uma linha por rodada. O ponto de partida (*baseline*) é a configuração mais simples: um embedding, divisão por dispositivo e só a busca densa.
 
-**Situação:** pendente. É a discussão em andamento (abaixo).
+**Decidido na discussão (2026-12-23):**
+
+1. **Conjunto variado e comparado pergunta a pergunta.**
+   - Cerca de 60 perguntas, 10 de cada tipo, para ter o quadro geral antes de apostar num tipo. O conjunto cresce onde o resultado ficar ambíguo.
+   - Com esse tamanho, cada pergunta vale 1,7 ponto percentual. Por isso duas rodadas se comparam pergunta a pergunta (ganhou, perdeu, empatou), e não só pelas médias.
+   - O resultado sai sempre por tipo, porque a média esconde trocas: no R3, por exemplo, a busca por palavras deve ganhar nas literais e perder nas paráfrases.
+2. **Relevância em três níveis, condicionada aos fatos da pergunta.** A ideia de quem estuda foi que o art. 165 (embriaguez) importa se a pessoa menciona bebida, e o 302 (homicídio culposo) se alguém se feriu.
+   - Cada dispositivo vale, para aquela pergunta:
+     - **essencial**, com ganho 2: o que não pode faltar;
+     - **relacionado**, com ganho 1: tanto faz se aparece;
+     - **não se aplica**, com ganho 0: é erro se a resposta o citar.
+   - O conjunto ganha **grupos de variação**: a mesma pergunta com um fato mudado ("ninguém se machucou", "tinha bebido", "alguém se feriu"), em que o conjunto dos essenciais muda. Eles testam se o sistema presta atenção ao fato ou só ao assunto.
+3. **Recall na busca larga, precisão no fim do funil.**
+   - Deixar de trazer um essencial (como o art. 305, crime de fugir do local) é a falha invisível: a resposta fica fiel ao que recebeu e mesmo assim incompleta.
+   - Trazer o que não se aplica é visível e conferível, e é tirado depois, pelo reranker (R4) ou pela redação.
+   - Daí as métricas:
+     - **a principal da busca é o recall dos essenciais** no k largo;
+     - **a ordem se mede pelo nDCG** com os níveis, com o ganho igual ao nível;
+     - **na resposta, citar o que não se aplica conta como erro de citação.**
+4. **Três comportamentos esperados, não dois.** A ideia de quem estuda foi citar a norma e indicar a validação com uma pessoa, em vez de só recusar.
+   - **Responder:** cita o dispositivo certo, com a vigência.
+   - **Citar e delimitar:** é o caso concreto ("vou ser multado?").
+     - Cita os dispositivos e as penalidades.
+     - Diz que não avalia o caso e diz, de forma neutra, quem pode avaliá-lo.
+     - Não afirma nada sobre a pessoa.
+     - Um aviso não tira a responsabilidade: a proteção é não afirmar nada sobre o caso, e o texto segue a regra do E10, sem "você deve" nem "recomenda-se" (Constituição VIII).
+   - **Não encontrei:** abstém-se e diz o que o serviço cobre.
+
+Fica para o R8: perguntar os fatos que faltam (houve vítima? houve bebida?) antes de responder, com cuidado para não soar como julgamento.
+
+**Situação:** em execução, na spec [`014-rag-conjunto-avaliacao`](../specs/014-rag-conjunto-avaliacao/spec.md).
 
 ## R1, embeddings
 
@@ -282,13 +312,14 @@ Uma técnica que ganha pouco e pede uma peça nova pode perder para uma que ganh
 
 ## Discussão em andamento
 
-**R0, o conjunto de avaliação, aberta em 2026-12-23.** Antes de qualquer código, três perguntas para quem estuda:
+**R0, o conjunto de avaliação, aberta e fechada em 2026-12-23.** As três perguntas tiveram estas respostas de quem estuda:
+- **Quantas e de que tipos:** "variado, para ter uma ideia geral; não sei se alguma pesa mais".
+- **Recall ou precisão:** depois do exemplo do art. 305, "é interessante trazer o 305, que é crime se afastar; embriaguez e homicídio culposo, se o usuário mencionar bebida ou alguém ferido".
+- **"Não encontrei":** "citar e citar o conselho, recomendando a validação com humano".
 
-1. **Quantas perguntas e de que tipos?** Com poucas perguntas, uma diferença de duas respostas parece melhoria e é ruído. Quantas você acha que precisam ser, e como dividiria entre os seis tipos da tabela do R0?
-2. **Recall ou precisão?** Para texto legal, o que é pior: deixar de trazer um dispositivo que se aplica, ou trazer um a mais que não se aplica? A resposta decide se a métrica principal da busca é o recall@k ou a precisão, e o k.
-3. **Quando "não encontrei" é acerto?** Se a pessoa pergunta "vou ser multado?", o serviço deve abster-se ou citar as infrações relacionadas, sem dizer se ela será multada? Onde fica a linha entre citar a norma e orientar o caso (Constituição VIII)?
+A conclusão está na seção do R0, acima.
 
-Resposta de quem estuda: ainda não dada.
+Próxima discussão: a hipótese do R1 (embeddings), aberta quando o R0 tiver o ponto de partida medido.
 
 ## Como retomar
 

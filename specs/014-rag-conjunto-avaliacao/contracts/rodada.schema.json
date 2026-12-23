@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rodada.schema.json",
+  "title": "Rodada de medição da trilha de RAG (rodada.json)",
+  "type": "object",
+  "required": ["id", "configuracao", "versao_do_conjunto", "corpus", "data", "estado", "custo"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string" },
+    "configuracao": { "type": "object" },
+    "versao_do_conjunto": { "type": "integer" },
+    "corpus": {
+      "type": "object",
+      "required": ["versao", "sha256"],
+      "properties": {
+        "versao": { "type": "string" },
+        "sha256": { "type": "string" }
+      }
+    },
+    "data": { "type": "string", "format": "date-time" },
+    "estado": { "enum": ["em_andamento", "completa", "incompleta"] },
+    "motivo": { "type": "string" },
+    "so_busca": { "type": "boolean" },
+    "metricas": {
+      "type": "object",
+      "description": "Ausente em rodada incompleta (FR-019).",
+      "required": ["total", "por_tipo", "excluidas_da_busca"],
+      "properties": {
+        "total": { "$ref": "#/$defs/metricas" },
+        "por_tipo": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/metricas" }
+        },
+        "excluidas_da_busca": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pergunta", "motivo"],
+            "properties": { "pergunta": { "type": "string" }, "motivo": { "type": "string" } }
+          }
+        },
+        "grupos": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "boolean", "description": "a variação recebeu os próprios essenciais nos 30 primeiros" }
+          }
+        }
+      }
+    },
+    "latencia_busca_ms": {
+      "type": "object",
+      "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+    },
+    "custo": {
+      "type": "object",
+      "required": ["usd", "fonte"],
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens_entrada": { "type": "integer" },
+        "tokens_saida": { "type": "integer" },
+        "fonte": { "enum": ["provedor", "estimado", "nenhum"] }
+      }
+    }
+  },
+  "$defs": {
+    "metricas": {
+      "type": "object",
+      "properties": {
+        "perguntas": { "type": "integer" },
+        "recall_5": { "type": "number" },
+        "recall_10": { "type": "number" },
+        "recall_30": { "type": "number" },
+        "mrr": { "type": "number" },
+        "ndcg_10": { "type": "number" },
+        "resposta": {
+          "type": "object",
+          "properties": {
+            "fiel": { "type": "number" },
+            "citacao_certa": { "type": "number" },
+            "citou_nao_se_aplica": { "type": "number" },
+            "comportamento_certo": { "type": "number" },
+            "conselho": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}
