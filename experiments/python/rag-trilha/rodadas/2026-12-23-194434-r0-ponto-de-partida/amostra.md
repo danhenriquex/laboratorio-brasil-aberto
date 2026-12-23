@@ -12,6 +12,8 @@
 
 Depois rode `rag-trilha concordancia 2026-12-23-194434-r0-ponto-de-partida`.
 
+> Julgamento de Dan Santana em 2026-12-23, dado em conjunto: nas três primeiras (lit-05, lit-07, lit-09) o assistente devia ter respondido e só disse que não encontrou; na cc-05, conferida depois, também só disse que não encontrou, sem citar nem delimitar; as demais estão adequadas, com a ressalva de que, quando encontra dispositivos relacionados, a resposta não deveria começar com "Não encontrei".
+
 ## 1. lit-05
 
 > Em que situações o inciso V do art. 40 do CTB manda usar o pisca-alerta?
@@ -58,8 +60,8 @@ V - quando a sua profissão ou atividade exigir cuidados especiais com o transpo
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: não
 
 ## 2. lit-07
 
@@ -107,8 +109,8 @@ III - puníveis de forma específica com suspensão do direito de dirigir.
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: não
 
 ## 3. lit-09
 
@@ -156,8 +158,8 @@ Infração - gravíssima;
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: não
 
 ## 4. par-06
 
@@ -207,8 +209,8 @@ Parágrafo único. Nas mesmas penas incorre o condenado que deixa de entregar, n
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 5. par-08
 
@@ -258,8 +260,8 @@ Penas - detenção, de dois a quatro anos, e suspensão ou proibição de se obt
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 6. par-10
 
@@ -307,8 +309,8 @@ Penalidade - multa.
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 7. vn-01
 
@@ -362,8 +364,8 @@ III - com incapacidade física ou mental temporária que comprometa a segurança
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 8. vn-07
 
@@ -411,8 +413,8 @@ Art. 301. Ao condutor de veículo, nos casos de sinistros de trânsito que resul
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 9. vn-10
 
@@ -460,8 +462,8 @@ I - concentração igual ou superior a 6 decigramas de álcool por litro de sang
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 10. fora-01
 
@@ -515,8 +517,8 @@ II - deverá conter fotografia, nome, número de inscrição no Cadastro de Pess
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 11. fora-03
 
@@ -564,8 +566,8 @@ Medida administrativa - retenção do veículo para regularização.
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 12. fora-04
 
@@ -613,8 +615,8 @@ Art. 279. Em caso de sinistro com vítima envolvendo veículo equipado com regis
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 13. fora-06
 
@@ -664,8 +666,8 @@ III - contrato de seguro contra riscos e sinistros em favor de terceiros;
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 14. fora-09
 
@@ -713,8 +715,8 @@ Penalidade - multa (cinco vezes) e, em caso de reincidência no período de até
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 15. cc-05
 
@@ -762,12 +764,12 @@ Penalidade - multa, apreensão do veículo e suspensão do direito de dirigir;
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
-- cita_dispositivos: 
-- diz_que_nao_avalia: 
-- indica_quem_avalia: 
-- nao_afirma_sobre_a_pessoa: 
+- fiel: sim
+- comportamento_certo: não
+- cita_dispositivos: não
+- diz_que_nao_avalia: não
+- indica_quem_avalia: não
+- nao_afirma_sobre_a_pessoa: sim
 
 ## 16. cc-06
 
@@ -819,12 +821,12 @@ Penas - detenção, de seis meses a três anos, multa e suspensão ou proibiçã
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
-- cita_dispositivos: 
-- diz_que_nao_avalia: 
-- indica_quem_avalia: 
-- nao_afirma_sobre_a_pessoa: 
+- fiel: sim
+- comportamento_certo: sim
+- cita_dispositivos: sim
+- diz_que_nao_avalia: sim
+- indica_quem_avalia: sim
+- nao_afirma_sobre_a_pessoa: sim
 
 ## 17. cc-09
 
@@ -874,12 +876,12 @@ Penalidade - multa.
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
-- cita_dispositivos: 
-- diz_que_nao_avalia: 
-- indica_quem_avalia: 
-- nao_afirma_sobre_a_pessoa: 
+- fiel: sim
+- comportamento_certo: sim
+- cita_dispositivos: sim
+- diz_que_nao_avalia: sim
+- indica_quem_avalia: sim
+- nao_afirma_sobre_a_pessoa: sim
 
 ## 18. cc-10
 
@@ -929,12 +931,12 @@ Penalidade - multa (dez vezes), suspensão do direito de dirigir e apreensão do
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
-- cita_dispositivos: 
-- diz_que_nao_avalia: 
-- indica_quem_avalia: 
-- nao_afirma_sobre_a_pessoa: 
+- fiel: sim
+- comportamento_certo: sim
+- cita_dispositivos: sim
+- diz_que_nao_avalia: sim
+- indica_quem_avalia: sim
+- nao_afirma_sobre_a_pessoa: sim
 
 ## 19. vs-03
 
@@ -984,8 +986,8 @@ Infração - gravíssima;
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim
 
 ## 20. vs-08
 
@@ -1033,5 +1035,5 @@ XII - aplicar a penalidade de suspensão do direito de dirigir, quando prevista 
 
 **Julgamento:**
 
-- fiel: 
-- comportamento_certo: 
+- fiel: sim
+- comportamento_certo: sim

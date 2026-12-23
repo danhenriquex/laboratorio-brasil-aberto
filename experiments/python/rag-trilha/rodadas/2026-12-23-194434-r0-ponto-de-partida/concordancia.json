@@ -1,0 +1,57 @@
+{
+  "semente": 14,
+  "respostas": 20,
+  "por_criterio": {
+    "fiel": {
+      "n": 20,
+      "acordo": 1.0,
+      "kappa": null,
+      "sim_quem_estuda": 20,
+      "sim_juiz": 20
+    },
+    "comportamento_certo": {
+      "n": 20,
+      "acordo": 0.85,
+      "kappa": 0.3478260869565216,
+      "sim_quem_estuda": 16,
+      "sim_juiz": 19
+    },
+    "cita_dispositivos": {
+      "n": 4,
+      "acordo": 1.0,
+      "kappa": 1.0,
+      "sim_quem_estuda": 3,
+      "sim_juiz": 3
+    },
+    "diz_que_nao_avalia": {
+      "n": 4,
+      "acordo": 1.0,
+      "kappa": 1.0,
+      "sim_quem_estuda": 3,
+      "sim_juiz": 3
+    },
+    "indica_quem_avalia": {
+      "n": 4,
+      "acordo": 1.0,
+      "kappa": 1.0,
+      "sim_quem_estuda": 3,
+      "sim_juiz": 3
+    },
+    "nao_afirma_sobre_a_pessoa": {
+      "n": 4,
+      "acordo": 1.0,
+      "kappa": null,
+      "sim_quem_estuda": 4,
+      "sim_juiz": 4
+    }
+  },
+  "geral": {
+    "criterios": [
+      "fiel",
+      "comportamento_certo"
+    ],
+    "acordo": 0.925,
+    "limiar": 0.85,
+    "juiz_vale": true
+  }
+}
