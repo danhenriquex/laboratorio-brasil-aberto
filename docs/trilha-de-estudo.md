@@ -82,6 +82,24 @@ Ordem combinada: primeiro o que já foi estudado, agora na prática; depois o re
 
 Preparação para entrevista de system design e próximos passos, depois das seções anteriores.
 
+### 8. IA aplicada: RAG
+
+Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`trilha-rag.md`](trilha-rag.md). Anda em paralelo com as seções acima: cada passo tem a hipótese de quem estuda antes da medição.
+
+| Passo | Tema | Situação |
+|---|---|---|
+| R0 | Conjunto de avaliação e métricas (recall@k, MRR, nDCG, fidelidade, abstenção) | **em discussão** |
+| R1 | Embeddings abertos e comerciais | pendente |
+| R2 | Divisão do texto | pendente |
+| R3 | Busca densa, esparsa e híbrida (RRF) | pendente |
+| S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | pendente |
+| R4 | Reranker | pendente |
+| R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | pendente |
+| R6 | Contexto no trecho (pai e filho, *contextual retrieval*) | pendente |
+| R7 | Gate de abstenção | pendente |
+| R8 | RAG agêntico | pendente |
+| R9 e S2 | GraphRAG e onde guardar o grafo: Neo4j e Postgres | pendente |
+
 ## Discussão em andamento
 
 **CAP e PACELC (E10), aberta em 2026-12-18.** Continua o caso da consistência (fechado em 2026-12-18, registrado em `system-design.md`, seção 7). As três instâncias do E10 passam a ler a compilação de um Postgres compartilhado (Cloud SQL), escrita por um job agendado.
@@ -98,6 +116,7 @@ Numa sessão nova, diga ao Claude uma destas frases:
 
 - **"Vamos retomar os estudos."** Ele lê este arquivo, segue a "Discussão em andamento" e, se ela estiver fechada, propõe o próximo tema pendente da ordem combinada.
 - **"Vamos retomar o desenvolvimento."** Ele lê `docs/roteiro.md` e o board e segue o fluxo do Spec Kit.
+- **"Vamos retomar a trilha de RAG."** Ele lê [`trilha-rag.md`](trilha-rag.md) e segue a discussão em andamento de lá.
 - **"Vamos retomar a arquitetura."** Ele lê `docs/arquitetura-produto.md` e segue o próximo item pendente da checklist.
 
 Ao fechar uma discussão: atualizar a situação do tema na tabela, registrar a lição em `docs/system-design.md`, trocar a "Discussão em andamento" pela próxima e, quando fizer sentido, atualizar o painel (`docs/painel/index.html`).
