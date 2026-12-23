@@ -43,6 +43,9 @@ Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 - **R7, gate de abstenção:** "não encontrei" quando a resposta não está nos documentos.
 - **R8, RAG agêntico:** o agente decide se busca, quantas vezes e com que consulta.
 - **R9, GraphRAG:** leis que citam e alteram leis, para perguntas de vários saltos.
+- **S1 e S2, armazenamento (anotado em 2026-12-23):** onde guardar os vetores (pgvector, ChromaDB e Qdrant, logo depois do R3) e o grafo (Neo4j contra Postgres, junto do R9). O banco não muda a qualidade com busca exata; muda o recall do índice aproximado, o que cabe numa consulta e o custo de operar.
+
+A trilha é explicada, discutida e registrada em [`trilha-rag.md`](trilha-rag.md).
 
 **Agentes (anotado em 2026-12-18).**
 - **A1, um agente com ferramentas contra agentes especialistas por A2A:** um agente de normas e outro de economia e empresas, coordenados por um terceiro, conversando pelo protocolo A2A, contra o agente único com ferramentas por MCP da ADR 0012. Medir qualidade nas perguntas que cruzam áreas, latência, custo em tokens e complexidade de operar. O produto não usa A2A enquanto não houver agentes independentes, de donos diferentes, para coordenar.
