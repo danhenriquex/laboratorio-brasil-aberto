@@ -96,7 +96,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Testes da US1
 
-- [ ] T006 [P] [US1] Testes em `P/tests/unit/test_conjunto.py`:
+- [x] T006 [P] [US1] Testes em `P/tests/unit/test_conjunto.py`:
   - **schema** (`S/contracts/conjunto.schema.json`):
     - os seis tipos;
     - os três comportamentos;

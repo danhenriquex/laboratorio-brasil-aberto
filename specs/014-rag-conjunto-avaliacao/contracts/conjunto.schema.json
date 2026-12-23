@@ -41,7 +41,7 @@
             "required": ["dispositivo", "nivel"],
             "additionalProperties": false,
             "properties": {
-              "dispositivo": { "type": "string", "pattern": "^art[0-9a-z_]+$" },
+              "dispositivo": { "type": "string", "pattern": "^art[0-9a-z_-]+$" },
               "nivel": { "enum": ["essencial", "relacionado", "nao_se_aplica"] }
             }
           }
