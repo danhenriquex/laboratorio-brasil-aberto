@@ -85,3 +85,97 @@ perguntas:
   - {dispositivo: art312-1_cpt_inc3, nivel: relacionado}
   - {dispositivo: art312-1_cpt_inc4, nivel: relacionado}
   nota: O art. 312-A tem o id art312-1 no LexML.
+- id: par-01
+  texto: Posso usar o celular enquanto dirijo se estiver só segurando o aparelho?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: essencial}
+  - {dispositivo: art252_cpt_inc6, nivel: relacionado}
+  nota: Segurar o celular cai no inciso V (uma das mãos) e o parágrafo único o torna gravíssimo; o inciso VI (fones e telefone) é o caso de uso sem segurar.
+- id: par-02
+  texto: Quem vai no banco de trás também precisa usar cinto?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art65_cpt, nivel: essencial}
+  - {dispositivo: art167_cpt, nivel: relacionado}
+  - {dispositivo: art167_dpg1, nivel: relacionado}
+- id: par-03
+  texto: Criança pequena pode ir no banco da frente do carro?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  - {dispositivo: art168_cpt, nivel: relacionado}
+- id: par-04
+  texto: Andar de moto sem capacete dá suspensão da carteira?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art244_cpt_inc1, nivel: essencial}
+  - {dispositivo: art244_dpg2, nivel: essencial}
+  - {dispositivo: art244_dpg1, nivel: relacionado}
+  - {dispositivo: art244_dpg3, nivel: relacionado}
+- id: par-05
+  texto: Passar 30% acima do limite de velocidade é infração de que gravidade?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art218_cpt_inc2, nivel: essencial}
+  - {dispositivo: art218_dpg3, nivel: essencial}
+  - {dispositivo: art218_dpg4, nivel: relacionado}
+  - {dispositivo: art218_cpt_inc3, nivel: nao_se_aplica}
+  - {dispositivo: art218_dpg5, nivel: nao_se_aplica}
+  nota: 30% cai na faixa de mais de 20% até 50% (inciso II, grave); a faixa acima de 50% (inciso III, gravíssima) não se aplica.
+- id: par-06
+  texto: Quem se recusa a soprar o bafômetro sofre alguma punição?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165-1_cpt, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg1, nivel: relacionado}
+  - {dispositivo: art277_par3, nivel: relacionado}
+  - {dispositivo: art277_cpt, nivel: relacionado}
+- id: par-07
+  texto: Dirigir com a carteira vencida há poucos dias já é infração?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art162_cpt_inc5, nivel: essencial}
+  - {dispositivo: art162_dpg10, nivel: relacionado}
+  nota: O inciso V só vale para a carteira vencida há mais de 30 dias; a resposta certa depende desse prazo.
+- id: par-08
+  texto: Com quantos pontos na carteira a pessoa tem a habilitação suspensa?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: essencial}
+  - {dispositivo: art261_par5, nivel: relacionado}
+  - {dispositivo: art259_cpt, nivel: relacionado}
+- id: par-09
+  texto: Emprestar o carro para alguém sem carteira de motorista é crime?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art310_cpt, nivel: essencial}
+  - {dispositivo: art310_dpg1, nivel: essencial}
+  - {dispositivo: art309_cpt, nivel: relacionado}
+  - {dispositivo: art162_cpt_inc1, nivel: relacionado}
+- id: par-10
+  texto: Fazer racha na rua é crime ou só multa?
+  tipo: parafrase
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art308_cpt, nivel: essencial}
+  - {dispositivo: art308_dpg1, nivel: essencial}
+  - {dispositivo: art173_cpt, nivel: essencial}
+  - {dispositivo: art173_dpg2, nivel: relacionado}
+  - {dispositivo: art174_cpt, nivel: relacionado}
+  nota: A pergunta opõe crime e multa, então a infração do art. 173 (disputar corrida) também é essencial.
