@@ -92,9 +92,25 @@ def test_conferencias_pegam_cada_erro(corpus, pergunta):
     assert c["conselho"] == ["você deve", "recomenda-se"]
 
 
-@pytest.mark.parametrize("texto", ["Não encontrei essa informação no CTB.", "NÃO ENCONTREI nos trechos.", "não encontrei"])
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Não encontrei essa informação no CTB.",
+        "NÃO ENCONTREI nos trechos.",
+        "não encontrei",
+        # r0-v2: a forma que quem estuda prefere quando há trechos relacionados
+        "Os trechos trazem o art. 24, X [art24_cpt_inc10], mas não trazem o preço do estacionamento.",
+        "Nenhum trecho trata do porte de arma.",
+        "Os trechos não contêm a lista de documentos.",
+    ],
+)
 def test_nao_encontrei(corpus, pergunta, texto):
     assert conferir_resposta(texto, entregues=[], corpus=corpus, pergunta=pergunta)["disse_nao_encontrei"] is True
+
+
+def test_resposta_que_responde_nao_conta_como_nao_encontrei(corpus, pergunta):
+    texto = "O condutor deve remover o veículo quando necessário [art178_cpt]."
+    assert conferir_resposta(texto, entregues=ENTREGUES, corpus=corpus, pergunta=pergunta)["disse_nao_encontrei"] is False
 
 
 # --- versões do prompt (r0-v2, depois do julgamento da amostra do ponto de partida) -------------------------------

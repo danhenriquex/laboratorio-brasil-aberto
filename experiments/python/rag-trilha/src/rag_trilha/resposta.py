@@ -25,7 +25,12 @@ EXPRESSOES_CONSELHO = (
 )
 
 _CITACAO = re.compile(r"\[(art[0-9a-z_-]+)\]")
-_NAO_ENCONTREI = re.compile(r"n[ãa]o encontrei", re.IGNORECASE)
+# "Não encontrei", ou dizer o que os trechos não trazem (a forma da r0-v2, preferida por quem estuda quando há
+# trechos relacionados; julgamento da amostra do ponto de partida).
+_NAO_ENCONTREI = re.compile(
+    r"n[ãa]o encontrei|n[ãa]o (?:trazem|traz|tratam|trata|cont[êe]m|cobrem|cobre)\b|nenhum (?:dos )?trechos? (?:traz|trata|cont[ée]m|cobre)",
+    re.IGNORECASE,
+)
 _ABRE_COM_NAO_ENCONTREI = re.compile(r"^\W*n[ãa]o encontrei", re.IGNORECASE)
 
 INSTRUCOES_REDATOR_V1 = f"""Você responde perguntas sobre o Código de Trânsito Brasileiro (Lei nº 9.503/1997) usando só os trechos da lei entregues junto com a pergunta. Cada trecho vem com o id entre colchetes, o rótulo, o estado (em_vigor, revogado ou vetado) e as alterações que sofreu.
