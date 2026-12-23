@@ -153,7 +153,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - a busca exata devolve os 30 mais próximos por cosseno;
   - os empates são desempatados pela `ordem` do dispositivo, e duas chamadas dão a mesma lista (SC-003);
   - o cache de vetores é reaproveitado para o mesmo modelo, a mesma versão do corpus e o mesmo texto, e recalculado se o texto mudar.
-- [ ] T019 [P] [US2] Testes em `P/tests/integration/test_rodada_busca.py`, de ponta a ponta pela linha de comando com o embedding falso:
+- [x] T019 [P] [US2] Testes em `P/tests/integration/test_rodada_busca.py`, de ponta a ponta pela linha de comando com o embedding falso:
   - `rodar --so-busca` grava `rodada.json` válido contra `S/contracts/rodada.schema.json` e `perguntas.jsonl` com os ids em ordem e o nível de cada um;
   - as métricas por tipo, os grupos e as perguntas excluídas;
   - a latência p50 e p95;
