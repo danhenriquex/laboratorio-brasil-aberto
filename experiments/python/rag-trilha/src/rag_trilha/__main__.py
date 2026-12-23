@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -12,7 +13,8 @@ import yaml
 
 from datetime import date
 
-from rag_trilha.comparacao import ErroComparacao, comparar, formatar
+from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
+from rag_trilha.concordancia import ErroConcordancia, calcular_concordancia, gerar_amostra, ler_amostra, sortear
 from rag_trilha.config import Configuracao
 from rag_trilha.conjunto import (
     Conjunto,
@@ -25,7 +27,9 @@ from rag_trilha.conjunto import (
 )
 from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
 from rag_trilha.embeddings import caminho_do_cache, criar_embedding, vetores_do_corpus
-from rag_trilha.rodada import ErroRodada, ler_configuracao, rodar_busca
+from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
+from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
+from rag_trilha.rodada import ErroRodada, configuracao_de_resposta, ler_configuracao, rodar
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
 ARQUIVO_REVISAO = Path("conjunto") / "revisao.md"
@@ -164,27 +168,47 @@ def _indexar(config: Configuracao, args) -> int:
 
 def _rodar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
+    redator = juiz = orcamento = None
     if not args.so_busca:
-        raise ErroComando("a rodada com resposta e juiz ainda não está implementada; use --so-busca")
+        configuracao_de_resposta(configuracao)
+        redator = args.fabrica_modelo(configuracao["redator"], config)
+        juiz = args.fabrica_modelo(configuracao["juiz"], config)
+        orcamento = Orcamento.carregar()
     conjunto, corpus = _conjunto_conferido(config)
     if not conjunto.aprovadas():
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
     embedding = args.fabrica_embedding(configuracao["embedding"]["modelo"], config.dir_dados)
     inicio = time.perf_counter()
-    pasta = rodar_busca(
-        configuracao=configuracao, conjunto=conjunto, corpus=corpus, embedding=embedding, dir_dados=config.dir_dados
+    pasta = rodar(
+        configuracao=configuracao,
+        conjunto=conjunto,
+        corpus=corpus,
+        embedding=embedding,
+        dir_dados=config.dir_dados,
+        redator=redator,
+        juiz=juiz,
+        orcamento=orcamento,
     )
     rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
     total = rodada["metricas"]["total"]
     print(f"rodada {rodada['id']} {rodada['estado']} em {time.perf_counter() - inicio:.1f} s")
     print(
-        f"total ({total['perguntas']} perguntas): recall@5 {total['recall_5']:.3f}  recall@10 {total['recall_10']:.3f}  "
+        f"busca ({total['perguntas']} perguntas): recall@5 {total['recall_5']:.3f}  recall@10 {total['recall_10']:.3f}  "
         f"recall@30 {total['recall_30']:.3f}  MRR {total['mrr']:.3f}  nDCG@10 {total['ndcg_10']:.3f}"
     )
     for tipo, m in rodada["metricas"]["por_tipo"].items():
-        print(f"  {tipo} ({m['perguntas']}): recall@10 {m['recall_10']:.3f}  recall@30 {m['recall_30']:.3f}  nDCG@10 {m['ndcg_10']:.3f}")
+        if "recall_10" in m:
+            print(f"  {tipo} ({m['perguntas']}): recall@10 {m['recall_10']:.3f}  recall@30 {m['recall_30']:.3f}  nDCG@10 {m['ndcg_10']:.3f}")
+    if "resposta" in total:
+        r = total["resposta"]
+        print(
+            f"resposta ({r['perguntas']} perguntas, {r['julgadas']} julgadas): "
+            + "  ".join(f"{k} {r[k]:.3f}" for k in ("fiel", "citacao_certa", "citou_nao_se_aplica", "comportamento_certo", "conselho") if k in r)
+        )
     latencia = rodada["latencia_busca_ms"]
     print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
+    custo = rodada["custo"]
+    print(f"custo: US$ {custo['usd']:.4f} ({custo['fonte']})")
     return 0
 
 
@@ -198,6 +222,64 @@ def _comparar(_config: Configuracao, args) -> int:
     return 0
 
 
+def _rodada_julgada(nome: str) -> tuple[Path, dict[str, dict]]:
+    """A pasta e as linhas de uma rodada completa com respostas julgadas; recusa as de só busca e as incompletas."""
+    pasta = _pasta_da_rodada(nome)
+    arquivo = pasta / "rodada.json"
+    if not arquivo.is_file():
+        raise ErroComando(f"rodada {nome} não encontrada")
+    rodada = json.loads(arquivo.read_text(encoding="utf-8"))
+    if rodada.get("so_busca"):
+        raise ErroComando(f"a rodada {pasta.name} é só de busca: não tem respostas para julgar")
+    if rodada.get("estado") != "completa":
+        raise ErroComando(f"a rodada {pasta.name} não está completa ({rodada.get('estado')})")
+    return pasta, ler_linhas(pasta)
+
+
+def _amostra(config: Configuracao, args) -> int:
+    pasta, linhas = _rodada_julgada(args.rodada)
+    destino = pasta / "amostra.md"
+    if destino.exists():
+        raise ErroComando(f"{destino} já existe; o julgamento de quem estuda não é sobrescrito")
+    conjunto, corpus = _conjunto_conferido(config)
+    for linha in linhas.values():
+        if "texto" not in linha:  # rodadas gravadas antes de o texto ir para o jsonl
+            linha["texto"] = conjunto.pergunta(linha["pergunta"]).texto
+    amostra = sortear(list(linhas.values()), n=args.n, semente=args.semente)
+    destino.write_text(gerar_amostra(amostra, corpus=corpus, rodada=pasta.name, semente=args.semente), encoding="utf-8")
+    print(f"{len(amostra)} respostas em {destino}; julgue cada critério com sim ou não e rode concordancia")
+    return 0
+
+
+def _concordancia(_config: Configuracao, args) -> int:
+    pasta, linhas = _rodada_julgada(args.rodada)
+    arquivo = pasta / "amostra.md"
+    if not arquivo.is_file():
+        raise ErroComando(f"{arquivo} não existe; rode amostra antes")
+    texto = arquivo.read_text(encoding="utf-8")
+    semente = re.search(r"semente (\d+)", texto)
+    resultado = calcular_concordancia(ler_amostra(texto), linhas, semente=int(semente.group(1)) if semente else None)
+    (pasta / "concordancia.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for criterio, valores in resultado["por_criterio"].items():
+        k = "indefinido" if valores["kappa"] is None else f"{valores['kappa']:.2f}"
+        print(f"{criterio:<26} n={valores['n']:>2}  acordo {valores['acordo']:.0%}  kappa {k}")
+    geral = resultado["geral"]
+    veredito = "o juiz vale" if geral["juiz_vale"] else "o juiz não vale; revise as instruções do juiz"
+    print(f"acordo geral (fiel e comportamento_certo): {geral['acordo']:.0%}, limiar {geral['limiar']:.0%}: {veredito}")
+    return 0
+
+
+def _orcamento(_config: Configuracao, _args) -> int:
+    orcamento = Orcamento.carregar()
+    print(f"gasto {reais(orcamento.gasto_usd)} de {reais(orcamento.teto_total_usd)}; restam {reais(orcamento.teto_total_usd - orcamento.gasto_usd)}")
+    for l in orcamento.lancamentos:
+        print(
+            f"  {l['rodada']}: US$ {l['custo_usd']:.4f} ({l['fonte']}), "
+            f"{l['tokens_entrada']} tokens de entrada e {l['tokens_saida']} de saída"
+        )
+    return 0
+
+
 COMANDOS = {
     "corpus": _corpus,
     "conferir": _conferir,
@@ -206,20 +288,24 @@ COMANDOS = {
     "indexar": _indexar,
     "rodar": _rodar,
     "comparar": _comparar,
+    "amostra": _amostra,
+    "concordancia": _concordancia,
+    "orcamento": _orcamento,
 }
 
 
-def main(argv: list[str] | None = None, *, fabrica_embedding=None) -> int:
-    """`fabrica_embedding(modelo, dir_dados)` troca o embedding nos testes; o padrão é o modelo real."""
+def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_modelo=None) -> int:
+    """As fábricas trocam o embedding e os modelos nos testes; o padrão são os reais."""
     args = _montar_parser().parse_args(argv)
     args.fabrica_embedding = fabrica_embedding or criar_embedding
+    args.fabrica_modelo = fabrica_modelo or criar_modelo
     comando = COMANDOS.get(args.comando)
     if comando is None:
         print(f"rag-trilha {args.comando}: ainda não implementado", file=sys.stderr)
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

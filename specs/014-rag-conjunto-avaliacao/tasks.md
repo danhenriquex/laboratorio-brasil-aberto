@@ -200,18 +200,18 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Testes da US3
 
-- [ ] T027 [P] [US3] Testes em `P/tests/unit/test_orcamento.py`:
+- [x] T027 [P] [US3] Testes em `P/tests/unit/test_orcamento.py`:
   - os lançamentos acumulam o custo medido em `orcamento.json`;
   - uma rodada é recusada quando o gasto mais a estimativa passa de US$ 2,00 (saída 3, com a mensagem do contrato);
   - o teto da rodada é atingido no meio → a rodada fica `incompleta`, com o motivo, sem métricas (FR-019), e o custo gasto até ali é lançado;
   - a fonte do custo é `provedor` ou `estimado`.
-- [ ] T028 [P] [US3] Testes em `P/tests/unit/test_modelos.py`, com o modelo simulado:
+- [x] T028 [P] [US3] Testes em `P/tests/unit/test_modelos.py`, com o modelo simulado:
   - a chamada leva o modelo da configuração e temperatura zero;
   - o custo e os tokens vêm da resposta;
   - prazo excedido ou erro do provedor → erro de domínio, que deixa a rodada `incompleta`;
   - sem `OPENROUTER_API_KEY` → saída 2 com a mensagem do contrato;
   - a chave não aparece em nenhuma mensagem, registro ou arquivo gravado.
-- [ ] T029 [P] [US3] Testes em `P/tests/unit/test_resposta.py` e `P/tests/unit/test_juiz.py`:
+- [x] T029 [P] [US3] Testes em `P/tests/unit/test_resposta.py` e `P/tests/unit/test_juiz.py`:
   - **as instruções ao redator:** levam os 10 trechos com id, rótulo, estado e alterações, os três comportamentos e o formato de citação `[id]`;
   - **as conferências do código:**
     - id citado que não existe;
@@ -226,21 +226,21 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Implementação da US3
 
-- [ ] T030 [US3] **Parada para quem estuda: os modelos.**
+- [x] T030 [US3] **Parada para quem estuda: os modelos.**
   - Consultar o catálogo do OpenRouter na data e propor ao usuário:
     - um redator de custo baixo;
     - um juiz de outra família e mais forte;
     - cada um com o identificador exato e o preço publicado (como estimativa).
   - Com a escolha dele, completar `P/configuracoes/r0-ponto-de-partida.yaml` (`redator.modelo`, `juiz.modelo`, `prompt.versao`, `teto_por_rodada_usd: 0.50`).
   - Conferir qual fonte de custo é confiável para esses modelos (o cálculo do LiteLLM ou o custo devolvido pelo OpenRouter) e se o `mock_response` do LiteLLM serve aos testes (research R5, R6 e R12).
-- [ ] T031 [US3] Implementar `P/src/rag_trilha/orcamento.py`, `P/src/rag_trilha/modelos.py` (porta e adaptador LiteLLM com o OpenRouter) e o comando `orcamento`.
-- [ ] T032 [US3] Implementar `P/src/rag_trilha/resposta.py` e `P/src/rag_trilha/juiz.py`, e ligar ao `rodar` sem `--so-busca` em `P/src/rag_trilha/rodada.py`:
+- [x] T031 [US3] Implementar `P/src/rag_trilha/orcamento.py`, `P/src/rag_trilha/modelos.py` (porta e adaptador LiteLLM com o OpenRouter) e o comando `orcamento`.
+- [x] T032 [US3] Implementar `P/src/rag_trilha/resposta.py` e `P/src/rag_trilha/juiz.py`, e ligar ao `rodar` sem `--so-busca` em `P/src/rag_trilha/rodada.py`:
   - por pergunta: resposta, conferências e julgamento em `perguntas.jsonl`;
   - as métricas de resposta por tipo em `rodada.json`;
   - os tetos aplicados a cada chamada.
 
   Testes de integração em `P/tests/integration/test_rodada_completa.py`, com os modelos simulados, incluindo a rodada que fica `incompleta` no teto.
-- [ ] T033 [US3] Testes em `P/tests/unit/test_concordancia.py` e implementação em `P/src/rag_trilha/concordancia.py`, com os comandos `amostra` e `concordancia`:
+- [x] T033 [US3] Testes em `P/tests/unit/test_concordancia.py` e implementação em `P/src/rag_trilha/concordancia.py`, com os comandos `amostra` e `concordancia`:
   - a amostra de 20, com semente registrada, cobre os três comportamentos;
   - o `amostra.md` traz a pergunta, os trechos entregues, a resposta e os critérios em branco para quem estuda;
   - o acordo e o kappa de Cohen por critério, conferidos com valores calculados à mão.

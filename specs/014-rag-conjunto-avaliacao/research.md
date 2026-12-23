@@ -68,6 +68,13 @@ Decisões técnicas do plano, cada uma com o motivo e as alternativas. O que dep
   - um SDK de provedor direto (prenderia o medidor a um provedor);
   - modelos locais (juiz menos confiável; ficam para uma variante, se o orçamento apertar).
 
+- **Conferido na T030 (2026-12-23), com a escolha de quem estuda:**
+  - **redator:** `deepseek/deepseek-v4.1-flash-1214`, a US$ 0,02 de entrada e 0,10 de saída por milhão de tokens;
+  - **juiz:** `google/gemini-3.5-flash-lite`, a US$ 0,30 de entrada e 2,50 de saída;
+  - os dois aceitam `temperature` no OpenRouter. Os pequenos da Anthropic e da OpenAI não aceitam, o que tiraria a repetibilidade;
+  - o raciocínio fica em `effort: low` nos dois, porque os tokens de raciocínio são cobrados como saída;
+  - o pior caso da rodada, com o `max_tokens` inteiro em todas as 138 chamadas, fica em cerca de US$ 0,35, abaixo da trava de US$ 0,50.
+
 ## R6. Orçamento e custo medido
 
 - **Decisão:**
@@ -82,6 +89,12 @@ Decisões técnicas do plano, cada uma com o motivo e as alternativas. O que dep
   - o limite de US$ 2 vem de quem estuda.
   - A estimativa de volume é de 120 chamadas por rodada com respostas e juiz, cada uma com cerca de 2 mil tokens de entrada e algumas centenas de saída. Isso põe uma rodada bem abaixo do teto com modelos de custo baixo a médio.
 - **Alternativas:** só observar o gasto no painel do OpenRouter (sem trava, e o registro ficaria fora do experimento).
+
+- **Conferido na T030 (2026-12-23):**
+  - a tabela de preços do LiteLLM 1.115 não conhece os ids do OpenRouter dos modelos escolhidos, e o custo calculado por ela sairia zero;
+  - a fonte do custo é o uso que o OpenRouter devolve com `usage: {include: true}`, marcado `provedor`;
+  - sem ele, o custo é estimado pelos tokens e pelo preço do catálogo gravado na configuração, e marcado `estimado`;
+  - a estimativa antes de cada chamada usa o `max_tokens` inteiro na saída, para a trava errar para o lado seguro.
 
 ## R7. Formato da resposta e o que o código confere sozinho
 
@@ -158,5 +171,6 @@ Decisões técnicas do plano, cada uma com o motivo e as alternativas. O que dep
   - **O embedding falso:** um vetor determinístico por texto, de baixa dimensão, gerado a partir de um hash.
   - **Os modelos simulados:** pelo `mock_response` do LiteLLM **[a conferir na implementação]** ou por um cliente falso atrás de uma porta.
   - **As métricas:** conferidas com valores calculados à mão, incluindo os exemplos da trilha.
+- **Conferido na T028 e na T030:** os modelos simulados são uma chamada falsa atrás da porta. O adaptador recebe a função que chama o LiteLLM, e os testes passam uma que devolve respostas e erros montados. Não importam o LiteLLM nem usam a rede; o `mock_response` não foi preciso.
 - **Motivo:** Constituição IV e FR-020.
 - **Alternativas:** gravar respostas reais como fixtures (servem para o formato, mas o cliente falso cobre os casos de erro: a rede caiu, o teto foi atingido).
