@@ -234,7 +234,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - Com a escolha dele, completar `P/configuracoes/r0-ponto-de-partida.yaml` (`redator.modelo`, `juiz.modelo`, `prompt.versao`, `teto_por_rodada_usd: 0.50`).
   - Conferir qual fonte de custo é confiável para esses modelos (o cálculo do LiteLLM ou o custo devolvido pelo OpenRouter) e se o `mock_response` do LiteLLM serve aos testes (research R5, R6 e R12).
 - [x] T031 [US3] Implementar `P/src/rag_trilha/orcamento.py`, `P/src/rag_trilha/modelos.py` (porta e adaptador LiteLLM com o OpenRouter) e o comando `orcamento`.
-- [ ] T032 [US3] Implementar `P/src/rag_trilha/resposta.py` e `P/src/rag_trilha/juiz.py`, e ligar ao `rodar` sem `--so-busca` em `P/src/rag_trilha/rodada.py`:
+- [x] T032 [US3] Implementar `P/src/rag_trilha/resposta.py` e `P/src/rag_trilha/juiz.py`, e ligar ao `rodar` sem `--so-busca` em `P/src/rag_trilha/rodada.py`:
   - por pergunta: resposta, conferências e julgamento em `perguntas.jsonl`;
   - as métricas de resposta por tipo em `rodada.json`;
   - os tetos aplicados a cada chamada.

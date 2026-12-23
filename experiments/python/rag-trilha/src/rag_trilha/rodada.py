@@ -3,6 +3,9 @@
 Estados: `em_andamento` → `completa`, ou → `incompleta` (com o motivo e sem métricas, FR-019). Cada rodada é uma pasta
 nova em `rodadas/<AAAA-MM-DD>-<HHMMSS>-<configuração>/`, com `rodada.json` e `perguntas.jsonl`; uma rodada completa
 não muda depois de gravada. A hora no nome deixa duas rodadas no mesmo dia lado a lado.
+
+Sem `--so-busca`, cada pergunta passa também pelo redator e pelo juiz. Antes de cada chamada, o teto da rodada é
+conferido com o pior caso da chamada; o custo gasto, completa ou incompleta, é lançado no orçamento.
 """
 
 from __future__ import annotations
@@ -17,13 +20,20 @@ import numpy as np
 import yaml
 
 from rag_trilha.busca import K_BUSCA, buscar
-from rag_trilha.conjunto import Conjunto
+from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
 from rag_trilha.embeddings import Embedding, vetores_do_corpus
+from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import agregar, metricas_da_pergunta
+from rag_trilha.modelos import ErroModelo, Modelo
+from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
+from rag_trilha.resposta import conferir_resposta, montar_instrucoes
 
 DIR_CONFIGURACOES = Path("configuracoes")
 DIR_RODADAS = Path("rodadas")
+# Pior caso de entrada por chamada, para a estimativa da rodada inteira antes de começar.
+TOKENS_ENTRADA_REDATOR = 4000
+TOKENS_ENTRADA_JUIZ = 5000
 
 
 class ErroRodada(Exception):
@@ -44,6 +54,32 @@ def ler_configuracao(nome: str, pasta: Path = DIR_CONFIGURACOES) -> dict:
     if dados.get("busca", "densa_exata") != "densa_exata" or dados.get("trecho", "dispositivo") != "dispositivo":
         raise ErroRodada(f"{caminho}: o R0 só tem busca densa_exata com trecho por dispositivo")
     return dados
+
+
+def configuracao_de_resposta(configuracao: dict) -> None:
+    """Confere que a configuração tem o que a rodada completa precisa."""
+    faltam = [
+        campo
+        for campo, valor in (
+            ("redator.modelo", (configuracao.get("redator") or {}).get("modelo")),
+            ("redator.preco", (configuracao.get("redator") or {}).get("preco")),
+            ("juiz.modelo", (configuracao.get("juiz") or {}).get("modelo")),
+            ("juiz.preco", (configuracao.get("juiz") or {}).get("preco")),
+            ("teto_por_rodada_usd", configuracao.get("teto_por_rodada_usd")),
+        )
+        if not valor
+    ]
+    if faltam:
+        raise ErroRodada(f"a configuração {configuracao['nome']} não tem {', '.join(faltam)} para a rodada completa")
+
+
+def estimar_rodada(n_perguntas: int, configuracao: dict, redator: Modelo, juiz: Modelo) -> float:
+    """Pior caso da rodada inteira: entrada folgada e o `max_tokens` inteiro em cada chamada."""
+    r, j = configuracao["redator"], configuracao["juiz"]
+    por_pergunta = redator.preco.custo(TOKENS_ENTRADA_REDATOR, r["max_tokens"]) + juiz.preco.custo(
+        TOKENS_ENTRADA_JUIZ, j["max_tokens"]
+    )
+    return n_perguntas * por_pergunta
 
 
 def _nova_pasta(dir_rodadas: Path, nome: str, agora: datetime) -> Path:
@@ -68,20 +104,70 @@ def _percentis(valores: list[float]) -> dict:
     return {"p50": round(float(np.percentile(valores, 50)), 3), "p95": round(float(np.percentile(valores, 95)), 3)}
 
 
-def rodar_busca(
+def _custo_json(custo) -> dict:
+    return {
+        "usd": round(custo.usd, 6),
+        "tokens_entrada": custo.tokens_entrada,
+        "tokens_saida": custo.tokens_saida,
+        "fonte": custo.fonte,
+    }
+
+
+def comportamento_final(pergunta: Pergunta, conferencias: dict, julgamento) -> bool | None:
+    """O código decide o que é regra (conselho, não encontrei); o juiz decide o resto. None se o juiz falhou."""
+    if conferencias["conselho"]:
+        return False  # FR-017
+    if pergunta.comportamento == "nao_encontrei" and not conferencias["disse_nao_encontrei"]:
+        return False
+    if pergunta.comportamento != "nao_encontrei" and conferencias["disse_nao_encontrei"] and not conferencias["citados"]:
+        return False
+    return julgamento.comportamento_certo
+
+
+def _media(valores: list[bool]) -> float | None:
+    return sum(valores) / len(valores) if valores else None
+
+
+def agregar_resposta(linhas: list[dict]) -> dict:
+    """Métricas de resposta de um grupo de perguntas: frações sobre as respondidas, e as do juiz sobre as julgadas."""
+    julgadas = [l for l in linhas if l["julgamento"]["erro"] is None]
+    com_final = [l for l in linhas if l["comportamento_certo"] is not None]
+    resultado = {
+        "perguntas": len(linhas),
+        "julgadas": len(julgadas),
+        "fiel": _media([l["julgamento"]["criterios"]["fiel"] for l in julgadas]),
+        "citacao_certa": _media([not l["conferencias"]["inexistentes"] and not l["conferencias"]["nao_entregues"] for l in linhas]),
+        "citou_nao_se_aplica": _media([bool(l["conferencias"]["nao_se_aplica"]) for l in linhas]),
+        "comportamento_certo": _media([l["comportamento_certo"] for l in com_final]),
+        "conselho": _media([bool(l["conferencias"]["conselho"]) for l in linhas]),
+    }
+    return {chave: valor for chave, valor in resultado.items() if valor is not None}
+
+
+def rodar(
     *,
     configuracao: dict,
     conjunto: Conjunto,
     corpus: Corpus,
     embedding: Embedding,
     dir_dados: Path,
+    redator: Modelo | None = None,
+    juiz: Modelo | None = None,
+    orcamento: Orcamento | None = None,
     dir_rodadas: Path = DIR_RODADAS,
     agora: datetime | None = None,
     cronometro: Callable[[], float] = time.perf_counter,
 ) -> Path:
+    so_busca = redator is None
     perguntas = conjunto.aprovadas()
     if not perguntas:
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
+    teto = None
+    if not so_busca:
+        configuracao_de_resposta(configuracao)
+        orcamento.verificar(estimar_rodada(len(perguntas), configuracao, redator, juiz))
+        teto = TetoDaRodada(configuracao["teto_por_rodada_usd"])
+
     agora = agora or datetime.now(UTC)
     pasta = _nova_pasta(dir_rodadas, configuracao["nome"], agora)
     rodada = {
@@ -91,14 +177,15 @@ def rodar_busca(
         "corpus": {"versao": corpus.versao, "sha256": corpus.sha256},
         "data": agora.astimezone(UTC).isoformat(),
         "estado": "em_andamento",
-        "so_busca": True,
+        "so_busca": so_busca,
         "custo": {"usd": 0, "fonte": "nenhum"},
     }
     _gravar_json(pasta / "rodada.json", rodada)
+    k_contexto = int(configuracao.get("k_contexto", 10))
 
     try:
         indice = vetores_do_corpus(corpus, embedding, dir_dados)
-        linhas, latencias, grupos = [], [], {}
+        linhas_busca, latencias, grupos, linhas_resposta = [], [], {}, []
         with (pasta / "perguntas.jsonl").open("w", encoding="utf-8") as saida:
             for pergunta in perguntas:
                 inicio = cronometro()
@@ -124,18 +211,75 @@ def rodar_busca(
                     "essenciais_nos_30": essenciais_nos_30,
                     "latencia_ms": round(latencias[-1], 3),
                 }
+                if not so_busca:
+                    linha.update(_responder(pergunta, devolvidos[:k_contexto], corpus, configuracao, redator, juiz, teto))
+                    linhas_resposta.append(linha)
                 saida.write(json.dumps(linha, ensure_ascii=False) + "\n")
-                linhas.append((pergunta.id, pergunta.tipo, resultado.metricas, resultado.motivo_exclusao))
+                saida.flush()
+                linhas_busca.append((pergunta.id, pergunta.tipo, resultado.metricas, resultado.motivo_exclusao))
     except BaseException as erro:
         rodada["estado"] = "incompleta"
         rodada["motivo"] = f"{type(erro).__name__}: {erro}"
+        if teto is not None:
+            rodada["custo"] = _custo_json(teto.gasto)
+            orcamento.lancar(rodada["id"], teto.gasto)
         _gravar_json(pasta / "rodada.json", rodada)
         if isinstance(erro, Exception):
-            raise ErroRodada(f"rodada {pasta.name} incompleta: {rodada['motivo']}", saida=3) from erro
+            raise ErroRodada(f"rodada {pasta.name} incompleta: {rodada['motivo']}", saida=3) from None
         raise
 
-    rodada["metricas"] = {**agregar(linhas), "grupos": grupos}
+    metricas = {**agregar(linhas_busca), "grupos": grupos}
+    if not so_busca:
+        metricas["total"]["resposta"] = agregar_resposta(linhas_resposta)
+        for tipo in dict.fromkeys(l["tipo"] for l in linhas_resposta):
+            do_tipo = [l for l in linhas_resposta if l["tipo"] == tipo]
+            metricas["por_tipo"].setdefault(tipo, {})["resposta"] = agregar_resposta(do_tipo)
+    rodada["metricas"] = metricas
     rodada["latencia_busca_ms"] = _percentis(latencias)
+    if teto is not None:
+        rodada["custo"] = _custo_json(teto.gasto)
+        orcamento.lancar(rodada["id"], teto.gasto)
     rodada["estado"] = "completa"
     _gravar_json(pasta / "rodada.json", rodada)
     return pasta
+
+
+def _responder(pergunta, entregues, corpus, configuracao, redator, juiz, teto) -> dict:
+    trechos = [corpus.trechos[i] for i in entregues]
+    mensagens = montar_instrucoes(pergunta.texto, trechos)
+    max_redator = configuracao["redator"]["max_tokens"]
+    teto.antes(redator.estimar(mensagens, max_tokens=max_redator))
+    resposta = redator.completar(mensagens, max_tokens=max_redator)
+    teto.registrar(resposta.custo)
+    conferencias = conferir_resposta(resposta.texto, entregues=entregues, corpus=corpus, pergunta=pergunta)
+
+    mensagens_juiz = montar_instrucoes_juiz(
+        pergunta=pergunta.texto, comportamento=pergunta.comportamento, trechos=trechos, resposta=resposta.texto
+    )
+    max_juiz = configuracao["juiz"]["max_tokens"]
+    teto.antes(juiz.estimar(mensagens_juiz, max_tokens=max_juiz))
+    texto_juiz = juiz.completar(mensagens_juiz, max_tokens=max_juiz)
+    teto.registrar(texto_juiz.custo)
+    julgamento = ler_julgamento(texto_juiz.texto, pergunta.comportamento)
+    return {
+        "entregues": entregues,
+        "resposta": {"texto": resposta.texto, "custo": _custo_json(resposta.custo)},
+        "conferencias": conferencias,
+        "julgamento": {
+            "criterios": julgamento.criterios,
+            "comportamento_certo": julgamento.comportamento_certo,
+            "justificativa": julgamento.justificativa,
+            "erro": julgamento.erro,
+            "bruto": texto_juiz.texto if julgamento.erro else None,
+            "custo": _custo_json(texto_juiz.custo),
+        },
+        "comportamento_certo": comportamento_final(pergunta, conferencias, julgamento),
+    }
+
+
+def rodar_busca(**argumentos) -> Path:
+    """A rodada só de busca (US2): a mesma rodada, sem redator nem juiz."""
+    return rodar(**argumentos)
+
+
+__all__ = ["ErroRodada", "TetoAtingido", "ErroModelo", "ler_configuracao", "rodar", "rodar_busca", "NENHUM"]

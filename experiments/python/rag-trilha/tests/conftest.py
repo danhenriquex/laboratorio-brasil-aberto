@@ -45,3 +45,11 @@ def _sem_rede_externa(monkeypatch):
 def _sem_chave_real(monkeypatch):
     """Nenhum teste vê a chave real do OpenRouter que estiver no ambiente de quem roda."""
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _sem_env_real(monkeypatch):
+    """Nenhum teste lê o .env real da raiz do laboratório, onde pode estar a chave verdadeira."""
+    from rag_trilha import config
+
+    monkeypatch.setattr(config, "raiz_do_laboratorio", lambda inicio=None: None)
