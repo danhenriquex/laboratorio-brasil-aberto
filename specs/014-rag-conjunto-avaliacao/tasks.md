@@ -82,7 +82,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - **a leitura:** a fixture vira dispositivos com `id`, `rotulo`, `texto` (com o rótulo de origem), `estado`, `alteracoes` e `ordem` (data-model, "Corpus em memória"), e só os nós com texto viram trecho;
   - **a obtenção da cópia:** reaproveita a cópia do E10 em `RAG_TRILHA_DIR_E10/verificacao/ctb-compilacao-<uuid>.html` quando existe, sem rede; sem ela, baixa pelo endereço público por UUID (simulado), com o User-Agent `laboratorio-brasil-aberto/0.1`;
   - **a versão:** um SHA-256 diferente do esperado é recusado com a mensagem do contrato ("a cópia do corpus não é a versão do conjunto") e saída 2.
-- [ ] T005 Implementar `P/src/rag_trilha/corpus.py` sobre o `ler_compilacao` do E10, e o comando `rag-trilha corpus` em `P/src/rag_trilha/__main__.py`. A saída mostra a versão, o SHA-256 e a contagem por nível. Rodar de verdade uma vez e conferir os 2.453 dispositivos do E10 (com rede só se não houver a cópia do E10).
+- [x] T005 Implementar `P/src/rag_trilha/corpus.py` sobre o `ler_compilacao` do E10, e o comando `rag-trilha corpus` em `P/src/rag_trilha/__main__.py`. A saída mostra a versão, o SHA-256 e a contagem por nível. Rodar de verdade uma vez e conferir os 2.453 dispositivos do E10 (com rede só se não houver a cópia do E10).
 
 **Checkpoint**: o corpus da versão `1bc08fd5-cf68-4863-a4f6-dfd07874aad1` lido, com o SHA-256 anotado para o conjunto.
 

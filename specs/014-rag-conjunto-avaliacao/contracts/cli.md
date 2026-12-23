@@ -20,6 +20,7 @@ O R0 não expõe API HTTP; a interface dele é esta linha de comando, usada por 
 | Situação | Comando | Mensagem (resumo) | Saída |
 |---|---|---|---|
 | Id marcado não existe no corpus | `conferir`, `rodar` | `pergunta <id>: dispositivo <x> não existe na versão <uuid>` | 2 |
+| Id marcado existe, mas não tem texto próprio (artigo, vetado, revogado) | `conferir`, `rodar` | `pergunta <id>: dispositivo <x> não tem texto próprio; marque o caput ou os filhos` | 2 |
 | SHA-256 da cópia diferente do conjunto | `corpus`, `rodar` | `a cópia do corpus não é a versão do conjunto` | 2 |
 | Nenhuma pergunta aprovada | `rodar` | `nenhuma pergunta aprovada; rode aprovar` | 2 |
 | Orçamento total estouraria | `rodar` | `gasto US$ X + estimativa US$ Y passa do teto US$ 2,00` | 3 |

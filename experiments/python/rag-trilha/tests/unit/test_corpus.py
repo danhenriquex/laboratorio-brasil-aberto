@@ -140,7 +140,7 @@ def _projeto(tmp_path, monkeypatch, sha: str | None = None):
     if sha is not None:
         (tmp_path / "conjunto").mkdir()
         (tmp_path / "conjunto" / "perguntas.yaml").write_text(
-            f"versao_do_conjunto: 1\ncorpus:\n  norma: CTB\n  versao: {VERSAO}\n  sha256: {sha}\nperguntas: []\n",
+            f"versao_do_conjunto: 1\ncorpus:\n  norma: CTB\n  versao: {VERSAO}\n  sha256: \"{sha}\"\nperguntas: []\n",
             encoding="utf-8",
         )
 

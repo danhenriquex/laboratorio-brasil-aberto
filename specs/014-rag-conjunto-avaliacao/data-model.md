@@ -41,6 +41,8 @@ Os formatos exatos estão em [`contracts/`](contracts/). Aqui ficam as entidades
 
 Um dispositivo aparece no máximo uma vez por pergunta.
 
+A marcação aponta para um **trecho**, um nó com texto próprio. O artigo não tem texto (ele fica no caput, nos parágrafos e nas sanções), e o vetado ou revogado também não. Uma marcação em `art305` nunca seria encontrada pela busca; marca-se `art305_cpt` e, se for o caso, a sanção `art305_dpg1`. Um id que existe mas não tem texto é recusado com mensagem própria (saída 2). Na versão do conjunto são 2.453 dispositivos e 1.910 trechos (T005).
+
 ## Corpus em memória (do leitor do E10)
 
 | Campo | Origem |
