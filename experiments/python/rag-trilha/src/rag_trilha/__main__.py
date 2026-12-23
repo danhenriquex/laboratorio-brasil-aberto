@@ -8,10 +8,22 @@ from pathlib import Path
 
 import yaml
 
+from datetime import date
+
 from rag_trilha.config import Configuracao
-from rag_trilha.corpus import VERSAO, ErroCorpus, conferir_sha256, ler_corpus, obter_copia
+from rag_trilha.conjunto import (
+    Conjunto,
+    ErroConjunto,
+    aprovar,
+    conferir_contra_corpus,
+    contagens,
+    gerar_revisao,
+    ler_conjunto,
+)
+from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
+ARQUIVO_REVISAO = Path("conjunto") / "revisao.md"
 
 
 class ErroComando(Exception):
@@ -74,7 +86,54 @@ def _corpus(config: Configuracao, _args) -> int:
     return 0
 
 
-COMANDOS = {"corpus": _corpus}
+def _conjunto_conferido(config: Configuracao) -> tuple[Conjunto, Corpus]:
+    if not ARQUIVO_CONJUNTO.is_file():
+        raise ErroComando(f"não encontrei {ARQUIVO_CONJUNTO}; rode os comandos em experiments/python/rag-trilha")
+    conjunto = ler_conjunto(ARQUIVO_CONJUNTO)
+    corpus = carregar_corpus(
+        conjunto.corpus["versao"],
+        dir_dados=config.dir_dados,
+        dir_e10=config.dir_e10,
+        sha256_esperado=conjunto.corpus["sha256"],
+    )
+    conferir_contra_corpus(conjunto, corpus)
+    return conjunto, corpus
+
+
+def _conferir(config: Configuracao, _args) -> int:
+    conjunto, corpus = _conjunto_conferido(config)
+    resumo = contagens(conjunto)
+    print(f"conjunto versão {conjunto.versao}; corpus {corpus.versao} (SHA-256 conferido); todas as marcações existem")
+    print(f"{resumo.total} perguntas, {resumo.aprovadas} aprovadas, faltam aprovar {len(resumo.faltam_aprovar)}")
+    print("por tipo:")
+    for tipo, n in resumo.por_tipo.items():
+        print(f"  {tipo}: {n}")
+    print(f"grupos de variação: {len(resumo.grupos)}")
+    for grupo, ids in resumo.grupos.items():
+        print(f"  {grupo}: {', '.join(ids)}")
+    if resumo.sem_essenciais:
+        print(f"fora das métricas de busca (sem essenciais): {', '.join(resumo.sem_essenciais)}")
+    if resumo.faltam_aprovar:
+        print(f"a aprovar: {', '.join(resumo.faltam_aprovar)}")
+    return 0
+
+
+def _revisar(config: Configuracao, _args) -> int:
+    conjunto, corpus = _conjunto_conferido(config)
+    ARQUIVO_REVISAO.write_text(gerar_revisao(conjunto, corpus), encoding="utf-8")
+    print(f"revisão gravada em {ARQUIVO_REVISAO} ({len(conjunto.perguntas)} perguntas)")
+    return 0
+
+
+def _aprovar(config: Configuracao, args) -> int:
+    _conjunto_conferido(config)
+    aprovadas = aprovar(ARQUIVO_CONJUNTO, args.ids, por=args.por, hoje=date.today())
+    conjunto = ler_conjunto(ARQUIVO_CONJUNTO)
+    print(f"aprovadas por {args.por}: {', '.join(aprovadas)}; conjunto versão {conjunto.versao}")
+    return 0
+
+
+COMANDOS = {"corpus": _corpus, "conferir": _conferir, "revisar": _revisar, "aprovar": _aprovar}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroComando) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

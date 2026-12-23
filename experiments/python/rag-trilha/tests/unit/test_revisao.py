@@ -124,3 +124,26 @@ def test_aprovar_id_desconhecido(caminho):
         aprovar(caminho, ["var-sem-vitima", "lit-99"], por="Fulano", hoje=HOJE)
     assert erro.value.saida == 2
     assert caminho.read_text(encoding="utf-8") == original  # nada gravado
+
+
+def test_comandos_revisar_e_aprovar(tmp_path, monkeypatch, capsys):
+    from rag_trilha.__main__ import main
+
+    dir_e10 = tmp_path / "e10"
+    (dir_e10 / "verificacao").mkdir(parents=True)
+    (dir_e10 / "verificacao" / f"ctb-compilacao-{VERSAO}.html").write_bytes(EXTRATO)
+    monkeypatch.setenv("RAG_TRILHA_DIR_E10", str(dir_e10))
+    monkeypatch.setenv("RAG_TRILHA_DIR_DADOS", str(tmp_path / "dados"))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "conjunto").mkdir()
+    (tmp_path / "conjunto" / "perguntas.yaml").write_text(yaml.safe_dump(_dados(), allow_unicode=True), encoding="utf-8")
+
+    assert main(["revisar"]) == 0
+    assert "## var-com-vitima" in (tmp_path / "conjunto" / "revisao.md").read_text(encoding="utf-8")
+
+    assert main(["aprovar", "fora-01", "--por", "Fulano"]) == 0
+    assert "aprovadas por Fulano: fora-01" in capsys.readouterr().out
+    assert main(["aprovar", "lit-99", "--por", "Fulano"]) == 2
+    assert "lit-99" in capsys.readouterr().err
+    texto = (tmp_path / "conjunto" / "perguntas.yaml").read_text(encoding="utf-8")
+    assert "- {dispositivo: art178_cpt, nivel: essencial}" in texto  # marcações numa linha
