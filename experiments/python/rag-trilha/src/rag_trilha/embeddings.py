@@ -117,7 +117,11 @@ class EmbeddingSentenceTransformers:
         if sys.platform != "darwin":
             pico *= 1024  # no Linux vem em KB; no macOS, em bytes
         pasta = self._dir_modelos / ("models--" + self.nome.replace("/", "--"))
-        tamanho = sum(f.stat().st_size for f in pasta.rglob("*") if f.is_file() and not f.is_symlink()) if pasta.is_dir() else None
+        tamanho = None
+        if pasta.is_dir():
+            # no cache do Hugging Face, os arquivos do modelo são links para blobs (às vezes numa pasta compartilhada)
+            arquivos = {f.resolve() for f in (pasta / "snapshots").rglob("*") if f.is_file()}
+            tamanho = sum(f.stat().st_size for f in arquivos)
         return {"pico_memoria_bytes": int(pico), "bytes_modelo": tamanho, "trechos_cortados": self._cortados, "limite_tokens": self.TAMANHO_MAXIMO}
 
 

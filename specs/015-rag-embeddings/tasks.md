@@ -88,7 +88,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - a saída de `indexar` com as medidas.
 
   Atualizar `P/README.md` (comandos e formato).
-- [ ] T005 **A régua não mudou** (verificação real, sem custo):
+- [x] T005 **A régua não mudou** (verificação real, sem custo):
   - criar `P/configuracoes/r1-bge-m3.yaml`, igual à busca do `r0-ponto-de-partida`;
   - `rag-trilha indexar r1-bge-m3`, depois `rodar r1-bge-m3 --so-busca` duas vezes;
   - `comparar` com `2026-12-23-191149-r0-ponto-de-partida`.
