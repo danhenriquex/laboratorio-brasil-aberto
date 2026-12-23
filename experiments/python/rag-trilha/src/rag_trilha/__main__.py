@@ -25,6 +25,8 @@ from rag_trilha.conjunto import (
 )
 from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
 from rag_trilha.embeddings import caminho_do_cache, criar_embedding, vetores_do_corpus
+from rag_trilha.modelos import ErroChaveAusente, ErroModelo
+from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
 from rag_trilha.rodada import ErroRodada, ler_configuracao, rodar_busca
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
@@ -198,6 +200,17 @@ def _comparar(_config: Configuracao, args) -> int:
     return 0
 
 
+def _orcamento(_config: Configuracao, _args) -> int:
+    orcamento = Orcamento.carregar()
+    print(f"gasto {reais(orcamento.gasto_usd)} de {reais(orcamento.teto_total_usd)}; restam {reais(orcamento.teto_total_usd - orcamento.gasto_usd)}")
+    for l in orcamento.lancamentos:
+        print(
+            f"  {l['rodada']}: US$ {l['custo_usd']:.4f} ({l['fonte']}), "
+            f"{l['tokens_entrada']} tokens de entrada e {l['tokens_saida']} de saída"
+        )
+    return 0
+
+
 COMANDOS = {
     "corpus": _corpus,
     "conferir": _conferir,
@@ -206,6 +219,7 @@ COMANDOS = {
     "indexar": _indexar,
     "rodar": _rodar,
     "comparar": _comparar,
+    "orcamento": _orcamento,
 }
 
 
@@ -219,7 +233,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None) -> int:
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:
