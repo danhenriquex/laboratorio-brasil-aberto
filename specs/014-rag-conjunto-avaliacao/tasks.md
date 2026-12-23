@@ -278,7 +278,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - o SC-001 a SC-008, um a um;
   - os limites: 60 perguntas mostram só diferenças grandes; corpus sem as orientações; o juiz e a concordância;
   - os próximos passos da trilha.
-- [ ] T038 Atualizar `docs/trilha-rag.md`:
+- [x] T038 Atualizar `docs/trilha-rag.md`:
   - na seção do R0, a situação "feito", os números e o link para o `RESULTS.md`;
   - na "Discussão em andamento", abrir a hipótese do R1 (embeddings), com os números do ponto de partida por tipo como referência;
   - na seção 8 de `docs/trilha-de-estudo.md`, o R0 como "feito".
