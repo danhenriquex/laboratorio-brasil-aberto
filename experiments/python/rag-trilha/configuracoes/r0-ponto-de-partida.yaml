@@ -1,0 +1,6 @@
+nome: r0-ponto-de-partida
+embedding:
+  modelo: BAAI/bge-m3
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10

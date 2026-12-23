@@ -174,7 +174,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - a porta;
   - o embedding falso dos testes;
   - o adaptador do BGE-M3 pela `sentence-transformers`, com vetores normalizados e o cache em `dados/vetores/` (research R3).
-- [ ] T023 [US2] Implementar `P/src/rag_trilha/busca.py` (busca exata, desempate estável, k = 30) e `P/configuracoes/r0-ponto-de-partida.yaml` com a parte da busca:
+- [x] T023 [US2] Implementar `P/src/rag_trilha/busca.py` (busca exata, desempate estável, k = 30) e `P/configuracoes/r0-ponto-de-partida.yaml` com a parte da busca:
   - `embedding.modelo: BAAI/bge-m3`;
   - `trecho: dispositivo`;
   - `busca: densa_exata`;
