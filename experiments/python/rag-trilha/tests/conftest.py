@@ -53,3 +53,16 @@ def _sem_env_real(monkeypatch):
     from rag_trilha import config
 
     monkeypatch.setattr(config, "raiz_do_laboratorio", lambda inicio=None: None)
+
+
+# SC-008: nenhum teste carrega o adaptador real do embedding ou do LLM. Se algum carregar, a sessão falha.
+_ADAPTADORES_REAIS = ("litellm", "sentence_transformers", "torch")
+
+
+def pytest_sessionfinish(session, exitstatus):
+    import sys
+
+    carregados = [m for m in _ADAPTADORES_REAIS if m in sys.modules]
+    if carregados:
+        print(f"\nSC-008: os testes carregaram adaptadores reais: {', '.join(carregados)}")
+        session.exitstatus = 1
