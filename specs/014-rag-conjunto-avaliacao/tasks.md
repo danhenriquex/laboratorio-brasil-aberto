@@ -169,7 +169,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Implementação da US2
 
-- [ ] T021 [US2] Implementar `P/src/rag_trilha/metricas.py`.
+- [x] T021 [US2] Implementar `P/src/rag_trilha/metricas.py`.
 - [ ] T022 [US2] Implementar `P/src/rag_trilha/embeddings.py`:
   - a porta;
   - o embedding falso dos testes;
