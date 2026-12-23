@@ -149,7 +149,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - os dois exemplos da trilha, com nDCG@5 de 0,83 (304 no topo) e de 0,70 (165 no topo), com duas casas;
   - pergunta sem essenciais fora das três métricas, com o motivo (FR-012);
   - média por tipo e no total.
-- [ ] T018 [P] [US2] Testes em `P/tests/unit/test_busca.py`, com o embedding falso:
+- [x] T018 [P] [US2] Testes em `P/tests/unit/test_busca.py`, com o embedding falso:
   - a busca exata devolve os 30 mais próximos por cosseno;
   - os empates são desempatados pela `ordem` do dispositivo, e duas chamadas dão a mesma lista (SC-003);
   - o cache de vetores é reaproveitado para o mesmo modelo, a mesma versão do corpus e o mesmo texto, e recalculado se o texto mudar.
