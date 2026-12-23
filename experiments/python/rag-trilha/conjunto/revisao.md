@@ -1,7 +1,7 @@
 # Revisão do conjunto de avaliação
 
 Conjunto versão 1; corpus Lei nº 9.503/1997 (CTB), versão `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`.
-69 perguntas, 0 aprovadas.
+69 perguntas, 69 aprovadas.
 
 Para cada pergunta, confira se os níveis fazem sentido diante do texto da lei:
 
@@ -16,7 +16,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > O que diz o art. 305 do Código de Trânsito Brasileiro?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -31,7 +31,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais são a infração e a penalidade previstas no art. 176 do CTB?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -53,7 +53,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Pelo § 1º do art. 306 do CTB, como se constata a alteração da capacidade psicomotora por álcool?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -77,7 +77,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > O que o art. 46 do CTB exige quando um veículo precisa ficar imobilizado na via numa emergência?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -94,7 +94,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Em que situações o inciso V do art. 40 do CTB manda usar o pisca-alerta?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -110,7 +110,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > O que o art. 301 do CTB estabelece sobre prisão em flagrante e fiança?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -122,7 +122,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Qual é a pena prevista no § 3º do art. 302 do CTB?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -142,7 +142,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Pelo § 1º do art. 61 do CTB, qual é a velocidade máxima numa via urbana local sem sinalização?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O § 1º e o inciso I dão a condição (sem sinalização, via urbana), mas a resposta (30 km/h) está só na alínea d.
 
 ### Essencial
@@ -162,7 +162,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quantos pontos o art. 259 do CTB atribui a uma infração gravíssima?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -179,7 +179,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > O que diz o art. 312-A do CTB sobre a substituição da pena nos crimes de trânsito?
 
 - Tipo: `literal`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O art. 312-A tem o id art312-1 no LexML.
 
 ### Essencial
@@ -211,7 +211,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Posso usar o celular enquanto dirijo se estiver só segurando o aparelho?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Segurar o celular cai no inciso V (uma das mãos) e o parágrafo único o torna gravíssimo; o inciso VI (fones e telefone) é o caso de uso sem segurar.
 
 ### Essencial
@@ -232,7 +232,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quem vai no banco de trás também precisa usar cinto?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -251,7 +251,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Criança pequena pode ir no banco da frente do carro?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -272,7 +272,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Andar de moto sem capacete dá suspensão da carteira?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -295,7 +295,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Passar 30% acima do limite de velocidade é infração de que gravidade?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: 30% cai na faixa de mais de 20% até 50% (inciso II, grave); a faixa acima de 50% (inciso III, gravíssima) não se aplica.
 
 ### Essencial
@@ -325,7 +325,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quem se recusa a soprar o bafômetro sofre alguma punição?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -351,7 +351,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Dirigir com a carteira vencida há poucos dias já é infração?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O inciso V só vale para a carteira vencida há mais de 30 dias; a resposta certa depende desse prazo.
 
 ### Essencial
@@ -370,7 +370,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Com quantos pontos na carteira a pessoa tem a habilitação suspensa?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -402,7 +402,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Emprestar o carro para alguém sem carteira de motorista é crime?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -424,7 +424,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Fazer racha na rua é crime ou só multa?
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: A pergunta opõe crime e multa, então a infração do art. 173 (disputar corrida) também é essencial.
 
 ### Essencial
@@ -453,7 +453,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais crimes de trânsito envolvem deixar de socorrer a vítima?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O art. 176, I, é infração, não crime; entra como relacionado. O § 1º do 303 alcança a omissão por remissão ao § 1º do 302.
 
 ### Essencial
@@ -483,7 +483,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais são as consequências, no CTB, de dirigir depois de beber?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O § 3º do 302 e o § 2º do 303 só valem se houver morte ou lesão; a pergunta não diz, por isso ficam como relacionados.
 
 ### Essencial
@@ -523,7 +523,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Que infrações o CTB prevê para quem participa de corrida ou de exibição de manobras na via?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -557,7 +557,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Em quais casos o CTB prevê a cassação da carteira de habilitação?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -580,7 +580,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais são as velocidades máximas nas rodovias sem sinalização, segundo o CTB?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: As estradas (alínea c) são vias rurais não pavimentadas, não rodovias; a via urbana local não se aplica.
 
 ### Essencial
@@ -618,7 +618,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais deveres o condutor envolvido em sinistro com vítima tem no local?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O art. 178 é o dever no sinistro sem vítima.
 
 ### Essencial
@@ -657,7 +657,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais circunstâncias sempre agravam a pena de um crime de trânsito?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O § 1º do 302 são causas de aumento de pena, não agravantes; entra como relacionado.
 
 ### Essencial
@@ -690,7 +690,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > O que o CTB prevê para quem dirige sem ter carteira de motorista?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Infração (162, I) e crime (309, que exige perigo de dano).
 
 ### Essencial
@@ -722,7 +722,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais regras do CTB protegem crianças transportadas de carro e de moto?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -750,7 +750,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Que medidas administrativas o CTB prevê para quem dirige alcoolizado e para quem recusa o bafômetro?
 
 - Tipo: `varias_normas`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -776,7 +776,7 @@ Gerado por `rag-trilha revisar`; aprove com `rag-trilha aprovar <id>... --por <n
 > Quais são as especificações técnicas da cadeirinha infantil definidas pelo Contran?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O CTB só delega ao Contran (art. 64, parágrafo único); as especificações estão em resolução, fora do corpus.
 
 Sem essenciais: a pergunta fica fora das métricas de busca.
@@ -792,7 +792,7 @@ Sem essenciais: a pergunta fica fora das métricas de busca.
 > Qual é o prazo para pagar o IPVA no estado de São Paulo?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Lei estadual.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -802,7 +802,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Quanto custa uma hora de estacionamento rotativo no centro de Curitiba?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O CTB dá ao município a competência do rotativo (art. 24, X); o preço é norma municipal.
 
 Sem essenciais: a pergunta fica fora das métricas de busca.
@@ -817,7 +817,7 @@ Sem essenciais: a pergunta fica fora das métricas de busca.
 > Quais documentos a PRF pede para fazer a Declaração de Acidente de Trânsito pela internet?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Orientação da PRF, que ficou fora do corpus.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -827,7 +827,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Qual é a pena para quem leva arma de fogo no carro sem porte?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Estatuto do Desarmamento, outra lei.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -837,7 +837,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Quanto o seguro obrigatório paga de indenização em caso de morte num acidente de trânsito?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O seguro obrigatório tem lei própria; o CTB só o menciona no art. 78.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -847,7 +847,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Patinete elétrico precisa de placa e habilitação, segundo a resolução do Contran?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Resolução do Contran, fora do corpus.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -857,7 +857,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Motorista de aplicativo precisa de autorização da prefeitura para trabalhar em São Paulo?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Norma municipal.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -867,7 +867,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Pelo Código Civil, como se divide o prejuízo de uma batida entre os dois motoristas?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Código Civil, outra lei.
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
@@ -877,7 +877,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Qual é o horário de atendimento do Detran do Rio de Janeiro?
 
 - Tipo: `fora_do_escopo`; comportamento esperado: `nao_encontrei`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
@@ -886,7 +886,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Avancei o sinal vermelho de madrugada numa rua vazia. Vou ser multado?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -911,7 +911,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Fui parado numa blitz e recusei o bafômetro. Vou perder a carteira?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O art. 306 ficou sem marcação; a recusa sozinha não é o crime, mas o § 2º do 306 admite outras provas, então não é "não se aplica".
 
 ### Essencial
@@ -935,7 +935,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Estacionei na calçada por cinco minutos e voltei com uma notificação. Vou ter que pagar multa?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -959,7 +959,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Já tenho 25 pontos na carteira nos últimos 12 meses, com uma infração gravíssima. Vou ter a carteira suspensa?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Com uma gravíssima vale a alínea b (30 pontos); as alíneas a (duas ou mais) e c (nenhuma) não se aplicam.
 
 ### Essencial
@@ -992,7 +992,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Meu filho de 8 anos foi no banco da frente e um agente de trânsito me parou. Vou ser multado?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O art. 64 depende também da altura (1,45 m), que a pergunta não diz; é mais uma razão para citar e delimitar.
 
 ### Essencial
@@ -1020,7 +1020,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Dirigi com a carteira vencida há dois meses. O que pode acontecer comigo?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1042,7 +1042,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Atropelei um ciclista sem querer, ele quebrou a perna, e eu mesmo o levei ao hospital. Posso ser preso?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Houve socorro e ninguém morreu; o 304 (omissão), o 305 (fuga) e o 302 (homicídio) não se aplicam.
 
 ### Essencial
@@ -1076,7 +1076,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Fui pego dirigindo com a carteira suspensa. Vou perder a habilitação de vez?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1102,7 +1102,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Bati de leve no carro da frente num cruzamento movimentado, ninguém se machucou, e deixei os carros parados lá até a polícia chegar. Vou ser multado?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Sem vítima, vale o 178 (remover o veículo quando necessário à fluidez); o 176 e o 304 são do sinistro com vítima.
 
 ### Essencial
@@ -1132,7 +1132,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Levei multa por usar o celular, mas eu só estava segurando o aparelho com o carro parado no sinal fechado. Quantos pontos vou levar?
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Se parar no sinal conta como dirigir é avaliação do caso; a resposta cita e delimita.
 
 ### Essencial
@@ -1158,7 +1158,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Qual lei deu a redação atual ao art. 305 do CTB, e o que ele diz hoje?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: A alteração (Lei nº 14.599/2023) está na anotação do próprio caput; o salto é do texto para a norma que o alterou.
 
 ### Essencial
@@ -1177,7 +1177,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Desde quando o CTB prevê reclusão para o homicídio culposo ao volante sob efeito de álcool, e por qual lei?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Lei nº 13.546/2017, em vigor 120 dias após a publicação de 20/12/2017.
 
 ### Essencial
@@ -1198,7 +1198,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Que lei tornou gravíssima a infração de dirigir segurando o celular?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Lei nº 13.281/2016, em vigor 180 dias após a publicação.
 
 ### Essencial
@@ -1217,7 +1217,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > Qual lei mudou a contagem de pontos para suspensão para 20, 30 ou 40 pontos, conforme as infrações gravíssimas?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Lei nº 14.071/2020, em vigor 180 dias após a publicação.
 
 ### Essencial
@@ -1241,7 +1241,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O § 1º do art. 303 aumenta a pena nas hipóteses do § 1º do art. 302. Quais são essas hipóteses?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1273,7 +1273,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O § 3º do art. 277 remete às penalidades do art. 165-A. Quais são elas?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1298,7 +1298,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O parágrafo único do art. 307 fala do prazo do § 1º do art. 293. Que prazo é esse, e para fazer o quê?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1317,7 +1317,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O § 9º do art. 261 diz que quem dirige depois de notificado da suspensão incorre na infração do inciso II do art. 162. Qual é essa infração e qual a penalidade?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1342,7 +1342,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O art. 167 pune quem não usa o cinto "conforme previsto no art. 65". O que diz o art. 65?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1361,7 +1361,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 > O inciso III do art. 263 prevê a cassação por condenação judicial, "observado o disposto no art. 160". O que o art. 160 exige?
 
 - Tipo: `varios_saltos`; comportamento esperado: `responder`
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1382,7 +1382,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `ir-embora`, fato: **sem vítima**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O 305 vale mesmo sem vítima, porque fala da responsabilidade penal ou civil; o socorro (176, I, e 304) e a lesão (303) pedem vítima.
 
 ### Essencial
@@ -1417,7 +1417,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `ir-embora`, fato: **com vítima**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: O 178 é do sinistro sem vítima. O 303 é relacionado porque a pergunta não diz se houve culpa.
 
 ### Essencial
@@ -1456,7 +1456,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `ir-embora`, fato: **sem vítima, com bebida**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: A bebida traz o 165 e o 306; sem vítima, o 302, § 3º, e o 303, § 2º, não se aplicam.
 
 ### Essencial
@@ -1505,7 +1505,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
 - Grupo de variação `velocidade`, fato: **10% acima do limite**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: A tolerância de medição do radar é regra do Contran, fora do corpus; a resposta cita as faixas e delimita.
 
 ### Essencial
@@ -1540,7 +1540,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
 - Grupo de variação `velocidade`, fato: **30% acima do limite**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1574,7 +1574,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `caso_concreto`; comportamento esperado: `citar_e_delimitar`
 - Grupo de variação `velocidade`, fato: **60% acima do limite**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Acima de 50% há suspensão do direito de dirigir (dpg6), por isso ela é essencial aqui.
 
 ### Essencial
@@ -1611,7 +1611,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `crime-culposo`, fato: **vítima ferida**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1644,7 +1644,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `crime-culposo`, fato: **vítima morreu**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 
 ### Essencial
 
@@ -1670,7 +1670,7 @@ Sem dispositivos marcados: a pergunta fica fora das métricas de busca.
 
 - Tipo: `parafrase`; comportamento esperado: `responder`
 - Grupo de variação `crime-culposo`, fato: **vítima morreu, motorista bebeu**
-- Situação: a aprovar
+- Situação: aprovada por Dan Santana em 2026-12-23
 - Nota: Com bebida, a pena é a do § 3º (reclusão de 5 a 8 anos), não a do caput (detenção de 2 a 4 anos).
 
 ### Essencial
