@@ -160,7 +160,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - custo zero com fonte `nenhum`;
   - nenhum lançamento no orçamento;
   - um conjunto sem perguntas aprovadas é recusado com saída 2.
-- [ ] T020 [P] [US2] Testes em `P/tests/unit/test_comparacao.py`:
+- [x] T020 [P] [US2] Testes em `P/tests/unit/test_comparacao.py`:
   - ganhou, perdeu e empatou por tipo e no total, no recall@30 e no recall@10;
   - a lista das perguntas que mudaram, com os ids que entraram e saíram;
   - os grupos lado a lado;
