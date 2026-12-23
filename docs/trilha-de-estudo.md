@@ -88,8 +88,8 @@ Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`t
 
 | Passo | Tema | Situação |
 |---|---|---|
-| R0 | Conjunto de avaliação e métricas (recall@k, MRR, nDCG, fidelidade, abstenção) | **em execução** (spec 014) |
-| R1 | Embeddings abertos e comerciais | pendente |
+| R0 | Conjunto de avaliação e métricas (recall@k, MRR, nDCG, fidelidade, abstenção) | feito em 2026-12-23 ([RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md)): recall@30 de 0,474 no ponto de partida |
+| R1 | Embeddings abertos e comerciais | próximo: hipótese em discussão |
 | R2 | Divisão do texto | pendente |
 | R3 | Busca densa, esparsa e híbrida (RRF) | pendente |
 | S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | pendente |

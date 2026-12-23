@@ -268,9 +268,9 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ## Phase 7: Polish & Cross-Cutting Concerns (fechamento)
 
-- [ ] T035 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta e corrigir o que divergir em `P/README.md` ou no quickstart. Inclui a prova da trava: o teto da rodada mínimo deixa a rodada `incompleta` sem gastar além dele.
-- [ ] T036 [P] Conferir o SC-008: `uv run pytest` com a rede bloqueada, e nenhum teste importando o adaptador real do embedding ou do LLM sem simulação.
-- [ ] T037 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T035 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta e corrigir o que divergir em `P/README.md` ou no quickstart. Inclui a prova da trava: o teto da rodada mínimo deixa a rodada `incompleta` sem gastar além dele.
+- [x] T036 [P] Conferir o SC-008: `uv run pytest` com a rede bloqueada, e nenhum teste importando o adaptador real do embedding ou do LLM sem simulação.
+- [x] T037 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;
   - as métricas do ponto de partida por tipo, com os grupos de variação;
   - a medição da resposta e a concordância do juiz;
@@ -278,12 +278,12 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - o SC-001 a SC-008, um a um;
   - os limites: 60 perguntas mostram só diferenças grandes; corpus sem as orientações; o juiz e a concordância;
   - os próximos passos da trilha.
-- [ ] T038 Atualizar `docs/trilha-rag.md`:
+- [x] T038 Atualizar `docs/trilha-rag.md`:
   - na seção do R0, a situação "feito", os números e o link para o `RESULTS.md`;
   - na "Discussão em andamento", abrir a hipótese do R1 (embeddings), com os números do ponto de partida por tipo como referência;
   - na seção 8 de `docs/trilha-de-estudo.md`, o R0 como "feito".
-- [ ] T039 Atualizar `docs/roteiro.md` (R0 feito, com o link) e `docs/system-design.md` ("Diário por experimento", lição do R0: separar a busca da resposta na medição; relevância condicionada aos fatos; o que o código confere e o que o juiz julga; orçamento travado no código). Escrever uma ADR só se surgir decisão que valha para o produto.
-- [ ] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`. Se a T002 trocou a versão do Python, registrar o motivo no `RESULTS.md`.
+- [x] T039 Atualizar `docs/roteiro.md` (R0 feito, com o link) e `docs/system-design.md` ("Diário por experimento", lição do R0: separar a busca da resposta na medição; relevância condicionada aos fatos; o que o código confere e o que o juiz julga; orçamento travado no código). Escrever uma ADR só se surgir decisão que valha para o produto.
+- [x] T040 Rodar `/speckit-converge` e repetir implement e converge até `Converged`. Se a T002 trocou a versão do Python, registrar o motivo no `RESULTS.md`.
 
 ---
 
@@ -354,3 +354,8 @@ Issues criadas em 2026-12-23, no projeto 6, com as labels `agentic` e `R0`. Cada
 | US3 (medição da resposta) | #418 | T027 #419, T028 #420, T029 #421, T030 #422, T031 #423, T032 #424, T033 #425 |
 | US4 (ponto de partida medido) | #426 | T034 #427 |
 | Fechamento | #428 | T035 #429, T036 #430, T037 #431, T038 #432, T039 #433, T040 #434 |
+
+## Phase 8: Convergence
+
+- [x] T041 Registrar a US4 em `S/verificacao-real-2026-12-23.md`: a primeira rodada incompleta (resposta vazia pelo `max_tokens`), a rodada completa da r0-v1, a amostra e a concordância, a r0-v2 e a prova da trava, com custo e tempos, per T034 (partial)
+- [x] T042 Registrar em `S/research.md` a decisão da r0-v2, tomada no R0 a pedido de quem estuda depois da amostra (e não no R1, como previa o critério do SC-006): os prompts versionados, o juiz que cobra a resposta e a regra do "não encontrei", per T034 / SC-006 (unrequested)

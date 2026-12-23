@@ -17,7 +17,11 @@ FONTES = ("provedor", "estimado", "nenhum")
 
 
 def reais(valor: float) -> str:
-    return f"US$ {valor:.2f}".replace(".", ",")
+    """Dólares com vírgula; abaixo de um centavo, com as casas que o valor pede (até 6), para não virar "0,00"."""
+    if valor == 0 or abs(valor) >= 0.01:
+        return f"US$ {valor:.2f}".replace(".", ",")
+    texto = f"{valor:.6f}".rstrip("0")
+    return f"US$ {texto}".replace(".", ",")
 
 
 class ErroOrcamento(Exception):

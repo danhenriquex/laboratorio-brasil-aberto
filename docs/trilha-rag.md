@@ -133,7 +133,36 @@ flowchart LR
 
 Fica para o R8: perguntar os fatos que faltam (houve vítima? houve bebida?) antes de responder, com cuidado para não soar como julgamento.
 
-**Situação:** em execução, na spec [`014-rag-conjunto-avaliacao`](../specs/014-rag-conjunto-avaliacao/spec.md).
+**Situação:** feito em 2026-12-23, na spec [`014-rag-conjunto-avaliacao`](../specs/014-rag-conjunto-avaliacao/spec.md). Resultado completo no [RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md).
+
+**O que o R0 entregou:**
+- o conjunto aprovado: 69 perguntas, versão 1, com 3 grupos de variação;
+- o medidor `rag-trilha`: rodadas guardadas pergunta a pergunta, comparação sem modelo e amostra para julgar o juiz;
+- o orçamento travado: US$ 0,50 por rodada e US$ 2,00 no total, com US$ 0,19 gastos.
+
+**Ponto de partida** (BGE-M3 denso, um trecho por dispositivo, busca exata, 10 trechos para o redator):
+
+| Tipo | recall@10 | recall@30 | nDCG@10 |
+|---|---|---|---|
+| literal | 0,550 | 0,600 | 0,427 |
+| paráfrase | 0,495 | 0,542 | 0,321 |
+| várias normas | 0,358 | 0,517 | 0,336 |
+| caso concreto | 0,090 | 0,205 | 0,053 |
+| vários saltos | 0,495 | 0,545 | 0,504 |
+| **total** | **0,392** | **0,474** | **0,314** |
+
+Na resposta, o redator (DeepSeek V4.1 Flash) é fiel aos trechos, cita certo e não aconselha. Mas só tem o comportamento certo em 0,49 a 0,64 das perguntas, conforme a versão do prompt, e a maior parte dos erros vem da busca: o trecho certo não chegou.
+
+**O que o R0 ensinou:**
+- **A média esconde a pergunta.** Só 1 das 9 variações dos grupos recebe os próprios essenciais. Em "ir embora com bebida", a busca acha a batida e perde a bebida.
+- **O acordo esconde o juiz.** O juiz da primeira versão concordou com quem estuda em 92%, mas com kappa de 0,35: ele aceitava como certo o "não encontrei" quando a pergunta pedia resposta. O kappa entra ao lado do acordo daqui em diante.
+- **Uma recusa honesta não é um acerto.** Quando o trecho não chega, "não encontrei" é fiel, mas o comportamento está errado. Separar a busca da resposta mostra onde está a falha.
+
+**Pendências, para quando o RAG for usado:**
+- julgar uma amostra do juiz da r0-v2;
+- decidir se perguntas em primeira pessoa ("posso ir embora?") pedem resposta ou delimitação;
+- tratar a cautela do redator quando os essenciais chegam;
+- testar o critério "fiel" com respostas infiéis plantadas.
 
 ## R1, embeddings
 
@@ -319,7 +348,14 @@ Uma técnica que ganha pouco e pede uma peça nova pode perder para uma que ganh
 
 A conclusão está na seção do R0, acima.
 
-Próxima discussão: a hipótese do R1 (embeddings), aberta quando o R0 tiver o ponto de partida medido.
+**R1, embeddings, aberta em 2026-12-23.** O ponto de partida está medido (seção do R0). O R1 troca só o modelo de embedding: divisão por dispositivo e busca densa exata ficam fixas. A referência é o BGE-M3, com recall@30 de 0,474 no total, 0,600 nas literais, 0,542 nas paráfrases e 0,205 no caso concreto.
+
+Perguntas para a hipótese de quem estuda:
+1. Um embedding comercial grande ganha do BGE-M3 neste corpus em português jurídico? Em quais tipos você espera a diferença, e de quanto?
+2. O caso concreto (0,205) é problema de vocabulário ("calçada" contra "passeio"), que um modelo melhor resolve, ou de forma, que só a transformação da pergunta (R5) resolve?
+3. As sanções sem o artigo ("Infração - gravíssima;") são iguais para qualquer modelo. Quanto do recall perdido você acha que é isso, e que nenhum embedding vai recuperar antes do R6?
+
+Resposta de quem estuda: ainda não dada.
 
 ## Como retomar
 

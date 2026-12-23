@@ -71,3 +71,14 @@ def test_gasto_da_rodada_marca_estimado_se_alguma_chamada_foi_estimada():
 
 def test_rodada_sem_chamadas_tem_custo_nenhum():
     assert TetoDaRodada(0.50).gasto == Custo(usd=0.0, tokens_entrada=0, tokens_saida=0, fonte="nenhum")
+
+
+@pytest.mark.parametrize(
+    ("valor", "esperado"),
+    [(2.0, "US$ 2,00"), (0.19, "US$ 0,19"), (0.0684, "US$ 0,07"), (0.00042, "US$ 0,00042"), (0.00001, "US$ 0,00001"), (0.0, "US$ 0,00")],
+)
+def test_valores_pequenos_nao_somem_no_arredondamento(valor, esperado):
+    """Na prova da trava, o teto de US$ 0,00001 aparecia como "US$ 0,00"."""
+    from rag_trilha.orcamento import reais
+
+    assert reais(valor) == esperado

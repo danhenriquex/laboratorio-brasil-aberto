@@ -174,3 +174,20 @@ Decisões técnicas do plano, cada uma com o motivo e as alternativas. O que dep
 - **Conferido na T028 e na T030:** os modelos simulados são uma chamada falsa atrás da porta. O adaptador recebe a função que chama o LiteLLM, e os testes passam uma que devolve respostas e erros montados. Não importam o LiteLLM nem usam a rede; o `mock_response` não foi preciso.
 - **Motivo:** Constituição IV e FR-020.
 - **Alternativas:** gravar respostas reais como fixtures (servem para o formato, mas o cliente falso cobre os casos de erro: a rede caiu, o teto foi atingido).
+
+## R13. Versão do prompt e a r0-v2 (decidida na T034)
+
+- **Contexto:**
+  - A concordância do ponto de partida passou do limiar, com acordo geral de 92%. Pelo critério do SC-006, o juiz valeria, e um eventual ajuste iria para o R1.
+  - O kappa de 0,35 em comportamento certo mostrou um juiz que aceitava o "não encontrei" quando a pergunta pedia resposta.
+  - Quem estuda pediu duas mudanças: que, com trechos relacionados, a resposta começasse pelo que encontrou; e que o ajuste fosse feito já, refinando o resto quando o RAG for usado.
+- **Decisão:**
+  - **Versão do prompt na configuração:** `prompt.versao` passa a escolher as instruções do redator e do juiz. A `r0-v1` continua no código, para reproduzir as rodadas gravadas.
+  - **Redator da `r0-v2`:** começa pelo que os trechos trazem e diz o que falta. O "Não encontrei" fica para quando nenhum trecho trata do assunto. No citar e delimitar, delimita mesmo sem trecho que trate do caso.
+  - **Juiz da `r0-v2`:** o comportamento esperado vem do gabarito, e não dos trechos entregues. Quando a pergunta pedia resposta e a resposta não a entrega, o comportamento está errado, mesmo que seja honesta. "Fiel" e "comportamento certo" são independentes.
+  - **Regra do código, para todas as versões:**
+    - a resposta que abre com "Não encontrei" quando a pergunta pedia resposta está errada, citando algo ou não;
+    - o "não encontrei" esperado aceita dizer o que os trechos não trazem.
+- **Motivo:** a forma pedida por quem estuda, e uma medição que não confunde recusa honesta com acerto. Sem isso, a falha da busca fica escondida no comportamento.
+- **Ainda em aberto:** o juiz da `r0-v2` não foi comparado com quem estuda; os números de comportamento dela são indicativos até uma amostra julgada.
+- **Alternativas:** manter a `r0-v1` e deixar tudo para o R1, como previa o SC-006. Foi descartada porque o ponto de partida ficaria com um comportamento de 0,928 que não mede o que diz medir.

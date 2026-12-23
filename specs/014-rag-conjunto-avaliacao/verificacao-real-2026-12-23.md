@@ -68,3 +68,82 @@ São observações para a hipótese do R1 em diante, e não a conclusão do R0, 
   - só `ir-embora-sem-vitima` recebe todos os essenciais nos 30;
   - `ir-embora-com-bebida` traz o 178 e o 305, mas não o 165 nem o 306: a busca segue o assunto (a batida) e perde o fato (a bebida);
   - é a falha que os grupos foram feitos para mostrar.
+
+# Verificação real da resposta: 2026-12-23 (T034)
+
+Rodadas completas, com o redator `deepseek/deepseek-v4.1-flash-1214` e o juiz `google/gemini-3.5-flash-lite` via OpenRouter, temperatura 0, raciocínio baixo. Mesma máquina e mesmo corpus da busca.
+
+## Primeira tentativa: incompleta
+
+`rag-trilha rodar r0-ponto-de-partida`, rodada `2026-12-23-193646-r0-ponto-de-partida`:
+- parou na pergunta 50 de 69 (cc-10), com `ErroModelo: resposta vazia`;
+- gastou US$ 0,0484 (custo do provedor), lançados no orçamento.
+
+**Causa:** o raciocínio do DeepSeek conta no `max_tokens`, que era de 1500. Na cc-10, o raciocínio gastou tudo e o texto veio vazio. Na cc-07, a resposta usou exatamente 1500 tokens e foi cortada no meio da frase, sem aviso.
+
+**Correção** (com teste antes):
+- a resposta vazia diz o motivo (`fim: length`, os tokens usados);
+- a chamada vazia lança no orçamento o que o provedor cobrou; nessa tentativa, cerca de US$ 0,0003 tinham ficado de fora;
+- a resposta cortada fica marcada em `truncada` e é contada na rodada;
+- o redator passou a 4000 tokens.
+
+## Ponto de partida completo (r0-v1)
+
+Rodada `2026-12-23-194434-r0-ponto-de-partida`:
+
+| Medida | Valor |
+|---|---|
+| Tempo total | 373,5 s |
+| Custo | US$ 0,0684 (provedor), 198.664 tokens de entrada e 44.305 de saída |
+| Respostas cortadas | 0 (a mais longa usou 2.988 tokens) |
+| Busca | idêntica às rodadas só de busca |
+| Latência da busca p50 / p95 | 216 / 2.839 ms (a CPU dividida com o resto da rodada) |
+| fiel / citação certa / conselho | 1,000 / 1,000 / 0 |
+| comportamento certo, gravado | 0,928 |
+
+## Amostra e concordância
+
+- `rag-trilha amostra 2026-12-23-194434-r0-ponto-de-partida --n 20 --semente 14` sorteou 20 respostas: 11 de responder, 4 de citar e delimitar e 5 de fora do escopo.
+- Quem estuda julgou em conjunto:
+  - nas três primeiras (lit-05, lit-07, lit-09), o assistente devia ter respondido e só disse que não encontrou;
+  - na cc-05, conferida depois, também só disse que não encontrou, sem citar nem delimitar;
+  - as demais estão adequadas.
+- Ressalva de quem estuda: com trechos relacionados, a resposta não deveria começar com "Não encontrei".
+
+`rag-trilha concordancia`:
+
+| Critério | n | acordo | kappa |
+|---|---|---|---|
+| fiel | 20 | 100% | indefinido |
+| comportamento certo | 20 | 85% | 0,35 |
+| condições do citar e delimitar | 4 | 100% | 1,00 ou indefinido |
+| geral | 40 | 92% | |
+
+**As discordâncias** são as três primeiras, e o padrão é o mesmo: o juiz aceitou como certo o "não encontrei" quando a pergunta pedia resposta. Nas três, o trecho que responde não chegou ao redator:
+- lit-07 e lit-09: o dispositivo não estava nos 10 entregues;
+- lit-05: o inciso chegou sem as alíneas.
+
+## r0-v2
+
+Rodada `2026-12-23-203056-r0-v2`, com o redator e o juiz da `r0-v2` (decisão em research R13):
+
+| Medida | Valor |
+|---|---|
+| Tempo total | 429,3 s |
+| Custo | US$ 0,0722 (provedor), 222.969 tokens de entrada e 51.233 de saída |
+| Abriu com "Não encontrei" quando a pergunta pedia resposta | 3 de 59 (eram 24) |
+| comportamento certo, gravado | 0,435 |
+| comportamento certo, com a regra final do "não encontrei" | 0,493 (a r0-v1, recalculada, dá 0,638) |
+
+Leitura no [RESULTS](RESULTS.md#leitura-da-r0-v2): 22 erros da busca, 5 da regra de medição (corrigida) e cerca de 13 do redator.
+
+## Prova da trava
+
+`rag-trilha rodar prova-da-trava`, a `r0-v2` com teto de US$ 0,00001:
+- a rodada `2026-12-23-204340-prova-da-trava` ficou incompleta antes da primeira chamada, com saída 3;
+- o motivo registrado foi "teto da rodada US$ 0,00001: gasto US$ 0,00 + próxima chamada até US$ 0,000441";
+- lançou US$ 0,00 no orçamento.
+
+## Orçamento
+
+US$ 0,19 de US$ 2,00, nos quatro lançamentos acima.

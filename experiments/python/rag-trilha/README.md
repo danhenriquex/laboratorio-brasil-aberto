@@ -18,9 +18,19 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `aprovar <id>... --por <nome>` | Marca perguntas como conferidas |
 | `indexar <configuracao>` | Calcula os vetores do corpus |
 | `rodar <configuracao> [--so-busca]` | Roda a busca e, sem `--so-busca`, a resposta e o juiz |
-| `comparar <a> <b>` | Compara duas rodadas |
+| `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta (a resposta se compara pelo `rodada.json`) |
 | `amostra <rodada>` / `concordancia <rodada>` | Amostra para quem estuda e o acordo com o juiz |
 | `orcamento` | Gasto acumulado, teto e lançamentos |
+
+## Configurações
+
+| Configuração | O que é |
+|---|---|
+| `r0-ponto-de-partida` | BGE-M3 denso, busca exata, 10 trechos para o redator, prompt `r0-v1` |
+| `r0-v2` | A mesma, com o redator e o juiz da `r0-v2`, depois do julgamento da amostra |
+| `prova-da-trava` | A `r0-v2` com teto mínimo: a rodada fica `incompleta` antes da primeira chamada, sem gasto |
+
+A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
 ## Variáveis
 
@@ -40,4 +50,5 @@ Lidas do ambiente e do `.env` da raiz do laboratório.
 ## Notas do ambiente
 
 - **Python 3.13:** o PyTorch 2.16 tem roda para o 3.13 no macOS arm64 (conferido em 2026-12-23).
+- **Raciocínio conta no `max_tokens`:** com 1500, o DeepSeek gastou tudo raciocinando e devolveu texto vazio (cc-10) ou cortado (cc-07). O redator usa 4000; a resposta vazia diz o motivo e lança no orçamento o que o provedor cobrou, e a cortada fica marcada em `truncada`.
 - **LiteLLM sem rede no import:** por padrão, o LiteLLM baixa a tabela de preços ao ser importado, e sem resposta o import fica parado. O `rag-trilha` liga `LITELLM_LOCAL_MODEL_COST_MAP=True` antes de importá-lo e usa a tabela que vem no pacote.
