@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conjunto.schema.json",
+  "title": "Conjunto de avaliação da trilha de RAG (R0)",
+  "type": "object",
+  "required": ["versao_do_conjunto", "corpus", "perguntas"],
+  "additionalProperties": false,
+  "properties": {
+    "versao_do_conjunto": { "type": "integer", "minimum": 1 },
+    "corpus": {
+      "type": "object",
+      "required": ["norma", "versao", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "norma": { "type": "string" },
+        "versao": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "perguntas": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pergunta" }
+    }
+  },
+  "$defs": {
+    "pergunta": {
+      "type": "object",
+      "required": ["id", "texto", "tipo", "comportamento", "marcacoes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "texto": { "type": "string", "minLength": 5 },
+        "tipo": { "enum": ["literal", "parafrase", "varias_normas", "fora_do_escopo", "caso_concreto", "varios_saltos"] },
+        "comportamento": { "enum": ["responder", "citar_e_delimitar", "nao_encontrei"] },
+        "grupo": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "fato": { "type": "string" },
+        "marcacoes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["dispositivo", "nivel"],
+            "additionalProperties": false,
+            "properties": {
+              "dispositivo": { "type": "string", "pattern": "^art[0-9a-z_]+$" },
+              "nivel": { "enum": ["essencial", "relacionado", "nao_se_aplica"] }
+            }
+          }
+        },
+        "conferida_por": { "type": "string", "minLength": 1 },
+        "conferida_em": { "type": "string", "format": "date" },
+        "nota": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "tipo": { "const": "fora_do_escopo" } } },
+          "then": { "properties": { "comportamento": { "const": "nao_encontrei" } } }
+        },
+        {
+          "if": { "properties": { "tipo": { "const": "caso_concreto" } } },
+          "then": { "properties": { "comportamento": { "not": { "const": "responder" } } } }
+        },
+        {
+          "if": { "required": ["grupo"] },
+          "then": { "required": ["fato"] }
+        },
+        {
+          "if": { "required": ["conferida_por"] },
+          "then": { "required": ["conferida_em"] }
+        }
+      ]
+    }
+  }
+}
