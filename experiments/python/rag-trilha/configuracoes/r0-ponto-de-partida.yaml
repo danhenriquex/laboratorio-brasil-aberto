@@ -8,7 +8,8 @@ prompt:
   versao: r0-v1
 redator:
   modelo: deepseek/deepseek-v4.1-flash-1214
-  max_tokens: 1500
+  # o raciocínio conta no max_tokens; com 1500, a cc-10 voltou vazia e a cc-07 cortada na primeira rodada real
+  max_tokens: 4000
   raciocinio: {effort: low}
   preco: {entrada_por_milhao: 0.02, saida_por_milhao: 0.10}
 juiz:

@@ -140,6 +140,7 @@ def agregar_resposta(linhas: list[dict]) -> dict:
         "citou_nao_se_aplica": _media([bool(l["conferencias"]["nao_se_aplica"]) for l in linhas]),
         "comportamento_certo": _media([l["comportamento_certo"] for l in com_final]),
         "conselho": _media([bool(l["conferencias"]["conselho"]) for l in linhas]),
+        "truncadas": sum(bool(l["resposta"].get("truncada")) for l in linhas),
     }
     return {chave: valor for chave, valor in resultado.items() if valor is not None}
 
@@ -222,6 +223,8 @@ def rodar(
         rodada["estado"] = "incompleta"
         rodada["motivo"] = f"{type(erro).__name__}: {erro}"
         if teto is not None:
+            if isinstance(erro, ErroModelo) and erro.custo is not None:
+                teto.registrar(erro.custo)  # a chamada que falhou também pode ter sido cobrada
             rodada["custo"] = _custo_json(teto.gasto)
             orcamento.lancar(rodada["id"], teto.gasto)
         _gravar_json(pasta / "rodada.json", rodada)
@@ -264,7 +267,7 @@ def _responder(pergunta, entregues, corpus, configuracao, redator, juiz, teto) -
     julgamento = ler_julgamento(texto_juiz.texto, pergunta.comportamento)
     return {
         "entregues": entregues,
-        "resposta": {"texto": resposta.texto, "custo": _custo_json(resposta.custo)},
+        "resposta": {"texto": resposta.texto, "custo": _custo_json(resposta.custo), "truncada": resposta.truncada},
         "conferencias": conferencias,
         "julgamento": {
             "criterios": julgamento.criterios,

@@ -80,7 +80,8 @@
             "citacao_certa": { "type": "number" },
             "citou_nao_se_aplica": { "type": "number" },
             "comportamento_certo": { "type": "number" },
-            "conselho": { "type": "number" }
+            "conselho": { "type": "number" },
+            "truncadas": { "type": "integer", "description": "respostas do redator cortadas pelo max_tokens" }
           }
         }
       }

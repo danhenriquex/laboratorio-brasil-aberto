@@ -21,7 +21,13 @@ from rag_trilha.orcamento import Custo
 
 
 class ErroModelo(Exception):
+    """Falha do provedor ou resposta sem texto; `custo` traz o que o provedor cobrou, quando cobrou."""
+
     saida = 3
+
+    def __init__(self, mensagem: str, custo: Custo | None = None) -> None:
+        super().__init__(mensagem)
+        self.custo = custo
 
 
 class ErroChaveAusente(Exception):
@@ -41,6 +47,7 @@ class Preco:
 class RespostaModelo:
     texto: str
     custo: Custo
+    truncada: bool = False  # o provedor parou no max_tokens (finish_reason "length")
 
 
 class Modelo(Protocol):
@@ -112,8 +119,7 @@ class ModeloLiteLLM:
 
         escolhas = _campo(resposta, "choices") or []
         texto = _campo(_campo(escolhas[0], "message"), "content") if escolhas else None
-        if not texto or not str(texto).strip():
-            raise ErroModelo(f"{self.nome}: resposta vazia")
+        fim = _campo(escolhas[0], "finish_reason") if escolhas else None
         uso = _campo(resposta, "usage")
         entrada = int(_campo(uso, "prompt_tokens", 0) or 0)
         saida = int(_campo(uso, "completion_tokens", 0) or 0)
@@ -122,7 +128,12 @@ class ModeloLiteLLM:
             custo = Custo(usd=float(custo_provedor), tokens_entrada=entrada, tokens_saida=saida, fonte="provedor")
         else:
             custo = Custo(usd=self.preco.custo(entrada, saida), tokens_entrada=entrada, tokens_saida=saida, fonte="estimado")
-        return RespostaModelo(texto=str(texto), custo=custo)
+        if not texto or not str(texto).strip():
+            # o raciocínio conta no max_tokens: se ele gasta tudo, o texto vem vazio e a chamada é cobrada assim mesmo
+            raise ErroModelo(
+                f"{self.nome}: resposta vazia (fim: {fim}, {saida} de {max_tokens} tokens de saída)", custo=custo
+            )
+        return RespostaModelo(texto=str(texto), custo=custo, truncada=fim == "length")
 
 
 def criar_modelo(definicao: dict, configuracao: Configuracao, chamar: Callable[..., Any] | None = None) -> ModeloLiteLLM:

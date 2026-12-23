@@ -1,0 +1,13 @@
+{
+  "teto_total_usd": 2.0,
+  "gasto_usd": 0.048372,
+  "lancamentos": [
+    {
+      "rodada": "2026-12-23-193646-r0-ponto-de-partida",
+      "custo_usd": 0.04837180664999999,
+      "tokens_entrada": 144151,
+      "tokens_saida": 30084,
+      "fonte": "provedor"
+    }
+  ]
+}
