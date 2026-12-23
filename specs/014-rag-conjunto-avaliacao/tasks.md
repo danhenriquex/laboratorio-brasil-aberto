@@ -226,7 +226,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Implementação da US3
 
-- [ ] T030 [US3] **Parada para quem estuda: os modelos.**
+- [x] T030 [US3] **Parada para quem estuda: os modelos.**
   - Consultar o catálogo do OpenRouter na data e propor ao usuário:
     - um redator de custo baixo;
     - um juiz de outra família e mais forte;

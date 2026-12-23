@@ -4,3 +4,16 @@ embedding:
 trecho: dispositivo
 busca: densa_exata
 k_contexto: 10
+prompt:
+  versao: r0-v1
+redator:
+  modelo: deepseek/deepseek-v4.1-flash-1214
+  max_tokens: 1500
+  raciocinio: {effort: low}
+  preco: {entrada_por_milhao: 0.02, saida_por_milhao: 0.10}
+juiz:
+  modelo: google/gemini-3.5-flash-lite
+  max_tokens: 1500
+  raciocinio: {effort: low}
+  preco: {entrada_por_milhao: 0.30, saida_por_milhao: 2.50}
+teto_por_rodada_usd: 0.50
