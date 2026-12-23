@@ -200,7 +200,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Testes da US3
 
-- [ ] T027 [P] [US3] Testes em `P/tests/unit/test_orcamento.py`:
+- [x] T027 [P] [US3] Testes em `P/tests/unit/test_orcamento.py`:
   - os lançamentos acumulam o custo medido em `orcamento.json`;
   - uma rodada é recusada quando o gasto mais a estimativa passa de US$ 2,00 (saída 3, com a mensagem do contrato);
   - o teto da rodada é atingido no meio → a rodada fica `incompleta`, com o motivo, sem métricas (FR-019), e o custo gasto até ali é lançado;
