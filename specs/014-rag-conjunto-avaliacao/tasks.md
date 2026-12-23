@@ -142,7 +142,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Testes da US2
 
-- [ ] T017 [P] [US2] Testes em `P/tests/unit/test_metricas.py`, com valores calculados à mão:
+- [x] T017 [P] [US2] Testes em `P/tests/unit/test_metricas.py`, com valores calculados à mão:
   - recall@5, @10 e @30 dos essenciais;
   - MRR, com 0 quando nenhum essencial está nos 30;
   - nDCG@k com ganho igual ao nível;
