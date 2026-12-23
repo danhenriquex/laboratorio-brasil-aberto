@@ -199,6 +199,7 @@ def rodar(
                     grupos.setdefault(pergunta.grupo, {})[pergunta.id] = bool(essenciais_nos_30)
                 linha = {
                     "pergunta": pergunta.id,
+                    "texto": pergunta.texto,
                     "tipo": pergunta.tipo,
                     "comportamento": pergunta.comportamento,
                     "grupo": pergunta.grupo,

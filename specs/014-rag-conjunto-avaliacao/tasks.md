@@ -240,7 +240,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - os tetos aplicados a cada chamada.
 
   Testes de integração em `P/tests/integration/test_rodada_completa.py`, com os modelos simulados, incluindo a rodada que fica `incompleta` no teto.
-- [ ] T033 [US3] Testes em `P/tests/unit/test_concordancia.py` e implementação em `P/src/rag_trilha/concordancia.py`, com os comandos `amostra` e `concordancia`:
+- [x] T033 [US3] Testes em `P/tests/unit/test_concordancia.py` e implementação em `P/src/rag_trilha/concordancia.py`, com os comandos `amostra` e `concordancia`:
   - a amostra de 20, com semente registrada, cobre os três comportamentos;
   - o `amostra.md` traz a pergunta, os trechos entregues, a resposta e os critérios em branco para quem estuda;
   - o acordo e o kappa de Cohen por critério, conferidos com valores calculados à mão.
