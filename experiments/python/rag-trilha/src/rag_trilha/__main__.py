@@ -175,7 +175,10 @@ def _indexar(config: Configuracao, args) -> int:
     except Exception as erro:  # o índice ficou incompleto, com o motivo gravado
         raise ErroComando(f"índice de {modelo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
     latencia = dados["latencia_pergunta_ms"]
-    print(f"{dados['trechos']} trechos indexados com {modelo} em {dados['tempo_s']:.1f} s; dimensão {dados['dimensao']}")
+    print(
+        f"{dados['trechos']} trechos indexados com {modelo} ({dados['textos_distintos']} textos distintos) "
+        f"em {dados['tempo_s']:.1f} s; dimensão {dados['dimensao']}"
+    )
     print(f"vetores dos trechos {_mb(dados['bytes_trechos'])}; modelo {_mb(dados['bytes_modelo'])}; pico de memória {_mb(dados['pico_memoria_bytes'])}")
     if dados["limite_tokens"] is not None:
         print(f"trechos cortados no limite de {dados['limite_tokens']} tokens: {dados['trechos_cortados']}")

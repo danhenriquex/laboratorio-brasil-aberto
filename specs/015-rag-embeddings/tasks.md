@@ -93,7 +93,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - `rag-trilha indexar r1-bge-m3`, depois `rodar r1-bge-m3 --so-busca` duas vezes;
   - `comparar` com `2026-12-23-191149-r0-ponto-de-partida`.
 
-  Esperado: 59 empates e o recall@30 de 0,474. Se diferir, pare e avise o usuário. Registrar em `S/verificacao-real-<data>.md` as medidas do índice do BGE-M3.
+  Feita; refeita depois de vetorizar cada texto distinto uma vez só (aprovado por quem estuda): 59 empates, sanções 6/39 nas duas. Esperado: 59 empates e o recall@30 de 0,474. Se diferir, pare e avise o usuário. Registrar em `S/verificacao-real-<data>.md` as medidas do índice do BGE-M3.
 
 **Checkpoint**: o índice novo reproduz o R0.
 

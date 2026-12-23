@@ -28,11 +28,38 @@ Contra o R0: **59 empates** no recall@30 e no recall@10, nenhum ganho nem perda,
 
 Texto igual deveria dar vetor igual, empate exato e desempate pela ordem na lei. Mas os vetores variam cerca de 1e-6 conforme o lote em que o trecho caiu (o preenchimento do lote muda a conta na GPU), e esse ruído decide qual das 75 "Penalidade - multa." entra nos 30. São justamente os `_dpg` das sanções, cujo recall o R1 mede à parte (T007).
 
-Consequência: com trecho por dispositivo, o recall das sanções nesses textos é em parte sorte. O modelo não tem como distinguir a multa do art. 182 da do art. 220, porque o trecho não carrega o artigo; isso é assunto do R2 (trecho com contexto). Para o R1 não comparar ruído entre modelos, a saída é vetorizar cada texto distinto uma vez só e repetir o vetor: o empate fica exato e cai na ordem, igual para todo modelo, e o modelo comercial paga 337 trechos a menos. A decisão ficou com quem estuda (ver abaixo).
+Consequência: com trecho por dispositivo, o recall das sanções nesses textos é em parte sorte. O modelo não tem como distinguir a multa do art. 182 da do art. 220, porque o trecho não carrega o artigo; isso é assunto do R2 (trecho com contexto). Para o R1 não comparar ruído entre modelos, a saída é vetorizar cada texto distinto uma vez só e repetir o vetor: o empate fica exato e cai na ordem, igual para todo modelo, e o modelo comercial paga 337 trechos a menos. A decisão ficou com quem estuda, que aprovou a deduplicação (ver "T005 refeita").
+
+## T005 refeita, com cada texto vetorizado uma vez só
+
+**Hipótese de quem estuda:** com o empate decidido pela ordem da lei, o recall das sanções do BGE-M3 (6 de 39) **sobe um pouco**.
+
+O índice passou a vetorizar 1573 textos distintos em vez de 1910 trechos e a repetir o vetor nos iguais (`textos_distintos` no `indice.json`). Refeito com `indexar r1-bge-m3 --refazer`, com duas rodadas `2026-12-23-215520-r1-bge-m3` e `2026-12-23-215521-r1-bge-m3`.
+
+| | R0 | R1 antes | R1 com textos distintos |
+|---|---|---|---|
+| recall@30 | 0,474 | 0,474 | 0,474 |
+| caso concreto recall@30 | 0,205 | 0,205 | 0,205 |
+| Sanções (essenciais `_dpg` nos 30) | 6/39 | 6/39 | 6/39 |
+| Demais essenciais nos 30 | 57/112 | 57/112 | 57/112 |
+| Listas diferentes do R0 | — | 16 | 3 (`fora-09`, `cc-07`, `crime-culposo-morte`), sem mudar nenhum essencial |
+
+As duas rodadas com textos distintos são idênticas lista a lista: o desempate não depende mais do lote.
+
+**A hipótese não se confirmou: as sanções ficaram em 6 de 39.** O desempate só mexe em quem está na borda da posição 30, e os essenciais de sanção estão longe dela. Com a busca inteira, eles ficam assim:
+
+| Posição no ranking | Essenciais de sanção | Com texto repetido |
+|---|---|---|
+| 1 a 30 | 6 | 0 |
+| 31 a 100 | 6 | 5 |
+| 101 a 300 | 7 | 2 |
+| além de 300 | 20 | 15 |
+
+Os 6 achados têm texto único. **Nenhum dos 22 essenciais de texto repetido é achado**: o problema não é desempate na margem, é que "Penalidade - multa." isolada não se parece com pergunta nenhuma. Isso reforça que as sanções dependem do trecho carregar o artigo (R2), e não do modelo; a deduplicação fica porque torna a medida repetível e barateia os comerciais.
 
 ## Medidas do índice do BGE-M3
 
-`indices/BAAI--bge-m3.json`, da indexação repetida (`--refazer`):
+`indices/BAAI--bge-m3.json`. Os valores abaixo são da primeira indexação repetida (`--refazer`, antes da deduplicação). Com textos distintos: 1573 textos vetorizados, 108 s, pico de 1,49 GB e latência da pergunta com p50 de 119 ms e p95 de 155 ms.
 
 | Medida | Valor |
 |---|---|

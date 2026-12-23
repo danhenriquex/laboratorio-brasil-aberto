@@ -54,7 +54,7 @@ A rodada só aceita `completo`.
 
 **Medidas do `indice.json`:**
 - **identificação:** `modelo`, `fornecedor`, `formato`, `versao_corpus`, `data`, `estado`, `motivo`;
-- **tamanho e tempo:** `dimensao`, `trechos`, `bytes_trechos`, `tempo_s`;
+- **tamanho e tempo:** `dimensao`, `trechos`, `textos_distintos` (texto repetido é vetorizado uma vez só e repete o vetor), `bytes_trechos`, `tempo_s`;
 - **cortes:** `trechos_cortados`, `limite_tokens`;
 - **só nos locais:** `pico_memoria_bytes` e `bytes_modelo`;
 - **latência da pergunta:** `latencia_pergunta_ms` (`p50`, `p95`);

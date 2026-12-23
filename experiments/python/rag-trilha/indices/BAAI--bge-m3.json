@@ -6,20 +6,21 @@
     "trecho": "{texto}"
   },
   "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
-  "data": "2026-12-23T21:35:22.848471+00:00",
+  "data": "2026-12-23T21:53:30.060253+00:00",
   "estado": "completo",
   "motivo": null,
   "dimensao": 1024,
   "trechos": 1910,
+  "textos_distintos": 1573,
   "bytes_trechos": 8504070,
-  "tempo_s": 111.21,
-  "pico_memoria_bytes": 1562411008,
+  "tempo_s": 108.379,
+  "pico_memoria_bytes": 1485389824,
   "bytes_modelo": 4564396079,
   "trechos_cortados": 0,
   "limite_tokens": 512,
   "latencia_pergunta_ms": {
-    "p50": 121.174,
-    "p95": 144.882
+    "p50": 119.331,
+    "p95": 155.399
   },
   "custo": {
     "usd": 0,

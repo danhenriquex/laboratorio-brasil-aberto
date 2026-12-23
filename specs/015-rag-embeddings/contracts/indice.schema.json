@@ -20,6 +20,7 @@
     "motivo": { "type": ["string", "null"] },
     "dimensao": { "type": "integer", "minimum": 1 },
     "trechos": { "type": "integer", "minimum": 0 },
+    "textos_distintos": { "type": "integer", "minimum": 0, "description": "quantos textos foram vetorizados: texto repetido é vetorizado uma vez só" },
     "bytes_trechos": { "type": "integer", "minimum": 0 },
     "tempo_s": { "type": "number", "minimum": 0 },
     "trechos_cortados": { "type": ["integer", "null"], "minimum": 0 },

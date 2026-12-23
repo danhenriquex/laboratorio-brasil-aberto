@@ -141,7 +141,12 @@ def indexar(
     try:
         inicio = cronometro()
         ids, textos = _textos_dos_trechos(corpus, formato)
-        matriz = np.asarray(embedding.vetorizar(textos), dtype=np.float32)
+        # Cada texto distinto uma vez só: texto igual ganha o mesmo vetor, o empate fica exato e cai na ordem da lei
+        # (sem isso, o ruído do lote, ~1e-6, decidia entre as 75 "Penalidade - multa."; verificacao-real-2026-12-23).
+        distintos = list(dict.fromkeys(textos))
+        vetores_distintos = np.asarray(embedding.vetorizar(distintos), dtype=np.float32)
+        posicao = {texto: i for i, texto in enumerate(distintos)}
+        matriz = vetores_distintos[[posicao[t] for t in textos]]
         _gravar_npz(pasta / "trechos.npz", ids, [resumo(t) for t in textos], matriz)
 
         ids_p, textos_p = _textos_das_perguntas(perguntas, formato)
@@ -170,6 +175,7 @@ def indexar(
             "motivo": None,
             "dimensao": int(matriz.shape[1]),
             "trechos": len(ids),
+            "textos_distintos": len(distintos),
             "bytes_trechos": (pasta / "trechos.npz").stat().st_size,
             "tempo_s": round(max(tempo, 0.0), 3),
             **{chave: medidas.get(chave) for chave in MEDIDAS},

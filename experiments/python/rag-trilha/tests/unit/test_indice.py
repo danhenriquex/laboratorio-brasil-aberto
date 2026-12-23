@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 from jsonschema import Draft202012Validator
 
+from rag_trilha.busca import buscar
 from rag_trilha.conjunto import Marcacao, Pergunta
 from rag_trilha.corpus import VERSAO, ler_corpus
 from rag_trilha.embeddings import EmbeddingFalso, Formato
@@ -32,6 +33,7 @@ def _pergunta(id_, texto):
     return Pergunta(id=id_, texto=texto, tipo="literal", comportamento="responder", marcacoes=(Marcacao("art305_cpt", "essencial"),))
 
 
+DISTINTOS = 142  # 146 trechos no extrato, 4 repetem o texto de outro ("Penalidade - multa." três vezes, por exemplo)
 PERGUNTAS = [_pergunta("p1", "Posso ir embora do local?"), _pergunta("p2", "Qual a pena do art. 305?"), _pergunta("p3", "Sinal vermelho")]
 
 
@@ -114,10 +116,25 @@ def test_sem_medidas_ficam_nulas(corpus, tmp_path):
     assert dados["pico_memoria_bytes"] is None and dados["trechos_cortados"] is None
 
 
+def test_texto_repetido_e_vetorizado_uma_vez_e_empata_exato(corpus, tmp_path):
+    embedding = Espia()
+    _indexar(corpus, embedding, tmp_path)
+    trechos = embedding.recebidos[: embedding.lotes[0]]
+    assert len(trechos) == len(set(trechos)) == DISTINTOS  # cada texto distinto uma vez só, num lote
+    guardado = _carregar(corpus, tmp_path)
+    multas = [i for i, t in zip(guardado.indice.ids, corpus.trechos.values(), strict=True) if t.texto == "Penalidade - multa."]
+    assert len(multas) == 3
+    linhas = [guardado.indice.ids.index(i) for i in multas]
+    assert all(np.array_equal(guardado.indice.matriz[linhas[0]], guardado.indice.matriz[l]) for l in linhas)
+    # o empate exato cai na ordem do dispositivo na lei
+    achados = [a.id for a in buscar(guardado.indice, guardado.indice.matriz[linhas[0]], k=146) if a.id in multas]
+    assert achados == sorted(multas, key=lambda i: corpus.trechos[i].ordem)
+
+
 def test_o_formato_vai_no_texto_vetorizado(corpus, tmp_path):
     embedding = Espia()
     _indexar(corpus, embedding, tmp_path, formato=E5)
-    assert sum(t.startswith("passage: ") for t in embedding.recebidos) == 146
+    assert sum(t.startswith("passage: ") for t in embedding.recebidos) == DISTINTOS
     assert [t for t in embedding.recebidos if t.startswith("query: ")] == [f"query: {p.texto}" for p in PERGUNTAS]
 
 
@@ -128,14 +145,14 @@ def test_indice_completo_nao_e_refeito_e_refazer_forca(corpus, tmp_path):
     assert de_novo.lotes == []
     forcado = Espia()
     _indexar(corpus, forcado, tmp_path, refazer=True)
-    assert sum(forcado.lotes) == 146 + 3
+    assert sum(forcado.lotes) == DISTINTOS + 3
 
 
 def test_outro_formato_invalida_os_vetores(corpus, tmp_path):
     _indexar(corpus, Espia(), tmp_path, formato=TEXTO)
     outro = Espia()
     dados = _indexar(corpus, outro, tmp_path, formato=E5)
-    assert sum(outro.lotes) == 146 + 3 and dados["formato"]["trecho"] == "passage: {texto}"
+    assert sum(outro.lotes) == DISTINTOS + 3 and dados["formato"]["trecho"] == "passage: {texto}"
 
 
 def test_falha_no_meio_deixa_o_indice_incompleto(corpus, tmp_path):
@@ -153,7 +170,7 @@ def test_texto_alterado_refaz_o_indice(corpus, tmp_path):
     alterado = dataclasses.replace(corpus, trechos=trechos)
     de_novo = Espia()
     _indexar(alterado, de_novo, tmp_path)
-    assert sum(de_novo.lotes) == 146 + 3
+    assert sum(de_novo.lotes) == DISTINTOS + 3
 
 
 def test_indice_separado_por_modelo_e_versao(corpus, tmp_path):
@@ -163,7 +180,7 @@ def test_indice_separado_por_modelo_e_versao(corpus, tmp_path):
     outra_versao = dataclasses.replace(corpus, versao="00000000-0000-0000-0000-000000000000")
     terceiro = Espia()
     _indexar(outra_versao, terceiro, tmp_path)
-    assert sum(outro.lotes) == sum(terceiro.lotes) == 146 + 3
+    assert sum(outro.lotes) == sum(terceiro.lotes) == DISTINTOS + 3
     assert pasta_do_indice(tmp_path / "dados", "espia/modelo", "00000000-0000-0000-0000-000000000000").is_dir()
 
 
