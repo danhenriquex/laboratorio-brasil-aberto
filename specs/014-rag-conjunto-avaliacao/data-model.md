@@ -69,7 +69,9 @@ Só os nós com texto viram trecho.
 | `prompt.versao` | Versão do texto das instruções ao redator e ao juiz |
 | `teto_por_rodada_usd` | `0.50` |
 
-## Rodada (`rodadas/<data>-<configuracao>/`, versionada)
+## Rodada (`rodadas/<AAAA-MM-DD>-<HHMMSS>-<configuracao>/`, versionada)
+
+A hora no nome deixa duas rodadas do mesmo dia lado a lado (T024).
 
 | Arquivo | Conteúdo |
 |---|---|

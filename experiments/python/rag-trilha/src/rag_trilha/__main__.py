@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import time
 from pathlib import Path
 
 import yaml
 
 from datetime import date
 
+from rag_trilha.comparacao import ErroComparacao, comparar, formatar
 from rag_trilha.config import Configuracao
 from rag_trilha.conjunto import (
     Conjunto,
@@ -21,6 +24,8 @@ from rag_trilha.conjunto import (
     ler_conjunto,
 )
 from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
+from rag_trilha.embeddings import caminho_do_cache, criar_embedding, vetores_do_corpus
+from rag_trilha.rodada import ErroRodada, ler_configuracao, rodar_busca
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
 ARQUIVO_REVISAO = Path("conjunto") / "revisao.md"
@@ -133,18 +138,88 @@ def _aprovar(config: Configuracao, args) -> int:
     return 0
 
 
-COMANDOS = {"corpus": _corpus, "conferir": _conferir, "revisar": _revisar, "aprovar": _aprovar}
+def _corpus_do_conjunto(config: Configuracao) -> Corpus:
+    cabecalho = _cabecalho_do_conjunto() or {}
+    return carregar_corpus(
+        cabecalho.get("versao") or VERSAO,
+        dir_dados=config.dir_dados,
+        dir_e10=config.dir_e10,
+        sha256_esperado=str(cabecalho["sha256"]) if cabecalho.get("sha256") is not None else None,
+    )
 
 
-def main(argv: list[str] | None = None) -> int:
+def _indexar(config: Configuracao, args) -> int:
+    configuracao = ler_configuracao(args.configuracao)
+    corpus = _corpus_do_conjunto(config)
+    modelo = configuracao["embedding"]["modelo"]
+    embedding = args.fabrica_embedding(modelo, config.dir_dados)
+    inicio = time.perf_counter()
+    indice = vetores_do_corpus(corpus, embedding, config.dir_dados)
+    segundos = time.perf_counter() - inicio
+    cache = caminho_do_cache(config.dir_dados, embedding.nome, corpus.versao)
+    print(f"{len(indice.ids)} trechos indexados com {modelo} em {segundos:.1f} s")
+    print(f"dimensão {indice.matriz.shape[1]}; cache {cache} ({cache.stat().st_size / 1e6:.1f} MB)")
+    return 0
+
+
+def _rodar(config: Configuracao, args) -> int:
+    configuracao = ler_configuracao(args.configuracao)
+    if not args.so_busca:
+        raise ErroComando("a rodada com resposta e juiz ainda não está implementada; use --so-busca")
+    conjunto, corpus = _conjunto_conferido(config)
+    if not conjunto.aprovadas():
+        raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
+    embedding = args.fabrica_embedding(configuracao["embedding"]["modelo"], config.dir_dados)
+    inicio = time.perf_counter()
+    pasta = rodar_busca(
+        configuracao=configuracao, conjunto=conjunto, corpus=corpus, embedding=embedding, dir_dados=config.dir_dados
+    )
+    rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
+    total = rodada["metricas"]["total"]
+    print(f"rodada {rodada['id']} {rodada['estado']} em {time.perf_counter() - inicio:.1f} s")
+    print(
+        f"total ({total['perguntas']} perguntas): recall@5 {total['recall_5']:.3f}  recall@10 {total['recall_10']:.3f}  "
+        f"recall@30 {total['recall_30']:.3f}  MRR {total['mrr']:.3f}  nDCG@10 {total['ndcg_10']:.3f}"
+    )
+    for tipo, m in rodada["metricas"]["por_tipo"].items():
+        print(f"  {tipo} ({m['perguntas']}): recall@10 {m['recall_10']:.3f}  recall@30 {m['recall_30']:.3f}  nDCG@10 {m['ndcg_10']:.3f}")
+    latencia = rodada["latencia_busca_ms"]
+    print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
+    return 0
+
+
+def _pasta_da_rodada(nome: str) -> Path:
+    caminho = Path(nome)
+    return caminho if caminho.is_dir() else Path("rodadas") / nome
+
+
+def _comparar(_config: Configuracao, args) -> int:
+    print(formatar(comparar(_pasta_da_rodada(args.rodada_a), _pasta_da_rodada(args.rodada_b))))
+    return 0
+
+
+COMANDOS = {
+    "corpus": _corpus,
+    "conferir": _conferir,
+    "revisar": _revisar,
+    "aprovar": _aprovar,
+    "indexar": _indexar,
+    "rodar": _rodar,
+    "comparar": _comparar,
+}
+
+
+def main(argv: list[str] | None = None, *, fabrica_embedding=None) -> int:
+    """`fabrica_embedding(modelo, dir_dados)` troca o embedding nos testes; o padrão é o modelo real."""
     args = _montar_parser().parse_args(argv)
+    args.fabrica_embedding = fabrica_embedding or criar_embedding
     comando = COMANDOS.get(args.comando)
     if comando is None:
         print(f"rag-trilha {args.comando}: ainda não implementado", file=sys.stderr)
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

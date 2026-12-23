@@ -142,25 +142,25 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Testes da US2
 
-- [ ] T017 [P] [US2] Testes em `P/tests/unit/test_metricas.py`, com valores calculados à mão:
+- [x] T017 [P] [US2] Testes em `P/tests/unit/test_metricas.py`, com valores calculados à mão:
   - recall@5, @10 e @30 dos essenciais;
   - MRR, com 0 quando nenhum essencial está nos 30;
   - nDCG@k com ganho igual ao nível;
   - os dois exemplos da trilha, com nDCG@5 de 0,83 (304 no topo) e de 0,70 (165 no topo), com duas casas;
   - pergunta sem essenciais fora das três métricas, com o motivo (FR-012);
   - média por tipo e no total.
-- [ ] T018 [P] [US2] Testes em `P/tests/unit/test_busca.py`, com o embedding falso:
+- [x] T018 [P] [US2] Testes em `P/tests/unit/test_busca.py`, com o embedding falso:
   - a busca exata devolve os 30 mais próximos por cosseno;
   - os empates são desempatados pela `ordem` do dispositivo, e duas chamadas dão a mesma lista (SC-003);
   - o cache de vetores é reaproveitado para o mesmo modelo, a mesma versão do corpus e o mesmo texto, e recalculado se o texto mudar.
-- [ ] T019 [P] [US2] Testes em `P/tests/integration/test_rodada_busca.py`, de ponta a ponta pela linha de comando com o embedding falso:
+- [x] T019 [P] [US2] Testes em `P/tests/integration/test_rodada_busca.py`, de ponta a ponta pela linha de comando com o embedding falso:
   - `rodar --so-busca` grava `rodada.json` válido contra `S/contracts/rodada.schema.json` e `perguntas.jsonl` com os ids em ordem e o nível de cada um;
   - as métricas por tipo, os grupos e as perguntas excluídas;
   - a latência p50 e p95;
   - custo zero com fonte `nenhum`;
   - nenhum lançamento no orçamento;
   - um conjunto sem perguntas aprovadas é recusado com saída 2.
-- [ ] T020 [P] [US2] Testes em `P/tests/unit/test_comparacao.py`:
+- [x] T020 [P] [US2] Testes em `P/tests/unit/test_comparacao.py`:
   - ganhou, perdeu e empatou por tipo e no total, no recall@30 e no recall@10;
   - a lista das perguntas que mudaram, com os ids que entraram e saíram;
   - os grupos lado a lado;
@@ -169,19 +169,19 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ### Implementação da US2
 
-- [ ] T021 [US2] Implementar `P/src/rag_trilha/metricas.py`.
-- [ ] T022 [US2] Implementar `P/src/rag_trilha/embeddings.py`:
+- [x] T021 [US2] Implementar `P/src/rag_trilha/metricas.py`.
+- [x] T022 [US2] Implementar `P/src/rag_trilha/embeddings.py`:
   - a porta;
   - o embedding falso dos testes;
   - o adaptador do BGE-M3 pela `sentence-transformers`, com vetores normalizados e o cache em `dados/vetores/` (research R3).
-- [ ] T023 [US2] Implementar `P/src/rag_trilha/busca.py` (busca exata, desempate estável, k = 30) e `P/configuracoes/r0-ponto-de-partida.yaml` com a parte da busca:
+- [x] T023 [US2] Implementar `P/src/rag_trilha/busca.py` (busca exata, desempate estável, k = 30) e `P/configuracoes/r0-ponto-de-partida.yaml` com a parte da busca:
   - `embedding.modelo: BAAI/bge-m3`;
   - `trecho: dispositivo`;
   - `busca: densa_exata`;
   - `k_contexto: 10`.
-- [ ] T024 [US2] Implementar `P/src/rag_trilha/rodada.py` (estados `em_andamento`, `completa` e `incompleta`; gravação em `P/rodadas/<data>-<configuracao>/`) e os comandos `indexar` e `rodar --so-busca` em `P/src/rag_trilha/__main__.py`.
-- [ ] T025 [US2] Implementar `P/src/rag_trilha/comparacao.py` e o comando `comparar`.
-- [ ] T026 [US2] Verificação real da busca, registrada em `S/verificacao-real-<data>.md`:
+- [x] T024 [US2] Implementar `P/src/rag_trilha/rodada.py` (estados `em_andamento`, `completa` e `incompleta`; gravação em `P/rodadas/<data>-<configuracao>/`) e os comandos `indexar` e `rodar --so-busca` em `P/src/rag_trilha/__main__.py`.
+- [x] T025 [US2] Implementar `P/src/rag_trilha/comparacao.py` e o comando `comparar`.
+- [x] T026 [US2] Verificação real da busca, registrada em `S/verificacao-real-<data>.md`:
   - `indexar r0-ponto-de-partida` com o BGE-M3, medindo o tempo e o espaço;
   - duas rodadas `--so-busca`, cada uma em menos de 10 minutos (SC-004);
   - `comparar` entre elas, tudo empatado até a terceira casa (SC-003), em menos de 1 minuto (SC-005).

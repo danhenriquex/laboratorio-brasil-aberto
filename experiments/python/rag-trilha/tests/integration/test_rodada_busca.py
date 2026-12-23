@@ -1,0 +1,131 @@
+"""`rodar --so-busca` de ponta a ponta pela linha de comando, com o embedding falso (T019)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+import yaml
+from jsonschema import Draft202012Validator
+
+from rag_trilha.__main__ import main
+from rag_trilha.corpus import VERSAO
+from rag_trilha.embeddings import EmbeddingFalso
+from tests.conftest import SPEC, ler_fixture
+
+EXTRATO = ler_fixture("compilacao-extrato.html")
+ESQUEMA_RODADA = json.loads((SPEC / "contracts" / "rodada.schema.json").read_text(encoding="utf-8"))
+APROVADA = {"conferida_por": "Fulano", "conferida_em": "2026-12-23"}
+
+
+def _pergunta(id_, texto, tipo="literal", comportamento="responder", marcacoes=(), **extra):
+    return {
+        "id": id_, "texto": texto, "tipo": tipo, "comportamento": comportamento,
+        "marcacoes": [{"dispositivo": d, "nivel": n} for d, n in marcacoes], **APROVADA, **extra,
+    }
+
+
+PERGUNTAS = [
+    _pergunta("lit-01", "Afastar-se o condutor do veículo do local do sinistro", marcacoes=[("art305_cpt", "essencial"), ("art305_dpg1", "relacionado")]),
+    _pergunta("par-01", "deixar de prestar socorro à vítima", tipo="parafrase", marcacoes=[("art304_cpt", "essencial"), ("art176_cpt_inc1", "essencial")]),
+    _pergunta("fora-01", "prazo do IPVA em São Paulo", tipo="fora_do_escopo", comportamento="nao_encontrei"),
+    _pergunta("var-a", "sinistro sem vítima remover o veículo", tipo="parafrase", grupo="var", fato="sem vítima",
+              marcacoes=[("art178_cpt", "essencial"), ("art304_cpt", "nao_se_aplica")]),
+    _pergunta("var-b", "sinistro com vítima socorro", tipo="parafrase", grupo="var", fato="com vítima",
+              marcacoes=[("art304_cpt", "essencial"), ("art178_cpt", "nao_se_aplica")]),
+]
+NAO_APROVADA = {"id": "lit-02", "texto": "O que diz o art. 302?", "tipo": "literal", "comportamento": "responder",
+                "marcacoes": [{"dispositivo": "art302_cpt", "nivel": "essencial"}]}
+
+
+def _fabrica(modelo: str, _dir_dados=None):
+    return EmbeddingFalso(nome=modelo)
+
+
+@pytest.fixture
+def projeto(tmp_path, monkeypatch):
+    dir_e10 = tmp_path / "e10"
+    (dir_e10 / "verificacao").mkdir(parents=True)
+    (dir_e10 / "verificacao" / f"ctb-compilacao-{VERSAO}.html").write_bytes(EXTRATO)
+    monkeypatch.setenv("RAG_TRILHA_DIR_E10", str(dir_e10))
+    monkeypatch.setenv("RAG_TRILHA_DIR_DADOS", str(tmp_path / "dados"))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "conjunto").mkdir()
+    conjunto = {
+        "versao_do_conjunto": 3,
+        "corpus": {"norma": "CTB", "versao": VERSAO, "sha256": hashlib.sha256(EXTRATO).hexdigest()},
+        "perguntas": [*PERGUNTAS, NAO_APROVADA],
+    }
+    (tmp_path / "conjunto" / "perguntas.yaml").write_text(yaml.safe_dump(conjunto, allow_unicode=True), encoding="utf-8")
+    (tmp_path / "configuracoes").mkdir()
+    configuracao = {"nome": "teste", "embedding": {"modelo": "falso"}, "trecho": "dispositivo", "busca": "densa_exata", "k_contexto": 10}
+    (tmp_path / "configuracoes" / "teste.yaml").write_text(yaml.safe_dump(configuracao), encoding="utf-8")
+    return tmp_path
+
+
+def _unica_rodada(projeto):
+    pastas = sorted((projeto / "rodadas").iterdir())
+    assert len(pastas) == 1
+    return pastas[0]
+
+
+def test_indexar(projeto, capsys):
+    assert main(["indexar", "teste"], fabrica_embedding=_fabrica) == 0
+    assert "146 trechos" in capsys.readouterr().out
+
+
+def test_rodar_so_busca_grava_a_rodada(projeto):
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    pasta = _unica_rodada(projeto)
+    assert pasta.name.endswith("-teste")
+
+    rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
+    Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
+    assert rodada["estado"] == "completa" and rodada["so_busca"] is True
+    assert rodada["versao_do_conjunto"] == 3
+    assert rodada["corpus"] == {"versao": VERSAO, "sha256": hashlib.sha256(EXTRATO).hexdigest()}
+    assert rodada["configuracao"]["embedding"]["modelo"] == "falso"
+    assert rodada["custo"] == {"usd": 0, "fonte": "nenhum"}
+    assert set(rodada["latencia_busca_ms"]) == {"p50", "p95"}
+    assert 0 <= rodada["latencia_busca_ms"]["p50"] <= rodada["latencia_busca_ms"]["p95"]
+
+    metricas = rodada["metricas"]
+    assert metricas["total"]["perguntas"] == 4
+    assert set(metricas["por_tipo"]) == {"literal", "parafrase"}
+    assert metricas["por_tipo"]["parafrase"]["perguntas"] == 3
+    assert metricas["excluidas_da_busca"][0]["pergunta"] == "fora-01"
+    assert set(metricas["grupos"]["var"]) == {"var-a", "var-b"}
+
+    linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [l["pergunta"] for l in linhas] == ["lit-01", "par-01", "fora-01", "var-a", "var-b"]  # só as aprovadas
+    lit = linhas[0]
+    assert len(lit["devolvidos"]) == 30
+    assert lit["devolvidos"][0]["id"] == "art305_cpt" and lit["devolvidos"][0]["nivel"] == "essencial"
+    assert all(set(d) == {"id", "nivel", "score"} for d in lit["devolvidos"])
+    assert lit["metricas"]["recall_30"] == 1.0
+    assert linhas[2]["metricas"] is None and "sem essenciais" in linhas[2]["motivo_exclusao"]
+    assert not (projeto / "orcamento.json").exists()  # nada lançado no orçamento
+
+
+def test_duas_rodadas_no_mesmo_dia_nao_se_sobrepoem(projeto):
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    assert len(list((projeto / "rodadas").iterdir())) == 2
+
+
+def test_conjunto_sem_aprovadas_e_recusado(projeto, capsys):
+    caminho = projeto / "conjunto" / "perguntas.yaml"
+    dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    for pergunta in dados["perguntas"]:
+        pergunta.pop("conferida_por", None)
+        pergunta.pop("conferida_em", None)
+    caminho.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 2
+    assert "nenhuma pergunta aprovada; rode aprovar" in capsys.readouterr().err
+    assert not (projeto / "rodadas").exists()
+
+
+def test_configuracao_inexistente(projeto, capsys):
+    assert main(["rodar", "nao-existe", "--so-busca"], fabrica_embedding=_fabrica) == 2
+    assert "nao-existe" in capsys.readouterr().err
