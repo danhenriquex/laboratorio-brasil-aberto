@@ -78,7 +78,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 **Purpose**: o corpus na versão do conjunto. Todas as histórias dependem dele.
 
-- [ ] T004 Testes em `P/tests/unit/test_corpus.py`:
+- [x] T004 Testes em `P/tests/unit/test_corpus.py`:
   - **a leitura:** a fixture vira dispositivos com `id`, `rotulo`, `texto` (com o rótulo de origem), `estado`, `alteracoes` e `ordem` (data-model, "Corpus em memória"), e só os nós com texto viram trecho;
   - **a obtenção da cópia:** reaproveita a cópia do E10 em `RAG_TRILHA_DIR_E10/verificacao/ctb-compilacao-<uuid>.html` quando existe, sem rede; sem ela, baixa pelo endereço público por UUID (simulado), com o User-Agent `laboratorio-brasil-aberto/0.1`;
   - **a versão:** um SHA-256 diferente do esperado é recusado com a mensagem do contrato ("a cópia do corpus não é a versão do conjunto") e saída 2.
