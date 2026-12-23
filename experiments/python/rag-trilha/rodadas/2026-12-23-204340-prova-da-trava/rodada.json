@@ -1,0 +1,53 @@
+{
+  "id": "2026-12-23-204340-prova-da-trava",
+  "configuracao": {
+    "nome": "prova-da-trava",
+    "embedding": {
+      "modelo": "BAAI/bge-m3"
+    },
+    "trecho": "dispositivo",
+    "busca": "densa_exata",
+    "k_contexto": 10,
+    "prompt": {
+      "versao": "r0-v2"
+    },
+    "redator": {
+      "modelo": "deepseek/deepseek-v4.1-flash-1214",
+      "max_tokens": 4000,
+      "raciocinio": {
+        "effort": "low"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.02,
+        "saida_por_milhao": 0.1
+      }
+    },
+    "juiz": {
+      "modelo": "google/gemini-3.5-flash-lite",
+      "max_tokens": 1500,
+      "raciocinio": {
+        "effort": "low"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.3,
+        "saida_por_milhao": 2.5
+      }
+    },
+    "teto_por_rodada_usd": 1e-05
+  },
+  "versao_do_conjunto": 1,
+  "corpus": {
+    "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+    "sha256": "56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5"
+  },
+  "data": "2026-12-23T20:43:40.324687+00:00",
+  "estado": "incompleta",
+  "so_busca": false,
+  "custo": {
+    "usd": 0.0,
+    "tokens_entrada": 0,
+    "tokens_saida": 0,
+    "fonte": "nenhum"
+  },
+  "motivo": "TetoAtingido: teto da rodada US$ 0,00001: gasto US$ 0,00 + próxima chamada até US$ 0,000441"
+}

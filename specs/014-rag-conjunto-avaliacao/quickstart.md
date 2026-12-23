@@ -61,7 +61,7 @@ Esperado:
 - o custo medido vem do provedor e fica abaixo de US$ 0,50;
 - o orçamento acumulado fica abaixo de US$ 2,00.
 
-Para ver a trava funcionar sem gastar: baixar o teto da rodada na configuração para um valor mínimo e rodar. A rodada fica `incompleta`, sem métricas e com o motivo.
+Para ver a trava funcionar sem gastar: `uv run rag-trilha rodar prova-da-trava`, a `r0-v2` com o teto da rodada em US$ 0,00001. A rodada fica `incompleta`, sem métricas, com o motivo (`teto da rodada US$ 0,00001: gasto US$ 0,00 + próxima chamada até US$ 0,000441`), sai com 3 e lança US$ 0,00 no orçamento.
 
 ## 5. Concordância do juiz (US3; SC-006)
 
@@ -72,6 +72,8 @@ uv run rag-trilha concordancia <rodada>
 ```
 
 Esperado: `concordancia.json` com o acordo e o kappa por critério. Com 85% ou mais, o juiz vale para as próximas rodadas; abaixo disso, a resposta do ponto de partida fica com o julgamento de quem estuda.
+
+Olhe também o kappa de `comportamento_certo`: o acordo sozinho esconde um juiz que diz "sim" a quase tudo. No ponto de partida, o acordo geral deu 92% e o kappa 0,35, porque o juiz da `r0-v1` aceitava o "não encontrei" quando a pergunta pedia resposta.
 
 ## 6. Fechamento (FR-023)
 

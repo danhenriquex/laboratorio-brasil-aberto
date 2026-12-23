@@ -268,7 +268,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 ## Phase 7: Polish & Cross-Cutting Concerns (fechamento)
 
-- [ ] T035 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta e corrigir o que divergir em `P/README.md` ou no quickstart. Inclui a prova da trava: o teto da rodada mínimo deixa a rodada `incompleta` sem gastar além dele.
+- [x] T035 [P] Percorrer o [quickstart.md](quickstart.md) de ponta a ponta e corrigir o que divergir em `P/README.md` ou no quickstart. Inclui a prova da trava: o teto da rodada mínimo deixa a rodada `incompleta` sem gastar além dele.
 - [ ] T036 [P] Conferir o SC-008: `uv run pytest` com a rede bloqueada, e nenhum teste importando o adaptador real do embedding ou do LLM sem simulação.
 - [ ] T037 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;

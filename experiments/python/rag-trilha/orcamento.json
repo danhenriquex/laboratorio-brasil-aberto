@@ -22,6 +22,13 @@
       "tokens_entrada": 222969,
       "tokens_saida": 51233,
       "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-23-204340-prova-da-trava",
+      "custo_usd": 0.0,
+      "tokens_entrada": 0,
+      "tokens_saida": 0,
+      "fonte": "nenhum"
     }
   ]
 }
