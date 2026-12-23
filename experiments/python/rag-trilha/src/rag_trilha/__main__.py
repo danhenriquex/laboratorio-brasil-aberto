@@ -12,6 +12,7 @@ import yaml
 
 from datetime import date
 
+from rag_trilha.comparacao import ErroComparacao, comparar, formatar
 from rag_trilha.config import Configuracao
 from rag_trilha.conjunto import (
     Conjunto,
@@ -187,6 +188,16 @@ def _rodar(config: Configuracao, args) -> int:
     return 0
 
 
+def _pasta_da_rodada(nome: str) -> Path:
+    caminho = Path(nome)
+    return caminho if caminho.is_dir() else Path("rodadas") / nome
+
+
+def _comparar(_config: Configuracao, args) -> int:
+    print(formatar(comparar(_pasta_da_rodada(args.rodada_a), _pasta_da_rodada(args.rodada_b))))
+    return 0
+
+
 COMANDOS = {
     "corpus": _corpus,
     "conferir": _conferir,
@@ -194,6 +205,7 @@ COMANDOS = {
     "aprovar": _aprovar,
     "indexar": _indexar,
     "rodar": _rodar,
+    "comparar": _comparar,
 }
 
 
@@ -207,7 +219,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None) -> int:
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:
