@@ -1,0 +1,87 @@
+versao_do_conjunto: 1
+corpus:
+  norma: Lei nº 9.503/1997 (CTB)
+  versao: 1bc08fd5-cf68-4863-a4f6-dfd07874aad1
+  sha256: "56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5"
+perguntas:
+- id: lit-01
+  texto: O que diz o art. 305 do Código de Trânsito Brasileiro?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art305_cpt, nivel: essencial}
+  - {dispositivo: art305_dpg1, nivel: essencial}
+- id: lit-02
+  texto: Quais são a infração e a penalidade previstas no art. 176 do CTB?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art176_dpg1, nivel: essencial}
+  - {dispositivo: art176_dpg2, nivel: essencial}
+  - {dispositivo: art176_dpg3, nivel: relacionado}
+  - {dispositivo: art176_cpt, nivel: relacionado}
+- id: lit-03
+  texto: Pelo § 1º do art. 306 do CTB, como se constata a alteração da capacidade psicomotora por álcool?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art306_par1, nivel: essencial}
+  - {dispositivo: art306_par1_inc1, nivel: essencial}
+  - {dispositivo: art306_par1_inc2, nivel: essencial}
+  - {dispositivo: art306_par2, nivel: relacionado}
+- id: lit-04
+  texto: O que o art. 46 do CTB exige quando um veículo precisa ficar imobilizado na via numa emergência?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art46_cpt, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali1, nivel: relacionado}
+- id: lit-05
+  texto: Em que situações o inciso V do art. 40 do CTB manda usar o pisca-alerta?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art40_cpt_inc5, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali1, nivel: essencial}
+  - {dispositivo: art40_cpt_inc5_ali2, nivel: essencial}
+- id: lit-06
+  texto: O que o art. 301 do CTB estabelece sobre prisão em flagrante e fiança?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art301_cpt, nivel: essencial}
+- id: lit-07
+  texto: Qual é a pena prevista no § 3º do art. 302 do CTB?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art302_par3, nivel: essencial}
+  - {dispositivo: art302_par3_dpg1, nivel: essencial}
+  - {dispositivo: art302_cpt, nivel: relacionado}
+- id: lit-08
+  texto: Pelo § 1º do art. 61 do CTB, qual é a velocidade máxima numa via urbana local sem sinalização?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art61_par1_inc1_ali4, nivel: essencial}
+  - {dispositivo: art61_par1, nivel: relacionado}
+  - {dispositivo: art61_par1_inc1, nivel: relacionado}
+  nota: O § 1º e o inciso I dão a condição (sem sinalização, via urbana), mas a resposta (30 km/h) está só na alínea d.
+- id: lit-09
+  texto: Quantos pontos o art. 259 do CTB atribui a uma infração gravíssima?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art259_cpt_inc1, nivel: essencial}
+  - {dispositivo: art259_cpt, nivel: relacionado}
+- id: lit-10
+  texto: O que diz o art. 312-A do CTB sobre a substituição da pena nos crimes de trânsito?
+  tipo: literal
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art312-1_cpt, nivel: essencial}
+  - {dispositivo: art312-1_cpt_inc1, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc2, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art312-1_cpt_inc4, nivel: relacionado}
+  nota: O art. 312-A tem o id art312-1 no LexML.

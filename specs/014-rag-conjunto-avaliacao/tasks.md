@@ -117,7 +117,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 
 - [x] T008 [US1] Implementar `P/src/rag_trilha/conjunto.py`: leitura, validação pelo schema, regras entre campos, conferência contra o corpus, perguntas aprovadas e contagens.
 - [x] T009 [US1] Implementar em `P/src/rag_trilha/conjunto.py` a revisão e a aprovação, e os comandos `conferir`, `revisar` e `aprovar` em `P/src/rag_trilha/__main__.py`, com as recusas de `S/contracts/cli.md`.
-- [ ] T010 [P] [US1] Rascunhar 10 perguntas **literais** em `P/conjunto/perguntas.yaml`, com o cabeçalho do corpus (versão e SHA-256 da T005):
+- [x] T010 [P] [US1] Rascunhar 10 perguntas **literais** em `P/conjunto/perguntas.yaml`, com o cabeçalho do corpus (versão e SHA-256 da T005):
   - perguntas pelo número do artigo, parágrafo ou inciso, sobre os dispositivos do roteiro do E10 (`E10/curadoria/`) e outros;
   - cada uma com os essenciais e, quando houver, os relacionados;
   - texto conferido no corpus.
