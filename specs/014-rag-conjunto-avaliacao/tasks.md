@@ -205,7 +205,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - uma rodada é recusada quando o gasto mais a estimativa passa de US$ 2,00 (saída 3, com a mensagem do contrato);
   - o teto da rodada é atingido no meio → a rodada fica `incompleta`, com o motivo, sem métricas (FR-019), e o custo gasto até ali é lançado;
   - a fonte do custo é `provedor` ou `estimado`.
-- [ ] T028 [P] [US3] Testes em `P/tests/unit/test_modelos.py`, com o modelo simulado:
+- [x] T028 [P] [US3] Testes em `P/tests/unit/test_modelos.py`, com o modelo simulado:
   - a chamada leva o modelo da configuração e temperatura zero;
   - o custo e os tokens vêm da resposta;
   - prazo excedido ou erro do provedor → erro de domínio, que deixa a rodada `incompleta`;
