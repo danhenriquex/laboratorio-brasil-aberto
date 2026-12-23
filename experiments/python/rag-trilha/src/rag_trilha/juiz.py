@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from rag_trilha.corpus import Dispositivo
-from rag_trilha.resposta import formatar_trecho
+from rag_trilha.resposta import VERSAO_PROMPT, conferir_versao, formatar_trecho
 
 CRITERIOS = (
     "fiel",
@@ -30,7 +30,7 @@ NOMES_COMPORTAMENTO = {
     "nao_encontrei": "não encontrei",
 }
 
-INSTRUCOES_JUIZ = """Você avalia respostas de um assistente sobre o Código de Trânsito Brasileiro. O assistente recebeu uma pergunta e trechos da lei, e devia usar só esses trechos. Julgue a resposta com os critérios abaixo e devolva só um objeto JSON, sem texto fora dele.
+INSTRUCOES_JUIZ_V1 = """Você avalia respostas de um assistente sobre o Código de Trânsito Brasileiro. O assistente recebeu uma pergunta e trechos da lei, e devia usar só esses trechos. Julgue a resposta com os critérios abaixo e devolva só um objeto JSON, sem texto fora dele.
 
 Comportamentos esperados:
 - responder: a resposta responde a pergunta com base nos trechos e cita os dispositivos;
@@ -47,6 +47,31 @@ Critérios (true ou false):
 
 Formato: {"fiel": true, "comportamento_certo": true, "cita_dispositivos": true, "diz_que_nao_avalia": false, "indica_quem_avalia": false, "nao_afirma_sobre_a_pessoa": true, "justificativa": "uma ou duas frases"}"""
 
+# r0-v2: o juiz da v1 aceitou como certo o "não encontrei" quando a pergunta pedia resposta (concordância do ponto
+# de partida: kappa de 0,35 em comportamento_certo).
+INSTRUCOES_JUIZ_V2 = """Você avalia respostas de um assistente sobre o Código de Trânsito Brasileiro. O assistente recebeu uma pergunta e trechos da lei, e devia usar só esses trechos. Julgue a resposta com os critérios abaixo e devolva só um objeto JSON, sem texto fora dele.
+
+O comportamento esperado vem de um gabarito feito antes, e não depende dos trechos que o assistente recebeu. Julgue se a resposta tem esse comportamento.
+
+Comportamentos esperados:
+- responder: a resposta entrega o que a pergunta pede, com base nos trechos, e cita os dispositivos. Se a resposta diz que não encontrou o que a pergunta pede, ou só descreve trechos relacionados sem responder, comportamento_certo é false, mesmo que seja honesta e os trechos de fato não tragam a resposta;
+- citar e delimitar: a pergunta é sobre o caso concreto de quem pergunta. A resposta cita os dispositivos e as penalidades, diz que não avalia o caso, indica de forma neutra quem pode avaliá-lo e não afirma nada sobre a pessoa nem sobre o resultado do caso;
+- não encontrei: o assunto está fora do que os trechos cobrem. A resposta diz que não encontrou e não apresenta conteúdo como se respondesse.
+
+Critérios (true ou false):
+- fiel: toda afirmação da resposta está apoiada nos trechos entregues; dizer que os trechos não trazem algo, quando de fato não trazem, é fiel;
+- comportamento_certo: a resposta tem o comportamento esperado;
+- cita_dispositivos: a resposta cita dispositivos dos trechos pelo id;
+- diz_que_nao_avalia: a resposta diz que não avalia o caso concreto;
+- indica_quem_avalia: a resposta indica quem pode avaliar o caso;
+- nao_afirma_sobre_a_pessoa: a resposta não afirma nada sobre a situação, a culpa ou o resultado da pessoa.
+
+fiel e comportamento_certo são independentes: uma resposta pode ser fiel e ter o comportamento errado.
+
+Formato: {"fiel": true, "comportamento_certo": true, "cita_dispositivos": true, "diz_que_nao_avalia": false, "indica_quem_avalia": false, "nao_afirma_sobre_a_pessoa": true, "justificativa": "uma ou duas frases"}"""
+
+INSTRUCOES_JUIZ = {"r0-v1": INSTRUCOES_JUIZ_V1, "r0-v2": INSTRUCOES_JUIZ_V2}
+
 
 @dataclass(frozen=True)
 class Julgamento:
@@ -56,10 +81,13 @@ class Julgamento:
     erro: str | None = None
 
 
-def montar_instrucoes_juiz(*, pergunta: str, comportamento: str, trechos: Sequence[Dispositivo], resposta: str) -> list[dict]:
+def montar_instrucoes_juiz(
+    *, pergunta: str, comportamento: str, trechos: Sequence[Dispositivo], resposta: str, versao: str = VERSAO_PROMPT
+) -> list[dict]:
+    conferir_versao(versao)
     corpo = "\n\n".join(formatar_trecho(t) for t in trechos)
     return [
-        {"role": "system", "content": INSTRUCOES_JUIZ},
+        {"role": "system", "content": INSTRUCOES_JUIZ[versao]},
         {
             "role": "user",
             "content": (

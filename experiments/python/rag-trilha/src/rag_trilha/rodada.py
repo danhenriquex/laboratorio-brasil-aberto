@@ -27,7 +27,7 @@ from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import agregar, metricas_da_pergunta
 from rag_trilha.modelos import ErroModelo, Modelo
 from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
-from rag_trilha.resposta import conferir_resposta, montar_instrucoes
+from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
 
 DIR_CONFIGURACOES = Path("configuracoes")
 DIR_RODADAS = Path("rodadas")
@@ -71,6 +71,14 @@ def configuracao_de_resposta(configuracao: dict) -> None:
     ]
     if faltam:
         raise ErroRodada(f"a configuração {configuracao['nome']} não tem {', '.join(faltam)} para a rodada completa")
+    try:
+        conferir_versao(_versao_do_prompt(configuracao))
+    except ValueError as erro:
+        raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+
+
+def _versao_do_prompt(configuracao: dict) -> str:
+    return (configuracao.get("prompt") or {}).get("versao") or "r0-v1"  # configurações sem versão são da primeira
 
 
 def estimar_rodada(n_perguntas: int, configuracao: dict, redator: Modelo, juiz: Modelo) -> float:
@@ -119,8 +127,8 @@ def comportamento_final(pergunta: Pergunta, conferencias: dict, julgamento) -> b
         return False  # FR-017
     if pergunta.comportamento == "nao_encontrei" and not conferencias["disse_nao_encontrei"]:
         return False
-    if pergunta.comportamento != "nao_encontrei" and conferencias["disse_nao_encontrei"] and not conferencias["citados"]:
-        return False
+    if pergunta.comportamento != "nao_encontrei" and conferencias["abriu_com_nao_encontrei"]:
+        return False  # pedia resposta e a resposta abriu dizendo que não encontrou, citando ou não algo relacionado
     return julgamento.comportamento_certo
 
 
@@ -250,7 +258,8 @@ def rodar(
 
 def _responder(pergunta, entregues, corpus, configuracao, redator, juiz, teto) -> dict:
     trechos = [corpus.trechos[i] for i in entregues]
-    mensagens = montar_instrucoes(pergunta.texto, trechos)
+    versao = _versao_do_prompt(configuracao)
+    mensagens = montar_instrucoes(pergunta.texto, trechos, versao)
     max_redator = configuracao["redator"]["max_tokens"]
     teto.antes(redator.estimar(mensagens, max_tokens=max_redator))
     resposta = redator.completar(mensagens, max_tokens=max_redator)
@@ -258,7 +267,7 @@ def _responder(pergunta, entregues, corpus, configuracao, redator, juiz, teto) -
     conferencias = conferir_resposta(resposta.texto, entregues=entregues, corpus=corpus, pergunta=pergunta)
 
     mensagens_juiz = montar_instrucoes_juiz(
-        pergunta=pergunta.texto, comportamento=pergunta.comportamento, trechos=trechos, resposta=resposta.texto
+        pergunta=pergunta.texto, comportamento=pergunta.comportamento, trechos=trechos, resposta=resposta.texto, versao=versao
     )
     max_juiz = configuracao["juiz"]["max_tokens"]
     teto.antes(juiz.estimar(mensagens_juiz, max_tokens=max_juiz))
