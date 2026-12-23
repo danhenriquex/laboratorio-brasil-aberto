@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 
 from rag_trilha.__main__ import main
 from rag_trilha.modelos import criar_modelo
-from tests.integration.test_rodada_busca import ESQUEMA_RODADA, _fabrica, projeto  # noqa: F401 (fixture)
+from tests.integration.test_rodada_busca import ESQUEMA_RODADA, _fabrica, indexado, projeto  # noqa: F401 (fixture)
 
 CHAVE = "sk-or-v1-chave-de-teste-que-nao-pode-vazar"
 JULGAMENTO_OK = json.dumps(
@@ -64,7 +64,8 @@ def _fabrica_modelo(chamada):
 
 
 @pytest.fixture
-def completa(projeto, monkeypatch):  # noqa: F811
+def completa(indexado, monkeypatch):  # noqa: F811
+    projeto = indexado
     monkeypatch.setenv("OPENROUTER_API_KEY", CHAVE)
     configuracao = yaml.safe_load((projeto / "configuracoes" / "teste.yaml").read_text(encoding="utf-8"))
     configuracao.update(

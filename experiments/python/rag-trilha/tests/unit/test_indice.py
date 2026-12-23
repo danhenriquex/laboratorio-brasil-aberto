@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from datetime import UTC, datetime
 from itertools import count
@@ -143,6 +144,27 @@ def test_falha_no_meio_deixa_o_indice_incompleto(corpus, tmp_path):
     dados = json.loads((pasta_do_indice(tmp_path / "dados", "espia/modelo", VERSAO) / "indice.json").read_text(encoding="utf-8"))
     assert dados["estado"] == "incompleto" and "o modelo caiu" in dados["motivo"]
     Draft202012Validator(ESQUEMA_INDICE).validate(dados)
+
+
+def test_texto_alterado_refaz_o_indice(corpus, tmp_path):
+    _indexar(corpus, Espia(), tmp_path)
+    trechos = dict(corpus.trechos)
+    trechos["art305_cpt"] = dataclasses.replace(trechos["art305_cpt"], texto="Art. 305. Texto alterado.")
+    alterado = dataclasses.replace(corpus, trechos=trechos)
+    de_novo = Espia()
+    _indexar(alterado, de_novo, tmp_path)
+    assert sum(de_novo.lotes) == 146 + 3
+
+
+def test_indice_separado_por_modelo_e_versao(corpus, tmp_path):
+    _indexar(corpus, Espia(), tmp_path)
+    outro = Espia(nome="espia/outro")
+    _indexar(corpus, outro, tmp_path)
+    outra_versao = dataclasses.replace(corpus, versao="00000000-0000-0000-0000-000000000000")
+    terceiro = Espia()
+    _indexar(outra_versao, terceiro, tmp_path)
+    assert sum(outro.lotes) == sum(terceiro.lotes) == 146 + 3
+    assert pasta_do_indice(tmp_path / "dados", "espia/modelo", "00000000-0000-0000-0000-000000000000").is_dir()
 
 
 # --- carregar para a rodada --------------------------------------------------------------------------------------

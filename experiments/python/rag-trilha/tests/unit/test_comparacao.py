@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from rag_trilha import embeddings
+from rag_trilha import embeddings, indice
 from rag_trilha.__main__ import main
 from rag_trilha.comparacao import comparar, formatar
 
@@ -92,7 +92,7 @@ def test_formatar_e_o_comando_sem_modelo_nem_embedding(rodadas, monkeypatch, cap
     def proibido(*_a, **_k):
         raise AssertionError("a comparação não pode calcular vetores")
 
-    monkeypatch.setattr(embeddings, "vetores_do_corpus", proibido)
+    monkeypatch.setattr(indice, "indexar", proibido)
     monkeypatch.setattr(embeddings.EmbeddingFalso, "vetorizar", proibido)
     texto = formatar(comparar(*rodadas))
     assert "literal" in texto and "ganhou" in texto and "lit-02" in texto

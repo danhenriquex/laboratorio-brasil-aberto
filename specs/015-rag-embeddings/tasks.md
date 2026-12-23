@@ -75,7 +75,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
     - `rodar` recusa um índice ausente, incompleto ou de outro formato (saída 2, mensagens do contrato);
     - `rodar` não vetoriza nada: usa as perguntas do índice (o embedding falso conta zero textos vetorizados);
     - o `rodada.json` traz o `indice` usado.
-- [ ] T003 Implementar o formato e o índice em `P/src/rag_trilha/embeddings.py` e `P/src/rag_trilha/rodada.py`:
+- [x] T003 Implementar o formato e o índice em `P/src/rag_trilha/embeddings.py` e `P/src/rag_trilha/rodada.py`:
   - o formato lido da configuração;
   - o índice com estado, medidas e cópia versionada;
   - a medição de memória, tempo, tamanho do modelo e trechos cortados pelo tokenizador nos locais;

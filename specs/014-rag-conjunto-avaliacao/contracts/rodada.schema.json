@@ -61,6 +61,17 @@
         "tokens_saida": { "type": "integer" },
         "fonte": { "enum": ["provedor", "estimado", "nenhum"] }
       }
+    },
+    "indice": {
+      "description": "O índice guardado que a rodada leu (R1, specs/015-rag-embeddings); ausente nas rodadas do R0",
+      "type": "object",
+      "required": ["modelo", "data", "dimensao"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo": { "type": "string" },
+        "data": { "type": "string", "format": "date-time" },
+        "dimensao": { "type": "integer", "minimum": 1 }
+      }
     }
   },
   "$defs": {

@@ -26,7 +26,10 @@ from rag_trilha.conjunto import (
     ler_conjunto,
 )
 from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
-from rag_trilha.embeddings import caminho_do_cache, criar_embedding, vetores_do_corpus
+from datetime import UTC, datetime
+
+from rag_trilha.embeddings import Formato, criar_embedding
+from rag_trilha.indice import ErroIndice, indexar
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
 from rag_trilha.rodada import ErroRodada, configuracao_de_resposta, ler_configuracao, rodar
@@ -154,15 +157,19 @@ def _corpus_do_conjunto(config: Configuracao) -> Corpus:
 
 def _indexar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
-    corpus = _corpus_do_conjunto(config)
+    formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+    conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]
     embedding = args.fabrica_embedding(modelo, config.dir_dados)
-    inicio = time.perf_counter()
-    indice = vetores_do_corpus(corpus, embedding, config.dir_dados)
-    segundos = time.perf_counter() - inicio
-    cache = caminho_do_cache(config.dir_dados, embedding.nome, corpus.versao)
-    print(f"{len(indice.ids)} trechos indexados com {modelo} em {segundos:.1f} s")
-    print(f"dimensão {indice.matriz.shape[1]}; cache {cache} ({cache.stat().st_size / 1e6:.1f} MB)")
+    dados = indexar(
+        corpus=corpus,
+        perguntas=conjunto.perguntas,
+        embedding=embedding,
+        formato=formato,
+        dir_dados=config.dir_dados,
+        agora=datetime.now(UTC),
+    )
+    print(f"{dados['trechos']} trechos indexados com {modelo} em {dados['tempo_s']:.1f} s; dimensão {dados['dimensao']}")
     return 0
 
 
@@ -177,13 +184,11 @@ def _rodar(config: Configuracao, args) -> int:
     conjunto, corpus = _conjunto_conferido(config)
     if not conjunto.aprovadas():
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
-    embedding = args.fabrica_embedding(configuracao["embedding"]["modelo"], config.dir_dados)
     inicio = time.perf_counter()
     pasta = rodar(
         configuracao=configuracao,
         conjunto=conjunto,
         corpus=corpus,
-        embedding=embedding,
         dir_dados=config.dir_dados,
         redator=redator,
         juiz=juiz,
@@ -305,7 +310,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:
