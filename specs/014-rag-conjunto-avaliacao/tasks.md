@@ -211,7 +211,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - prazo excedido ou erro do provedor → erro de domínio, que deixa a rodada `incompleta`;
   - sem `OPENROUTER_API_KEY` → saída 2 com a mensagem do contrato;
   - a chave não aparece em nenhuma mensagem, registro ou arquivo gravado.
-- [ ] T029 [P] [US3] Testes em `P/tests/unit/test_resposta.py` e `P/tests/unit/test_juiz.py`:
+- [x] T029 [P] [US3] Testes em `P/tests/unit/test_resposta.py` e `P/tests/unit/test_juiz.py`:
   - **as instruções ao redator:** levam os 10 trechos com id, rótulo, estado e alterações, os três comportamentos e o formato de citação `[id]`;
   - **as conferências do código:**
     - id citado que não existe;
