@@ -179,3 +179,131 @@ perguntas:
   - {dispositivo: art173_dpg2, nivel: relacionado}
   - {dispositivo: art174_cpt, nivel: relacionado}
   nota: A pergunta opõe crime e multa, então a infração do art. 173 (disputar corrida) também é essencial.
+- id: vn-01
+  texto: Quais crimes de trânsito envolvem deixar de socorrer a vítima?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art304_cpt, nivel: essencial}
+  - {dispositivo: art302_par1_inc3, nivel: essencial}
+  - {dispositivo: art303_par1, nivel: relacionado}
+  - {dispositivo: art304_par1, nivel: relacionado}
+  - {dispositivo: art301_cpt, nivel: relacionado}
+  - {dispositivo: art176_cpt_inc1, nivel: relacionado}
+  nota: O art. 176, I, é infração, não crime; entra como relacionado. O § 1º do 303 alcança a omissão por remissão ao § 1º do 302.
+- id: vn-02
+  texto: Quais são as consequências, no CTB, de dirigir depois de beber?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165_cpt, nivel: essencial}
+  - {dispositivo: art165_dpg2, nivel: essencial}
+  - {dispositivo: art306_cpt, nivel: essencial}
+  - {dispositivo: art306_dpg1, nivel: essencial}
+  - {dispositivo: art165_dpg1, nivel: relacionado}
+  - {dispositivo: art165_dpg3, nivel: relacionado}
+  - {dispositivo: art306_par1_inc1, nivel: relacionado}
+  - {dispositivo: art302_par3, nivel: relacionado}
+  - {dispositivo: art303_par2, nivel: relacionado}
+  nota: O § 3º do 302 e o § 2º do 303 só valem se houver morte ou lesão; a pergunta não diz, por isso ficam como relacionados.
+- id: vn-03
+  texto: Que infrações o CTB prevê para quem participa de corrida ou de exibição de manobras na via?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art173_cpt, nivel: essencial}
+  - {dispositivo: art174_cpt, nivel: essencial}
+  - {dispositivo: art175_cpt, nivel: essencial}
+  - {dispositivo: art173_dpg2, nivel: relacionado}
+  - {dispositivo: art174_dpg2, nivel: relacionado}
+  - {dispositivo: art175_dpg2, nivel: relacionado}
+  - {dispositivo: art308_cpt, nivel: relacionado}
+- id: vn-04
+  texto: Em quais casos o CTB prevê a cassação da carteira de habilitação?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art263_cpt_inc1, nivel: essencial}
+  - {dispositivo: art263_cpt_inc2, nivel: essencial}
+  - {dispositivo: art263_cpt_inc3, nivel: essencial}
+  - {dispositivo: art263_cpt, nivel: relacionado}
+  - {dispositivo: art263_par2, nivel: relacionado}
+- id: vn-05
+  texto: Quais são as velocidades máximas nas rodovias sem sinalização, segundo o CTB?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art61_par1_inc2_ali1_ite1, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali1_ite2, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali2_ite1, nivel: essencial}
+  - {dispositivo: art61_par1_inc2_ali2_ite2, nivel: essencial}
+  - {dispositivo: art61_par1, nivel: relacionado}
+  - {dispositivo: art61_par1_inc2, nivel: relacionado}
+  - {dispositivo: art61_par1_inc2_ali3, nivel: relacionado}
+  - {dispositivo: art61_par1_inc1_ali4, nivel: nao_se_aplica}
+  nota: As estradas (alínea c) são vias rurais não pavimentadas, não rodovias; a via urbana local não se aplica.
+- id: vn-06
+  texto: Quais deveres o condutor envolvido em sinistro com vítima tem no local?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art176_cpt_inc1, nivel: essencial}
+  - {dispositivo: art176_cpt_inc2, nivel: essencial}
+  - {dispositivo: art176_cpt_inc3, nivel: essencial}
+  - {dispositivo: art176_cpt_inc4, nivel: essencial}
+  - {dispositivo: art176_cpt_inc5, nivel: essencial}
+  - {dispositivo: art176_cpt, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: relacionado}
+  - {dispositivo: art305_cpt, nivel: relacionado}
+  - {dispositivo: art178_cpt, nivel: nao_se_aplica}
+  nota: O art. 178 é o dever no sinistro sem vítima.
+- id: vn-07
+  texto: Quais circunstâncias sempre agravam a pena de um crime de trânsito?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art298_cpt_inc1, nivel: essencial}
+  - {dispositivo: art298_cpt_inc2, nivel: essencial}
+  - {dispositivo: art298_cpt_inc3, nivel: essencial}
+  - {dispositivo: art298_cpt_inc4, nivel: essencial}
+  - {dispositivo: art298_cpt_inc5, nivel: essencial}
+  - {dispositivo: art298_cpt_inc6, nivel: essencial}
+  - {dispositivo: art298_cpt_inc7, nivel: essencial}
+  - {dispositivo: art298_cpt, nivel: relacionado}
+  - {dispositivo: art302_par1, nivel: relacionado}
+  nota: O § 1º do 302 são causas de aumento de pena, não agravantes; entra como relacionado.
+- id: vn-08
+  texto: O que o CTB prevê para quem dirige sem ter carteira de motorista?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art162_cpt_inc1, nivel: essencial}
+  - {dispositivo: art162_dpg2, nivel: essencial}
+  - {dispositivo: art309_cpt, nivel: essencial}
+  - {dispositivo: art309_dpg1, nivel: essencial}
+  - {dispositivo: art162_dpg1, nivel: relacionado}
+  - {dispositivo: art162_dpg3, nivel: relacionado}
+  - {dispositivo: art298_cpt_inc3, nivel: relacionado}
+  - {dispositivo: art302_par1_inc1, nivel: relacionado}
+  nota: Infração (162, I) e crime (309, que exige perigo de dano).
+- id: vn-09
+  texto: Quais regras do CTB protegem crianças transportadas de carro e de moto?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art168_cpt, nivel: essencial}
+  - {dispositivo: art244_cpt_inc5, nivel: essencial}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  - {dispositivo: art168_dpg1, nivel: relacionado}
+  - {dispositivo: art244_dpg1, nivel: relacionado}
+- id: vn-10
+  texto: Que medidas administrativas o CTB prevê para quem dirige alcoolizado e para quem recusa o bafômetro?
+  tipo: varias_normas
+  comportamento: responder
+  marcacoes:
+  - {dispositivo: art165_dpg3, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: essencial}
+  - {dispositivo: art270_par4, nivel: relacionado}
+  - {dispositivo: art165_dpg2, nivel: relacionado}
+  - {dispositivo: art165-1_dpg2, nivel: relacionado}
