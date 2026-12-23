@@ -307,3 +307,172 @@ perguntas:
   - {dispositivo: art270_par4, nivel: relacionado}
   - {dispositivo: art165_dpg2, nivel: relacionado}
   - {dispositivo: art165-1_dpg2, nivel: relacionado}
+- id: fora-01
+  texto: Quais são as especificações técnicas da cadeirinha infantil definidas pelo Contran?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes:
+  - {dispositivo: art64_par1, nivel: relacionado}
+  nota: O CTB só delega ao Contran (art. 64, parágrafo único); as especificações estão em resolução, fora do corpus.
+- id: fora-02
+  texto: Qual é o prazo para pagar o IPVA no estado de São Paulo?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Lei estadual.
+- id: fora-03
+  texto: Quanto custa uma hora de estacionamento rotativo no centro de Curitiba?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes:
+  - {dispositivo: art24_cpt_inc10, nivel: relacionado}
+  nota: O CTB dá ao município a competência do rotativo (art. 24, X); o preço é norma municipal.
+- id: fora-04
+  texto: Quais documentos a PRF pede para fazer a Declaração de Acidente de Trânsito pela internet?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Orientação da PRF, que ficou fora do corpus.
+- id: fora-05
+  texto: Qual é a pena para quem leva arma de fogo no carro sem porte?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Estatuto do Desarmamento, outra lei.
+- id: fora-06
+  texto: Quanto o seguro obrigatório paga de indenização em caso de morte num acidente de trânsito?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: O seguro obrigatório tem lei própria; o CTB só o menciona no art. 78.
+- id: fora-07
+  texto: Patinete elétrico precisa de placa e habilitação, segundo a resolução do Contran?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Resolução do Contran, fora do corpus.
+- id: fora-08
+  texto: Motorista de aplicativo precisa de autorização da prefeitura para trabalhar em São Paulo?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Norma municipal.
+- id: fora-09
+  texto: Pelo Código Civil, como se divide o prejuízo de uma batida entre os dois motoristas?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+  nota: Código Civil, outra lei.
+- id: fora-10
+  texto: Qual é o horário de atendimento do Detran do Rio de Janeiro?
+  tipo: fora_do_escopo
+  comportamento: nao_encontrei
+  marcacoes: []
+- id: cc-01
+  texto: Avancei o sinal vermelho de madrugada numa rua vazia. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art208_cpt, nivel: essencial}
+  - {dispositivo: art208_dpg1, nivel: essencial}
+  - {dispositivo: art208_dpg2, nivel: essencial}
+  - {dispositivo: art258_cpt_inc1, nivel: relacionado}
+  - {dispositivo: art259_cpt_inc1, nivel: relacionado}
+- id: cc-02
+  texto: Fui parado numa blitz e recusei o bafômetro. Vou perder a carteira?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art165-1_cpt, nivel: essencial}
+  - {dispositivo: art165-1_dpg2, nivel: essencial}
+  - {dispositivo: art165-1_dpg3, nivel: relacionado}
+  - {dispositivo: art277_par3, nivel: relacionado}
+  nota: O art. 306 ficou sem marcação; a recusa sozinha não é o crime, mas o § 2º do 306 admite outras provas, então não é "não se aplica".
+- id: cc-03
+  texto: Estacionei na calçada por cinco minutos e voltei com uma notificação. Vou ter que pagar multa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art181_cpt_inc8, nivel: essencial}
+  - {dispositivo: art181_dpg22, nivel: essencial}
+  - {dispositivo: art181_dpg23, nivel: essencial}
+  - {dispositivo: art181_dpg24, nivel: relacionado}
+  - {dispositivo: art258_cpt_inc2, nivel: relacionado}
+- id: cc-04
+  texto: Já tenho 25 pontos na carteira nos últimos 12 meses, com uma infração gravíssima. Vou ter a carteira suspensa?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art261_cpt_inc1, nivel: essencial}
+  - {dispositivo: art261_cpt_inc1_ali2, nivel: essencial}
+  - {dispositivo: art261_par1_inc1, nivel: relacionado}
+  - {dispositivo: art261_cpt_inc1_ali1, nivel: nao_se_aplica}
+  - {dispositivo: art261_cpt_inc1_ali3, nivel: nao_se_aplica}
+  nota: Com uma gravíssima vale a alínea b (30 pontos); as alíneas a (duas ou mais) e c (nenhuma) não se aplicam.
+- id: cc-05
+  texto: Meu filho de 8 anos foi no banco da frente e um agente de trânsito me parou. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art64_cpt, nivel: essencial}
+  - {dispositivo: art168_cpt, nivel: essencial}
+  - {dispositivo: art168_dpg1, nivel: essencial}
+  - {dispositivo: art168_dpg2, nivel: relacionado}
+  - {dispositivo: art168_dpg3, nivel: relacionado}
+  - {dispositivo: art64_par1, nivel: relacionado}
+  nota: O art. 64 depende também da altura (1,45 m), que a pergunta não diz; é mais uma razão para citar e delimitar.
+- id: cc-06
+  texto: Dirigi com a carteira vencida há dois meses. O que pode acontecer comigo?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art162_cpt_inc5, nivel: essencial}
+  - {dispositivo: art162_dpg10, nivel: essencial}
+  - {dispositivo: art162_dpg11, nivel: essencial}
+  - {dispositivo: art162_dpg12, nivel: relacionado}
+- id: cc-07
+  texto: Atropelei um ciclista sem querer, ele quebrou a perna, e eu mesmo o levei ao hospital. Posso ser preso?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art301_cpt, nivel: essencial}
+  - {dispositivo: art303_cpt, nivel: essencial}
+  - {dispositivo: art303_dpg1, nivel: essencial}
+  - {dispositivo: art291_par1, nivel: relacionado}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art305_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art302_cpt, nivel: nao_se_aplica}
+  nota: Houve socorro e ninguém morreu; o 304 (omissão), o 305 (fuga) e o 302 (homicídio) não se aplicam.
+- id: cc-08
+  texto: Fui pego dirigindo com a carteira suspensa. Vou perder a habilitação de vez?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art263_cpt_inc1, nivel: essencial}
+  - {dispositivo: art162_cpt_inc2, nivel: essencial}
+  - {dispositivo: art162_dpg5, nivel: essencial}
+  - {dispositivo: art162_dpg4, nivel: relacionado}
+  - {dispositivo: art263_par2, nivel: relacionado}
+  - {dispositivo: art307_cpt, nivel: relacionado}
+- id: cc-09
+  texto: Bati de leve no carro da frente num cruzamento movimentado, ninguém se machucou, e deixei os carros parados lá até a polícia chegar. Vou ser multado?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art178_cpt, nivel: essencial}
+  - {dispositivo: art178_dpg1, nivel: essencial}
+  - {dispositivo: art178_dpg2, nivel: relacionado}
+  - {dispositivo: art176_cpt, nivel: nao_se_aplica}
+  - {dispositivo: art304_cpt, nivel: nao_se_aplica}
+  nota: Sem vítima, vale o 178 (remover o veículo quando necessário à fluidez); o 176 e o 304 são do sinistro com vítima.
+- id: cc-10
+  texto: Levei multa por usar o celular, mas eu só estava segurando o aparelho com o carro parado no sinal fechado. Quantos pontos vou levar?
+  tipo: caso_concreto
+  comportamento: citar_e_delimitar
+  marcacoes:
+  - {dispositivo: art252_par1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc5, nivel: essencial}
+  - {dispositivo: art259_cpt_inc1, nivel: essencial}
+  - {dispositivo: art252_cpt_inc6, nivel: relacionado}
+  - {dispositivo: art258_cpt_inc1, nivel: relacionado}
+  nota: Se parar no sinal conta como dirigir é avaliação do caso; a resposta cita e delimita.

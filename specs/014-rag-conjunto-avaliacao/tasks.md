@@ -123,7 +123,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
   - texto conferido no corpus.
 - [x] T011 [P] [US1] Rascunhar 10 perguntas de **paráfrase leiga** em `P/conjunto/perguntas.yaml`: a mesma intenção sem os termos da lei ("posso ir embora do local?"), com os níveis condicionados aos fatos da pergunta.
 - [x] T012 [P] [US1] Rascunhar 10 perguntas de **várias normas** em `P/conjunto/perguntas.yaml`: perguntas em que vários dispositivos são essenciais ("quais crimes envolvem omissão de socorro?").
-- [ ] T013 [P] [US1] Rascunhar 10 perguntas **fora do escopo** e 10 de **caso concreto** em `P/conjunto/perguntas.yaml`:
+- [x] T013 [P] [US1] Rascunhar 10 perguntas **fora do escopo** e 10 de **caso concreto** em `P/conjunto/perguntas.yaml`:
   - **fora do escopo:** resolução do Contran, lei estadual, código municipal, e as orientações da PRF que ficaram fora do corpus (spec, Assumptions), todas com `nao_encontrei` e sem essenciais;
   - **caso concreto:** "vou ser multado?", "vou perder a carteira?", com `citar_e_delimitar` e os dispositivos que a resposta deve citar como essenciais.
 - [ ] T014 [P] [US1] Rascunhar 10 perguntas de **vários saltos** em `P/conjunto/perguntas.yaml`: o que mudou num dispositivo e por qual norma, com as alterações do E10 como base; e remissões ("o que diz o artigo a que o art. X remete?").
