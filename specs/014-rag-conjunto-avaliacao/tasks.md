@@ -170,7 +170,7 @@ description: "Lista de tarefas do R0 — Conjunto de avaliação e medição da 
 ### Implementação da US2
 
 - [x] T021 [US2] Implementar `P/src/rag_trilha/metricas.py`.
-- [ ] T022 [US2] Implementar `P/src/rag_trilha/embeddings.py`:
+- [x] T022 [US2] Implementar `P/src/rag_trilha/embeddings.py`:
   - a porta;
   - o embedding falso dos testes;
   - o adaptador do BGE-M3 pela `sentence-transformers`, com vetores normalizados e o cache em `dados/vetores/` (research R3).
