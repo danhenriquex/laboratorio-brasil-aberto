@@ -246,13 +246,48 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 - o corte por tamanho fixo fica abaixo do corte por dispositivo, porque corta o inciso no meio e mistura artigos: a estrutura da lei importa;
 - a divisão recupera menos da metade do caminho de 0,753 até o teto de 0,860, e a maior parte fica para o contexto dentro do trecho (R6).
 
-**Situação:** spec em `specs/016-rag-divisao`.
+**Situação:** feito em 2026-12-24, na spec [`016-rag-divisao`](../specs/016-rag-divisao/spec.md) ([RESULTS](../specs/016-rag-divisao/RESULTS.md)).
+
+**Resultado.** Trocando só a divisão, com o Gemini Embedding 2 e a busca densa exata. O recall@30 deixou de comparar divisões, porque 30 artigos cobrem tudo. A medida que decide é o recall com o mesmo volume de texto entregue:
+
+| Divisão | Trechos | recall@30 | recall com 2.000 caracteres | recall com 4.000 | Citação exata | Sanções nos 30 |
+|---|---|---|---|---|---|---|
+| dispositivo (R1) | 1.910 | 0,753 | 0,742 | 0,797 | 100% | 12/39 |
+| artigo | 364 | 1,000 | **0,836** | **0,945** | 3,3% | 39/39 |
+| tamanho fixo (110 palavras) | 446 | 1,000 | 0,818 | 0,931 | 0% | 39/39 |
+| semântica | 364 | 0,781 | 0,530 | 0,709 | 4,3% | 29/39 |
+| **pequeno→grande** (busca no dispositivo, entrega o artigo) | 1.910 | 1,000 | 0,754 | 0,939 | 3,3% | 39/39 |
+
+- **Com 4.000 caracteres, contra o dispositivo:**
+  - o artigo ganhou 20 perguntas e perdeu 5 (+0,148, IC 95% de +0,066 a +0,230, p = 0,004);
+  - o tamanho fixo, 19 a 5 (+0,134);
+  - o pequeno→grande, 21 a 4 (+0,142).
+- **Entre o artigo, o tamanho fixo e o pequeno→grande,** nenhuma diferença passou do acaso. A semântica perdeu do artigo por 19 a 2.
+- **Custo:** US$ 0,040 no R2 inteiro, em três indexações. O pequeno→grande não indexou nada.
+
+**A hipótese, conferida:**
+- **"O artigo ganha nas sanções e no caso concreto":** confirmou-se. As sanções nos 30 foram de 12/39 a 39/39, e o caso concreto com 4.000 caracteres, de 0,692 a 0,872.
+- **"O artigo perde nas literais":** não se confirmou. As literais foram de 0,800 a 1,000.
+- **"Com o contexto igualado, empata ou perde":** não se confirmou. O artigo ganhou +0,148, e a diferença passa do acaso.
+- **"O tamanho fixo fica abaixo do dispositivo":** não se confirmou. Ele empata com o artigo no recall. A estrutura importa para a citação (0% exata) e contra a semântica, que perde de todos.
+- **"A divisão recupera menos da metade do caminho de 0,753 a 0,860":** não se confirmou. Com 2.000 caracteres, menos texto que os 30 primeiros dispositivos, o artigo recupera 78% do caminho; com 4.000, passa do teto.
+
+**O que o R2 ensinou:**
+- **Comparar pelo mesmo orçamento.** O recall@30 dizia "tudo que é grande dá 1,000". Com o contexto igualado, o ganho continuou e passou do acaso, e a semântica apareceu como a pior.
+- **O contexto do artigo resolve o texto repetido.** As 22 sanções como "Penalidade - multa." chegam aos 30 quando o trecho carrega o caput ou quando a entrega é o artigo.
+- **O que serve para achar não precisa ser o que se entrega.** O vetor do dispositivo ordena os artigos tão bem quanto o vetor do artigo (p = 1,000). O índice do R1 serve para os dois.
+- **O preço é a citação.** O trecho grande traz em média 10,8 dispositivos por essencial achado. O pequeno→grande sabe qual dispositivo trouxe cada artigo, mas usar isso na citação não foi medido.
+
+**Divisão escolhida para os passos seguintes: pequeno→grande**, por escolha de quem estuda em 2026-12-24.
+- **Motivo:** empata com o artigo, ganha do dispositivo com folga, reaproveita o índice do R1 e guarda o dispositivo achado para a citação.
+- **O que se aceita:** com 2.000 caracteres, fica abaixo do artigo (0,754 contra 0,836).
+- **O artigo inteiro** é a alternativa próxima.
 
 ## R3, busca densa, esparsa e híbrida
 
 **Conceito.** A busca densa (vetores) acha significado; a esparsa (BM25, ou `tsvector` no Postgres) acha palavras exatas. A híbrida roda as duas e funde as listas, normalmente pela *reciprocal rank fusion* (RRF), que soma o inverso das posições e dispensa comparar notas de escalas diferentes. A esparsa aprendida (SPLADE) é um meio-termo opcional: termos com pesos que um modelo aprende.
 
-**O que muda:** só densa, só esparsa e híbrida com RRF. **Fixo:** o melhor do R1 e do R2.
+**O que muda:** só densa, só esparsa e híbrida com RRF. **Fixo:** o melhor do R1 e do R2: o Gemini Embedding 2 e o pequeno→grande.
 
 **Como medir:** as métricas de busca do R0, separadas por tipo de pergunta. A hipótese natural é que a esparsa ganhe nas literais e a densa nas paráfrases, e por isso a separação importa: a média esconde essa troca.
 
@@ -325,6 +360,8 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 - ***contextual retrieval*:** antes de indexar, escreve no trecho uma frase dizendo de onde ele vem ("CTB, art. 302, crime de homicídio culposo na direção de veículo"), e indexa o trecho já com ela.
 
 **O que muda:** sem contexto, pai e filho, e *contextual retrieval*. **Fixo:** o melhor do R1 ao R5.
+
+**O pai e filho já foi medido no R2,** como pequeno→grande: 0,939 com 4.000 caracteres, e as 22 sanções de texto repetido passaram a ser achadas. O R6 fica com o *contextual retrieval* contra ele, e precisa de outra razão para existir além das sanções.
 
 **Como medir:** as métricas de busca e de resposta do R0, e o custo de gerar o contexto dos 2.453 dispositivos, que acontece uma vez por versão do corpus.
 
@@ -437,6 +474,21 @@ Resposta de quem estuda (2026-12-24): "vamos de recomendado".
 3. A divisão recupera pouco (menos da metade do caminho de 0,753 a 0,860); a maior parte fica para o R6.
 
 Como o recall@30 de 30 artigos entrega cerca de 5 vezes mais texto que o de 30 dispositivos, a comparação do R2 também iguala o volume de contexto entregue. A hipótese ficou na seção do R2, acima.
+
+**R2, fechada em 2026-12-24.** Dos cinco itens da hipótese, um se confirmou (o artigo ganha nas sanções e no caso concreto). Os outros quatro não: o trecho grande ganha também nas literais e com o contexto igualado, o tamanho fixo empata com o artigo, e a divisão recupera o caminho até o teto. A divisão escolhida foi o pequeno→grande. A conclusão está na seção do R2, acima.
+
+**R3, busca densa, esparsa e híbrida, aberta em 2026-12-24.** O ponto de partida é o Gemini Embedding 2 com o pequeno→grande: busca densa no índice por dispositivo e entrega do artigo. Com 4.000 caracteres, o recall é 0,939:
+
+| literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|
+| 1,000 | 0,969 | 0,850 | 0,974 | 0,875 |
+
+Com 2.000 caracteres, o recall cai para 0,754. A esparsa (BM25, ou o `tsvector` do Postgres) acha palavras exatas. A híbrida funde as duas listas pela posição (RRF).
+
+Perguntas para a hipótese de quem estuda:
+1. A esparsa sozinha ganha ou perde da densa no total? Em quais tipos? As literais já estão em 1,000 com a densa.
+2. A híbrida com RRF ganha da densa, e a diferença passa do acaso? Com pouco espaço em 4.000 caracteres (0,939), a medida principal do R3 deveria ser a de 2.000 (0,754), onde sobra mais?
+3. A esparsa deve buscar no dispositivo ou no artigo? No dispositivo, "Penalidade - multa." aparece 75 vezes com as mesmas palavras.
 
 ## Como retomar
 

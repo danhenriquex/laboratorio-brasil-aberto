@@ -156,3 +156,29 @@ As três divisões rodaram de novo pelos índices guardados, com o orçamento de
 - **Buscar pelo dispositivo e entregar o artigo empata com o artigo** (0,939 contra 0,945; p = 1,000). O vetor do dispositivo ordena os artigos tão bem quanto o vetor do artigo inteiro. Assim, o mesmo índice por dispositivo do R1 serve para as duas coisas, sem indexar de novo.
 - **A citação da busca no pequeno, medida como o trecho entregue, é a do artigo (3,3%).** Mas o sistema sabe qual dispositivo trouxe cada artigo, e essa informação poderia orientar a citação. Isso não foi medido aqui e fica registrado como limitação para o RESULTS.
 - **Com 2.000 caracteres, a busca no pequeno fica abaixo do artigo** (0,754 contra 0,836). O artigo de um dispositivo bem colocado pode ser grande e gastar o orçamento menor sozinho.
+
+## T021 · SC-007, os testes sem rede e sem modelo
+
+`unset VIRTUAL_ENV; uv run pytest -p no:cacheprovider` em `experiments/python/rag-trilha`: **345 passed em 2,1 s**, na branch `016-fechamento`.
+
+A trava do `tests/conftest.py` vale para todos os testes:
+- troca o `socket.connect` e o `getaddrinfo`, e só deixa passar o loopback;
+- esconde o `.env` real e a chave do OpenRouter;
+- falha a sessão se `litellm`, `sentence_transformers` ou `torch` forem importados.
+
+Nenhum dos 345 testes chegou à trava, e nenhum dos testes novos do R2 precisou abrir exceção nela. Divisão, cobertura, orçamento de contexto, citação, comparação e tabela são todos testados com vetores e rodadas sintéticos.
+
+## T025 · essenciais achados só por um pedaço (converge)
+
+O converge achou um caso de borda da spec sem medida: "o resultado diz quantos essenciais só foram achados por um pedaço". A `citacao` passou a contar os essenciais achados nos 30 que nenhum dos 30 cobre inteiro, e a rodada ganhou `achados_em_parte` (`{achados, em_parte}`, no total e por tipo).
+
+Rodadas novas pelos índices guardados, sem custo (o orçamento seguiu em US$ 0,26):
+
+| Divisão | Rodada | recall@30 | recall com 4.000 | Essenciais achados nos 30 | Só por um pedaço |
+|---|---|---|---|---|---|
+| tamanho fixo | `2026-12-24-161329-r2-tamanho-fixo` | 1,000 | 0,931 | 151 | 3 (1 de paráfrase, 2 de várias normas) |
+| artigo | `2026-12-24-161330-r2-artigo` | 1,000 | 0,945 | 151 | 0 |
+| semântica | `2026-12-24-161330-r2-semantica` | 0,781 | 0,709 | 115 | 0 |
+
+- As métricas de antes ficaram iguais às das rodadas da T013 e da T016.
+- O tamanho fixo quase não depende de contar pedaços: só 2% dos achados chegam assim.

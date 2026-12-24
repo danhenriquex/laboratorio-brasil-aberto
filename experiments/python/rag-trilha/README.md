@@ -95,6 +95,7 @@ O índice de uma divisão que não é por dispositivo fica em `<dados>/vetores/<
 - com 2.000, 4.000 e 8.000 caracteres, os trechos entram na ordem da busca enquanto cabem, e o primeiro que não cabe encerra a entrega. A busca ordena todos os trechos para isso, sem mudar os 30 primeiros;
 - `entregue_30_chars` é o texto dos 30 primeiros;
 - `citacao_exata` é a fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro.
+- `achados_em_parte` conta os essenciais achados nos 30 e quantos deles nenhum dos 30 cobre inteiro: só um pedaço chegou, como no corte por tamanho fixo.
 
 O `comparar` mostra o recall com 4.000 caracteres ao lado do recall@30, com o teste do sinal e o bootstrap nos dois.
 

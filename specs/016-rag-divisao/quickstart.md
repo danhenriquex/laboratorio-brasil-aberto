@@ -38,8 +38,11 @@ Mostra o recall@30 e o recall com 4.000 caracteres lado a lado, com o teste do s
 ## 4. A tabela
 
 ```bash
-uv run rag-trilha tabela rodadas/<dispositivo> rodadas/<artigo> rodadas/<tamanho-fixo> --saida ../../../specs/016-rag-divisao/tabela.md
+uv run rag-trilha tabela rodadas/<dispositivo> rodadas/<artigo> rodadas/<tamanho-fixo> \
+  rodadas/<semantica> rodadas/<pequeno-grande> --saida /tmp/tabela.md
 ```
+
+O `--saida` grava só a tabela e sobrescreve o arquivo. O [tabela.md](tabela.md) do R2 tem essa tabela e, abaixo dela, os resumos do `comparar` de cada divisão contra o dispositivo. Para refazer, cole a tabela nova no lugar da antiga.
 
 ## Testes
 

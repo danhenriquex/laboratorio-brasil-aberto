@@ -117,6 +117,12 @@
         "entregue_30_chars": { "type": "number", "minimum": 0, "description": "R2: caracteres médios dos 30 primeiros trechos" },
         "citacao_exata": { "type": ["number", "null"], "description": "R2: fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro (research R5 do R2)" },
         "dispositivos_por_achado": { "type": ["number", "null"], "description": "R2: média de dispositivos do trecho que trouxe cada essencial achado nos 30" },
+        "achados_em_parte": {
+          "type": "object",
+          "description": "R2: essenciais achados nos 30 e quantos deles nenhum dos 30 cobre inteiro (só um pedaço chegou)",
+          "required": ["achados", "em_parte"],
+          "properties": { "achados": { "type": "integer", "minimum": 0 }, "em_parte": { "type": "integer", "minimum": 0 } }
+        },
         "resposta": {
           "type": "object",
           "properties": {

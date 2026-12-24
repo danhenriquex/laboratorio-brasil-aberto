@@ -120,6 +120,12 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Ganho contra acaso:** com 59 perguntas, o teste do sinal e o intervalo por bootstrap separam o ganho real (13 a 2, p = 0,007) do empate que parece ganho (13 a 11, p = 0,839).
 
   No produto, um embedding comercial entra como decisão de arquitetura, com ADR que pese qualidade (+0,2 de recall@30 sobre o melhor aberto), custo por consulta, latência, privacidade das perguntas e a possibilidade de o modelo mudar por trás da API. [RESULTS](../specs/015-rag-embeddings/RESULTS.md)
+- **R2 da trilha de RAG (2026-12-24):** o trecho é a unidade que se busca e a que se entrega, e as duas não precisam ser a mesma. Cinco divisões foram medidas com o mesmo embedding, a mesma busca e o mesmo conjunto:
+  - **Igualar o custo antes de comparar:** 30 artigos entregam 5 vezes mais texto que 30 dispositivos, e o recall@30 dava 1,000 a tudo que é grande. Com o mesmo orçamento de 4.000 caracteres, o ganho continuou (+0,148, p = 0,004) e a divisão semântica apareceu como a pior. É o cuidado de comparar latência com a mesma carga.
+  - **Separar o que se indexa do que se entrega:** buscar no dispositivo e entregar o artigo empatou com indexar o artigo (p = 1,000). O índice fino ordena, e a entrega grossa carrega o contexto, como um índice secundário que aponta para a linha inteira. Mudar a entrega não exige reindexar.
+  - **Contexto resolve o que o modelo não resolve:** as 22 sanções de texto repetido, que nenhum embedding achava, chegaram aos 30 quando viajaram com o caput. O preço é a citação: o trecho que traz um essencial tem em média 10,8 dispositivos.
+
+  No produto, a divisão entra junto com o embedding numa ADR: o índice por dispositivo com entrega do artigo, e a citação apontando o dispositivo achado, e não o artigo inteiro. [RESULTS](../specs/016-rag-divisao/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 
