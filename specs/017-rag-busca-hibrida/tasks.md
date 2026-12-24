@@ -97,7 +97,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - recusas: a esparsa sem `--so-busca`; o índice esparso ausente, incompleto ou de outra divisão;
   - a trava do R0 continua: nenhum modelo carregado, nenhuma rede.
 - [x] T008 [US1] Ligar a esparsa ao `indexar` e ao `rodar` em `P/src/rag_trilha/__main__.py` e `P/src/rag_trilha/rodada.py`, com o tempo de busca e as perguntas sem palavra. Acrescentar os campos ao `R0/contracts/rodada.schema.json`. Criar `P/configuracoes/r3-esparsa-dispositivo.yaml` e `P/configuracoes/r3-esparsa-artigo.yaml`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T009 [US1] **Verificação real das esparsas** (sem custo):
+- [x] T009 [US1] **Verificação real das esparsas** (sem custo):
   - `indexar` das duas, com o tempo, as palavras distintas e o tamanho;
   - `rodar --so-busca` duas vezes cada (SC-003);
   - `comparar` cada uma com a densa da T004, e a esparsa sobre o dispositivo com a sobre o artigo;

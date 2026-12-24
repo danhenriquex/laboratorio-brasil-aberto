@@ -1,0 +1,22 @@
+{
+  "nome": "artigo--portugues-k1-1.2-b-0.75",
+  "divisao": "artigo",
+  "preparo": {
+    "nome": "portugues",
+    "radical": "snowballstemmer 3.2.1, português",
+    "palavras_vazias": "PostgreSQL, src/backend/snowball/stopwords/portuguese.stop (Snowball), 203 palavras"
+  },
+  "bm25": {
+    "k1": 1.2,
+    "b": 0.75,
+    "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))"
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T20:17:43.868927+00:00",
+  "estado": "completo",
+  "trechos": 364,
+  "palavras_distintas": 2724,
+  "tamanho_medio_palavras": 64.637,
+  "bytes_indice": 570852,
+  "tempo_s": 0.412
+}
