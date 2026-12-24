@@ -93,7 +93,8 @@ def test_comando_grava_com_saida_e_sem_modelo(medidas, tmp_path, monkeypatch, ca
     assert main(["tabela", *map(str, pastas), "--saida", "tabela.md"]) == 0
     assert time.perf_counter() - inicio < 60  # SC-005
     texto = (tmp_path / "tabela.md").read_text(encoding="utf-8")
-    assert texto.count("\n| ") >= 4 and "google/gemini-embedding-2" in texto
+    assert sum(l.startswith("| ") for l in texto.splitlines()) == 4  # cabeçalho e três rodadas
+    assert "google/gemini-embedding-2" in texto
     assert "tabela.md" in capsys.readouterr().out
 
     assert main(["tabela", str(pastas[0])]) == 0

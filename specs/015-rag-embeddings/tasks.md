@@ -196,7 +196,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - um índice ausente deixa as medidas como "—", sem falhar;
   - `--saida` grava o markdown;
   - sai em menos de 1 minuto sem modelo (SC-005).
-- [ ] T016 [US3] Implementar `P/src/rag_trilha/tabela.py` e o comando `tabela` em `__main__.py`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T016 [US3] Implementar `P/src/rag_trilha/tabela.py` e o comando `tabela` em `__main__.py`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [ ] T017 [US3] Gerar `S/tabela.md` com as rodadas de todos os modelos medidos.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
