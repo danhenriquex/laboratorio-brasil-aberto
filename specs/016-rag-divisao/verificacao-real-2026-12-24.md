@@ -116,3 +116,43 @@ As três divisões rodaram de novo pelos índices guardados, com o orçamento de
 - **O custo do trecho grande é a citação.** Só 3,3% dos essenciais achados pelo artigo vêm num trecho que é só ele, e em média o trecho que traz um essencial tem 10,8 dispositivos. Quem cita "art. 176, inciso V" precisa achar o inciso dentro do artigo.
 
 **Correção na saída do `comparar`.** A linha nova saía como "contexto igualado. recall com 4.000": a troca da vírgula do milhar pelo ponto pegava também a vírgula da frase. O número passou a ser formatado à parte, e o teste confere a frase inteira.
+
+## T016: as opcionais, semântica e busca no pequeno com entrega do grande
+
+**A divisão semântica, conferida sem rede antes de gastar.** Os cortes usam os vetores do Gemini por dispositivo do R1.
+- 364 trechos, como o artigo, mas bem desiguais: 103 têm um dispositivo só, e o maior tem 47 dispositivos e 8.808 caracteres (mais que o orçamento de 4.000).
+- Mediana de 206 caracteres e média de 679.
+- 84 trechos cruzam a fronteira entre artigos.
+
+**Indexação** (`r2-semantica`): 364 trechos, 335 textos distintos, 16,9 s, US$ 0,0121 (provedor; o pior caso estimado era US$ 0,0164), com as perguntas copiadas do índice do R1. O orçamento foi a US$ 0,26 de US$ 2,00, e o R2 já gastou US$ 0,040.
+
+**A busca no pequeno com entrega do grande** (`r2-pequeno-grande`) não indexou nada: usa o índice do R1 e entrega o artigo de cada achado.
+
+**Rodadas**, duas de cada; a repetição dá 59 empates e nenhuma lista mudada.
+
+| | Dispositivo | Artigo | Tamanho fixo | Semântica | Pequeno → grande |
+|---|---|---|---|---|---|
+| Rodada | `…142403-r1-gemini-2` | `…142404-r2-artigo` | `…142406-r2-tamanho-fixo` | `…143219-r2-semantica` | `…143222-r2-pequeno-grande` |
+| recall@10 | 0,668 | 0,980 | 0,969 | 0,730 | 0,969 |
+| recall@30 | 0,753 | 1,000 | 1,000 | 0,781 | 1,000 |
+| recall com 2.000 caracteres | 0,742 | 0,836 | 0,818 | 0,530 | 0,754 |
+| recall com **4.000** caracteres | 0,797 | **0,945** | 0,931 | **0,709** | **0,939** |
+| recall com 8.000 caracteres | 0,856 | 1,000 | 0,969 | 0,778 | 0,973 |
+| trechos em 4.000 (média) | 51,7 | 6,8 | 5,4 | 16,3 | 4,9 |
+| citação exata | 100% | 3,3% | 0% | 4,3% | 3,3% |
+| sanções nos 30 | 12/39 | 39/39 | 39/39 | 29/39 | 39/39 |
+
+**Teste pareado no recall com 4.000 caracteres:**
+
+| Comparação (A → B) | Ganhou / perdeu / empatou | Teste do sinal | Diferença média [IC 95%] |
+|---|---|---|---|
+| dispositivo → semântica | 14 / 17 / 28 | p = 0,720 | −0,088 [−0,212, +0,032] |
+| dispositivo → pequeno → grande | 21 / 4 / 34 | p = 0,001 | +0,142 [+0,059, +0,226] |
+| artigo → pequeno → grande | 3 / 4 / 52 | p = 1,000 | −0,006 [−0,065, +0,056] |
+| artigo → semântica | 2 / 19 / 38 | p < 0,001 | −0,236 [−0,350, −0,124] |
+
+**Leitura:**
+- **A semântica é a pior divisão com o contexto igualado** (0,709) e perde do artigo com folga. Cortar pela semelhança entre vizinhos gera trechos muito desiguais: os grandes gastam o orçamento sozinhos, e os pequenos perdem o contexto como o dispositivo. A estrutura da lei corta melhor que o vetor.
+- **Buscar pelo dispositivo e entregar o artigo empata com o artigo** (0,939 contra 0,945; p = 1,000). O vetor do dispositivo ordena os artigos tão bem quanto o vetor do artigo inteiro. Assim, o mesmo índice por dispositivo do R1 serve para as duas coisas, sem indexar de novo.
+- **A citação da busca no pequeno, medida como o trecho entregue, é a do artigo (3,3%).** Mas o sistema sabe qual dispositivo trouxe cada artigo, e essa informação poderia orientar a citação. Isso não foi medido aqui e fica registrado como limitação para o RESULTS.
+- **Com 2.000 caracteres, a busca no pequeno fica abaixo do artigo** (0,754 contra 0,836). O artigo de um dispositivo bem colocado pode ser grande e gastar o orçamento menor sozinho.

@@ -163,7 +163,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - **semântica:** com vetores vizinhos feitos à mão, corta nas `trechos − 1` fronteiras de menor cosseno, desempatando pela ordem; dá exatamente `trechos` trechos; os cortes podem cruzar artigos; sem o índice por dispositivo completo do mesmo modelo, `indexar` recusa com a mensagem do contrato;
   - **entrega por artigo:** a busca no índice por dispositivo vira a lista de artigos na ordem do primeiro achado; as métricas contam os dispositivos cobertos pelos artigos; com divisão diferente de `dispositivo`, `rodar` recusa; `rodar` não indexa nem chama a rede.
 - [x] T015 [US1] Implementar a `semantica` em `P/src/rag_trilha/divisao.py` (lendo os vetores do índice por dispositivo) e a entrega por artigo em `P/src/rag_trilha/rodada.py`. Criar `P/configuracoes/r2-semantica.yaml` e `P/configuracoes/r2-pequeno-grande.yaml`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T016 [US1] **Verificação real das opcionais** (gasto perto de US$ 0,012, só da semântica):
+- [x] T016 [US1] **Verificação real das opcionais** (gasto perto de US$ 0,012, só da semântica):
   - `indexar r2-semantica`, `rodar` duas vezes, `comparar` com o dispositivo;
   - `rodar r2-pequeno-grande` duas vezes, `comparar` com o dispositivo e com o artigo.
 
