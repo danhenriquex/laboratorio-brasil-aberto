@@ -84,7 +84,7 @@ Fatos do corpus e do conjunto que pesam nas decisões:
   - `indice.busca`: `densa`, `esparsa` ou `hibrida`;
   - na esparsa, o nome do índice esparso e quantas perguntas ficaram sem nenhuma palavra do corpus depois do preparo;
   - na híbrida, as duas buscas, a unidade de cada uma e o `k` da RRF;
-  - `tempo_busca_ms` (p50 e p95): o tempo da busca de cada pergunta, do texto ou do vetor da pergunta até a lista de artigos.
+  - o tempo da busca de cada pergunta, do texto ou do vetor da pergunta até a lista de artigos, no `latencia_busca_ms` (p50 e p95), que a rodada já grava desde o R0. Na T004 se viu que ele existia; o campo novo que este plano previa seria redundante.
 - **O tempo da densa:** o vetor da pergunta já está guardado, então a rodada só mede a busca. O tempo de vetorizar a pergunta pelo OpenRouter, 629 ms no p50 do R1, entra na tabela ao lado, porque é parte do custo real de cada consulta da densa e da híbrida.
 
 ## R6. O índice esparso

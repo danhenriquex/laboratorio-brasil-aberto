@@ -63,7 +63,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - **configuração:** o texto `densa_exata` é o mesmo que `{tipo: densa}`; os blocos da esparsa e da híbrida são lidos com `preparo`, `k1`, `b`, `k_rrf` e a divisão da esparsa; tipo desconhecido, `preparo` diferente de `portugues`, `k1` ≤ 0, `b` fora de 0 a 1 e `k_rrf` ≤ 0 são recusados com as mensagens do contrato; a esparsa não exige o bloco `embedding`, e a densa e a híbrida exigem;
   - **comparação:** o teste do sinal e o bootstrap com 2.000 e com 4.000 caracteres, nessa ordem; a saída do `comparar` traz as duas frases, com o número formatado como no R2; rodadas do R2, que já registram os dois orçamentos, comparam sem mudança.
 - [x] T003 Implementar a leitura da busca (em `P/src/rag_trilha/rodada.py` ou num módulo `busca_config.py`, conforme couber) e a comparação com os dois orçamentos em `P/src/rag_trilha/comparacao.py`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T004 **A régua não mudou** (verificação real, sem custo):
+- [x] T004 **A régua não mudou** (verificação real, sem custo):
   - `rag-trilha rodar r2-pequeno-grande --so-busca`;
   - `comparar` com `2026-12-24-143222-r2-pequeno-grande`.
 
@@ -93,7 +93,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 - [ ] T007 [P] [US1] Testes em `P/tests/integration/test_rodada_hibrida.py` (research R5; data-model "Rodada"), com um corpus pequeno de teste:
   - `indexar` com a esparsa monta o índice local, sem lançamento no `orcamento.json` e sem tocar o embedding;
   - `rodar --so-busca` com a esparsa sobre o dispositivo entrega os artigos na ordem do primeiro dispositivo achado; com a esparsa sobre o artigo, na ordem da esparsa; as métricas são as do R2;
-  - o `rodada.json` traz `indice.busca`, `indice.esparsa`, `tempo_busca_ms` e `perguntas_sem_termo`, e valida no `R0/contracts/rodada.schema.json` com os campos novos opcionais, sem invalidar as rodadas do R0 ao R2;
+  - o `rodada.json` traz `indice.busca`, `indice.esparsa`, `latencia_busca_ms` (que já existe) e `perguntas_sem_termo`, e valida no `R0/contracts/rodada.schema.json` com os campos novos opcionais, sem invalidar as rodadas do R0 ao R2;
   - recusas: a esparsa sem `--so-busca`; o índice esparso ausente, incompleto ou de outra divisão;
   - a trava do R0 continua: nenhum modelo carregado, nenhuma rede.
 - [ ] T008 [US1] Ligar a esparsa ao `indexar` e ao `rodar` em `P/src/rag_trilha/__main__.py` e `P/src/rag_trilha/rodada.py`, com o tempo de busca e as perguntas sem palavra. Acrescentar os campos ao `R0/contracts/rodada.schema.json`. Criar `P/configuracoes/r3-esparsa-dispositivo.yaml` e `P/configuracoes/r3-esparsa-artigo.yaml`. Atualizar `P/README.md`. Rode a suíte inteira.

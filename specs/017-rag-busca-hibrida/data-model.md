@@ -78,7 +78,7 @@ Em `dados/esparso/<versao>/<nome>/`, com o `indice.json` copiado para `indices/e
 | `indice.busca` | `densa`, `esparsa` ou `hibrida` |
 | `indice.esparsa` | na esparsa e na híbrida: o nome do índice esparso, a divisão e o preparo |
 | `indice.k_rrf` | na híbrida |
-| `tempo_busca_ms` | `{p50, p95}` do tempo de busca por pergunta, do texto ou do vetor da pergunta até a lista de artigos |
+| `latencia_busca_ms` | já existe desde o R0: `{p50, p95}` do tempo de busca por pergunta. Na esparsa e na híbrida, passa a medir do texto ou do vetor da pergunta até a lista de artigos (T004) |
 | `perguntas_sem_termo` | na esparsa e na híbrida: quantas perguntas ficaram sem nenhuma palavra do corpus depois do preparo |
 
 As métricas (`metricas.total` e `metricas.por_tipo`) são as do R2, sem campo novo. O `devolvidos` de cada pergunta lista os artigos entregues com os dispositivos que cobrem, como no pequeno→grande.
