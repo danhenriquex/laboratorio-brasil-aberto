@@ -156,3 +156,14 @@ As três divisões rodaram de novo pelos índices guardados, com o orçamento de
 - **Buscar pelo dispositivo e entregar o artigo empata com o artigo** (0,939 contra 0,945; p = 1,000). O vetor do dispositivo ordena os artigos tão bem quanto o vetor do artigo inteiro. Assim, o mesmo índice por dispositivo do R1 serve para as duas coisas, sem indexar de novo.
 - **A citação da busca no pequeno, medida como o trecho entregue, é a do artigo (3,3%).** Mas o sistema sabe qual dispositivo trouxe cada artigo, e essa informação poderia orientar a citação. Isso não foi medido aqui e fica registrado como limitação para o RESULTS.
 - **Com 2.000 caracteres, a busca no pequeno fica abaixo do artigo** (0,754 contra 0,836). O artigo de um dispositivo bem colocado pode ser grande e gastar o orçamento menor sozinho.
+
+## T021 · SC-007, os testes sem rede e sem modelo
+
+`unset VIRTUAL_ENV; uv run pytest -p no:cacheprovider` em `experiments/python/rag-trilha`: **345 passed em 2,1 s**, na branch `016-fechamento`.
+
+A trava do `tests/conftest.py` vale para todos os testes:
+- troca o `socket.connect` e o `getaddrinfo`, e só deixa passar o loopback;
+- esconde o `.env` real e a chave do OpenRouter;
+- falha a sessão se `litellm`, `sentence_transformers` ou `torch` forem importados.
+
+Nenhum dos 345 testes chegou à trava, e nenhum dos testes novos do R2 precisou abrir exceção nela. Divisão, cobertura, orçamento de contexto, citação, comparação e tabela são todos testados com vetores e rodadas sintéticos.
