@@ -26,7 +26,7 @@ Contra o R0: **59 empates** no recall@30 e no recall@10, nenhum ganho nem perda,
 - o corpus tem 371 trechos com texto repetido, em 34 textos distintos;
 - os mais comuns: "Penalidade - multa." (75 vezes), "Infração - gravíssima;" (50), "Infração - média;" (49) e "Penalidade - multa;" (47).
 
-Texto igual deveria dar vetor igual, empate exato e desempate pela ordem na lei. Mas os vetores variam cerca de 1e-6 conforme o lote em que o trecho caiu (o preenchimento do lote muda a conta na GPU), e esse ruído decide qual das 75 "Penalidade - multa." entra nos 30. São justamente os `_dpg` das sanções, cujo recall o R1 mede à parte (T007).
+Texto igual deveria dar vetor igual, empate exato e desempate pela ordem na lei. Mas os vetores variam cerca de 1e-6 conforme o lote em que o trecho caiu (o modelo roda na CPU, `device="cpu"`; o preenchimento até o maior texto do lote muda o formato das matrizes e a ordem das somas em ponto flutuante), e esse ruído decide qual das 75 "Penalidade - multa." entra nos 30. São justamente os `_dpg` das sanções, cujo recall o R1 mede à parte (T007).
 
 Consequência: com trecho por dispositivo, o recall das sanções nesses textos é em parte sorte. O modelo não tem como distinguir a multa do art. 182 da do art. 220, porque o trecho não carrega o artigo; isso é assunto do R2 (trecho com contexto). Para o R1 não comparar ruído entre modelos, a saída é vetorizar cada texto distinto uma vez só e repetir o vetor: o empate fica exato e cai na ordem, igual para todo modelo, e o modelo comercial paga 337 trechos a menos. A decisão ficou com quem estuda, que aprovou a deduplicação (ver "T005 refeita").
 
@@ -84,7 +84,7 @@ Conclusão: a cauda é sensível à carga da máquina. Comparar a latência entr
 ### Duas correções nas medidas
 
 - **Tamanho do modelo:** a primeira indexação mostrou "modelo 0 MB". No cache novo do Hugging Face, a pasta do modelo só tem links para uma pasta `blobs` compartilhada, e a medida descartava links. Agora a medida segue os links do `snapshots/` e conta cada arquivo uma vez só.
-- **Pico de memória:** o valor é o RSS do processo. No Mac com MPS, a memória da GPU é a mesma da CPU, mas nem toda ela aparece no RSS. Os pesos em fp32 têm cerca de 2,2 GB, mais do que o pico medido. Por isso o pico serve para comparar modelos na mesma máquina, não como necessidade absoluta de memória.
+- **Pico de memória:** o valor é o RSS máximo do processo (`getrusage`). O modelo roda na CPU, e os pesos em fp32 têm cerca de 2,2 GB, mais do que o pico medido de 1,5 GB. Não verifiquei a causa; uma possibilidade é o macOS deixar fora do RSS parte das páginas do arquivo de pesos mapeado em memória. Por isso o pico serve para comparar modelos na mesma máquina, não como a memória de que o modelo precisa. (Uma versão anterior deste registro atribuía o ruído e a memória à GPU por engano: o adaptador usa `device="cpu"`.)
 
 ## T007: a rodada com as sanções separadas
 

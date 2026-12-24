@@ -123,7 +123,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - o teste e as sanções em `P/src/rag_trilha/comparacao.py`.
 
   Atualizar `R0/contracts/rodada.schema.json` com os campos novos. Rode a suíte inteira.
-- [ ] T008 [P] [US1] Criar `P/configuracoes/r1-e5-large.yaml` e `P/configuracoes/r1-arctic-l-v2.yaml`, com os formatos do research R3. Conferir no lock que o `sentence-transformers` e o `transformers` atendem ao Arctic Embed. Se não atender, atualizar o lock e rodar a suíte; se o PyTorch mudar com isso, pare e avise o usuário.
+- [x] T008 [P] [US1] Criar `P/configuracoes/r1-e5-large.yaml` e `P/configuracoes/r1-arctic-l-v2.yaml`, com os formatos do research R3. Conferir no lock que o `sentence-transformers` e o `transformers` atendem ao Arctic Embed. Se não atender, atualizar o lock e rodar a suíte; se o PyTorch mudar com isso, pare e avise o usuário.
 - [ ] T009 [US1] **Verificação real dos abertos** (sem custo):
   - `indexar` e `rodar --so-busca` duas vezes para o e5 e o Arctic Embed;
   - `comparar` cada um com o BGE-M3 da T005.

@@ -29,6 +29,9 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r0-ponto-de-partida` | BGE-M3 denso, busca exata, 10 trechos para o redator, prompt `r0-v1` |
 | `r0-v2` | A mesma, com o redator e o juiz da `r0-v2`, depois do julgamento da amostra |
 | `prova-da-trava` | A `r0-v2` com teto mínimo: a rodada fica `incompleta` antes da primeira chamada, sem gasto |
+| `r1-bge-m3` | R1: a busca do `r0-ponto-de-partida` pelo índice guardado, a referência dos outros modelos |
+| `r1-e5-large` | R1: multilingual-e5-large, com `query: ` na pergunta e `passage: ` no trecho |
+| `r1-arctic-l-v2` | R1: Snowflake Arctic Embed L v2.0, com `query: ` só na pergunta |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
