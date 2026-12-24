@@ -89,7 +89,7 @@ Como quem estuda, quero que o resultado responda, item a item, à hipótese que 
 ### Functional Requirements
 
 **Divisões**
-- **FR-001**: O R2 MUST medir pelo menos três divisões: por dispositivo (a referência do R1), por artigo inteiro e por tamanho fixo em tokens com sobreposição, ignorando a estrutura da lei. Os parâmetros do tamanho fixo saem do plano.
+- **FR-001**: O R2 MUST medir pelo menos três divisões: por dispositivo (a referência do R1), por artigo inteiro e por tamanho fixo com sobreposição, ignorando a estrutura da lei. O plano fixou o tamanho em palavras, porque o tokenizador do Gemini não roda local (research R2), e escolheu os parâmetros.
 - **FR-002**: O R2 SHOULD medir também a divisão semântica (corte onde o assunto muda) e a variante "busca no pequeno, entrega o grande" (busca pelo dispositivo e entrega do artigo), se couberem no timebox.
 - **FR-003**: Cada trecho MUST registrar os ids dos dispositivos que cobre, inteiros ou em parte, e o texto do trecho MUST ser o texto da compilação, sem reescrita. O trecho por artigo começa pelo rótulo do artigo, como o caput no R0.
 - **FR-004**: O modelo (Gemini Embedding 2 pelo OpenRouter, com o formato do R1), a busca (densa, exata, por cosseno, desempate pela ordem) e o conjunto (versão 1) MUST ser os do R1. Os vetores das perguntas SHOULD ser reaproveitados do índice do R1, porque não dependem da divisão.
