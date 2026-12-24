@@ -83,6 +83,13 @@ Cada trecho sabe quais dispositivos cobre, e as métricas contam os dispositivos
 
 O índice de uma divisão que não é por dispositivo fica em `<dados>/vetores/<modelo>/<versão>/divisoes/<nome>/`, com a cópia em `indices/<modelo>--<nome>.json`. O nome leva os parâmetros (`tamanho_fixo-110-22`): mudar um parâmetro faz outro índice, sem apagar o anterior. Os vetores das perguntas são copiados do índice por dispositivo do mesmo modelo e formato, quando ele existe; o `indice.json` registra de onde vieram (`perguntas_reaproveitadas`) e o tamanho dos trechos. No comercial, o lançamento no orçamento é `indexacao:<modelo>:<divisão>:<data>`. Schema: [`indice.schema.json`](../../../specs/016-rag-divisao/contracts/indice.schema.json).
 
+**Contexto igualado (US2 do R2).** O recall@30 favorece trechos grandes: 30 artigos entregam 5 vezes mais texto que 30 dispositivos. Por isso a rodada também mede o recall com o mesmo volume de texto entregue:
+- com 2.000, 4.000 e 8.000 caracteres, os trechos entram na ordem da busca enquanto cabem, e o primeiro que não cabe encerra a entrega. A busca ordena todos os trechos para isso, sem mudar os 30 primeiros;
+- `entregue_30_chars` é o texto dos 30 primeiros;
+- `citacao_exata` é a fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro.
+
+O `comparar` mostra o recall com 4.000 caracteres ao lado do recall@30, com o teste do sinal e o bootstrap nos dois.
+
 ## Variáveis
 
 Lidas do ambiente e do `.env` da raiz do laboratório.

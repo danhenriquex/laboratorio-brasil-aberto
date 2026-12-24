@@ -159,3 +159,73 @@ def metricas_da_cobertura(
 def sancoes_e_outros_da_cobertura(perguntas: Iterable[tuple[Sequence[Sequence[str]], set[str]]], k: int = K_LARGO) -> dict:
     """De (trechos devolvidos com os dispositivos cobertos, essenciais) para o recall@k das sanções e dos demais."""
     return sancoes_e_outros(((list(posicoes(cobertos[:k])), essenciais) for cobertos, essenciais in perguntas), k=10**9)
+
+
+# --- R2, US2: orçamento de contexto, texto entregue e citação (research R4 e R5 do R2) --------------------------------
+# O recall@k favorece trechos grandes: 30 artigos entregam 5 vezes mais texto que 30 dispositivos. Com um orçamento de
+# caracteres, os trechos entram na ordem da busca enquanto cabem; o primeiro que não cabe encerra a entrega.
+
+ORCAMENTOS = (2000, 4000, 8000)
+
+
+def trechos_no_orcamento(tamanhos: Sequence[int], orcamento: int) -> int:
+    """Quantos trechos, na ordem, cabem inteiros no orçamento; não se pula para um menor depois do que não coube."""
+    soma = 0
+    for n, tamanho in enumerate(tamanhos):
+        if soma + tamanho > orcamento:
+            return n
+        soma += tamanho
+    return len(tamanhos)
+
+
+def recall_no_orcamento(
+    cobertos: Sequence[Sequence[str]], tamanhos: Sequence[int], essenciais: set[str], orcamento: int
+) -> tuple[float, int]:
+    n = trechos_no_orcamento(tamanhos, orcamento)
+    achados = {d for dispositivos in cobertos[:n] for d in dispositivos}
+    return len(essenciais & achados) / len(essenciais), n
+
+
+def entregue(tamanhos: Sequence[int], k: int = K_LARGO) -> int:
+    return sum(tamanhos[:k])
+
+
+def citacao(trechos: Sequence[Sequence[tuple[str, bool]]], essenciais: set[str], k: int = K_LARGO) -> dict:
+    """Para cada essencial nos k primeiros, quantos dispositivos tem o primeiro trecho que o trouxe.
+
+    A citação é exata quando esse trecho é só o essencial, inteiro.
+    """
+    vistos: set[str] = set()
+    dispositivos, exatos = [], 0
+    for cobre in trechos[:k]:
+        for dispositivo, _ in cobre:
+            if dispositivo in essenciais and dispositivo not in vistos:
+                dispositivos.append(len(cobre))
+                exatos += len(cobre) == 1 and cobre[0][1]
+        vistos.update(d for d, _ in cobre)
+    return {"achados": len(dispositivos), "exatos": exatos, "dispositivos": dispositivos}
+
+
+def _agregar_um(contextos: list[dict]) -> dict:
+    achados = sum(c["citacao"]["achados"] for c in contextos)
+    return {
+        "orcamento": {str(o): sum(c["orcamento"][str(o)]["recall"] for c in contextos) / len(contextos) for o in ORCAMENTOS},
+        "trechos_no_orcamento": {
+            str(o): sum(c["orcamento"][str(o)]["trechos"] for c in contextos) / len(contextos) for o in ORCAMENTOS
+        },
+        "entregue_30_chars": sum(c["entregue_30_chars"] for c in contextos) / len(contextos),
+        "citacao_exata": sum(c["citacao"]["exatos"] for c in contextos) / achados if achados else None,
+        "dispositivos_por_achado": sum(sum(c["citacao"]["dispositivos"]) for c in contextos) / achados if achados else None,
+    }
+
+
+def agregar_contexto(linhas: Iterable[tuple[str, dict]]) -> dict:
+    """De (tipo, contexto da pergunta) para as médias do orçamento e do texto entregue e a citação somada, por tipo e no total."""
+    por_tipo: dict[str, list[dict]] = {}
+    todas: list[dict] = []
+    for tipo, contexto in linhas:
+        por_tipo.setdefault(tipo, []).append(contexto)
+        todas.append(contexto)
+    if not todas:
+        return {"total": {}, "por_tipo": {}}
+    return {"total": _agregar_um(todas), "por_tipo": {tipo: _agregar_um(lista) for tipo, lista in por_tipo.items()}}

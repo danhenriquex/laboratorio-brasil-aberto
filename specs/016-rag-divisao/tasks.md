@@ -132,14 +132,14 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Independent Test**: `comparar` entre o dispositivo e o artigo mostra o recall@30 e o recall com 4.000 caracteres lado a lado, com o teste do sinal e o bootstrap nos dois.
 
-- [ ] T011 [P] [US2] Testes em `P/tests/unit/test_metricas_cobertura.py`, `P/tests/unit/test_comparacao.py` e `P/tests/integration/test_rodada_busca.py` (research R4 e R5):
+- [x] T011 [P] [US2] Testes em `P/tests/unit/test_metricas_cobertura.py`, `P/tests/unit/test_comparacao.py` e `P/tests/integration/test_rodada_busca.py` (research R4 e R5):
   - **orçamento:** os trechos entram na ordem enquanto a soma cabe; o primeiro que não cabe encerra a entrega, sem pular para um menor; um trecho maior que o orçamento na primeira posição entrega nada e dá recall zero; registra quantos trechos couberam;
   - o orçamento olha além dos 30 primeiros: 8.000 caracteres com dispositivos usa cerca de 60 trechos;
   - **texto entregue:** os caracteres dos 30 primeiros;
   - **citação exata:** a fração dos essenciais encontrados nos 30 cujo primeiro trecho cobre só ele, inteiro, e a média de dispositivos por achado; na divisão por dispositivo, 100%;
   - os agregados por tipo e no total, e os campos novos validando no `rodada.schema.json`, sem invalidar as rodadas do R0 e do R1;
   - **comparação:** `contexto_igualado` com o teste do sinal e o bootstrap no recall com 4.000 caracteres, e a saída formatada mostrando os dois lado a lado.
-- [ ] T012 [US2] Implementar:
+- [x] T012 [US2] Implementar:
   - em `P/src/rag_trilha/rodada.py`, a busca ordenando todos os trechos para o orçamento, sem mudar os 30 primeiros;
   - em `P/src/rag_trilha/metricas.py`, o orçamento, o texto entregue e a citação;
   - em `P/src/rag_trilha/comparacao.py`, o `contexto_igualado`;
@@ -147,7 +147,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - `P/README.md`.
 
   Rode a suíte inteira.
-- [ ] T013 [US2] **Verificação real, sem custo:** `rodar --so-busca` de novo para o dispositivo, o artigo e o tamanho fixo, pelos índices guardados, e `comparar` cada um com o dispositivo. Conferir que o recall@30 é o mesmo da T010 e a citação do dispositivo é 100%. Registrar em `S/verificacao-real-<data>.md`.
+- [x] T013 [US2] **Verificação real, sem custo:** `rodar --so-busca` de novo para o dispositivo, o artigo e o tamanho fixo, pelos índices guardados, e `comparar` cada um com o dispositivo. Conferir que o recall@30 é o mesmo da T010 e a citação do dispositivo é 100%. Registrar em `S/verificacao-real-<data>.md`.
 
 **Checkpoint**: US2 completa. Parar para o usuário aprovar o PR da US2.
 

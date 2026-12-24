@@ -176,3 +176,27 @@ def test_rodar_recusa_divisao_invalida(indexado, capsys, trecho, mensagem):
     assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 2
     assert mensagem in capsys.readouterr().err
     assert not (indexado / "rodadas").exists() or not any((indexado / "rodadas").iterdir())
+
+
+# --- US2: orçamento de contexto e citação na rodada (T011 do R2) ---------------------------------------------------
+
+
+def test_rodada_registra_o_orcamento_o_texto_entregue_e_a_citacao(indexado):
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    pasta = _unica_rodada(indexado)
+    rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
+    Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
+    total = rodada["metricas"]["total"]
+    assert set(total["orcamento"]) == {"2000", "4000", "8000"}
+    assert total["orcamento"]["2000"] <= total["orcamento"]["4000"] <= total["orcamento"]["8000"]
+    assert total["entregue_30_chars"] > 0
+    assert total["citacao_exata"] == 1.0  # por dispositivo, a citação é sempre exata
+    assert total["dispositivos_por_achado"] == 1.0
+    assert set(rodada["metricas"]["por_tipo"]["literal"]["orcamento"]) == {"2000", "4000", "8000"}
+
+    linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
+    com_metricas = [l for l in linhas if l["metricas"]]
+    assert all(set(l["orcamento"]) == {"2000", "4000", "8000"} for l in com_metricas)
+    assert all(len(l["devolvidos"]) == 30 for l in com_metricas)  # os 30 primeiros não mudam
+    assert any(l["orcamento"]["8000"]["trechos"] > 30 for l in com_metricas)  # o orçamento olha além dos 30
+    assert all("orcamento" not in l for l in linhas if not l["metricas"])
