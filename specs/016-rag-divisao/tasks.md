@@ -212,6 +212,11 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   Uma ADR só se surgir decisão que valha para o produto.
 - [ ] T024 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
+
+## Phase 8: Convergence
+
+- [x] T025 Medir e registrar quantos essenciais achados nos 30 só foram cobertos por um pedaço (nenhum trecho até ali o cobre inteiro): `citacao` em `P/src/rag_trilha/metricas.py` passa a contar os parciais, o agregado da rodada ganha `achados_em_parte`, e o `RESULTS.md` traz o número do tamanho fixo e da semântica, per spec Edge Cases, "Trecho que cobre parte de um dispositivo" (missing)
+
 ---
 
 ## Dependencies & Execution Order

@@ -167,3 +167,18 @@ A trava do `tests/conftest.py` vale para todos os testes:
 - falha a sessão se `litellm`, `sentence_transformers` ou `torch` forem importados.
 
 Nenhum dos 345 testes chegou à trava, e nenhum dos testes novos do R2 precisou abrir exceção nela. Divisão, cobertura, orçamento de contexto, citação, comparação e tabela são todos testados com vetores e rodadas sintéticos.
+
+## T025 · essenciais achados só por um pedaço (converge)
+
+O converge achou um caso de borda da spec sem medida: "o resultado diz quantos essenciais só foram achados por um pedaço". A `citacao` passou a contar os essenciais achados nos 30 que nenhum dos 30 cobre inteiro, e a rodada ganhou `achados_em_parte` (`{achados, em_parte}`, no total e por tipo).
+
+Rodadas novas pelos índices guardados, sem custo (o orçamento seguiu em US$ 0,26):
+
+| Divisão | Rodada | recall@30 | recall com 4.000 | Essenciais achados nos 30 | Só por um pedaço |
+|---|---|---|---|---|---|
+| tamanho fixo | `2026-12-24-161329-r2-tamanho-fixo` | 1,000 | 0,931 | 151 | 3 (1 de paráfrase, 2 de várias normas) |
+| artigo | `2026-12-24-161330-r2-artigo` | 1,000 | 0,945 | 151 | 0 |
+| semântica | `2026-12-24-161330-r2-semantica` | 0,781 | 0,709 | 115 | 0 |
+
+- As métricas de antes ficaram iguais às das rodadas da T013 e da T016.
+- O tamanho fixo quase não depende de contar pedaços: só 2% dos achados chegam assim.

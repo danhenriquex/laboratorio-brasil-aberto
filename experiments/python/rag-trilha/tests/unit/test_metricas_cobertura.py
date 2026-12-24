@@ -136,12 +136,12 @@ def test_citacao_exata_quando_o_primeiro_trecho_e_so_o_essencial_inteiro():
         [("a_dpg1", True)],  # o a_dpg1 já veio no artigo: vale o primeiro
     ]
     resultado = citacao(trechos, {"a_dpg1", "e1", "e2", "fora"})
-    assert resultado == {"achados": 3, "exatos": 1, "dispositivos": [3, 1, 1]}
+    assert resultado == {"achados": 3, "exatos": 1, "dispositivos": [3, 1, 1], "em_parte": 1}
 
 
 def test_citacao_so_nos_30_primeiros():
     trechos = [[("x", True)]] * 30 + [[("e1", True)]]
-    assert citacao(trechos, {"e1"}) == {"achados": 0, "exatos": 0, "dispositivos": []}
+    assert citacao(trechos, {"e1"}) == {"achados": 0, "exatos": 0, "dispositivos": [], "em_parte": 0}
 
 
 def test_por_dispositivo_a_citacao_e_sempre_exata():
@@ -150,7 +150,33 @@ def test_por_dispositivo_a_citacao_e_sempre_exata():
     assert resultado["exatos"] == resultado["achados"] == 2
 
 
-def _contexto(r2000, r4000, r8000, chars, achados, exatos, dispositivos):
+def test_em_parte_so_quando_nenhum_trecho_dos_30_cobre_o_essencial_inteiro():
+    trechos = [
+        [("e1", False)],  # um pedaço do e1
+        [("e1", False), ("e2", False)],  # outro pedaço do e1 e um do e2
+        [("e2", True)],  # o e2 inteiro, mais adiante: não conta como pedaço
+        [("e3", False)],
+    ]
+    resultado = citacao(trechos, {"e1", "e2", "e3"})
+    assert resultado["achados"] == 3 and resultado["em_parte"] == 2  # e1 e e3
+
+
+def test_o_pedaco_inteiro_depois_dos_30_nao_salva():
+    trechos = [[("e1", False)]] + [[("x", True)]] * 29 + [[("e1", True)]]
+    assert citacao(trechos, {"e1"})["em_parte"] == 1
+
+
+def test_agregar_soma_os_achados_em_parte():
+    linhas = [
+        ("literal", _contexto(1, 1, 1, 100, 2, 0, [3, 3], em_parte=1)),
+        ("parafrase", _contexto(1, 1, 1, 100, 3, 0, [2, 2, 2], em_parte=2)),
+    ]
+    agregado = agregar_contexto(linhas)
+    assert agregado["total"]["achados_em_parte"] == {"achados": 5, "em_parte": 3}
+    assert agregado["por_tipo"]["literal"]["achados_em_parte"] == {"achados": 2, "em_parte": 1}
+
+
+def _contexto(r2000, r4000, r8000, chars, achados, exatos, dispositivos, em_parte=0):
     return {
         "orcamento": {
             "2000": {"recall": r2000, "trechos": 10},
@@ -158,7 +184,7 @@ def _contexto(r2000, r4000, r8000, chars, achados, exatos, dispositivos):
             "8000": {"recall": r8000, "trechos": 40},
         },
         "entregue_30_chars": chars,
-        "citacao": {"achados": achados, "exatos": exatos, "dispositivos": dispositivos},
+        "citacao": {"achados": achados, "exatos": exatos, "dispositivos": dispositivos, "em_parte": em_parte},
     }
 
 

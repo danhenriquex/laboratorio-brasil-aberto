@@ -193,17 +193,22 @@ def entregue(tamanhos: Sequence[int], k: int = K_LARGO) -> int:
 def citacao(trechos: Sequence[Sequence[tuple[str, bool]]], essenciais: set[str], k: int = K_LARGO) -> dict:
     """Para cada essencial nos k primeiros, quantos dispositivos tem o primeiro trecho que o trouxe.
 
-    A citação é exata quando esse trecho é só o essencial, inteiro.
+    A citação é exata quando esse trecho é só o essencial, inteiro. `em_parte` conta os essenciais achados que nenhum
+    dos k primeiros cobre inteiro: só um pedaço deles chegou, como no corte por tamanho fixo.
     """
     vistos: set[str] = set()
+    inteiros: set[str] = set()
     dispositivos, exatos = [], 0
     for cobre in trechos[:k]:
-        for dispositivo, _ in cobre:
+        for dispositivo, inteiro in cobre:
             if dispositivo in essenciais and dispositivo not in vistos:
                 dispositivos.append(len(cobre))
                 exatos += len(cobre) == 1 and cobre[0][1]
+            if inteiro:
+                inteiros.add(dispositivo)
         vistos.update(d for d, _ in cobre)
-    return {"achados": len(dispositivos), "exatos": exatos, "dispositivos": dispositivos}
+    em_parte = len((vistos & essenciais) - inteiros)
+    return {"achados": len(dispositivos), "exatos": exatos, "dispositivos": dispositivos, "em_parte": em_parte}
 
 
 def _agregar_um(contextos: list[dict]) -> dict:
@@ -216,6 +221,7 @@ def _agregar_um(contextos: list[dict]) -> dict:
         "entregue_30_chars": sum(c["entregue_30_chars"] for c in contextos) / len(contextos),
         "citacao_exata": sum(c["citacao"]["exatos"] for c in contextos) / achados if achados else None,
         "dispositivos_por_achado": sum(sum(c["citacao"]["dispositivos"]) for c in contextos) / achados if achados else None,
+        "achados_em_parte": {"achados": achados, "em_parte": sum(c["citacao"]["em_parte"] for c in contextos)},
     }
 
 

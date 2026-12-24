@@ -38,7 +38,9 @@ As rodadas de referência, sobre as 59 perguntas com essenciais do conjunto vers
 | semântica (364 trechos) | 364 | 679 | 0,781 | 0,530 | 0,709 | 0,778 | 10.279 | 4,3% | 29/39 |
 | **pequeno→grande** | 1.910 (entrega 364) | 129 (entrega 679) | 1,000 | 0,754 | 0,939 | 0,973 | 23.634 | 3,3% | 39/39 |
 
-Os tamanhos estão em caracteres. Para o artigo, o tamanho fixo e a semântica, o recall conta os dispositivos cobertos pelos trechos: um trecho entre os k primeiros conta todos os que cobre.
+Os tamanhos estão em caracteres. Para o artigo, o tamanho fixo e a semântica, o recall conta os dispositivos cobertos pelos trechos: um trecho entre os k primeiros conta todos os que cobre, mesmo que só em parte.
+
+**Essenciais achados só por um pedaço.** O tamanho fixo é a única divisão que corta dispositivos no meio. Dos 151 essenciais que ele acha nos 30, só 3 chegam apenas por um pedaço, sem nenhum trecho dos 30 que os cubra inteiros: 1 de paráfrase e 2 de várias normas. O artigo e a semântica juntam dispositivos inteiros e têm 0. O recall do tamanho fixo quase não depende de contar pedaços.
 
 **Recall com 4.000 caracteres, por tipo de pergunta:**
 
@@ -147,6 +149,7 @@ uv run rag-trilha tabela rodadas/<rodada>... --saida /tmp/tabela.md
   - o nDCG somava os níveis dos dispositivos do trecho e podia passar de 1; passou a usar o maior nível;
   - o desempate da divisão semântica dependia do ruído do float32; as semelhanças passaram a ser arredondadas em 6 casas;
   - a saída do `comparar` trocava a vírgula da frase junto com a do milhar.
+- **Uma medida pedida pela spec faltou até o converge:** quantos essenciais só foram achados por um pedaço. Ela entrou na T025 e confirmou que o tamanho fixo não ganha por contar pedaços (3 de 151).
 
 ## Limitações
 
