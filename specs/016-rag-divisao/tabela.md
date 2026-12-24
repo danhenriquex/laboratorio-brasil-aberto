@@ -20,7 +20,7 @@ Leitura das colunas:
 
 - **recall@30** conta trechos: 30 artigos entregam muito mais texto que 30 dispositivos. Por isso a coluna que compara as divisões é o **recall com 4.000 caracteres**, que entrega os trechos em ordem até o orçamento.
 - **entregue nos 30** é a média de caracteres dos 30 primeiros trechos de cada pergunta.
-- **citação exata** é a parte das perguntas em que o primeiro trecho que cobre o essencial é só ele, inteiro.
+- **citação exata** é a fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro, somando os essenciais de todas as perguntas.
 - **tamanho médio do trecho** fica com traço no dispositivo e no pequeno→grande: o índice por dispositivo é o do R1, gravado antes desse campo existir.
 - **indexação** e **custo de indexar** do pequeno→grande são os do índice por dispositivo, que ele reaproveita.
 
