@@ -183,7 +183,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - as colunas novas: a divisão, o recall com 4.000 caracteres, o texto entregue, a citação exata e o tamanho médio dos trechos;
   - uma rodada do R1, sem os campos novos, mostra "—" neles, sem falhar;
   - as medidas vêm do `indices/<modelo>--<divisão>.json` da divisão da rodada.
-- [ ] T018 [US3] Implementar as colunas novas em `P/src/rag_trilha/tabela.py`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T018 [US3] Implementar as colunas novas em `P/src/rag_trilha/tabela.py`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [ ] T019 [US3] Gerar `S/tabela.md` com as rodadas de todas as divisões medidas, e a comparação de cada uma com o dispositivo.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
