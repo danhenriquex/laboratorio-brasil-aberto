@@ -84,7 +84,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - **BM25:** a nota de três trechos pequenos bate com uma conta feita à mão (IDF do Lucene, `k1 = 1,2`, `b = 0,75`), até a sexta casa; a palavra repetida na pergunta conta a cada repetição; o trecho mais longo, com a mesma frequência, fica abaixo;
   - **ordem:** todos os trechos são ordenados; empate de nota vai para a ordem no corpus; os de nota zero vão para o fim, na ordem do corpus; a pergunta sem nenhuma palavra do corpus é marcada;
   - **índice:** o nome `<divisão>--portugues-k1-1.2-b-0.75`; gravar em `dados/esparso/<versao>/<nome>/` e copiar o `indice.json` para `indices/esparso--<nome>.json`; o `indice.json` valida contra o schema e registra a versão do `snowballstemmer`; carregar devolve o mesmo índice; o índice com outros ids ou outros resumos dos textos é recusado; mudar `k1` ou `b` dá outro nome, sem sobrescrever.
-- [ ] T006 [US1] Implementar `P/src/rag_trilha/esparsa.py` (o preparo, o BM25 em NumPy sobre as listas invertidas e o índice esparso):
+- [x] T006 [US1] Implementar `P/src/rag_trilha/esparsa.py` (o preparo, o BM25 em NumPy sobre as listas invertidas e o índice esparso):
   - acrescentar o `snowballstemmer` com `uv add` e conferir a versão e a licença;
   - copiar a lista de palavras vazias portuguesa do Snowball para `P/src/rag_trilha/dados/portugues.stop`, com a fonte, a data e o número de palavras no cabeçalho;
   - copiar o schema para `P/src/rag_trilha/esquemas/indice-esparso.schema.json`.

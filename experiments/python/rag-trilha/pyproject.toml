@@ -12,6 +12,7 @@ dependencies = [
     "jsonschema>=4",
     "httpx>=0.27",
     "normas-transito",
+    "snowballstemmer>=3.2.1",
 ]
 
 [project.scripts]
