@@ -1,0 +1,8 @@
+nome: r1-bge-m3
+# R1: a mesma busca do r0-ponto-de-partida, agora pelo índice guardado; prova que a régua não mudou (T005)
+embedding:
+  modelo: BAAI/bge-m3
+  # o BGE-M3 recebe o texto puro, sem prefixo
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10

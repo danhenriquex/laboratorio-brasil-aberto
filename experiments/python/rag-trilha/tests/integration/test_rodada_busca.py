@@ -64,6 +64,13 @@ def projeto(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.fixture
+def indexado(projeto):
+    """O projeto com o índice do falso já gravado: a rodada só lê o índice (R1)."""
+    assert main(["indexar", "teste"], fabrica_embedding=_fabrica) == 0
+    return projeto
+
+
 def _unica_rodada(projeto):
     pastas = sorted((projeto / "rodadas").iterdir())
     assert len(pastas) == 1
@@ -75,7 +82,8 @@ def test_indexar(projeto, capsys):
     assert "146 trechos" in capsys.readouterr().out
 
 
-def test_rodar_so_busca_grava_a_rodada(projeto):
+def test_rodar_so_busca_grava_a_rodada(indexado):
+    projeto = indexado
     assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
     pasta = _unica_rodada(projeto)
     assert pasta.name.endswith("-teste")
@@ -96,6 +104,9 @@ def test_rodar_so_busca_grava_a_rodada(projeto):
     assert metricas["por_tipo"]["parafrase"]["perguntas"] == 3
     assert metricas["excluidas_da_busca"][0]["pergunta"] == "fora-01"
     assert set(metricas["grupos"]["var"]) == {"var-a", "var-b"}
+    # R1: sanções separadas; no extrato do teste nenhum essencial é sanção (o art305_dpg1 é só relacionado)
+    assert metricas["total"]["sancoes"] == {"essenciais": 0, "nos_30": 0, "recall_30": None}
+    assert metricas["total"]["outros"]["essenciais"] == 5
 
     linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [l["pergunta"] for l in linhas] == ["lit-01", "par-01", "fora-01", "var-a", "var-b"]  # só as aprovadas
@@ -108,7 +119,8 @@ def test_rodar_so_busca_grava_a_rodada(projeto):
     assert not (projeto / "orcamento.json").exists()  # nada lançado no orçamento
 
 
-def test_duas_rodadas_no_mesmo_dia_nao_se_sobrepoem(projeto):
+def test_duas_rodadas_no_mesmo_dia_nao_se_sobrepoem(indexado):
+    projeto = indexado
     assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
     assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
     assert len(list((projeto / "rodadas").iterdir())) == 2

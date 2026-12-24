@@ -1,20 +1,21 @@
-"""Embeddings (research R3): a porta, o falso dos testes, o adaptador da `sentence-transformers` e o cache de vetores.
+"""Embeddings: a porta, o formato de cada modelo, o falso dos testes e o adaptador da `sentence-transformers`.
 
-O cache fica em `<dados>/vetores/<modelo>/<versão do corpus>.npz`, com o id, o SHA-256 do texto e o vetor de cada
-trecho. Um trecho só é recalculado se o texto mudar; outro modelo ou outra versão do corpus é outro arquivo.
+Os vetores guardados (o índice) ficam em `indice.py`.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+import resource
+import sys
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
 import numpy as np
 
-from rag_trilha.busca import Indice
-from rag_trilha.corpus import Corpus
+MARCA = "{texto}"
 
 
 class Embedding(Protocol):
@@ -22,6 +23,32 @@ class Embedding(Protocol):
 
     def vetorizar(self, textos: list[str]) -> np.ndarray:
         """Vetores normalizados (norma 1), um por linha, em float32."""
+
+
+@dataclass(frozen=True)
+class Formato:
+    """Como o modelo quer a pergunta e o trecho (research R3 do R1): só `{texto}` é trocado, nada mais é interpretado."""
+
+    pergunta: str = MARCA
+    trecho: str = MARCA
+
+    @classmethod
+    def da_configuracao(cls, bloco: dict | None) -> Formato:
+        bloco = bloco or {}
+        formato = cls(pergunta=bloco.get("pergunta", MARCA), trecho=bloco.get("trecho", MARCA))
+        for parte in ("pergunta", "trecho"):
+            if MARCA not in getattr(formato, parte):
+                raise ValueError(f"o formato de {parte} precisa ter {MARCA}")
+        return formato
+
+    def na_pergunta(self, texto: str) -> str:
+        return self.pergunta.replace(MARCA, texto)
+
+    def no_trecho(self, texto: str) -> str:
+        return self.trecho.replace(MARCA, texto)
+
+    def como_dict(self) -> dict:
+        return {"pergunta": self.pergunta, "trecho": self.trecho}
 
 
 def _normalizar(matriz: np.ndarray) -> np.ndarray:
@@ -61,6 +88,7 @@ class EmbeddingSentenceTransformers:
         self.nome = modelo
         self._dir_modelos = dir_modelos
         self._modelo = None
+        self._cortados = 0
 
     def _carregar(self):
         if self._modelo is None:
@@ -72,7 +100,9 @@ class EmbeddingSentenceTransformers:
         return self._modelo
 
     def vetorizar(self, textos: list[str]) -> np.ndarray:
-        vetores = self._carregar().encode(
+        modelo = self._carregar()
+        self._cortados += sum(len(ids) > self.TAMANHO_MAXIMO for ids in modelo.tokenizer(textos)["input_ids"])
+        vetores = modelo.encode(
             textos,
             batch_size=self.LOTE,
             normalize_embeddings=True,
@@ -81,42 +111,23 @@ class EmbeddingSentenceTransformers:
         )
         return np.asarray(vetores, dtype=np.float32)
 
+    def medidas(self) -> dict:
+        """Pico de memória do processo, tamanho do modelo em disco e textos cortados pelo limite (research R5 do R1)."""
+        pico = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform != "darwin":
+            pico *= 1024  # no Linux vem em KB; no macOS, em bytes
+        pasta = self._dir_modelos / ("models--" + self.nome.replace("/", "--"))
+        tamanho = None
+        if pasta.is_dir():
+            # no cache do Hugging Face, os arquivos do modelo são links para blobs (às vezes numa pasta compartilhada)
+            arquivos = {f.resolve() for f in (pasta / "snapshots").rglob("*") if f.is_file()}
+            tamanho = sum(f.stat().st_size for f in arquivos)
+        return {"pico_memoria_bytes": int(pico), "bytes_modelo": tamanho, "trechos_cortados": self._cortados, "limite_tokens": self.TAMANHO_MAXIMO}
+
 
 def criar_embedding(modelo: str, dir_dados: Path) -> Embedding:
     return EmbeddingSentenceTransformers(modelo, dir_dados / "modelos")
 
 
-def _resumo(texto: str) -> str:
+def resumo(texto: str) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
-
-
-def caminho_do_cache(dir_dados: Path, modelo: str, versao_corpus: str) -> Path:
-    pasta = re.sub(r"[^a-zA-Z0-9._-]+", "__", modelo)
-    return dir_dados / "vetores" / pasta / f"{versao_corpus}.npz"
-
-
-def vetores_do_corpus(corpus: Corpus, embedding: Embedding, dir_dados: Path) -> Indice:
-    """Os vetores de todos os trechos, na ordem do corpus, reaproveitando o cache."""
-    caminho = caminho_do_cache(dir_dados, embedding.nome, corpus.versao)
-    guardados: dict[str, np.ndarray] = {}
-    if caminho.is_file():
-        with np.load(caminho, allow_pickle=False) as arquivo:
-            for resumo, vetor in zip(arquivo["resumos"], arquivo["matriz"], strict=True):
-                guardados[str(resumo)] = vetor
-
-    trechos = list(corpus.trechos.values())
-    resumos = [_resumo(t.texto) for t in trechos]
-    faltam = [i for i, r in enumerate(resumos) if r not in guardados]
-    if faltam:
-        novos = embedding.vetorizar([trechos[i].texto for i in faltam])
-        for i, vetor in zip(faltam, novos, strict=True):
-            guardados[resumos[i]] = vetor
-    matriz = np.stack([guardados[r] for r in resumos]).astype(np.float32)
-
-    if faltam or not caminho.is_file():
-        caminho.parent.mkdir(parents=True, exist_ok=True)
-        provisorio = caminho.with_name(caminho.stem + ".parcial.npz")
-        np.savez(provisorio, ids=np.array([t.id for t in trechos]), resumos=np.array(resumos), matriz=matriz)
-        provisorio.replace(caminho)
-
-    return Indice(ids=[t.id for t in trechos], matriz=matriz, ordens=[t.ordem for t in trechos])

@@ -1,0 +1,11 @@
+nome: r1-arctic-l-v2
+# R1: Snowflake Arctic Embed L v2.0, aberto e local, feito sobre o bge-m3-retromae (research R1 e R3 do R1)
+embedding:
+  modelo: Snowflake/snowflake-arctic-embed-l-v2.0
+  # config_sentence_transformers.json do modelo: prompts.query = "query: ", e nada no documento
+  formato:
+    pergunta: "query: {texto}"
+    trecho: "{texto}"
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10

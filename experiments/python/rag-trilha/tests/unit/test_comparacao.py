@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from rag_trilha import embeddings
+from rag_trilha import embeddings, indice
 from rag_trilha.__main__ import main
 from rag_trilha.comparacao import comparar, formatar
 
@@ -23,9 +23,12 @@ def _linha(pergunta, tipo, devolvidos, r10, r30, grupo=None, essenciais_ok=None)
     return linha
 
 
-def _gravar(pasta, linhas, nome):
+def _gravar(pasta, linhas, nome, sancoes=None):
     pasta.mkdir(parents=True)
-    (pasta / "rodada.json").write_text(json.dumps({"id": nome, "estado": "completa"}), encoding="utf-8")
+    rodada = {"id": nome, "estado": "completa"}
+    if sancoes is not None:  # as rodadas do R0 não têm as sanções separadas
+        rodada["metricas"] = {"total": sancoes}
+    (pasta / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
     (pasta / "perguntas.jsonl").write_text("\n".join(json.dumps(l) for l in linhas) + "\n", encoding="utf-8")
     return pasta
 
@@ -49,7 +52,10 @@ def rodadas(tmp_path):
         _linha("fora-01", "fora_do_escopo", ["k"], None, None),
         _linha("var-a", "parafrase", ["e4"], 1.0, 1.0, grupo="var", essenciais_ok=True),
         _linha("var-b", "parafrase", ["e6"], 1.0, 1.0, grupo="var", essenciais_ok=True),
-    ], "b")
+    ], "b", sancoes={
+        "sancoes": {"essenciais": 39, "nos_30": 8, "recall_30": 8 / 39},
+        "outros": {"essenciais": 112, "nos_30": 57, "recall_30": 57 / 112},
+    })
     return a, b
 
 
@@ -88,11 +94,35 @@ def test_duas_rodadas_iguais_empatam_em_tudo(rodadas):
     assert c.mudaram == []
 
 
+def test_teste_do_sinal_e_bootstrap_sobre_o_recall_30(rodadas):
+    c = comparar(*rodadas)
+    # recall@30 por pergunta, B − A: lit-01 0, lit-02 −1, par-01 +1, par-02 0, var-a 0, var-b +1
+    assert c.teste_sinal == {"ganhou": 2, "perdeu": 1, "empatou": 3, "p": 1.0, "passa_do_acaso": False}
+    assert c.bootstrap["diferenca_media"] == pytest.approx(1 / 6)
+    inferior, superior = c.bootstrap["ic95"]
+    assert inferior < 1 / 6 < superior
+    assert c.bootstrap["reamostragens"] == 10_000 and c.bootstrap["semente"] == 14
+
+
+def test_sancoes_a_para_b_e_ausentes_no_r0(rodadas):
+    c = comparar(*rodadas)
+    assert c.sancoes["sancoes"][0] is None  # a rodada A não separou as sanções
+    assert c.sancoes["sancoes"][1]["nos_30"] == 8 and c.sancoes["outros"][1]["essenciais"] == 112
+
+
+def test_formatar_mostra_o_teste_e_as_sancoes(rodadas):
+    texto = formatar(comparar(*rodadas))
+    assert "teste do sinal: ganhou 2, perdeu 1, empatou 3; p = 1.000 (não passa do acaso)" in texto
+    assert "intervalo de 95% da diferença média" in texto and "+0.167" in texto
+    assert "sanções (essenciais com _dpg nos 30): — → 8/39 (0.205)" in texto
+    assert "demais essenciais nos 30: — → 57/112 (0.509)" in texto
+
+
 def test_formatar_e_o_comando_sem_modelo_nem_embedding(rodadas, monkeypatch, capsys, tmp_path):
     def proibido(*_a, **_k):
         raise AssertionError("a comparação não pode calcular vetores")
 
-    monkeypatch.setattr(embeddings, "vetores_do_corpus", proibido)
+    monkeypatch.setattr(indice, "indexar", proibido)
     monkeypatch.setattr(embeddings.EmbeddingFalso, "vetorizar", proibido)
     texto = formatar(comparar(*rodadas))
     assert "literal" in texto and "ganhou" in texto and "lit-02" in texto

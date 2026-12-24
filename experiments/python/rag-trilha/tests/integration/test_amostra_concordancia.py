@@ -6,7 +6,7 @@ import json
 import re
 
 from rag_trilha.__main__ import main
-from tests.integration.test_rodada_busca import _fabrica, projeto  # noqa: F401 (fixture)
+from tests.integration.test_rodada_busca import _fabrica, indexado, projeto  # noqa: F401 (fixture)
 from tests.integration.test_rodada_completa import ChamadaFalsa, _fabrica_modelo, _rodada, completa  # noqa: F401
 
 
@@ -39,7 +39,8 @@ def test_amostra_e_concordancia(completa, capsys):  # noqa: F811
     assert "o juiz vale" in capsys.readouterr().out
 
 
-def test_recusa_rodada_so_de_busca(projeto, capsys):  # noqa: F811
+def test_recusa_rodada_so_de_busca(indexado, capsys):  # noqa: F811
+    projeto = indexado
     assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
     (pasta,) = list((projeto / "rodadas").iterdir())
     assert main(["amostra", pasta.name]) == 2

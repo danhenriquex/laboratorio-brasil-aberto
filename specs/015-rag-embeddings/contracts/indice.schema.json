@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Índice de embedding do R1",
+  "type": "object",
+  "required": ["modelo", "fornecedor", "formato", "versao_corpus", "data", "estado"],
+  "properties": {
+    "modelo": { "type": "string" },
+    "fornecedor": { "enum": ["local", "openrouter"] },
+    "formato": {
+      "type": "object",
+      "required": ["pergunta", "trecho"],
+      "properties": {
+        "pergunta": { "type": "string", "pattern": "\\{texto\\}" },
+        "trecho": { "type": "string", "pattern": "\\{texto\\}" }
+      }
+    },
+    "versao_corpus": { "type": "string" },
+    "data": { "type": "string", "format": "date-time" },
+    "estado": { "enum": ["completo", "incompleto"] },
+    "motivo": { "type": ["string", "null"] },
+    "dimensao": { "type": "integer", "minimum": 1 },
+    "trechos": { "type": "integer", "minimum": 0 },
+    "textos_distintos": { "type": "integer", "minimum": 0, "description": "quantos textos foram vetorizados: texto repetido é vetorizado uma vez só" },
+    "bytes_trechos": { "type": "integer", "minimum": 0 },
+    "tempo_s": { "type": "number", "minimum": 0 },
+    "trechos_cortados": { "type": ["integer", "null"], "minimum": 0 },
+    "limite_tokens": { "type": ["integer", "null"] },
+    "pico_memoria_bytes": { "type": ["integer", "null"] },
+    "bytes_modelo": { "type": ["integer", "null"] },
+    "latencia_pergunta_ms": {
+      "type": "object",
+      "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+    },
+    "custo": {
+      "type": "object",
+      "required": ["usd", "tokens_entrada", "fonte"],
+      "properties": {
+        "usd": { "type": "number", "minimum": 0 },
+        "tokens_entrada": { "type": "integer", "minimum": 0 },
+        "fonte": { "enum": ["provedor", "estimado", "nenhum"] }
+      }
+    },
+    "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "estado": { "const": "completo" } } },
+      "then": { "required": ["dimensao", "trechos", "tempo_s", "latencia_pergunta_ms", "custo"] }
+    },
+    {
+      "if": { "properties": { "estado": { "const": "incompleto" } } },
+      "then": { "required": ["motivo"] }
+    }
+  ]
+}

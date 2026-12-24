@@ -26,7 +26,10 @@ from rag_trilha.conjunto import (
     ler_conjunto,
 )
 from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
-from rag_trilha.embeddings import caminho_do_cache, criar_embedding, vetores_do_corpus
+from datetime import UTC, datetime
+
+from rag_trilha.embeddings import Formato, criar_embedding
+from rag_trilha.indice import ErroIndice, indexar, indice_valido
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
 from rag_trilha.rodada import ErroRodada, configuracao_de_resposta, ler_configuracao, rodar
@@ -51,8 +54,9 @@ def _montar_parser() -> argparse.ArgumentParser:
     aprovar = sub.add_parser("aprovar", help="marca perguntas como conferidas")
     aprovar.add_argument("ids", nargs="+")
     aprovar.add_argument("--por", required=True)
-    indexar = sub.add_parser("indexar", help="calcula os vetores do corpus para a configuração")
+    indexar = sub.add_parser("indexar", help="vetoriza o corpus e as perguntas e grava o índice do modelo")
     indexar.add_argument("configuracao")
+    indexar.add_argument("--refazer", action="store_true", help="refaz um índice completo")
     rodar = sub.add_parser("rodar", help="roda a configuração sobre as perguntas aprovadas")
     rodar.add_argument("configuracao")
     rodar.add_argument("--so-busca", action="store_true")
@@ -152,17 +156,36 @@ def _corpus_do_conjunto(config: Configuracao) -> Corpus:
     )
 
 
+def _mb(valor) -> str:
+    return "—" if valor is None else f"{valor / 1e6:,.0f} MB".replace(",", ".")
+
+
 def _indexar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
-    corpus = _corpus_do_conjunto(config)
+    formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+    conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]
+    argumentos = {"corpus": corpus, "perguntas": conjunto.perguntas, "formato": formato, "dir_dados": config.dir_dados}
+    if not args.refazer and indice_valido(modelo=modelo, **argumentos) is not None:
+        print(f"{modelo} já indexado para o corpus {corpus.versao} com este formato; use --refazer para refazer")
+        return 0
     embedding = args.fabrica_embedding(modelo, config.dir_dados)
-    inicio = time.perf_counter()
-    indice = vetores_do_corpus(corpus, embedding, config.dir_dados)
-    segundos = time.perf_counter() - inicio
-    cache = caminho_do_cache(config.dir_dados, embedding.nome, corpus.versao)
-    print(f"{len(indice.ids)} trechos indexados com {modelo} em {segundos:.1f} s")
-    print(f"dimensão {indice.matriz.shape[1]}; cache {cache} ({cache.stat().st_size / 1e6:.1f} MB)")
+    try:
+        dados = indexar(embedding=embedding, agora=datetime.now(UTC), refazer=args.refazer, **argumentos)
+    except Exception as erro:  # o índice ficou incompleto, com o motivo gravado
+        raise ErroComando(f"índice de {modelo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
+    latencia = dados["latencia_pergunta_ms"]
+    print(
+        f"{dados['trechos']} trechos indexados com {modelo} ({dados['textos_distintos']} textos distintos) "
+        f"em {dados['tempo_s']:.1f} s; dimensão {dados['dimensao']}"
+    )
+    print(f"vetores dos trechos {_mb(dados['bytes_trechos'])}; modelo {_mb(dados['bytes_modelo'])}; pico de memória {_mb(dados['pico_memoria_bytes'])}")
+    if dados["limite_tokens"] is not None:
+        print(f"trechos cortados no limite de {dados['limite_tokens']} tokens: {dados['trechos_cortados']}")
+    print(f"latência da pergunta: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
+    custo = dados["custo"]
+    if custo["fonte"] != "nenhum":
+        print(f"custo {reais(custo['usd'])} ({custo['fonte']}); por mil perguntas {reais(dados['custo_mil_perguntas_usd'] or 0)}")
     return 0
 
 
@@ -177,13 +200,11 @@ def _rodar(config: Configuracao, args) -> int:
     conjunto, corpus = _conjunto_conferido(config)
     if not conjunto.aprovadas():
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
-    embedding = args.fabrica_embedding(configuracao["embedding"]["modelo"], config.dir_dados)
     inicio = time.perf_counter()
     pasta = rodar(
         configuracao=configuracao,
         conjunto=conjunto,
         corpus=corpus,
-        embedding=embedding,
         dir_dados=config.dir_dados,
         redator=redator,
         juiz=juiz,
@@ -206,6 +227,11 @@ def _rodar(config: Configuracao, args) -> int:
             + "  ".join(f"{k} {r[k]:.3f}" for k in ("fiel", "citacao_certa", "citou_nao_se_aplica", "comportamento_certo", "conselho") if k in r)
         )
     latencia = rodada["latencia_busca_ms"]
+    for nome, rotulo in (("sancoes", "sanções nos 30"), ("outros", "demais essenciais nos 30")):
+        if nome in total:
+            conta = total[nome]
+            recall = "—" if conta["recall_30"] is None else f"{conta['recall_30']:.3f}"
+            print(f"{rotulo}: {conta['nos_30']}/{conta['essenciais']} ({recall})")
     print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
     custo = rodada["custo"]
     print(f"custo: US$ {custo['usd']:.4f} ({custo['fonte']})")
@@ -305,7 +331,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

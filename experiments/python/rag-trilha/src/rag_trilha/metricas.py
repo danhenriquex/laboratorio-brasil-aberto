@@ -5,6 +5,9 @@
 - nDCG@k: Σ ganho ÷ log₂(posição + 1), dividido pelo mesmo cálculo na ordem ideal dos níveis marcados.
 
 Perguntas sem essenciais ficam fora das três, com o motivo (FR-012).
+
+No R1, o recall@30 também sai separado para as sanções (essenciais com `_dpg` no id) e para os demais, contando os
+essenciais de todas as perguntas juntos (research R8 do R1).
 """
 
 from __future__ import annotations
@@ -81,4 +84,24 @@ def agregar(linhas: Iterable[tuple[str, str, dict | None, str | None]]) -> dict:
         "total": _media(todas) if todas else {"perguntas": 0},
         "por_tipo": {tipo: _media(lista) for tipo, lista in por_tipo.items()},
         "excluidas_da_busca": excluidas,
+    }
+
+
+def e_sancao(dispositivo: str) -> bool:
+    """As penas e penalidades vêm em dispositivos gerados com `_dpg` no id (por exemplo, `art305_dpg1`)."""
+    return "_dpg" in dispositivo
+
+
+def sancoes_e_outros(perguntas: Iterable[tuple[Sequence[str], set[str]]], k: int = K_LARGO) -> dict:
+    """De (devolvidos, essenciais) por pergunta para o recall@k agregado das sanções e dos demais essenciais."""
+    contas = {"sancoes": [0, 0], "outros": [0, 0]}
+    for devolvidos, essenciais in perguntas:
+        primeiros = set(devolvidos[:k])
+        for essencial in essenciais:
+            conta = contas["sancoes" if e_sancao(essencial) else "outros"]
+            conta[0] += 1
+            conta[1] += essencial in primeiros
+    return {
+        nome: {"essenciais": total, "nos_30": achados, "recall_30": achados / total if total else None}
+        for nome, (total, achados) in contas.items()
     }

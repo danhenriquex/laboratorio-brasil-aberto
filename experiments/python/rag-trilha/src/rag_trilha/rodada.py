@@ -22,9 +22,10 @@ import yaml
 from rag_trilha.busca import K_BUSCA, buscar
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
-from rag_trilha.embeddings import Embedding, vetores_do_corpus
+from rag_trilha.embeddings import Formato
+from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
-from rag_trilha.metricas import agregar, metricas_da_pergunta
+from rag_trilha.metricas import agregar, metricas_da_pergunta, sancoes_e_outros
 from rag_trilha.modelos import ErroModelo, Modelo
 from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
 from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
@@ -158,7 +159,6 @@ def rodar(
     configuracao: dict,
     conjunto: Conjunto,
     corpus: Corpus,
-    embedding: Embedding,
     dir_dados: Path,
     redator: Modelo | None = None,
     juiz: Modelo | None = None,
@@ -171,6 +171,21 @@ def rodar(
     perguntas = conjunto.aprovadas()
     if not perguntas:
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
+    try:
+        formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+    except ValueError as erro:
+        raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+    # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
+    guardado = carregar_indice(
+        corpus=corpus,
+        perguntas=perguntas,
+        modelo=configuracao["embedding"]["modelo"],
+        formato=formato,
+        dir_dados=dir_dados,
+        nome_configuracao=configuracao["nome"],
+    )
+    for pergunta in perguntas:
+        guardado.vetor_da_pergunta(pergunta)  # recusa já, se alguma aprovada não foi indexada
     teto = None
     if not so_busca:
         configuracao_de_resposta(configuracao)
@@ -188,17 +203,23 @@ def rodar(
         "estado": "em_andamento",
         "so_busca": so_busca,
         "custo": {"usd": 0, "fonte": "nenhum"},
+        "indice": {
+            "modelo": guardado.metadados["modelo"],
+            "data": guardado.metadados["data"],
+            "dimensao": guardado.metadados["dimensao"],
+        },
     }
     _gravar_json(pasta / "rodada.json", rodada)
     k_contexto = int(configuracao.get("k_contexto", 10))
 
     try:
-        indice = vetores_do_corpus(corpus, embedding, dir_dados)
-        linhas_busca, latencias, grupos, linhas_resposta = [], [], {}, []
+        indice = guardado.indice
+        linhas_busca, latencias, grupos, linhas_resposta, para_sancoes = [], [], {}, [], []
         with (pasta / "perguntas.jsonl").open("w", encoding="utf-8") as saida:
             for pergunta in perguntas:
-                inicio = cronometro()
-                achados = buscar(indice, embedding.vetorizar([pergunta.texto])[0], k=K_BUSCA)
+                vetor = guardado.vetor_da_pergunta(pergunta)
+                inicio = cronometro()  # só a busca: o tempo de vetorizar a pergunta está no índice
+                achados = buscar(indice, vetor, k=K_BUSCA)
                 latencias.append((cronometro() - inicio) * 1000)
                 devolvidos = [a.id for a in achados]
                 ganhos = {m.dispositivo: m.ganho for m in pergunta.marcacoes}
@@ -227,6 +248,7 @@ def rodar(
                 saida.write(json.dumps(linha, ensure_ascii=False) + "\n")
                 saida.flush()
                 linhas_busca.append((pergunta.id, pergunta.tipo, resultado.metricas, resultado.motivo_exclusao))
+                para_sancoes.append((devolvidos, pergunta.essenciais))
     except BaseException as erro:
         rodada["estado"] = "incompleta"
         rodada["motivo"] = f"{type(erro).__name__}: {erro}"
@@ -241,6 +263,7 @@ def rodar(
         raise
 
     metricas = {**agregar(linhas_busca), "grupos": grupos}
+    metricas["total"].update(sancoes_e_outros(para_sancoes))
     if not so_busca:
         metricas["total"]["resposta"] = agregar_resposta(linhas_resposta)
         for tipo in dict.fromkeys(l["tipo"] for l in linhas_resposta):
@@ -295,4 +318,4 @@ def rodar_busca(**argumentos) -> Path:
     return rodar(**argumentos)
 
 
-__all__ = ["ErroRodada", "TetoAtingido", "ErroModelo", "ler_configuracao", "rodar", "rodar_busca", "NENHUM"]
+__all__ = ["ErroIndice", "ErroRodada", "TetoAtingido", "ErroModelo", "ler_configuracao", "rodar", "rodar_busca", "NENHUM"]

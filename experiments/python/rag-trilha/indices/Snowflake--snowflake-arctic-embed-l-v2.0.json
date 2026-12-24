@@ -1,0 +1,31 @@
+{
+  "modelo": "Snowflake/snowflake-arctic-embed-l-v2.0",
+  "fornecedor": "local",
+  "formato": {
+    "pergunta": "query: {texto}",
+    "trecho": "{texto}"
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T02:24:48.106027+00:00",
+  "estado": "completo",
+  "motivo": null,
+  "dimensao": 1024,
+  "trechos": 1910,
+  "textos_distintos": 1573,
+  "bytes_trechos": 8504070,
+  "tempo_s": 204.936,
+  "pico_memoria_bytes": 1463533568,
+  "bytes_modelo": 2293471502,
+  "trechos_cortados": 0,
+  "limite_tokens": 512,
+  "latencia_pergunta_ms": {
+    "p50": 138.59,
+    "p95": 275.193
+  },
+  "custo": {
+    "usd": 0,
+    "tokens_entrada": 0,
+    "fonte": "nenhum"
+  },
+  "custo_mil_perguntas_usd": null
+}

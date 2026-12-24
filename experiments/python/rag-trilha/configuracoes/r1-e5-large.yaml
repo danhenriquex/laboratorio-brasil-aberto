@@ -1,0 +1,11 @@
+nome: r1-e5-large
+# R1: multilingual-e5-large, aberto e local (research R1 e R3 do R1)
+embedding:
+  modelo: intfloat/multilingual-e5-large
+  # cartão do modelo: "Each input text should start with 'query: ' or 'passage: '"
+  formato:
+    pergunta: "query: {texto}"
+    trecho: "passage: {texto}"
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10

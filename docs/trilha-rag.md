@@ -172,9 +172,20 @@ Na resposta, o redator (DeepSeek V4.1 Flash) é fiel aos trechos, cita certo e n
 
 **Como medir:** recall@k, MRR e nDCG no R0; dimensão do vetor e espaço; tempo para indexar o corpus inteiro; latência por pergunta; e custo, que nos abertos é a máquina e nos comerciais é por token. A dimensão também pesa no armazenamento (S1).
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda (2026-12-23):**
+- **O comercial ganha pouco** do BGE-M3.
+- **O caso concreto só melhora no R5**, transformando a pergunta, e não com um embedding melhor.
+- **Para o melhor modelo do R1** (faixa recomendada e aceita por quem estuda):
+  - recall@30 entre 0,49 e 0,53, e nenhum modelo passa de 0,60;
+  - caso concreto abaixo de 0,25;
+  - o ganho maior fica na paráfrase e nas várias normas.
 
-**Situação:** pendente.
+  O teto teórico é 0,781. É o recall@30 de um embedding que achasse todos os essenciais que não são sanções, com as sanções como estão hoje (só 6 das 39 chegam aos 30): textos idênticos dão vetores idênticos em qualquer modelo.
+- **O que cada resultado diria:**
+  - muito acima da faixa: o embedding importa mais do que o esperado, e o R5 perde parte da razão de existir;
+  - dentro da faixa: o ganho grande está no R3, no R5 e no R6, e não no modelo.
+
+**Situação:** em especificação, na spec [`015-rag-embeddings`](../specs/015-rag-embeddings/spec.md).
 
 ## R2, divisão do texto
 
@@ -355,7 +366,12 @@ Perguntas para a hipótese de quem estuda:
 2. O caso concreto (0,205) é problema de vocabulário ("calçada" contra "passeio"), que um modelo melhor resolve, ou de forma, que só a transformação da pergunta (R5) resolve?
 3. As sanções sem o artigo ("Infração - gravíssima;") são iguais para qualquer modelo. Quanto do recall perdido você acha que é isso, e que nenhum embedding vai recuperar antes do R6?
 
-Resposta de quem estuda: ainda não dada.
+Resposta de quem estuda (2026-12-23):
+1. "Acho que o comercial ganha pouco."
+2. "Caso concreto só no R5."
+3. "Vamos de recomendado": recall@30 entre 0,49 e 0,53 para o melhor modelo, nenhum acima de 0,60, e o caso concreto abaixo de 0,25. Teto teórico de 0,781 sem mexer nas sanções.
+
+A hipótese ficou na seção do R1, acima. Próximo: a spec do R1.
 
 ## Como retomar
 
