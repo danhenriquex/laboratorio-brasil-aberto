@@ -19,10 +19,10 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from rag_trilha.busca import K_BUSCA, buscar
+from rag_trilha.busca import K_BUSCA, Achado, buscar
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
-from rag_trilha.divisao import ErroDivisao, ler_divisao
+from rag_trilha.divisao import Divisao, ErroDivisao, artigo_de, ler_divisao
 from rag_trilha.embeddings import Formato
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
@@ -196,7 +196,6 @@ def rodar(
         raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
     if divisao.regra != "dispositivo" and not so_busca:
         raise ErroRodada(f"a divisão {divisao.nome} só é medida na busca (R2); rode com --so-busca")
-    trechos = {t.id: t for t in divisao.dividir(corpus)}
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
     guardado = carregar_indice(
         corpus=corpus,
@@ -209,6 +208,10 @@ def rodar(
     )
     for pergunta in perguntas:
         guardado.vetor_da_pergunta(pergunta)  # recusa já, se alguma aprovada não foi indexada
+    trechos = {t.id: t for t in guardado.trechos}
+    if divisao.entrega == "artigo":
+        # busca no pequeno, entrega o grande: o índice é o por dispositivo, e a rodada entrega o artigo de cada achado
+        trechos = {t.id: t for t in Divisao("artigo").dividir(corpus)}
     teto = None
     if not so_busca:
         configuracao_de_resposta(configuracao)
@@ -234,6 +237,7 @@ def rodar(
             "latencia_pergunta_ms": guardado.metadados.get("latencia_pergunta_ms"),
             "custo_mil_perguntas_usd": guardado.metadados.get("custo_mil_perguntas_usd"),
             "divisao": divisao.nome,
+            **({"entrega": divisao.entrega} if divisao.entrega else {}),
         },
     }
     _gravar_json(pasta / "rodada.json", rodada)
@@ -249,6 +253,8 @@ def rodar(
                 # R2: a ordem inteira, para o orçamento de contexto passar dos 30; os 30 primeiros são os de sempre
                 ordem_inteira = buscar(indice, vetor, k=len(indice.ids))
                 latencias.append((cronometro() - inicio) * 1000)
+                if divisao.entrega == "artigo":
+                    ordem_inteira = _por_artigo(ordem_inteira)
                 achados = ordem_inteira[:K_BUSCA]
                 devolvidos = [a.id for a in achados]
                 # R2: as métricas contam os dispositivos cobertos pelos trechos; por dispositivo, é a conta do R0
@@ -316,6 +322,14 @@ def rodar(
     return pasta
 
 
+def _por_artigo(ordem: list[Achado]) -> list[Achado]:
+    """Os artigos na ordem do primeiro dispositivo achado de cada um, com a pontuação desse dispositivo."""
+    vistos: dict[str, Achado] = {}
+    for achado in ordem:
+        vistos.setdefault(artigo_de(achado.id), Achado(artigo_de(achado.id), achado.score))
+    return list(vistos.values())
+
+
 def _contexto(ordem_inteira, trechos, essenciais) -> dict:
     """O orçamento de contexto, o texto entregue nos 30 e a citação de uma pergunta (US2 do R2)."""
     cobertos = [trechos[a.id].dispositivos for a in ordem_inteira]
@@ -337,7 +351,7 @@ _ORDEM_DO_NIVEL = ("essencial", "relacionado", "nao_se_aplica")
 
 def _devolvido(achado, trecho, pergunta, divisao) -> dict:
     """O trecho devolvido; fora da divisão por dispositivo, com os dispositivos que cobre e o melhor nível entre eles."""
-    if divisao.regra == "dispositivo":
+    if divisao.regra == "dispositivo" and divisao.entrega is None:
         return {"id": achado.id, "nivel": pergunta.nivel(achado.id), "score": round(achado.score, 6)}
     niveis = [n for n in (pergunta.nivel(d) for d in trecho.dispositivos) if n]
     melhor = min(niveis, key=_ORDEM_DO_NIVEL.index) if niveis else None
