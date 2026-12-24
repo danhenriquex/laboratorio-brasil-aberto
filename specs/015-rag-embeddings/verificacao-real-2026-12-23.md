@@ -242,3 +242,13 @@ Vetorizar a pergunta leva cerca de 600 ms pela rede, contra cerca de 120 ms nos 
 - **Para o produto:** a escolha agora é entre qualidade e dependência. O Gemini ou a Voyage dão cerca de +0,2 de recall@30 sobre o melhor aberto, por cerca de US$ 0,003 a US$ 0,005 por mil perguntas, uma chamada externa em cada consulta e cerca de 0,5 s a mais. O Arctic roda local, sem custo por consulta. Essa decisão é da US3 e do produto, não desta medição.
 
 A chave não aparece em nenhum arquivo gravado: índices, rodadas, `orcamento.json`, vetores e specs (0 arquivos com ela).
+
+## T019: testes sem rede (SC-007)
+
+`uv run pytest` passou com 246 testes em 1,5 s, com estas travas do `conftest.py`:
+
+- a rede externa bloqueada no `socket`;
+- o `.env` real fora do alcance;
+- a sessão falha se `litellm`, `sentence_transformers` ou `torch` forem importados.
+
+O OpenRouter só aparece simulado, com o `respx`, em três arquivos de teste.
