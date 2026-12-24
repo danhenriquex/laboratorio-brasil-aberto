@@ -107,7 +107,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - o índice de uma divisão só vale para os mesmos ids e resumos dos textos; mudar um parâmetro dá outro nome e outra pasta, sem sobrescrever;
   - `rodar` recusa o índice ausente, incompleto ou de outra divisão, com o nome da divisão na mensagem;
   - no comercial, com o `respx`: o lançamento é `indexacao:<modelo>:<divisão>:<data>`, e a chave não aparece em nenhum arquivo gravado.
-- [ ] T008 [US1] Implementar em `P/src/rag_trilha/indice.py` e `P/src/rag_trilha/__main__.py`:
+- [x] T008 [US1] Implementar em `P/src/rag_trilha/indice.py` e `P/src/rag_trilha/__main__.py`:
   - a divisão na pasta, no nome, na validade e no `indice.json`;
   - as perguntas reaproveitadas;
   - o tamanho dos trechos;

@@ -200,6 +200,7 @@ def rodar(
         formato=formato,
         dir_dados=dir_dados,
         nome_configuracao=configuracao["nome"],
+        divisao=divisao,
     )
     for pergunta in perguntas:
         guardado.vetor_da_pergunta(pergunta)  # recusa já, se alguma aprovada não foi indexada

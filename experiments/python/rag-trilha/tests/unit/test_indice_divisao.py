@@ -9,13 +9,24 @@ import numpy as np
 import pytest
 from jsonschema import Draft202012Validator
 
-from rag_trilha.corpus import VERSAO
+from rag_trilha.corpus import VERSAO, ler_corpus
 from rag_trilha.divisao import ler_divisao
-from rag_trilha.indice import ESQUEMA_INDICE, ErroIndice, carregar_indice, pasta_do_indice
-from tests.unit.test_indice import E5, PERGUNTAS, TEXTO, Espia, _indexar, corpus  # noqa: F401 (fixture)
+from rag_trilha.indice import (
+    ESQUEMA_INDICE,
+    ErroIndice,
+    carregar_indice,
+    pasta_do_indice,
+)
+from tests.conftest import ler_fixture
+from tests.unit.test_indice import E5, PERGUNTAS, TEXTO, Espia, _indexar
 
 ARTIGO = ler_divisao({"divisao": "artigo"})
 FIXO = ler_divisao({"divisao": "tamanho_fixo", "palavras": 40, "sobreposicao": 8})
+
+
+@pytest.fixture(scope="module")
+def corpus():
+    return ler_corpus(ler_fixture("compilacao-extrato.html"), versao=VERSAO)
 
 
 def _carregar(corpus, tmp_path, divisao, formato=TEXTO):

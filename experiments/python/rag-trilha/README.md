@@ -1,6 +1,6 @@
-# rag-trilha — R0 e R1 da trilha de RAG
+# rag-trilha — R0, R1 e R2 da trilha de RAG
 
-O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) e a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings).
+O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings) e a [016](../../../specs/016-rag-divisao/spec.md) (divisão do texto).
 
 - **O conjunto** (`conjunto/perguntas.yaml`): perguntas sobre o CTB com relevância em três níveis por dispositivo e o comportamento esperado, conferidas contra a versão do corpus do E10 e aprovadas por quem estuda.
 - **O medidor**: roda uma configuração (`configuracoes/*.yaml`) sobre o conjunto, grava a rodada em `rodadas/` e compara rodadas pergunta a pergunta.
@@ -67,6 +67,21 @@ embedding:
 ```
 
 `indexar` chama o OpenRouter em lotes de 64. Antes de cada lote, confere o pior caso (caracteres ÷ 3 × preço) contra o teto da indexação e contra o orçamento total. O custo vem do `usage.cost` do provedor, ou dos tokens quando ele falta. Completa ou não, a indexação lança o gasto no `orcamento.json` como `indexacao:<modelo>:<data>`. O texto repetido no corpus é vetorizado uma vez só.
+
+## A divisão do texto (R2)
+
+O bloco `trecho` da configuração diz como o corpus vira trechos. Sem ele, ou com `trecho: dispositivo`, vale um trecho por dispositivo, como no R0 e no R1:
+
+```yaml
+trecho:
+  divisao: artigo                                   # um trecho por artigo, a partir do caput
+# ou
+trecho: {divisao: tamanho_fixo, palavras: 110, sobreposicao: 22}   # janelas de palavras, sem olhar a estrutura
+```
+
+Cada trecho sabe quais dispositivos cobre, e as métricas contam os dispositivos: um trecho entre os k primeiros conta todos os que cobre, cada um na primeira posição em que aparece.
+
+O índice de uma divisão que não é por dispositivo fica em `<dados>/vetores/<modelo>/<versão>/divisoes/<nome>/`, com a cópia em `indices/<modelo>--<nome>.json`. O nome leva os parâmetros (`tamanho_fixo-110-22`): mudar um parâmetro faz outro índice, sem apagar o anterior. Os vetores das perguntas são copiados do índice por dispositivo do mesmo modelo e formato, quando ele existe; o `indice.json` registra de onde vieram (`perguntas_reaproveitadas`) e o tamanho dos trechos. No comercial, o lançamento no orçamento é `indexacao:<modelo>:<divisão>:<data>`. Schema: [`indice.schema.json`](../../../specs/016-rag-divisao/contracts/indice.schema.json).
 
 ## Variáveis
 
