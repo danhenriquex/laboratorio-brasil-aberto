@@ -10,6 +10,8 @@ embedding:
   # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
   preco: {entrada_por_milhao: 0.12}
   teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 32000
 trecho: dispositivo
 busca: densa_exata
 k_contexto: 10

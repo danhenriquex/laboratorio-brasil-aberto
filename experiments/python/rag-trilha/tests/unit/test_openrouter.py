@@ -205,3 +205,22 @@ def test_teto_pela_linha_de_comando_lanca_o_gasto_e_sai_3(projeto, capsys, monke
     lancamento = orcamento["lancamentos"][-1]
     assert lancamento["rodada"].startswith(f"indexacao:{MODELO}:") and lancamento["custo_usd"] == pytest.approx(0.11)
     assert lancamento["fonte"] == "provedor"
+
+
+# --- limite de tokens (FR-006) -----------------------------------------------------------------------------------
+
+
+@respx.mock
+def test_medidas_do_comercial_com_o_limite_e_os_cortados_no_pior_caso():
+    respx.post(URL).mock(side_effect=_responder())
+    embedding = EmbeddingOpenRouter(
+        MODELO, chave=Segredo(CHAVE), prazo_s=5.0, preco_por_milhao=0.13, teto_usd=0.10, limite_tokens=3
+    )
+    embedding.vetorizar(["t 1", "um texto de doze", "t 2"])  # 3, 16 e 3 caracteres: só o do meio passa de 3 tokens
+    assert embedding.medidas() == {
+        "limite_tokens": 3, "trechos_cortados": 1, "pico_memoria_bytes": None, "bytes_modelo": None,
+    }
+
+
+def test_sem_limite_na_configuracao_as_medidas_ficam_nulas():
+    assert _embedding().medidas()["limite_tokens"] is None and _embedding().medidas()["trechos_cortados"] is None

@@ -252,3 +252,8 @@ A chave não aparece em nenhum arquivo gravado: índices, rodadas, `orcamento.js
 - a sessão falha se `litellm`, `sentence_transformers` ou `torch` forem importados.
 
 O OpenRouter só aparece simulado, com o `respx`, em três arquivos de teste.
+
+## Convergência (T023 e T024)
+
+- **FR-007:** a rodada passou a registrar em `rodada.indice` a latência da pergunta e o custo por mil perguntas do índice que usou. As rodadas gravadas antes disso não foram reescritas; os mesmos números estão nos `indices/<modelo>.json`.
+- **FR-006 nos comerciais:** a configuração ganhou `limite_tokens`, com o `context_length` do catálogo: 8192 na OpenAI e no Gemini e 32.000 na Voyage. A indexação conta os textos que passariam do limite no pior caso (caracteres ÷ 3). Os três índices comerciais já gravados não foram refeitos, para não gastar de novo, e ficam com esses campos nulos. O maior trecho tem 627 caracteres, cerca de 209 tokens no pior caso, então nenhum chegaria perto do limite.

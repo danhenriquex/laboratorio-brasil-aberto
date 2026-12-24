@@ -41,6 +41,7 @@ class EmbeddingOpenRouter:
         preco_por_milhao: float,
         teto_usd: float,
         orcamento: Orcamento | None = None,
+        limite_tokens: int | None = None,
     ) -> None:
         self.nome = nome
         self.prazo_s = prazo_s
@@ -48,6 +49,8 @@ class EmbeddingOpenRouter:
         self._chave = chave
         self._teto = TetoDaRodada(teto_usd)
         self._orcamento = orcamento
+        self.limite_tokens = limite_tokens
+        self._cortados = 0
 
     def __repr__(self) -> str:
         return f"EmbeddingOpenRouter({self.nome!r})"
@@ -60,6 +63,17 @@ class EmbeddingOpenRouter:
         gasto = self.gasto
         return {"usd": round(gasto.usd, 8), "tokens_entrada": gasto.tokens_entrada, "fonte": gasto.fonte}
 
+    def medidas(self) -> dict:
+        """O limite de tokens do modelo (da configuração, conferido no catálogo) e quantos textos passariam dele no
+        pior caso de caracteres ÷ 3. O provedor não diz se cortou; a memória e o modelo não se aplicam (FR-006)."""
+        sem_limite = self.limite_tokens is None
+        return {
+            "limite_tokens": self.limite_tokens,
+            "trechos_cortados": None if sem_limite else self._cortados,
+            "pico_memoria_bytes": None,
+            "bytes_modelo": None,
+        }
+
     def _sem_chave(self, texto: str) -> str:
         return texto.replace(self._chave.revelar(), "***")
 
@@ -68,6 +82,8 @@ class EmbeddingOpenRouter:
         return tokens * self.preco_por_milhao / 1e6
 
     def vetorizar(self, textos: list[str]) -> np.ndarray:
+        if self.limite_tokens is not None:
+            self._cortados += sum(math.ceil(len(t) / CARACTERES_POR_TOKEN) > self.limite_tokens for t in textos)
         partes = []
         with httpx.Client(timeout=self.prazo_s) as cliente:
             for inicio in range(0, len(textos), LOTE):
@@ -135,6 +151,7 @@ def criar_embedding_openrouter(configuracao: dict, config: Configuracao, orcamen
         preco_por_milhao=float(bloco["preco"]["entrada_por_milhao"]),
         teto_usd=float(bloco["teto_por_indexacao_usd"]),
         orcamento=orcamento,
+        limite_tokens=int(bloco["limite_tokens"]) if bloco.get("limite_tokens") else None,
     )
 
 

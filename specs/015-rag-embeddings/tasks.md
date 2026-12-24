@@ -272,4 +272,4 @@ Issues criadas em 2026-12-23, no projeto 6, com as labels `agentic` e `R1`. Cada
 ## Phase 7: Convergence
 
 - [x] T023 Registrar em cada rodada a latência p50/p95 da vetorização da pergunta e o custo por mil perguntas do índice usado (`rodada.indice`), com o `R0/contracts/rodada.schema.json` e os testes atualizados, per FR-007 (partial)
-- [ ] T024 Registrar nos índices comerciais o limite de tokens do modelo (da configuração, conferido no catálogo) e os trechos que passariam dele pelo pior caso de caracteres ÷ 3, per FR-006 (partial)
+- [x] T024 Registrar nos índices comerciais o limite de tokens do modelo (da configuração, conferido no catálogo) e os trechos que passariam dele pelo pior caso de caracteres ÷ 3, per FR-006 (partial)

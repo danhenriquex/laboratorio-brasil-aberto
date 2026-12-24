@@ -34,7 +34,7 @@ k_contexto: 10
 
 - `formato` é opcional; sem ele, vale `{texto}` nos dois, que é o caso do BGE-M3 e das configurações do R0.
 - `{texto}` é trocado pelo texto da pergunta ou do trecho, e nada mais é interpretado.
-- O `fornecedor: openrouter` exige `preco` e `teto_por_indexacao_usd`.
+- O `fornecedor: openrouter` exige `preco` e `teto_por_indexacao_usd`. O `limite_tokens` (o `context_length` do catálogo) é opcional; com ele, o índice registra os textos que passariam do limite no pior caso (FR-006).
 
 ## Índice (`dados/vetores/<modelo>/<versao-do-corpus>/`)
 
