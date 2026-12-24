@@ -51,7 +51,7 @@ O índice do Gemini por dispositivo do R1 não ganha os campos novos e continua 
 - `configuracao.trecho`: a divisão como na configuração.
 - `indice.divisao`: o nome da divisão do índice usado, e `indice.entrega` quando for `artigo`.
 - **Por pergunta:**
-  - `devolvidos`: os 30 primeiros trechos com o `id`, o `score` e os dispositivos que cada um cobre;
+  - `devolvidos`: os 30 primeiros trechos com o `id` e o `score`; fora da divisão por dispositivo, também os dispositivos que cada um cobre (`cobre`) e, em `nivel`, o melhor nível entre eles. Por dispositivo, a linha fica igual à do R1;
   - `orcamento`: `{"2000": recall, "4000": recall, "8000": recall}` e quantos trechos couberam em cada orçamento;
   - `entregue_30_chars`: os caracteres dos 30 primeiros;
   - `citacao`: para cada essencial encontrado nos 30, o número de dispositivos do trecho que o trouxe.

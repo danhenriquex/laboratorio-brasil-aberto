@@ -141,3 +141,38 @@ def test_conjunto_sem_aprovadas_e_recusado(projeto, capsys):
 def test_configuracao_inexistente(projeto, capsys):
     assert main(["rodar", "nao-existe", "--so-busca"], fabrica_embedding=_fabrica) == 2
     assert "nao-existe" in capsys.readouterr().err
+
+
+# --- R2: a divisão na rodada (T005 do R2) ------------------------------------------------------------------------
+
+
+def test_por_dispositivo_as_metricas_sobre_a_cobertura_sao_as_do_r0(indexado):
+    """A rodada conta os dispositivos cobertos pelos trechos; por dispositivo, isso é exatamente a conta do R0."""
+    from rag_trilha.metricas import metricas_da_pergunta
+
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    pasta = _unica_rodada(indexado)
+    rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
+    assert rodada["indice"]["divisao"] == "dispositivo"
+    assert rodada["configuracao"]["trecho"] == "dispositivo"
+    marcacoes = {p["id"]: p["marcacoes"] for p in PERGUNTAS}
+    for linha in map(json.loads, (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()):
+        if linha["metricas"] is None:
+            continue
+        ganhos = {m["dispositivo"]: {"essencial": 2, "relacionado": 1, "nao_se_aplica": 0}[m["nivel"]] for m in marcacoes[linha["pergunta"]]}
+        essenciais = {m["dispositivo"] for m in marcacoes[linha["pergunta"]] if m["nivel"] == "essencial"}
+        r0 = metricas_da_pergunta([d["id"] for d in linha["devolvidos"]], essenciais=essenciais, ganhos=ganhos)
+        assert linha["metricas"] == pytest.approx(r0.metricas)
+
+
+@pytest.mark.parametrize(
+    ("trecho", "mensagem"),
+    [({"divisao": "paragrafo"}, "divisão desconhecida: paragrafo"), ({"divisao": "artigo", "palavras": 3}, "não aceita palavras")],
+)
+def test_rodar_recusa_divisao_invalida(indexado, capsys, trecho, mensagem):
+    caminho = indexado / "configuracoes" / "teste.yaml"
+    configuracao = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    caminho.write_text(yaml.safe_dump({**configuracao, "trecho": trecho}), encoding="utf-8")
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=_fabrica) == 2
+    assert mensagem in capsys.readouterr().err
+    assert not (indexado / "rodadas").exists() or not any((indexado / "rodadas").iterdir())

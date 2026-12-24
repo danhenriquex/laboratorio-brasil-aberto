@@ -22,10 +22,16 @@ import yaml
 from rag_trilha.busca import K_BUSCA, buscar
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
+from rag_trilha.divisao import ErroDivisao, ler_divisao
 from rag_trilha.embeddings import Formato
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
-from rag_trilha.metricas import agregar, metricas_da_pergunta, sancoes_e_outros
+from rag_trilha.metricas import (
+    agregar,
+    metricas_da_cobertura,
+    posicoes,
+    sancoes_e_outros_da_cobertura,
+)
 from rag_trilha.modelos import ErroModelo, Modelo
 from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
 from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
@@ -52,8 +58,12 @@ def ler_configuracao(nome: str, pasta: Path = DIR_CONFIGURACOES) -> dict:
         raise ErroRodada(f"{caminho}: o campo nome precisa ser {nome!r}")
     if not (dados.get("embedding") or {}).get("modelo"):
         raise ErroRodada(f"{caminho}: falta embedding.modelo")
-    if dados.get("busca", "densa_exata") != "densa_exata" or dados.get("trecho", "dispositivo") != "dispositivo":
-        raise ErroRodada(f"{caminho}: o R0 só tem busca densa_exata com trecho por dispositivo")
+    if dados.get("busca", "densa_exata") != "densa_exata":
+        raise ErroRodada(f"{caminho}: a trilha só tem busca densa_exata até o R3")
+    try:
+        ler_divisao(dados.get("trecho"))
+    except ErroDivisao as erro:
+        raise ErroRodada(f"{caminho}: {erro}") from None
     return dados
 
 
@@ -175,6 +185,13 @@ def rodar(
         formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
     except ValueError as erro:
         raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+    try:
+        divisao = ler_divisao(configuracao.get("trecho"))
+    except ErroDivisao as erro:
+        raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+    if divisao.regra != "dispositivo" and not so_busca:
+        raise ErroRodada(f"a divisão {divisao.nome} só é medida na busca (R2); rode com --so-busca")
+    trechos = {t.id: t for t in divisao.dividir(corpus)}
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
     guardado = carregar_indice(
         corpus=corpus,
@@ -210,6 +227,7 @@ def rodar(
             # FR-007: a vetorização da pergunta foi medida na indexação; a rodada registra o que valia para ela
             "latencia_pergunta_ms": guardado.metadados.get("latencia_pergunta_ms"),
             "custo_mil_perguntas_usd": guardado.metadados.get("custo_mil_perguntas_usd"),
+            "divisao": divisao.nome,
         },
     }
     _gravar_json(pasta / "rodada.json", rodada)
@@ -225,9 +243,12 @@ def rodar(
                 achados = buscar(indice, vetor, k=K_BUSCA)
                 latencias.append((cronometro() - inicio) * 1000)
                 devolvidos = [a.id for a in achados]
+                # R2: as métricas contam os dispositivos cobertos pelos trechos; por dispositivo, é a conta do R0
+                cobertos = [trechos[a.id].dispositivos for a in achados]
                 ganhos = {m.dispositivo: m.ganho for m in pergunta.marcacoes}
-                resultado = metricas_da_pergunta(devolvidos, essenciais=pergunta.essenciais, ganhos=ganhos)
-                essenciais_nos_30 = pergunta.essenciais.issubset(devolvidos) if pergunta.essenciais else None
+                resultado = metricas_da_cobertura(cobertos, essenciais=pergunta.essenciais, ganhos=ganhos)
+                achados_30 = set(posicoes(cobertos))
+                essenciais_nos_30 = pergunta.essenciais.issubset(achados_30) if pergunta.essenciais else None
                 if pergunta.grupo:
                     grupos.setdefault(pergunta.grupo, {})[pergunta.id] = bool(essenciais_nos_30)
                 linha = {
@@ -237,9 +258,7 @@ def rodar(
                     "comportamento": pergunta.comportamento,
                     "grupo": pergunta.grupo,
                     "fato": pergunta.fato,
-                    "devolvidos": [
-                        {"id": a.id, "nivel": pergunta.nivel(a.id), "score": round(a.score, 6)} for a in achados
-                    ],
+                    "devolvidos": [_devolvido(a, trechos[a.id], pergunta, divisao) for a in achados],
                     "metricas": resultado.metricas,
                     "motivo_exclusao": resultado.motivo_exclusao,
                     "essenciais_nos_30": essenciais_nos_30,
@@ -251,7 +270,7 @@ def rodar(
                 saida.write(json.dumps(linha, ensure_ascii=False) + "\n")
                 saida.flush()
                 linhas_busca.append((pergunta.id, pergunta.tipo, resultado.metricas, resultado.motivo_exclusao))
-                para_sancoes.append((devolvidos, pergunta.essenciais))
+                para_sancoes.append((cobertos, pergunta.essenciais))
     except BaseException as erro:
         rodada["estado"] = "incompleta"
         rodada["motivo"] = f"{type(erro).__name__}: {erro}"
@@ -266,7 +285,7 @@ def rodar(
         raise
 
     metricas = {**agregar(linhas_busca), "grupos": grupos}
-    metricas["total"].update(sancoes_e_outros(para_sancoes))
+    metricas["total"].update(sancoes_e_outros_da_cobertura(para_sancoes))
     if not so_busca:
         metricas["total"]["resposta"] = agregar_resposta(linhas_resposta)
         for tipo in dict.fromkeys(l["tipo"] for l in linhas_resposta):
@@ -280,6 +299,18 @@ def rodar(
     rodada["estado"] = "completa"
     _gravar_json(pasta / "rodada.json", rodada)
     return pasta
+
+
+_ORDEM_DO_NIVEL = ("essencial", "relacionado", "nao_se_aplica")
+
+
+def _devolvido(achado, trecho, pergunta, divisao) -> dict:
+    """O trecho devolvido; fora da divisão por dispositivo, com os dispositivos que cobre e o melhor nível entre eles."""
+    if divisao.regra == "dispositivo":
+        return {"id": achado.id, "nivel": pergunta.nivel(achado.id), "score": round(achado.score, 6)}
+    niveis = [n for n in (pergunta.nivel(d) for d in trecho.dispositivos) if n]
+    melhor = min(niveis, key=_ORDEM_DO_NIVEL.index) if niveis else None
+    return {"id": achado.id, "nivel": melhor, "score": round(achado.score, 6), "cobre": trecho.dispositivos}
 
 
 def _responder(pergunta, entregues, corpus, configuracao, redator, juiz, teto) -> dict:

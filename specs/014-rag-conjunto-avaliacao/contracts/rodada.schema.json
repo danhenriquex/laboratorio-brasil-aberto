@@ -76,7 +76,8 @@
           "type": "object",
           "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
         },
-        "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0, "description": "R1, FR-007: só nos comerciais" }
+        "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0, "description": "R1, FR-007: só nos comerciais" },
+        "divisao": { "type": "string", "description": "R2 (specs/016-rag-divisao): o nome da divisão do índice usado; ausente nas rodadas anteriores, que são por dispositivo" }
       }
     }
   },

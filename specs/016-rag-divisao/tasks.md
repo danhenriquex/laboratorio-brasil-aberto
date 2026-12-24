@@ -77,7 +77,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - **na divisão por dispositivo**, as cinco métricas dão exatamente o mesmo que as do R0 para o mesmo ranking;
   - sanções e demais (R1) contados sobre a cobertura.
 - [x] T004 Implementar `P/src/rag_trilha/divisao.py` (Divisao, Trecho com `cobre`, as regras `dispositivo`, `artigo` e `tamanho_fixo`, o nome e a leitura da configuração) e as métricas sobre a cobertura em `P/src/rag_trilha/metricas.py`. A `semantica` fica para a T015. Rode a suíte inteira.
-- [ ] T005 Ligar a divisão à rodada em `P/src/rag_trilha/rodada.py`:
+- [x] T005 Ligar a divisão à rodada em `P/src/rag_trilha/rodada.py`:
   - a rodada pega os trechos da divisão da configuração e calcula as métricas sobre a cobertura;
   - `devolvidos` traz, por trecho, os dispositivos cobertos;
   - `configuracao.trecho` e `indice.divisao` no `rodada.json`, opcionais no `R0/contracts/rodada.schema.json`;
