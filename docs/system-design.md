@@ -114,6 +114,12 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Orçamento travado no código:** teto por rodada conferido antes de cada chamada com o pior caso, teto total antes da rodada, custo vindo do provedor. Uma falha real (o raciocínio do modelo gastando todo o `max_tokens`) mostrou que a chamada que falha também é cobrada e precisa entrar na conta.
 
   No produto, quando houver RAG, o método vai antes do código: o conjunto e o medidor dizem se uma troca de modelo, de divisão ou de busca melhorou, por tipo de pergunta, e quanto custa. [RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md)
+- **R1 da trilha de RAG (2026-12-24):** a escolha do embedding também escolhe uma dependência em tempo de execução. Seis modelos foram medidos com o mesmo trecho, a mesma busca e o mesmo conjunto:
+  - **Pré-computar o corpus, calcular a pergunta na hora:** o corpus é vetorizado uma vez (centavos), mas cada consulta precisa vetorizar a pergunta pelo mesmo modelo. Com um embedding comercial, isso é uma chamada externa de cerca de 0,6 s por consulta, e trocar de modelo exige reindexar tudo, porque vetores de modelos diferentes não se comparam.
+  - **Provar a régua antes de medir com ela:** o índice novo só valeu depois de reproduzir o R0 pergunta a pergunta. No caminho apareceu um ruído de 1e-6, que dependia do lote e decidia o desempate entre textos iguais; vetorizar cada texto uma vez tornou a medida repetível.
+  - **Ganho contra acaso:** com 59 perguntas, o teste do sinal e o intervalo por bootstrap separam o ganho real (13 a 2, p = 0,007) do empate que parece ganho (13 a 11, p = 0,839).
+
+  No produto, um embedding comercial entra como decisão de arquitetura, com ADR que pese qualidade (+0,2 de recall@30 sobre o melhor aberto), custo por consulta, latência, privacidade das perguntas e a possibilidade de o modelo mudar por trás da API. [RESULTS](../specs/015-rag-embeddings/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 

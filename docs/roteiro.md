@@ -34,7 +34,7 @@ Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 
 **Trilha de RAG (anotada em 2026-12-18).** Estudo de IA mais largo do que o produto precisa: o produto leva só o vencedor medido. Regra: mudar uma coisa por vez, sempre no mesmo conjunto de avaliação, registrando cada rodada.
 - **R0, conjunto de avaliação:** perguntas da pergunta 4 com os dispositivos certos marcados (respostas conferidas do E10) e as perguntas deste roteiro. Métricas: recall@k, MRR, nDCG e fidelidade da resposta. Vem antes de tudo. Feito em 2026-12-23 ([RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md)): 69 perguntas aprovadas, um medidor repetível e o ponto de partida com recall@30 de 0,474 (0,205 no caso concreto).
-- **R1, embeddings:** modelos comerciais contra abertos multilíngues (por exemplo, BGE-M3 e multilingual-e5) em português jurídico: qualidade, dimensão, espaço no `pgvector`, latência e custo.
+- **R1, embeddings:** modelos comerciais contra abertos multilíngues (por exemplo, BGE-M3 e multilingual-e5) em português jurídico: qualidade, dimensão, espaço no `pgvector`, latência e custo. Feito em 2026-12-24 ([RESULTS](../specs/015-rag-embeddings/RESULTS.md)): três abertos e três comerciais. O Gemini Embedding 2 levou o recall@30 de 0,474 para 0,753 (caso concreto de 0,205 para 0,551), por US$ 0,012 a indexação, e foi o escolhido para os passos seguintes.
 - **R2, divisão do texto:** tamanho fixo, por dispositivo (estrutura da lei) e semântica.
 - **R3, busca densa, esparsa e híbrida:** só vetor, só termos (BM25 ou `tsvector`) e as duas fundidas (RRF); opcional, esparsa aprendida (SPLADE).
 - **R4, reranker:** cross-encoder ou *late interaction* (ColBERT) sobre os 30 primeiros.

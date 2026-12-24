@@ -96,7 +96,7 @@ Das 39 sanções essenciais (`_dpg` no id), 22 têm texto repetido no corpus, co
 | sanções de texto repetido nos 30 (de 22) | 0 | 1 | 1 | 2 | 1 |
 | demais essenciais nos 30 (de 112) | 57 | 71 | 73 | 93 | 93 |
 
-- **As sanções de texto repetido ficam fora do alcance com qualquer modelo.** Texto igual dá vetor igual, então nenhum embedding distingue a multa do art. 182 da do art. 220. No BGE-M3, 15 delas estão além da posição 300. Isso pede um trecho que carregue o artigo, o R2.
+- **As sanções de texto repetido ficam fora do alcance com qualquer modelo.** Texto igual dá vetor igual, então nenhum embedding distingue a multa do art. 182 da do art. 220. No BGE-M3, 15 delas estão além da posição 300. Isso pede um trecho que carregue o artigo: no R2, se o trecho passar a ser o artigo inteiro, ou no R6, com o contexto do artigo dentro do trecho.
 - **O teto de 0,781 supunha as sanções fixas em 6 de 39.** Recalculado com as mesmas perguntas, esse teto dá 0,781, como quem estuda tinha calculado. Contando também as 17 sanções de texto único e supondo que as 22 repetidas sigam inalcançáveis, como medido, o teto deste trecho sobe para 0,860. O Gemini, com 0,753, está a cerca de 0,11 dele.
 
 ## Custo e orçamento
@@ -190,7 +190,7 @@ uv run rag-trilha orcamento
   - **O que se aceita:** uma chamada externa por consulta e um modelo que pode mudar por trás da API.
   - **A Voyage 4 large** é a alternativa próxima, com vetores de 1024 dimensões e o melhor caso concreto. **O Arctic L v2.0** é a referência aberta, se a dependência externa pesar.
 - **Sem ADR:** a escolha vale para a trilha do laboratório, não para o produto. Levar um embedding comercial ao produto vai pedir uma ADR própria, que pese dependência, custo e privacidade das perguntas, com o resultado do R1 como evidência.
-- **R2, divisão do texto:** é o próximo passo e ataca as 22 sanções de texto repetido, as que nenhum modelo acha, com trechos que carreguem o artigo.
+- **R2, divisão do texto:** é o próximo passo. Um trecho por artigo inteiro junta a sanção ao caput e pode alcançar as 22 sanções de texto repetido, que nenhum modelo acha, ao preço de trechos maiores e de uma citação menos precisa. O contexto dentro do trecho, sem mudar a divisão, é o R6.
 - **Merecem medição depois:**
   - um vetor menor do Gemini antes do S1, se o OpenRouter permitir, porque a dimensão pesa no banco;
   - o tipo de entrada pela API própria de cada provedor;

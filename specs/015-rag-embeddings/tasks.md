@@ -216,7 +216,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - os SC-001 a SC-007, um a um;
   - as limitações;
   - o modelo escolhido para os passos seguintes, com o motivo.
-- [ ] T021 Atualizar:
+- [x] T021 Atualizar:
   - `docs/trilha-rag.md`: o R1 feito, os números, a hipótese conferida, o modelo escolhido e a discussão do R2 aberta (FR-015);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
