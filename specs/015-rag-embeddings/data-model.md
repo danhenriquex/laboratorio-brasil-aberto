@@ -64,7 +64,7 @@ Ao terminar, o `indice.json` é copiado para `indices/<modelo>.json`, versionado
 
 ## Rodada (acréscimos ao `rodada.json` do R0)
 
-- `indice`: `{modelo, data, dimensao}` do índice usado.
+- `indice`: `{modelo, data, dimensao, latencia_pergunta_ms, custo_mil_perguntas_usd}` do índice usado (FR-007; as duas últimas só a partir da convergência).
 - `metricas.total.sancoes`: `{essenciais, nos_30, recall_30}` dos essenciais que são sanções (id com `_dpg`), agregados sobre todas as perguntas.
 - `metricas.total.outros`: o mesmo para os demais essenciais.
 

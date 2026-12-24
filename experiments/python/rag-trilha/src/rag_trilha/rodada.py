@@ -207,6 +207,9 @@ def rodar(
             "modelo": guardado.metadados["modelo"],
             "data": guardado.metadados["data"],
             "dimensao": guardado.metadados["dimensao"],
+            # FR-007: a vetorização da pergunta foi medida na indexação; a rodada registra o que valia para ela
+            "latencia_pergunta_ms": guardado.metadados.get("latencia_pergunta_ms"),
+            "custo_mil_perguntas_usd": guardado.metadados.get("custo_mil_perguntas_usd"),
         },
     }
     _gravar_json(pasta / "rodada.json", rodada)
