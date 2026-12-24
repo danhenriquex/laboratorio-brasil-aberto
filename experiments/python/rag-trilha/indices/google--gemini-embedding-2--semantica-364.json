@@ -1,0 +1,44 @@
+{
+  "modelo": "google/gemini-embedding-2",
+  "fornecedor": "openrouter",
+  "formato": {
+    "pergunta": "{texto}",
+    "trecho": "{texto}"
+  },
+  "divisao": {
+    "nome": "semantica-364",
+    "regra": "semantica",
+    "parametros": {
+      "trechos": 364
+    }
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T14:32:01.306909+00:00",
+  "estado": "completo",
+  "motivo": null,
+  "dimensao": 3072,
+  "trechos": 364,
+  "tamanho_trechos": {
+    "media": 678.5,
+    "mediana": 204.5,
+    "maximo": 8808
+  },
+  "textos_distintos": 335,
+  "bytes_trechos": 4578414,
+  "tempo_s": 16.917,
+  "pico_memoria_bytes": null,
+  "bytes_modelo": null,
+  "trechos_cortados": 0,
+  "limite_tokens": 8192,
+  "latencia_pergunta_ms": {
+    "p50": 628.786,
+    "p95": 803.827
+  },
+  "perguntas_reaproveitadas": "vetores/google--gemini-embedding-2/1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "custo": {
+    "usd": 0.0120912,
+    "tokens_entrada": 60456,
+    "fonte": "provedor"
+  },
+  "custo_mil_perguntas_usd": 0.004496
+}

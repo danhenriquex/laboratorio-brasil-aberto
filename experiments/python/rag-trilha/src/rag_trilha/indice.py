@@ -98,6 +98,32 @@ def _divisao_do_indice(metadados: dict) -> str:
     return (metadados.get("divisao") or {}).get("nome", "dispositivo")
 
 
+def _vetores_do_dispositivo(corpus: Corpus, *, modelo: str, formato: Formato, dir_dados: Path) -> dict[str, np.ndarray] | None:
+    """Os vetores dos dispositivos do índice por dispositivo completo, do mesmo formato e do mesmo texto, ou None."""
+    pasta = pasta_do_indice(dir_dados, modelo, corpus.versao)
+    metadados, trechos = _ler_metadados(pasta), _ler_npz(pasta / "trechos.npz")
+    if not metadados or metadados.get("estado") != "completo" or trechos is None:
+        return None
+    if metadados.get("formato") != formato.como_dict() or _divisao_do_indice(metadados) != "dispositivo":
+        return None
+    ids, textos = _textos_dos_trechos(POR_DISPOSITIVO.dividir(corpus), formato)
+    if trechos[0] != ids or trechos[1] != [resumo(t) for t in textos]:
+        return None
+    return dict(zip(trechos[0], trechos[2], strict=True))
+
+
+def trechos_da_divisao(divisao: Divisao, corpus: Corpus, *, modelo: str, formato: Formato, dir_dados: Path) -> list[Trecho]:
+    """Os trechos da divisão; a semântica corta com os vetores do índice por dispositivo do mesmo modelo e formato."""
+    if divisao.regra != "semantica":
+        return divisao.dividir(corpus)
+    vetores = _vetores_do_dispositivo(corpus, modelo=modelo, formato=formato, dir_dados=dir_dados)
+    if vetores is None:
+        raise ErroIndice(
+            f"a divisão semântica usa os vetores do índice por dispositivo de {modelo}; indexe antes {modelo} por dispositivo"
+        )
+    return divisao.dividir(corpus, vetores=vetores)
+
+
 def _tamanhos(trechos: list[Trecho]) -> dict:
     tamanhos = [len(t.texto) for t in trechos]
     return {
@@ -131,7 +157,9 @@ def indice_valido(
     trechos, guardadas = _ler_npz(pasta / "trechos.npz"), _ler_npz(pasta / "perguntas.npz")
     if trechos is None or guardadas is None:
         return None
-    ids, textos = _textos_dos_trechos(divisao.dividir(corpus), formato)
+    ids, textos = _textos_dos_trechos(
+        trechos_da_divisao(divisao, corpus, modelo=modelo, formato=formato, dir_dados=dir_dados), formato
+    )
     if trechos[0] != ids or trechos[1] != [resumo(t) for t in textos]:
         return None
     ja = dict(zip(guardadas[0], guardadas[1], strict=True))
@@ -167,7 +195,7 @@ def indexar(
         if guardado is not None:
             return guardado
 
-    trechos_da_divisao = divisao.dividir(corpus)
+    da_divisao = trechos_da_divisao(divisao, corpus, modelo=embedding.nome, formato=formato, dir_dados=dir_dados)
     pasta = pasta_do_indice(dir_dados, embedding.nome, corpus.versao, divisao)
     pasta.mkdir(parents=True, exist_ok=True)
     for antigo in ("trechos.npz", "perguntas.npz"):
@@ -186,7 +214,7 @@ def indexar(
 
     try:
         inicio = cronometro()
-        ids, textos = _textos_dos_trechos(trechos_da_divisao, formato)
+        ids, textos = _textos_dos_trechos(da_divisao, formato)
         # Cada texto distinto uma vez só: texto igual ganha o mesmo vetor, o empate fica exato e cai na ordem da lei
         # (sem isso, o ruído do lote, ~1e-6, decidia entre as 75 "Penalidade - multa."; verificacao-real-2026-12-23).
         distintos = list(dict.fromkeys(textos))
@@ -238,7 +266,7 @@ def indexar(
             "motivo": None,
             "dimensao": int(matriz.shape[1]),
             "trechos": len(ids),
-            "tamanho_trechos": _tamanhos(trechos_da_divisao),
+            "tamanho_trechos": _tamanhos(da_divisao),
             "textos_distintos": len(distintos),
             "bytes_trechos": (pasta / "trechos.npz").stat().st_size,
             "tempo_s": round(max(tempo, 0.0), 3),
@@ -273,6 +301,7 @@ class IndiceGuardado:
     indice: Indice
     metadados: dict
     _perguntas: dict[str, np.ndarray]
+    trechos: tuple[Trecho, ...] = ()
 
     def vetor_da_pergunta(self, pergunta: Pergunta) -> np.ndarray:
         if pergunta.id not in self._perguntas:
@@ -295,7 +324,7 @@ def carregar_indice(
         raise ErroIndice(f"o índice de {rotulo} foi feito com outra divisão; rode indexar --refazer {nome_configuracao}")
     if metadados.get("formato") != formato.como_dict():
         raise ErroIndice(f"o índice de {rotulo} foi feito com outro formato; rode indexar --refazer {nome_configuracao}")
-    da_divisao = divisao.dividir(corpus)
+    da_divisao = trechos_da_divisao(divisao, corpus, modelo=modelo, formato=formato, dir_dados=dir_dados)
     ids, textos = _textos_dos_trechos(da_divisao, formato)
     if trechos[0] != ids or trechos[1] != [resumo(t) for t in textos]:
         raise ErroIndice(f"o índice de {rotulo} não bate com o corpus {corpus.versao}; rode indexar --refazer {nome_configuracao}")
@@ -308,4 +337,9 @@ def carregar_indice(
         if pergunta.id in vetores and vetores[pergunta.id][0] == resumo(formato.na_pergunta(pergunta.texto)):
             por_pergunta[pergunta.id] = vetores[pergunta.id][1]
     ordens = [t.ordem for t in da_divisao]
-    return IndiceGuardado(indice=Indice(ids=ids, matriz=trechos[2], ordens=ordens), metadados=metadados, _perguntas=por_pergunta)
+    return IndiceGuardado(
+        indice=Indice(ids=ids, matriz=trechos[2], ordens=ordens),
+        metadados=metadados,
+        _perguntas=por_pergunta,
+        trechos=tuple(da_divisao),
+    )

@@ -211,6 +211,8 @@ def _indexar(config: Configuracao, args) -> int:
     agora = datetime.now(UTC)
     try:
         dados = indexar(embedding=embedding, agora=agora, refazer=args.refazer, **argumentos)
+    except (ErroIndice, ErroDivisao):
+        raise  # recusa antes de vetorizar (saída 2), como a semântica sem o índice por dispositivo
     except Exception as erro:  # o índice ficou incompleto, com o motivo gravado
         raise ErroComando(f"índice de {rotulo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
     finally:

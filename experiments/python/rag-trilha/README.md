@@ -37,6 +37,10 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r1-gemini-2` | R1: Google Gemini Embedding 2 pelo OpenRouter (US$ 0,20 por milhão) |
 | `r1-voyage-4-large` | R1: Voyage 4 large pelo OpenRouter (US$ 0,12 por milhão) |
 | `r1-prova-da-trava` | A `r1-openai-3-large` com teto de US$ 0,00001: o índice fica `incompleto` antes do primeiro lote, sem gasto |
+| `r2-artigo` | R2: o Gemini do `r1-gemini-2` com um trecho por artigo |
+| `r2-tamanho-fixo` | R2: o mesmo, com janelas de 110 palavras e 22 de sobreposição |
+| `r2-semantica` | R2 (opcional): o mesmo, com 364 trechos cortados pelo assunto |
+| `r2-pequeno-grande` | R2 (opcional): busca no índice por dispositivo e entrega o artigo |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -78,6 +82,10 @@ trecho:
 # ou
 trecho: {divisao: tamanho_fixo, palavras: 110, sobreposicao: 22}   # janelas de palavras, sem olhar a estrutura
 ```
+
+Duas variantes opcionais:
+- `{divisao: semantica, trechos: 364}` junta dispositivos vizinhos e corta nas 363 fronteiras de menor semelhança entre os vetores vizinhos do índice por dispositivo do mesmo modelo, que precisa existir. O corte não custa nada; a indexação dos trechos novos, sim.
+- `{divisao: dispositivo, entrega: artigo}` busca no índice por dispositivo e entrega o artigo de cada achado, na ordem do primeiro achado. Não indexa nada.
 
 Cada trecho sabe quais dispositivos cobre, e as métricas contam os dispositivos: um trecho entre os k primeiros conta todos os que cobre, cada um na primeira posição em que aparece.
 

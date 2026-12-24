@@ -8,6 +8,11 @@ Regras:
 - `artigo`: os dispositivos de um artigo, na ordem, separados por quebra de linha, a partir do caput ("Art. N.");
 - `tamanho_fixo`: janelas de `palavras` palavras com `sobreposicao` de sobreposição sobre o texto corrido do corpus,
   sem olhar a estrutura. Palavras, e não tokens, porque o tokenizador do Gemini não roda local (research R2).
+- `semantica` (opcional): dispositivos vizinhos juntos, cortando nas `trechos − 1` fronteiras de menor semelhança
+  entre os vetores vizinhos do índice por dispositivo; o corte não custa nada, porque os vetores já existem.
+
+A entrega por artigo (`{divisao: dispositivo, entrega: artigo}`) não é uma divisão: a busca usa o índice por
+dispositivo e a rodada entrega o artigo de cada achado ("busca no pequeno, entrega o grande").
 
 O texto do trecho é o da compilação, sem reescrita; só o espaço entre palavras é normalizado no tamanho fixo.
 """
@@ -17,9 +22,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from rag_trilha.corpus import Corpus, Dispositivo
 
 REGRAS = ("dispositivo", "artigo", "tamanho_fixo", "semantica")
+ENTREGAS = ("artigo",)
 PARAMETROS = {"dispositivo": (), "artigo": (), "tamanho_fixo": ("palavras", "sobreposicao"), "semantica": ("trechos",)}
 
 
@@ -51,10 +59,16 @@ class Trecho:
 class Divisao:
     regra: str
     parametros: tuple[tuple[str, int], ...] = field(default=())
+    entrega: str | None = None
 
     @property
     def nome(self) -> str:
+        """O nome do índice: a entrega não muda o índice, só o que a rodada entrega."""
         return "-".join([self.regra, *(str(valor) for _, valor in self.parametros)])
+
+    @property
+    def rotulo(self) -> str:
+        return self.nome if self.entrega is None else f"{self.nome}, entrega {self.entrega}"
 
     def parametro(self, nome: str) -> int:
         return dict(self.parametros)[nome]
@@ -62,7 +76,8 @@ class Divisao:
     def como_dict(self) -> dict:
         return {"nome": self.nome, "regra": self.regra, "parametros": dict(self.parametros)}
 
-    def dividir(self, corpus: Corpus) -> list[Trecho]:
+    def dividir(self, corpus: Corpus, vetores: Mapping[str, np.ndarray] | None = None) -> list[Trecho]:
+        """Os trechos; a `semantica` precisa dos vetores do índice por dispositivo (id → vetor)."""
         dispositivos = sorted(corpus.trechos.values(), key=lambda d: d.ordem)
         if self.regra == "dispositivo":
             return [Trecho(d.id, d.texto, d.ordem, (Cobertura(d.id, True),)) for d in dispositivos]
@@ -70,7 +85,9 @@ class Divisao:
             return _por_artigo(dispositivos)
         if self.regra == "tamanho_fixo":
             return _por_tamanho_fixo(dispositivos, self.parametro("palavras"), self.parametro("sobreposicao"))
-        raise ErroDivisao(f"a divisão {self.regra} ainda não está implementada")
+        if vetores is None:
+            raise ErroDivisao("a divisão semântica usa os vetores do índice por dispositivo, que não vieram")
+        return _semantica(dispositivos, vetores, self.parametro("trechos"))
 
 
 def artigo_de(dispositivo: str) -> str:
@@ -121,6 +138,23 @@ def _janela(indice: int, janela: list[tuple[str, str]], total_por_dispositivo: M
     return Trecho(f"fixo-{indice:04d}", "\n".join(" ".join(p) for _, p in blocos), indice, cobre)
 
 
+def _semantica(dispositivos: list[Dispositivo], vetores: Mapping[str, np.ndarray], quantos: int) -> list[Trecho]:
+    if not 1 <= quantos <= len(dispositivos):
+        raise ErroDivisao(f"a divisão semantica precisa de trechos entre 1 e {len(dispositivos)}")
+    matriz = np.stack([np.asarray(vetores[d.id], dtype=np.float64) for d in dispositivos])
+    matriz /= np.linalg.norm(matriz, axis=1, keepdims=True)
+    semelhancas = np.sum(matriz[:-1] * matriz[1:], axis=1)  # a fronteira i fica entre o dispositivo i e o i + 1
+    # as menores semelhanças viram corte, arredondadas na 6ª casa para o ruído do float32 não desempatar; no empate,
+    # a fronteira mais cedo
+    ordem = np.lexsort((np.arange(len(semelhancas)), np.round(semelhancas, 6)))
+    cortes = sorted(int(i) + 1 for i in ordem[: quantos - 1])
+    grupos = [dispositivos[a:b] for a, b in zip([0, *cortes], [*cortes, len(dispositivos)], strict=True)]
+    return [
+        Trecho(f"sem-{i:04d}", "\n".join(d.texto for d in grupo), i, tuple(Cobertura(d.id, True) for d in grupo))
+        for i, grupo in enumerate(grupos)
+    ]
+
+
 def _inteiro_positivo(valor, minimo: int) -> bool:
     return isinstance(valor, int) and not isinstance(valor, bool) and valor >= minimo
 
@@ -135,7 +169,7 @@ def ler_divisao(bloco: str | Mapping | None) -> Divisao:
     if regra not in REGRAS:
         raise ErroDivisao(f"divisão desconhecida: {regra}")
     esperados = PARAMETROS[regra]
-    sobrando = sorted(set(bloco) - {"divisao", *esperados})
+    sobrando = sorted(set(bloco) - {"divisao", "entrega", *esperados})
     if sobrando:
         raise ErroDivisao(f"a divisão {regra} não aceita {', '.join(sobrando)}")
     minimos = {"palavras": 1, "sobreposicao": 0, "trechos": 1}
@@ -144,4 +178,10 @@ def ler_divisao(bloco: str | Mapping | None) -> Divisao:
             raise ErroDivisao(f"a divisão {regra} precisa de {nome} (inteiro, pelo menos {minimos[nome]})")
     if regra == "tamanho_fixo" and bloco["sobreposicao"] >= bloco["palavras"]:
         raise ErroDivisao("a divisão tamanho_fixo precisa de sobreposicao menor que palavras")
-    return Divisao(regra, tuple((nome, bloco[nome]) for nome in esperados))
+    entrega = bloco.get("entrega")
+    if entrega is not None:
+        if entrega not in ENTREGAS:
+            raise ErroDivisao(f"entrega desconhecida: {entrega}")
+        if regra != "dispositivo":
+            raise ErroDivisao("a entrega por artigo só vale com a busca por dispositivo")
+    return Divisao(regra, tuple((nome, bloco[nome]) for nome in esperados), entrega)
