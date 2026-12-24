@@ -1,0 +1,163 @@
+{
+  "id": "2026-12-24-025231-r1-voyage-4-large",
+  "configuracao": {
+    "nome": "r1-voyage-4-large",
+    "embedding": {
+      "modelo": "mongodb/voyage-4-large",
+      "fornecedor": "openrouter",
+      "formato": {
+        "pergunta": "{texto}",
+        "trecho": "{texto}"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.12
+      },
+      "teto_por_indexacao_usd": 0.1
+    },
+    "trecho": "dispositivo",
+    "busca": "densa_exata",
+    "k_contexto": 10
+  },
+  "versao_do_conjunto": 1,
+  "corpus": {
+    "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+    "sha256": "56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5"
+  },
+  "data": "2026-12-24T02:52:31.646197+00:00",
+  "estado": "completa",
+  "so_busca": true,
+  "custo": {
+    "usd": 0,
+    "fonte": "nenhum"
+  },
+  "indice": {
+    "modelo": "mongodb/voyage-4-large",
+    "data": "2026-12-24T02:51:05.122742+00:00",
+    "dimensao": 1024
+  },
+  "metricas": {
+    "total": {
+      "perguntas": 59,
+      "recall_5": 0.5330508474576271,
+      "recall_10": 0.6245762711864407,
+      "recall_30": 0.7372881355932204,
+      "mrr": 0.6645798833934426,
+      "ndcg_10": 0.5139412545010849,
+      "sancoes": {
+        "essenciais": 39,
+        "nos_30": 9,
+        "recall_30": 0.23076923076923078
+      },
+      "outros": {
+        "essenciais": 112,
+        "nos_30": 93,
+        "recall_30": 0.8303571428571429
+      }
+    },
+    "por_tipo": {
+      "literal": {
+        "perguntas": 10,
+        "recall_5": 0.6166666666666667,
+        "recall_10": 0.7,
+        "recall_30": 0.8333333333333334,
+        "mrr": 0.6957575757575758,
+        "ndcg_10": 0.5453148309459936
+      },
+      "parafrase": {
+        "perguntas": 16,
+        "recall_5": 0.6770833333333334,
+        "recall_10": 0.75,
+        "recall_30": 0.8854166666666666,
+        "mrr": 0.8125,
+        "ndcg_10": 0.6248700827956363
+      },
+      "varias_normas": {
+        "perguntas": 10,
+        "recall_5": 0.3416666666666667,
+        "recall_10": 0.54,
+        "recall_30": 0.605,
+        "mrr": 0.3619047619047619,
+        "ndcg_10": 0.45150578259451857
+      },
+      "caso_concreto": {
+        "perguntas": 13,
+        "recall_5": 0.48717948717948717,
+        "recall_10": 0.5384615384615384,
+        "recall_30": 0.5769230769230769,
+        "mrr": 0.7115384615384616,
+        "ndcg_10": 0.4499835809136078
+      },
+      "varios_saltos": {
+        "perguntas": 10,
+        "recall_5": 0.47000000000000003,
+        "recall_10": 0.545,
+        "recall_30": 0.745,
+        "mrr": 0.6383589743589744,
+        "ndcg_10": 0.45066200035518006
+      }
+    },
+    "excluidas_da_busca": [
+      {
+        "pergunta": "fora-01",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-02",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-03",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-04",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-05",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-06",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-07",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-08",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-09",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-10",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      }
+    ],
+    "grupos": {
+      "ir-embora": {
+        "ir-embora-sem-vitima": true,
+        "ir-embora-com-vitima": true,
+        "ir-embora-com-bebida": true
+      },
+      "velocidade": {
+        "velocidade-10": false,
+        "velocidade-30": false,
+        "velocidade-60": false
+      },
+      "crime-culposo": {
+        "crime-culposo-ferido": false,
+        "crime-culposo-morte": true,
+        "crime-culposo-morte-bebida": true
+      }
+    }
+  },
+  "latencia_busca_ms": {
+    "p50": 0.219,
+    "p95": 0.247
+  }
+}

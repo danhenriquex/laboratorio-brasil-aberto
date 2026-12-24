@@ -172,3 +172,73 @@ Em 2026-12-24, quem estuda aprovou os três comerciais pelo OpenRouter, com o pi
 Os preços foram reconferidos no catálogo público (`/api/v1/embeddings/models`) na mesma data. O catálogo não lista `supported_parameters` para nenhum dos três, então pergunta e trecho vão como texto puro.
 
 **Hipótese mantida por quem estuda, já sabendo do Arctic (0,557):** o comercial ganha pouco.
+
+## T014: os comerciais
+
+### Gasto
+
+| | Gasto (fonte "provedor") | Tokens de entrada | Pior caso estimado |
+|---|---|---|---|
+| Prova da trava (`r1-prova-da-trava`, teto US$ 0,00001) | US$ 0, sem chamada: índice `incompleto` antes do primeiro lote, saída 3, sem lançamento | — | — |
+| OpenAI 3-large | US$ 0,0091 | 69.946 | US$ 0,0105 |
+| Gemini Embedding 2 | US$ 0,0117 | 58.508 | US$ 0,0162 |
+| Voyage 4 large | US$ 0,0083 | 69.576 | US$ 0,0097 |
+| **R1 inteiro** | **US$ 0,029** | | limite de US$ 0,50 (SC-004) |
+
+- O `usage.cost` veio nos três.
+- O orçamento total foi de US$ 0,19 para US$ 0,22 de US$ 2,00.
+- O Gemini conta menos tokens para o mesmo texto (58 mil contra 70 mil), porque o tokenizador é outro.
+
+### Busca
+
+| recall@30 | BGE-M3 | Arctic | OpenAI 3-large | Gemini 2 | Voyage 4 large |
+|---|---|---|---|---|---|
+| total (59) | 0,474 | 0,557 | 0,607 | **0,753** | 0,737 |
+| literal (10) | 0,600 | 0,583 | 0,600 | 0,750 | **0,833** |
+| paráfrase (16) | 0,542 | 0,688 | 0,833 | 0,839 | **0,885** |
+| várias normas (10) | 0,517 | 0,550 | 0,630 | **0,817** | 0,605 |
+| caso concreto (13) | 0,205 | 0,256 | 0,385 | 0,551 | **0,577** |
+| vários saltos (10) | 0,545 | 0,720 | 0,520 | **0,820** | 0,745 |
+| recall@10 | 0,392 | 0,469 | 0,498 | **0,668** | 0,625 |
+| nDCG@10 | 0,314 | 0,399 | 0,406 | **0,566** | 0,514 |
+| MRR | 0,402 | 0,523 | 0,537 | **0,722** | 0,665 |
+| sanções nos 30 | 6/39 | 4/39 | 12/39 | 12/39 | 9/39 |
+| demais essenciais nos 30 | 57/112 | 71/112 | 73/112 | **93/112** | **93/112** |
+
+| Comparação (recall@30, B − A) | ganhou / perdeu / empatou | teste do sinal | diferença média [IC 95%] |
+|---|---|---|---|
+| BGE-M3 → OpenAI | 15 / 4 / 40 | p = 0,019, passa | +0,134 [+0,052, +0,219] |
+| BGE-M3 → Gemini | 30 / 0 / 29 | p < 0,001, passa | +0,280 [+0,198, +0,364] |
+| BGE-M3 → Voyage | 28 / 1 / 30 | p < 0,001, passa | +0,264 [+0,182, +0,348] |
+| Arctic → OpenAI | 13 / 7 / 39 | p = 0,263, não passa | +0,050 [−0,034, +0,134] |
+| Arctic → Gemini | 21 / 1 / 37 | p < 0,001, passa | +0,196 [+0,116, +0,282] |
+| Arctic → Voyage | 19 / 1 / 39 | p < 0,001, passa | +0,180 [+0,107, +0,258] |
+
+As duas rodadas de cada comercial são idênticas lista a lista (SC-002). As rodadas são, nesta ordem:
+
+- OpenAI: `2026-12-24-025225` e `-025227-r1-openai-3-large`;
+- Gemini: `2026-12-24-025228` e `-025230-r1-gemini-2`;
+- Voyage: `2026-12-24-025231` e `-025233-r1-voyage-4-large`.
+
+### Custo de cada comercial
+
+| Medida | OpenAI 3-large | Gemini 2 | Voyage 4 large |
+|---|---|---|---|
+| Dimensão | 3072 | 3072 | 1024 |
+| Vetores dos trechos | 24 MB | 24 MB | 9 MB |
+| Tempo de indexação | 87 s | 111 s | 76 s |
+| Latência da pergunta, p50 / p95 (pela rede) | 593 / 740 ms | 629 / 804 ms | 574 / 656 ms |
+| Custo por mil perguntas | US$ 0,0033 | US$ 0,0045 | US$ 0,0031 |
+
+Vetorizar a pergunta leva cerca de 600 ms pela rede, contra cerca de 120 ms nos abertos na CPU local. A busca em si continua abaixo de 1 ms.
+
+### O que a medição diz
+
+- **A hipótese de quem estuda não se confirmou: o comercial ganhou muito.** O Gemini e a Voyage passam o BGE-M3 em 26 a 28 pontos de recall@30, com quase nenhuma perda (30 a 0 e 28 a 1), e o Arctic em 18 a 20. Só a OpenAI fica na faixa do "ganha pouco" contra o Arctic: +0,05, sem passar do acaso.
+- **O caso concreto melhorou muito antes do R5:** de 0,205 para 0,551 no Gemini e 0,577 na Voyage. A hipótese registrada (caso concreto só melhora no R5, abaixo de 0,25 no R1) também não se confirmou.
+- **A faixa da hipótese do R1 foi superada:** previa o melhor modelo entre 0,49 e 0,53 e nenhum acima de 0,60. O Gemini chegou a 0,753, perto do teto teórico de 0,781 que quem estuda calculou com as sanções de texto idêntico.
+- **Correção do que a T009 concluiu sobre as sanções.** A T009 disse que as sanções não melhoravam com modelo nenhum. Isso vale para as **22 de texto repetido** ("Penalidade - multa." e semelhantes): os comerciais acham no máximo 2 delas, e o BGE-M3 nenhuma. Já as **17 de texto único** sobem de 6 (BGE-M3) para 11 (OpenAI), 10 (Gemini) e 8 (Voyage). O trecho com contexto (R2) continua sendo a saída para as repetidas, e o modelo ajuda nas únicas.
+- **Tipo de entrada:** pelo OpenRouter, nenhum dos três recebeu a marca de pergunta ou documento. Mesmo assim lideram, então a falta não impediu o ganho. Quanto ela custou fica sem medida, porque exigiria a API de cada provedor.
+- **Para o produto:** a escolha agora é entre qualidade e dependência. O Gemini ou a Voyage dão cerca de +0,2 de recall@30 sobre o melhor aberto, por cerca de US$ 0,003 a US$ 0,005 por mil perguntas, uma chamada externa em cada consulta e cerca de 0,5 s a mais. O Arctic roda local, sem custo por consulta. Essa decisão é da US3 e do produto, não desta medição.
+
+A chave não aparece em nenhum arquivo gravado: índices, rodadas, `orcamento.json`, vetores e specs (0 arquivos com ela).

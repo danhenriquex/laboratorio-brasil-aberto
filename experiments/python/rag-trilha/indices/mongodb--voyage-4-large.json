@@ -1,0 +1,31 @@
+{
+  "modelo": "mongodb/voyage-4-large",
+  "fornecedor": "openrouter",
+  "formato": {
+    "pergunta": "{texto}",
+    "trecho": "{texto}"
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T02:51:05.122742+00:00",
+  "estado": "completo",
+  "motivo": null,
+  "dimensao": 1024,
+  "trechos": 1910,
+  "textos_distintos": 1573,
+  "bytes_trechos": 8504070,
+  "tempo_s": 75.614,
+  "pico_memoria_bytes": null,
+  "bytes_modelo": null,
+  "trechos_cortados": null,
+  "limite_tokens": null,
+  "latencia_pergunta_ms": {
+    "p50": 573.758,
+    "p95": 656.023
+  },
+  "custo": {
+    "usd": 0.00834912,
+    "tokens_entrada": 69576,
+    "fonte": "provedor"
+  },
+  "custo_mil_perguntas_usd": 0.003099
+}

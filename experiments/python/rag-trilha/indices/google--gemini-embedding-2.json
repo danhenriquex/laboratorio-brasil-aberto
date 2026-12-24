@@ -1,0 +1,31 @@
+{
+  "modelo": "google/gemini-embedding-2",
+  "fornecedor": "openrouter",
+  "formato": {
+    "pergunta": "{texto}",
+    "trecho": "{texto}"
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T02:49:13.229091+00:00",
+  "estado": "completo",
+  "motivo": null,
+  "dimensao": 3072,
+  "trechos": 1910,
+  "textos_distintos": 1573,
+  "bytes_trechos": 24150790,
+  "tempo_s": 111.343,
+  "pico_memoria_bytes": null,
+  "bytes_modelo": null,
+  "trechos_cortados": null,
+  "limite_tokens": null,
+  "latencia_pergunta_ms": {
+    "p50": 628.786,
+    "p95": 803.827
+  },
+  "custo": {
+    "usd": 0.0117016,
+    "tokens_entrada": 58508,
+    "fonte": "provedor"
+  },
+  "custo_mil_perguntas_usd": 0.004496
+}
