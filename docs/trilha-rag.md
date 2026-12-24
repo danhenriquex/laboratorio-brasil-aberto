@@ -185,7 +185,46 @@ Na resposta, o redator (DeepSeek V4.1 Flash) é fiel aos trechos, cita certo e n
   - muito acima da faixa: o embedding importa mais do que o esperado, e o R5 perde parte da razão de existir;
   - dentro da faixa: o ganho grande está no R3, no R5 e no R6, e não no modelo.
 
-**Situação:** em especificação, na spec [`015-rag-embeddings`](../specs/015-rag-embeddings/spec.md).
+**Situação:** feito em 2026-12-24, na spec [`015-rag-embeddings`](../specs/015-rag-embeddings/spec.md) ([RESULTS](../specs/015-rag-embeddings/RESULTS.md)).
+
+**Resultado.** Trocando só o embedding, com tudo o mais igual ao R0, os números ficaram assim (recall@30):
+
+| Modelo | total | literal | paráfrase | várias normas | caso concreto | vários saltos | nDCG@10 | sanções nos 30 |
+|---|---|---|---|---|---|---|---|---|
+| BGE-M3 (R0) | 0,474 | 0,600 | 0,542 | 0,517 | 0,205 | 0,545 | 0,314 | 6/39 |
+| multilingual-e5-large | 0,468 | 0,483 | 0,505 | 0,508 | 0,244 | 0,645 | 0,371 | 4/39 |
+| Arctic Embed L v2.0 | 0,557 | 0,583 | 0,688 | 0,550 | 0,256 | 0,720 | 0,399 | 4/39 |
+| OpenAI text-embedding-3-large | 0,607 | 0,600 | 0,833 | 0,630 | 0,385 | 0,520 | 0,406 | 12/39 |
+| **Gemini Embedding 2** | **0,753** | 0,750 | 0,839 | 0,817 | 0,551 | 0,820 | 0,566 | 12/39 |
+| Voyage 4 large | 0,737 | 0,833 | 0,885 | 0,605 | 0,577 | 0,745 | 0,514 | 9/39 |
+
+- **Contra o BGE-M3:**
+  - o Gemini ganhou 30 perguntas e não perdeu nenhuma (+0,280, IC 95% de +0,198 a +0,364);
+  - a Voyage ganhou 28 e perdeu 1;
+  - o Arctic ganhou 13 e perdeu 2 (+0,083), e é o melhor aberto.
+- **Custo:** indexar o corpus custou US$ 0,008 a US$ 0,012 por modelo comercial, com US$ 0,029 no R1 inteiro, e vetorizar as perguntas custa cerca de US$ 0,003 a US$ 0,005 por mil. Os comerciais vetorizam a pergunta pela rede em cerca de 0,6 s, e os abertos localmente em cerca de 0,12 s.
+
+**A hipótese, conferida:**
+- **"O comercial ganha pouco":** não se confirmou. O ganho foi de 0,26 a 0,28 contra o BGE-M3 e de 0,18 a 0,20 contra o melhor aberto. Só a OpenAI ganhou pouco do Arctic.
+- **"O caso concreto só melhora no R5":** não se confirmou. O caso concreto foi de 0,205 para 0,551 a 0,577 só com o embedding.
+- **A faixa:** previa o melhor modelo entre 0,49 e 0,53, nenhum acima de 0,60 e o caso concreto abaixo de 0,25. As três previsões falharam: o melhor foi 0,753 e três modelos passaram de 0,60.
+- **"O ganho maior fica na paráfrase e nas várias normas":** em parte. Os dois ganharam cerca de 0,30, mas o caso concreto ganhou mais (+0,35).
+- **O teto de 0,781:** a premissa mudou. Das 39 sanções, as 17 de texto único são alcançáveis com um modelo melhor, e as 22 de texto repetido não são com modelo nenhum. Sem as repetidas, o teto deste trecho é 0,860.
+
+Pela própria regra da hipótese, um resultado muito acima da faixa quer dizer que **o embedding importa mais do que o esperado, e o R5 perde parte da razão de existir**.
+
+**O que o R1 ensinou:**
+- **Um modelo melhor resolve vocabulário.** "Calçada" contra "passeio" é vocabulário, e o embedding grande resolve boa parte. A transformação da pergunta (R5) agora parte de 0,55 no caso concreto, e não de 0,20.
+- **Texto igual é igual para qualquer modelo.** As 22 sanções como "Penalidade - multa." só ficam alcançáveis se o trecho carregar o artigo: no R2, com o artigo inteiro como trecho, ou no R6, com o contexto dentro do trecho.
+- **A régua se prova antes.** O índice novo só foi usado depois de reproduzir o R0 nas 59 perguntas. No caminho apareceu um ruído de 1e-6 que decidia o desempate entre textos iguais. A correção foi vetorizar cada texto uma vez só.
+- **O teste pareado separa ganho de acaso.** O e5 teve 13 ganhos e 11 perdas, com p = 0,839: empate, apesar de ordenar melhor. O Arctic teve 13 e 2, com p = 0,007: ganho real.
+
+**Embedding escolhido para os passos seguintes: Gemini Embedding 2**, por escolha de quem estuda em 2026-12-24.
+- **Motivo:** o melhor recall@30, nDCG@10 e MRR, com um ganho sobre o melhor aberto que passa do acaso, a um custo de centavos.
+- **O que se aceita:** uma chamada externa por consulta e um modelo que pode mudar por trás da API.
+- **A Voyage 4 large** é a alternativa próxima, com vetores de 1024 dimensões em vez de 3072. **O Arctic** é a referência aberta.
+
+Levar um embedding comercial ao produto vai pedir uma ADR própria.
 
 ## R2, divisão do texto
 
@@ -196,13 +235,13 @@ Na resposta, o redator (DeepSeek V4.1 Flash) é fiel aos trechos, cita certo e n
 - por dispositivo, seguindo a estrutura da lei (artigo, parágrafo, inciso);
 - semântica, cortando onde o assunto muda.
 
-**Fixo:** o melhor embedding do R1 e a busca densa.
+**Fixo:** o melhor embedding do R1 (Gemini Embedding 2) e a busca densa.
 
 **Como medir:** as métricas de busca do R0 e o tamanho médio do contexto entregue ao modelo. Uma divisão que não respeita o dispositivo também atrapalha a citação: a resposta precisa dizer "art. 176, inciso V", e não "um trecho".
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda:** a registrar ("Discussão em andamento").
 
-**Situação:** pendente.
+**Situação:** em discussão.
 
 ## R3, busca densa, esparsa e híbrida
 
@@ -371,7 +410,21 @@ Resposta de quem estuda (2026-12-23):
 2. "Caso concreto só no R5."
 3. "Vamos de recomendado": recall@30 entre 0,49 e 0,53 para o melhor modelo, nenhum acima de 0,60, e o caso concreto abaixo de 0,25. Teto teórico de 0,781 sem mexer nas sanções.
 
-A hipótese ficou na seção do R1, acima. Próximo: a spec do R1.
+A hipótese ficou na seção do R1, acima.
+
+**R1, fechada em 2026-12-24.** Hipóteses mantidas ou acrescentadas durante a medição:
+- "O Arctic ganha um pouco": confirmou-se (+0,083).
+- "As sanções sobem com o desempate pela ordem": não se confirmou (6 de 39 antes e depois).
+- "O comercial ganha pouco", mantida depois de ver o Arctic: não se confirmou.
+
+O embedding escolhido foi o Gemini Embedding 2. A conclusão está na seção do R1, acima.
+
+**R2, divisão do texto, aberta em 2026-12-24.** O ponto de partida é o Gemini Embedding 2 com um trecho por dispositivo: recall@30 de 0,753, com 0,551 no caso concreto. Das 39 sanções essenciais, 12 chegam aos 30. As 22 de texto repetido ("Penalidade - multa.", "Infração - gravíssima;") não chegam com modelo nenhum, porque o trecho não carrega o artigo.
+
+Perguntas para a hipótese de quem estuda:
+1. Um trecho por artigo inteiro, com a sanção junto do caput, ganha do trecho por dispositivo? Em quais tipos, e quanto ele perde na citação, que hoje aponta o dispositivo exato ("art. 176, inciso V")?
+2. Um corte por tamanho fixo em tokens, com sobreposição, ignorando a estrutura da lei, chega perto do corte por dispositivo, ou a estrutura importa?
+3. Quanto do caminho até o teto de 0,860 você acha que a divisão recupera, e quanto fica para o contexto dentro do trecho (R6)?
 
 ## Como retomar
 

@@ -70,7 +70,13 @@
       "properties": {
         "modelo": { "type": "string" },
         "data": { "type": "string", "format": "date-time" },
-        "dimensao": { "type": "integer", "minimum": 1 }
+        "dimensao": { "type": "integer", "minimum": 1 },
+        "latencia_pergunta_ms": {
+          "description": "R1, FR-007: a vetorização de uma pergunta, medida na indexação; ausente nas rodadas anteriores",
+          "type": "object",
+          "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+        },
+        "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0, "description": "R1, FR-007: só nos comerciais" }
       }
     }
   },

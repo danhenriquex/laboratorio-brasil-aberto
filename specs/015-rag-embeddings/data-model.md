@@ -34,7 +34,7 @@ k_contexto: 10
 
 - `formato` é opcional; sem ele, vale `{texto}` nos dois, que é o caso do BGE-M3 e das configurações do R0.
 - `{texto}` é trocado pelo texto da pergunta ou do trecho, e nada mais é interpretado.
-- O `fornecedor: openrouter` exige `preco` e `teto_por_indexacao_usd`.
+- O `fornecedor: openrouter` exige `preco` e `teto_por_indexacao_usd`. O `limite_tokens` (o `context_length` do catálogo) é opcional; com ele, o índice registra os textos que passariam do limite no pior caso (FR-006).
 
 ## Índice (`dados/vetores/<modelo>/<versao-do-corpus>/`)
 
@@ -64,7 +64,7 @@ Ao terminar, o `indice.json` é copiado para `indices/<modelo>.json`, versionado
 
 ## Rodada (acréscimos ao `rodada.json` do R0)
 
-- `indice`: `{modelo, data, dimensao}` do índice usado.
+- `indice`: `{modelo, data, dimensao, latencia_pergunta_ms, custo_mil_perguntas_usd}` do índice usado (FR-007; as duas últimas só a partir da convergência).
 - `metricas.total.sancoes`: `{essenciais, nos_30, recall_30}` dos essenciais que são sanções (id com `_dpg`), agregados sobre todas as perguntas.
 - `metricas.total.outros`: o mesmo para os demais essenciais.
 

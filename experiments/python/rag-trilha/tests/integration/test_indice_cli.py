@@ -50,7 +50,13 @@ def test_indexar_mostra_as_medidas_e_rodar_nao_vetoriza(projeto, capsys):  # noq
     assert fabrica.vetorizados == antes  # a pergunta vem do índice
     rodada = json.loads((_unica_rodada(projeto) / "rodada.json").read_text(encoding="utf-8"))
     indice = json.loads((projeto / "indices" / "falso.json").read_text(encoding="utf-8"))
-    assert rodada["indice"] == {"modelo": "falso", "data": indice["data"], "dimensao": 256}
+    assert rodada["indice"] == {
+        "modelo": "falso",
+        "data": indice["data"],
+        "dimensao": 256,
+        "latencia_pergunta_ms": indice["latencia_pergunta_ms"],  # FR-007: a vetorização da pergunta, medida no índice
+        "custo_mil_perguntas_usd": None,  # modelo local
+    }
 
 
 def test_indexar_de_novo_nao_refaz_e_refazer_forca(projeto, capsys):  # noqa: F811

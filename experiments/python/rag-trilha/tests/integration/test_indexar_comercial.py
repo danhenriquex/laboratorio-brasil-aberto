@@ -63,6 +63,7 @@ def test_indexar_grava_o_indice_e_o_lancamento_e_rodar_nao_chama(comercial, caps
     rodada = json.loads((_unica_rodada(comercial) / "rodada.json").read_text(encoding="utf-8"))
     Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
     assert rodada["estado"] == "completa" and rodada["indice"]["modelo"] == MODELO
+    assert rodada["indice"]["custo_mil_perguntas_usd"] == pytest.approx(0.1)  # FR-007 nos comerciais
 
     assert CHAVE not in _todos_os_arquivos(comercial)
 

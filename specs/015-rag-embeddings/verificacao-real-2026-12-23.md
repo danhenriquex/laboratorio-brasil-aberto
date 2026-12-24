@@ -28,7 +28,7 @@ Contra o R0: **59 empates** no recall@30 e no recall@10, nenhum ganho nem perda,
 
 Texto igual deveria dar vetor igual, empate exato e desempate pela ordem na lei. Mas os vetores variam cerca de 1e-6 conforme o lote em que o trecho caiu (o modelo roda na CPU, `device="cpu"`; o preenchimento até o maior texto do lote muda o formato das matrizes e a ordem das somas em ponto flutuante), e esse ruído decide qual das 75 "Penalidade - multa." entra nos 30. São justamente os `_dpg` das sanções, cujo recall o R1 mede à parte (T007).
 
-Consequência: com trecho por dispositivo, o recall das sanções nesses textos é em parte sorte. O modelo não tem como distinguir a multa do art. 182 da do art. 220, porque o trecho não carrega o artigo; isso é assunto do R2 (trecho com contexto). Para o R1 não comparar ruído entre modelos, a saída é vetorizar cada texto distinto uma vez só e repetir o vetor: o empate fica exato e cai na ordem, igual para todo modelo, e o modelo comercial paga 337 trechos a menos. A decisão ficou com quem estuda, que aprovou a deduplicação (ver "T005 refeita").
+Consequência: com trecho por dispositivo, o recall das sanções nesses textos é em parte sorte. O modelo não tem como distinguir a multa do art. 182 da do art. 220, porque o trecho não carrega o artigo; isso é assunto do R2 (trecho com contexto). Para o R1 não comparar ruído entre modelos, a saída é vetorizar cada texto distinto uma vez só e repetir o vetor: o empate fica exato e cai na ordem, igual para todo modelo, e o modelo comercial deixa de pagar 337 trechos (curtos: 3,6% dos caracteres). A decisão ficou com quem estuda, que aprovou a deduplicação (ver "T005 refeita").
 
 ## T005 refeita, com cada texto vetorizado uma vez só
 
@@ -55,7 +55,7 @@ As duas rodadas com textos distintos são idênticas lista a lista: o desempate 
 | 101 a 300 | 7 | 2 |
 | além de 300 | 20 | 15 |
 
-Os 6 achados têm texto único. **Nenhum dos 22 essenciais de texto repetido é achado**: o problema não é desempate na margem, é que "Penalidade - multa." isolada não se parece com pergunta nenhuma. Isso reforça que as sanções dependem do trecho carregar o artigo (R2), e não do modelo; a deduplicação fica porque torna a medida repetível e barateia os comerciais.
+Os 6 achados têm texto único. **Nenhum dos 22 essenciais de texto repetido é achado**: o problema não é desempate na margem, é que "Penalidade - multa." isolada não se parece com pergunta nenhuma. Isso reforça que as sanções dependem do trecho carregar o artigo (R2), e não do modelo; a deduplicação fica porque torna a medida repetível (a economia nos comerciais é de só 3,6% dos caracteres).
 
 ## Medidas do índice do BGE-M3
 
@@ -242,3 +242,18 @@ Vetorizar a pergunta leva cerca de 600 ms pela rede, contra cerca de 120 ms nos 
 - **Para o produto:** a escolha agora é entre qualidade e dependência. O Gemini ou a Voyage dão cerca de +0,2 de recall@30 sobre o melhor aberto, por cerca de US$ 0,003 a US$ 0,005 por mil perguntas, uma chamada externa em cada consulta e cerca de 0,5 s a mais. O Arctic roda local, sem custo por consulta. Essa decisão é da US3 e do produto, não desta medição.
 
 A chave não aparece em nenhum arquivo gravado: índices, rodadas, `orcamento.json`, vetores e specs (0 arquivos com ela).
+
+## T019: testes sem rede (SC-007)
+
+`uv run pytest` passou com 246 testes em 1,5 s, com estas travas do `conftest.py`:
+
+- a rede externa bloqueada no `socket`;
+- o `.env` real fora do alcance;
+- a sessão falha se `litellm`, `sentence_transformers` ou `torch` forem importados.
+
+O OpenRouter só aparece simulado, com o `respx`, em três arquivos de teste.
+
+## Convergência (T023 e T024)
+
+- **FR-007:** a rodada passou a registrar em `rodada.indice` a latência da pergunta e o custo por mil perguntas do índice que usou. As rodadas gravadas antes disso não foram reescritas; os mesmos números estão nos `indices/<modelo>.json`.
+- **FR-006 nos comerciais:** a configuração ganhou `limite_tokens`, com o `context_length` do catálogo: 8192 na OpenAI e no Gemini e 32.000 na Voyage. A indexação conta os textos que passariam do limite no pior caso (caracteres ÷ 3). Os três índices comerciais já gravados não foram refeitos, para não gastar de novo, e ficam com esses campos nulos. O maior trecho tem 627 caracteres, cerca de 209 tokens no pior caso, então nenhum chegaria perto do limite.
