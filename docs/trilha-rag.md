@@ -239,9 +239,14 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 
 **Como medir:** as métricas de busca do R0 e o tamanho médio do contexto entregue ao modelo. Uma divisão que não respeita o dispositivo também atrapalha a citação: a resposta precisa dizer "art. 176, inciso V", e não "um trecho".
 
-**Hipótese de quem estuda:** a registrar ("Discussão em andamento").
+**Hipótese de quem estuda** (2026-12-24, antes da medição):
+- o artigo inteiro ganha do dispositivo nas sanções e no caso concreto;
+- o artigo inteiro perde nas literais, porque o vetor de um artigo grande fica diluído;
+- com o mesmo volume de contexto entregue, o artigo inteiro empata ou perde um pouco no total;
+- o corte por tamanho fixo fica abaixo do corte por dispositivo, porque corta o inciso no meio e mistura artigos: a estrutura da lei importa;
+- a divisão recupera menos da metade do caminho de 0,753 até o teto de 0,860, e a maior parte fica para o contexto dentro do trecho (R6).
 
-**Situação:** em discussão.
+**Situação:** spec em `specs/016-rag-divisao`.
 
 ## R3, busca densa, esparsa e híbrida
 
@@ -425,6 +430,13 @@ Perguntas para a hipótese de quem estuda:
 1. Um trecho por artigo inteiro, com a sanção junto do caput, ganha do trecho por dispositivo? Em quais tipos, e quanto ele perde na citação, que hoje aponta o dispositivo exato ("art. 176, inciso V")?
 2. Um corte por tamanho fixo em tokens, com sobreposição, ignorando a estrutura da lei, chega perto do corte por dispositivo, ou a estrutura importa?
 3. Quanto do caminho até o teto de 0,860 você acha que a divisão recupera, e quanto fica para o contexto dentro do trecho (R6)?
+
+Resposta de quem estuda (2026-12-24): "vamos de recomendado".
+1. O artigo inteiro ganha nas sanções e no caso concreto, mas perde nas literais, porque o vetor fica diluído; com o contexto igualado, empata ou perde um pouco no total.
+2. A estrutura importa: o tamanho fixo fica abaixo do dispositivo.
+3. A divisão recupera pouco (menos da metade do caminho de 0,753 a 0,860); a maior parte fica para o R6.
+
+Como o recall@30 de 30 artigos entrega cerca de 5 vezes mais texto que o de 30 dispositivos, a comparação do R2 também iguala o volume de contexto entregue. A hipótese ficou na seção do R2, acima.
 
 ## Como retomar
 
