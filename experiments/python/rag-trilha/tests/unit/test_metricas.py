@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from rag_trilha.metricas import agregar, metricas_da_pergunta, mrr, ndcg, recall
+from rag_trilha.metricas import agregar, e_sancao, metricas_da_pergunta, mrr, ndcg, recall, sancoes_e_outros
 
 ESSENCIAIS = {"e1", "e2", "e3"}
 
@@ -101,3 +101,28 @@ def test_media_por_tipo_e_no_total():
     assert agregado["total"]["perguntas"] == 3
     assert agregado["total"]["recall_30"] == pytest.approx(2.5 / 3)
     assert agregado["excluidas_da_busca"] == [{"pergunta": "d", "motivo": "sem essenciais: fica fora das métricas de busca"}]
+
+
+# --- sanções separadas (R1, research R8) -------------------------------------------------------------------------
+
+
+def test_sancao_e_o_dispositivo_com_dpg_no_id():
+    assert e_sancao("art305_dpg1") and e_sancao("art244_par2_dpg2")
+    assert not e_sancao("art305_cpt") and not e_sancao("art176_cpt_inc1")
+
+
+def test_sancoes_e_outros_agregados_sobre_todas_as_perguntas():
+    # p1: acha a sanção do art. 1 e o caput; perde a sanção do art. 2.  → sanções 1/2, outros 1/1
+    p1 = (["art1_dpg2", "x", "art1_cpt"] + [f"y{i}" for i in range(27)], {"art1_dpg2", "art1_cpt", "art2_dpg2"})
+    # p2: o caput do art. 3 está na posição 31, fora dos 30; a sanção nem aparece.  → sanções 0/1, outros 0/1
+    p2 = ([f"z{i}" for i in range(30)] + ["art3_cpt"], {"art3_dpg1", "art3_cpt"})
+    # p3: sem essenciais (fora do escopo) não conta
+    p3 = (["art1_dpg2"], set())
+    r = sancoes_e_outros([p1, p2, p3])
+    assert r["sancoes"] == {"essenciais": 3, "nos_30": 1, "recall_30": pytest.approx(1 / 3)}
+    assert r["outros"] == {"essenciais": 2, "nos_30": 1, "recall_30": pytest.approx(0.5)}
+
+
+def test_sem_sancoes_o_recall_fica_nulo():
+    r = sancoes_e_outros([(["a_cpt"], {"a_cpt"})])
+    assert r["sancoes"] == {"essenciais": 0, "nos_30": 0, "recall_30": None}

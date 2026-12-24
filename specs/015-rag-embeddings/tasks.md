@@ -105,7 +105,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Independent Test**: `comparar` entre a rodada do BGE-M3 e a de outro modelo mostra ganhou, perdeu e empatou por tipo, o teste do sinal, o intervalo e as sanções.
 
-- [ ] T006 [P] [US1] Testes em `P/tests/unit/test_estatistica.py`, `P/tests/unit/test_metricas.py` e `P/tests/unit/test_comparacao.py`:
+- [x] T006 [P] [US1] Testes em `P/tests/unit/test_estatistica.py`, `P/tests/unit/test_metricas.py` e `P/tests/unit/test_comparacao.py`:
   - **teste do sinal** exato e bilateral, conferido à mão:
     - 8 ganhos e 2 perdas dão p = 0,109;
     - 9 e 1 dão p = 0,021;
