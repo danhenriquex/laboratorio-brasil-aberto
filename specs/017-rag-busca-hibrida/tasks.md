@@ -79,7 +79,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 **Independent Test**: `comparar` entre a densa e a esparsa sobre o artigo mostra ganhou, perdeu e empatou por tipo, o teste do sinal e o bootstrap com 2.000 e 4.000 caracteres, e as sanções.
 
-- [ ] T005 [P] [US1] Testes em `P/tests/unit/test_esparsa.py` (research R2, R3 e R6; `S/contracts/indice-esparso.schema.json`):
+- [x] T005 [P] [US1] Testes em `P/tests/unit/test_esparsa.py` (research R2, R3 e R6; `S/contracts/indice-esparso.schema.json`):
   - **preparo:** minúsculas; palavras por `\w+`; "art. 165-A" dá `art`, `165` e `a`, e o `a` sai como palavra vazia; os números ficam; o plural e o singular dão o mesmo radical; o mesmo preparo para o trecho e para a pergunta;
   - **BM25:** a nota de três trechos pequenos bate com uma conta feita à mão (IDF do Lucene, `k1 = 1,2`, `b = 0,75`), até a sexta casa; a palavra repetida na pergunta conta a cada repetição; o trecho mais longo, com a mesma frequência, fica abaixo;
   - **ordem:** todos os trechos são ordenados; empate de nota vai para a ordem no corpus; os de nota zero vão para o fim, na ordem do corpus; a pergunta sem nenhuma palavra do corpus é marcada;
