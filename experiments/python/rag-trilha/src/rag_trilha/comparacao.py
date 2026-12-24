@@ -191,10 +191,10 @@ def formatar(c: Comparacao) -> str:
         veredito = "passa do acaso" if t["passa_do_acaso"] else "não passa do acaso"
         por_tipo = "; ".join(f"{k} {_num(a)} → {_num(b)}" for k, (a, b) in ci["medias"].items() if k != "total")
         a, b = ci["medias"]["total"]
+        milhar = f"{ci['orcamento']:,}".replace(",", ".")
         linhas += [
             "",
-            f"contexto igualado, recall com {ci['orcamento']:,} caracteres".replace(",", ".")
-            + f" (lado a lado com o recall@30 acima): {_num(a)} → {_num(b)}",
+            f"contexto igualado, recall com {milhar} caracteres (lado a lado com o recall@30 acima): {_num(a)} → {_num(b)}",
             f"  por tipo: {por_tipo}",
             f"  teste do sinal: ganhou {t['ganhou']}, perdeu {t['perdeu']}, empatou {t['empatou']}; p = {t['p']:.3f} ({veredito})",
             f"  intervalo de 95% da diferença média (B − A): {bt['diferenca_media']:+.3f} [{inferior:+.3f}, {superior:+.3f}]",

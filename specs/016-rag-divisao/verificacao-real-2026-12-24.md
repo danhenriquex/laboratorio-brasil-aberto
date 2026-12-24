@@ -74,3 +74,45 @@ Divisões feitas pelo código sobre o corpus real. O custo é estimado pelo pre�
 - O recall@30 de 1,000 nas duas divisões é o efeito que o plano previa: 30 artigos entregam 5 vezes mais texto que 30 dispositivos. Esse número sozinho não compara as divisões. A comparação com o mesmo volume de texto entregue é a US2.
 - Mesmo assim, há um sinal forte. Os 5 primeiros artigos entregam menos texto (3.083 caracteres) que os 30 primeiros dispositivos (3.240) e acham 0,966 dos essenciais, contra 0,753. A US2 mede isso com o orçamento exato e o teste pareado.
 - O nDCG@10 quase não muda (0,566 → 0,581). Ele usa o maior nível por trecho, então um artigo com vários relevantes conta como um só.
+
+## T013: o contexto igualado, sem custo
+
+As três divisões rodaram de novo pelos índices guardados, com o orçamento de contexto e a citação.
+- O recall@30 e os 30 primeiros de cada pergunta são iguais aos da T006 e da T010: 0 listas mudadas nas três comparações.
+- A citação do dispositivo é 100% exata, como deve ser.
+
+| | Dispositivo | Artigo | Tamanho fixo |
+|---|---|---|---|
+| Rodada | `2026-12-24-142403-r1-gemini-2` | `2026-12-24-142404-r2-artigo` | `2026-12-24-142406-r2-tamanho-fixo` |
+| recall com 2.000 caracteres | 0,742 | 0,836 | 0,818 |
+| recall com **4.000** caracteres | **0,797** | **0,945** | **0,931** |
+| recall com 8.000 caracteres | 0,856 | 1,000 | 0,969 |
+| trechos que cabem em 4.000 (média) | 51,7 | 6,8 | 5,4 |
+| texto entregue nos 30 primeiros | 3.240 | 16.191 | 20.454 |
+| citação exata | 100% | 3,3% | 0% |
+| dispositivos no trecho de cada achado | 1,00 | 10,77 | 8,26 |
+
+**Com 4.000 caracteres, por tipo:**
+
+| Tipo | Dispositivo | Artigo | Tamanho fixo |
+|---|---|---|---|
+| literal | 0,800 | 1,000 | 1,000 |
+| paráfrase | 0,885 | 0,969 | 0,969 |
+| várias normas | 0,817 | 0,967 | 0,802 |
+| caso concreto | 0,692 | 0,872 | 0,974 |
+| vários saltos | 0,770 | 0,925 | 0,875 |
+
+**Teste pareado no recall com 4.000 caracteres:**
+
+| Comparação (A → B) | Ganhou / perdeu / empatou | Teste do sinal | Diferença média [IC 95%] |
+|---|---|---|---|
+| dispositivo → artigo | 20 / 5 / 34 | p = 0,004 | +0,148 [+0,066, +0,230] |
+| dispositivo → tamanho fixo | 19 / 5 / 35 | p = 0,007 | +0,134 [+0,056, +0,212] |
+| tamanho fixo → artigo | 5 / 2 / 52 | p = 0,453 | +0,014 [−0,040, +0,059] |
+
+**Leitura:**
+- **Com o mesmo texto entregue, o trecho grande ganha, e a diferença passa do acaso.** O artigo e o tamanho fixo acham cerca de 0,94 dos essenciais em 4.000 caracteres, contra 0,797 do dispositivo. A vantagem não vem de entregar mais texto: vem de o trecho grande carregar o contexto que o pequeno perde.
+- **Entre o artigo e o tamanho fixo, não há diferença que passe do acaso** no total. Por tipo, o artigo ganha em várias normas (0,967 contra 0,802) e o fixo no caso concreto (0,974 contra 0,872), mas com 10 a 13 perguntas por tipo isso é sinal, e não conclusão.
+- **O custo do trecho grande é a citação.** Só 3,3% dos essenciais achados pelo artigo vêm num trecho que é só ele, e em média o trecho que traz um essencial tem 10,8 dispositivos. Quem cita "art. 176, inciso V" precisa achar o inciso dentro do artigo.
+
+**Correção na saída do `comparar`.** A linha nova saía como "contexto igualado. recall com 4.000": a troca da vírgula do milhar pelo ponto pegava também a vírgula da frase. O número passou a ser formatado à parte, e o teste confere a frase inteira.

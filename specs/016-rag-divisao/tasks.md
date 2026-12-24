@@ -147,7 +147,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - `P/README.md`.
 
   Rode a suíte inteira.
-- [ ] T013 [US2] **Verificação real, sem custo:** `rodar --so-busca` de novo para o dispositivo, o artigo e o tamanho fixo, pelos índices guardados, e `comparar` cada um com o dispositivo. Conferir que o recall@30 é o mesmo da T010 e a citação do dispositivo é 100%. Registrar em `S/verificacao-real-<data>.md`.
+- [x] T013 [US2] **Verificação real, sem custo:** `rodar --so-busca` de novo para o dispositivo, o artigo e o tamanho fixo, pelos índices guardados, e `comparar` cada um com o dispositivo. Conferir que o recall@30 é o mesmo da T010 e a citação do dispositivo é 100%. Registrar em `S/verificacao-real-<data>.md`.
 
 **Checkpoint**: US2 completa. Parar para o usuário aprovar o PR da US2.
 

@@ -165,7 +165,7 @@ def test_contexto_igualado_com_o_teste_no_recall_com_4000(tmp_path):
     assert igualado["teste_sinal"]["ganhou"] == 2 and igualado["teste_sinal"]["perdeu"] == 1
     assert igualado["bootstrap"]["diferenca_media"] == pytest.approx(1 / 6)
     texto = formatar(c)
-    assert "com 4.000 caracteres" in texto and "recall@30" in texto
+    assert "contexto igualado, recall com 4.000 caracteres" in texto and "recall@30" in texto
 
 
 def test_sem_orcamento_nas_rodadas_o_contexto_igualado_fica_de_fora(rodadas):
