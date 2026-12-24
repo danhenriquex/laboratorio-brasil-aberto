@@ -191,7 +191,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Independent Test**: `rag-trilha tabela` com as rodadas de todos os modelos dá uma linha por modelo, com a busca por tipo, as sanções e o custo.
 
-- [ ] T015 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
+- [x] T015 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
   - uma linha por rodada, na ordem dada, com o modelo, o recall@30 total e por tipo, o nDCG@10, as sanções e as medidas do `indices/<modelo>.json`;
   - um índice ausente deixa as medidas como "—", sem falhar;
   - `--saida` grava o markdown;
