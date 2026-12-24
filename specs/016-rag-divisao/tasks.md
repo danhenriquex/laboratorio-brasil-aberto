@@ -179,7 +179,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Independent Test**: `rag-trilha tabela` com as rodadas de todas as divisões dá uma linha por divisão.
 
-- [ ] T017 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
+- [x] T017 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
   - as colunas novas: a divisão, o recall com 4.000 caracteres, o texto entregue, a citação exata e o tamanho médio dos trechos;
   - uma rodada do R1, sem os campos novos, mostra "—" neles, sem falhar;
   - as medidas vêm do `indices/<modelo>--<divisão>.json` da divisão da rodada.
