@@ -223,7 +223,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T022 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T022 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
