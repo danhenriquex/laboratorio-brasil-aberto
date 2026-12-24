@@ -18,7 +18,7 @@ from rag_trilha.embeddings import EmbeddingFalso, Formato
 from rag_trilha.indice import ESQUEMA_INDICE, ErroIndice, carregar_indice, indexar, pasta_do_indice
 from tests.conftest import PROJETO, ler_fixture
 
-SPEC_R1 = PROJETO.parents[2] / "specs" / "015-rag-embeddings"
+SPEC_R2 = PROJETO.parents[2] / "specs" / "016-rag-divisao"
 AGORA = datetime(2026, 12, 23, 18, 0, tzinfo=UTC)
 TEXTO = Formato.da_configuracao(None)
 E5 = Formato.da_configuracao({"pergunta": "query: {texto}", "trecho": "passage: {texto}"})
@@ -93,7 +93,8 @@ def test_indexar_grava_os_vetores_e_o_indice(corpus, tmp_path):
 
 
 def test_o_schema_do_pacote_e_o_do_contrato():
-    contrato = json.loads((SPEC_R1 / "contracts" / "indice.schema.json").read_text(encoding="utf-8"))
+    # o do R2 estende o do R1 com a divisão, o tamanho dos trechos e as perguntas reaproveitadas
+    contrato = json.loads((SPEC_R2 / "contracts" / "indice.schema.json").read_text(encoding="utf-8"))
     assert ESQUEMA_INDICE == contrato
 
 

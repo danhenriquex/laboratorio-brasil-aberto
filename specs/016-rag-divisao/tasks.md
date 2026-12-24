@@ -100,7 +100,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Independent Test**: `comparar` entre a rodada do dispositivo e a do artigo mostra ganhou, perdeu e empatou por tipo, o teste do sinal, o intervalo e as sanções.
 
-- [ ] T007 [P] [US1] Testes em `P/tests/unit/test_indice_divisao.py` e `P/tests/integration/test_indexar_comercial.py` (research R7 e R8; `S/contracts/indice.schema.json`):
+- [x] T007 [P] [US1] Testes em `P/tests/unit/test_indice_divisao.py` e `P/tests/integration/test_indexar_comercial.py` (research R7 e R8; `S/contracts/indice.schema.json`):
   - a divisão `dispositivo` grava e lê na pasta do R1; as outras em `dados/vetores/<modelo>/<versao>/divisoes/<nome>/`, com a cópia em `indices/<modelo>--<nome>.json`;
   - o `indice.json` traz `divisao`, `tamanho_trechos` e `perguntas_reaproveitadas`, valida contra o schema do R2, e o schema do pacote é igual ao do contrato do R2 (o teste que comparava com o do R1 passa a comparar com o do R2);
   - os vetores das perguntas são copiados do índice por dispositivo completo com o mesmo formato, sem vetorizar pergunta nenhuma (o embedding falso conta só os trechos); sem ele, ou com outro formato, as perguntas são vetorizadas;
