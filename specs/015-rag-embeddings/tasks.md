@@ -167,7 +167,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - `indexar` uma configuração `openrouter` grava o índice completo e o lançamento;
   - `rodar --so-busca` funciona com a rede bloqueada e sem nova chamada;
   - a chave não aparece em nenhum arquivo gravado.
-- [ ] T013 [US2] **Parada para quem estuda: aprovar os modelos e o gasto.**
+- [x] T013 [US2] **Parada para quem estuda: aprovar os modelos e o gasto.**
   - Criar `P/configuracoes/r1-openai-3-large.yaml` e `P/configuracoes/r1-gemini-2.yaml`, e o opcional `r1-voyage-4-large.yaml`. Todos com o preço do catálogo do OpenRouter na data e `teto_por_indexacao_usd: 0.10`.
   - Reconferir no catálogo (`/api/v1/embeddings/models`) que os modelos continuam lá, com os preços.
   - Apresentar ao usuário a lista, os preços e a estimativa de gasto (research R6), e esperar a aprovação. Ele pode tirar ou trocar modelos.

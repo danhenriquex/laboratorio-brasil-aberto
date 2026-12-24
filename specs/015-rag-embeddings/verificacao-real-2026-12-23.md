@@ -158,3 +158,17 @@ Referência: `2026-12-24-020830-r1-bge-m3`. Rodadas: e5 `2026-12-24-021832-r1-e5
 
 - **SC-002, rodadas repetíveis:** as duas rodadas de cada modelo são idênticas lista a lista, e as do e5 e do Arctic também batem com as do índice refeito.
 - **SC-003, viabilidade:** nenhum modelo passou de 30 minutos nem de 2 GB de memória, então nenhum é inviável.
+
+## T013: aprovação dos comerciais
+
+Em 2026-12-24, quem estuda aprovou os três comerciais pelo OpenRouter, com o pior caso de US$ 0,036 somados:
+
+| Modelo | Preço por milhão de tokens | Pior caso da indexação |
+|---|---|---|
+| `openai/text-embedding-3-large` | US$ 0,13 | US$ 0,0105 |
+| `google/gemini-embedding-2` | US$ 0,20 | US$ 0,0162 |
+| `mongodb/voyage-4-large` | US$ 0,12 | US$ 0,0097 |
+
+Os preços foram reconferidos no catálogo público (`/api/v1/embeddings/models`) na mesma data. O catálogo não lista `supported_parameters` para nenhum dos três, então pergunta e trecho vão como texto puro.
+
+**Hipótese mantida por quem estuda, já sabendo do Arctic (0,557):** o comercial ganha pouco.
