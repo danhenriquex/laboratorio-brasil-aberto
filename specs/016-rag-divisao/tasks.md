@@ -84,7 +84,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - com `dispositivo`, o índice do R1 serve sem mudança.
 
   Atualizar `P/tests/integration/test_rodada_busca.py` com uma rodada por dispositivo pelo embedding falso, igual à de antes. Rode a suíte inteira.
-- [ ] T006 **A régua não mudou** (verificação real, sem custo):
+- [x] T006 **A régua não mudou** (verificação real, sem custo):
   - `rag-trilha rodar r1-gemini-2 --so-busca`;
   - `comparar` com `2026-12-24-025228-r1-gemini-2`.
 
