@@ -51,7 +51,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Purpose**: o board.
 
-- [ ] T001 Puxar as issues do R2 (tabela "Board").
+- [x] T001 Puxar as issues do R2 (tabela "Board").
   - Atribuir a issue mãe de "Setup, fundação e US1" ao usuário.
   - No projeto 6, preencher o Status "In progress" e a Start date do dia.
   - Se algum passo falhar, pare e avise o usuário.
