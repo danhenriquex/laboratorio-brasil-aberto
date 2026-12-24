@@ -105,3 +105,57 @@ def sancoes_e_outros(perguntas: Iterable[tuple[Sequence[str], set[str]]], k: int
         nome: {"essenciais": total, "nos_30": achados, "recall_30": achados / total if total else None}
         for nome, (total, achados) in contas.items()
     }
+
+
+# --- R2: métricas sobre os dispositivos cobertos pelos trechos (research R3 do R2) ------------------------------------
+# Cada trecho devolvido é a lista dos dispositivos que ele cobre. Um dispositivo fica na posição, em trechos, do
+# primeiro trecho que o cobre, e conta uma vez só. Na divisão por dispositivo, tudo dá o mesmo que acima.
+
+
+def posicoes(cobertos: Iterable[Sequence[str]]) -> dict[str, int]:
+    """Dispositivo → posição (a partir de 1) do primeiro trecho que o cobre."""
+    resultado: dict[str, int] = {}
+    for posicao, dispositivos in enumerate(cobertos, start=1):
+        for dispositivo in dispositivos:
+            resultado.setdefault(dispositivo, posicao)
+    return resultado
+
+
+def _recall_coberto(onde: Mapping[str, int], essenciais: set[str], k: int) -> float:
+    return sum(onde.get(e, k + 1) <= k for e in essenciais) / len(essenciais)
+
+
+def _ndcg_coberto(cobertos: Sequence[Sequence[str]], ganhos: Mapping[str, int], k: int) -> float:
+    ideal = _dcg(sorted(ganhos.values(), reverse=True)[:k])
+    if ideal == 0:
+        return 0.0
+    vistos: set[str] = set()
+    por_trecho = []
+    for dispositivos in cobertos[:k]:
+        novos = [d for d in dispositivos if d not in vistos]
+        vistos.update(dispositivos)
+        por_trecho.append(max((ganhos.get(d, 0) for d in novos), default=0))
+    return _dcg(por_trecho) / ideal
+
+
+def metricas_da_cobertura(
+    cobertos: Sequence[Sequence[str]], *, essenciais: set[str], ganhos: Mapping[str, int]
+) -> ResultadoDaPergunta:
+    if not essenciais:
+        return ResultadoDaPergunta(None, MOTIVO_SEM_ESSENCIAIS)
+    onde = posicoes(cobertos[:K_LARGO])
+    primeira = min((onde[e] for e in essenciais if e in onde), default=None)
+    return ResultadoDaPergunta(
+        {
+            "recall_5": _recall_coberto(onde, essenciais, 5),
+            "recall_10": _recall_coberto(onde, essenciais, 10),
+            "recall_30": _recall_coberto(onde, essenciais, 30),
+            "mrr": 1 / primeira if primeira else 0.0,
+            "ndcg_10": _ndcg_coberto(cobertos, ganhos, 10),
+        }
+    )
+
+
+def sancoes_e_outros_da_cobertura(perguntas: Iterable[tuple[Sequence[Sequence[str]], set[str]]], k: int = K_LARGO) -> dict:
+    """De (trechos devolvidos com os dispositivos cobertos, essenciais) para o recall@k das sanções e dos demais."""
+    return sancoes_e_outros(((list(posicoes(cobertos[:k])), essenciais) for cobertos, essenciais in perguntas), k=10**9)

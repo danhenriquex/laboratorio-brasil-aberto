@@ -1,0 +1,18 @@
+nome: r2-artigo
+# R2: artigo inteiro: os dispositivos do artigo, na ordem, a partir do caput (research R1 do R2); o embedding é o r1-gemini-2, sem mudança
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: artigo
+busca: densa_exata
+k_contexto: 10

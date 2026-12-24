@@ -77,3 +77,36 @@ def test_indexar_de_novo_nao_chama_nem_lanca(comercial):
         assert len(simulado.calls) == 0
     orcamento = json.loads((comercial / "orcamento.json").read_text(encoding="utf-8"))
     assert len(orcamento["lancamentos"]) == 1
+
+
+# --- R2: o índice de uma divisão, pelo comercial (T007 do R2) ----------------------------------------------------
+
+
+def test_indexar_a_divisao_lanca_com_o_nome_dela_e_reaproveita_as_perguntas(comercial, capsys):
+    configuracao = yaml.safe_load((comercial / "configuracoes" / "comercial.yaml").read_text(encoding="utf-8"))
+    configuracao.update({"nome": "comercial-artigo", "trecho": {"divisao": "artigo"}})
+    (comercial / "configuracoes" / "comercial-artigo.yaml").write_text(yaml.safe_dump(configuracao), encoding="utf-8")
+    with respx.mock:
+        respx.post(URL).mock(side_effect=_responder(custo=0.0001, tokens=50))
+        assert main(["indexar", "comercial"]) == 0
+    with respx.mock:
+        rota = respx.post(URL).mock(side_effect=_responder(custo=0.0001, tokens=50))
+        assert main(["indexar", "comercial-artigo"]) == 0
+        chamadas = len(rota.calls)
+    assert "(artigo)" in capsys.readouterr().out
+
+    indice = json.loads((comercial / "indices" / "openai--text-embedding-3-large--artigo.json").read_text(encoding="utf-8"))
+    Draft202012Validator(ESQUEMA_INDICE, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(indice)
+    assert indice["perguntas_reaproveitadas"] is not None
+    assert chamadas == -(-indice["textos_distintos"] // 64)  # só os lotes dos trechos: nenhuma pergunta
+
+    orcamento = json.loads((comercial / "orcamento.json").read_text(encoding="utf-8"))
+    assert orcamento["lancamentos"][-1]["rodada"] == f"indexacao:{MODELO}:artigo:{indice['data']}"
+
+    with respx.mock(assert_all_called=False) as simulado:
+        assert main(["rodar", "comercial-artigo", "--so-busca"]) == 0
+        assert len(simulado.calls) == 0
+    rodada = json.loads(next(p for p in (comercial / "rodadas").glob("*-comercial-artigo/rodada.json")).read_text(encoding="utf-8"))
+    Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
+    assert rodada["indice"]["divisao"] == "artigo"
+    assert CHAVE not in _todos_os_arquivos(comercial)

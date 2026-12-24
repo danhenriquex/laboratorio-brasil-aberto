@@ -1,55 +1,246 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Índice de embedding do R1",
+  "title": "Índice de embedding do R1 e do R2",
   "type": "object",
-  "required": ["modelo", "fornecedor", "formato", "versao_corpus", "data", "estado"],
+  "required": [
+    "modelo",
+    "fornecedor",
+    "formato",
+    "versao_corpus",
+    "data",
+    "estado"
+  ],
   "properties": {
-    "modelo": { "type": "string" },
-    "fornecedor": { "enum": ["local", "openrouter"] },
+    "modelo": {
+      "type": "string"
+    },
+    "fornecedor": {
+      "enum": [
+        "local",
+        "openrouter"
+      ]
+    },
     "formato": {
       "type": "object",
-      "required": ["pergunta", "trecho"],
+      "required": [
+        "pergunta",
+        "trecho"
+      ],
       "properties": {
-        "pergunta": { "type": "string", "pattern": "\\{texto\\}" },
-        "trecho": { "type": "string", "pattern": "\\{texto\\}" }
+        "pergunta": {
+          "type": "string",
+          "pattern": "\\{texto\\}"
+        },
+        "trecho": {
+          "type": "string",
+          "pattern": "\\{texto\\}"
+        }
       }
     },
-    "versao_corpus": { "type": "string" },
-    "data": { "type": "string", "format": "date-time" },
-    "estado": { "enum": ["completo", "incompleto"] },
-    "motivo": { "type": ["string", "null"] },
-    "dimensao": { "type": "integer", "minimum": 1 },
-    "trechos": { "type": "integer", "minimum": 0 },
-    "textos_distintos": { "type": "integer", "minimum": 0, "description": "quantos textos foram vetorizados: texto repetido é vetorizado uma vez só" },
-    "bytes_trechos": { "type": "integer", "minimum": 0 },
-    "tempo_s": { "type": "number", "minimum": 0 },
-    "trechos_cortados": { "type": ["integer", "null"], "minimum": 0 },
-    "limite_tokens": { "type": ["integer", "null"] },
-    "pico_memoria_bytes": { "type": ["integer", "null"] },
-    "bytes_modelo": { "type": ["integer", "null"] },
+    "divisao": {
+      "type": "object",
+      "required": [
+        "nome",
+        "regra"
+      ],
+      "description": "a divisão do corpus em trechos (R2); sem ela, vale a por dispositivo do R0 e do R1",
+      "properties": {
+        "nome": {
+          "type": "string",
+          "description": "nome com os parâmetros, como artigo, tamanho_fixo-110-22 ou semantica-364"
+        },
+        "regra": {
+          "enum": [
+            "dispositivo",
+            "artigo",
+            "tamanho_fixo",
+            "semantica"
+          ]
+        },
+        "parametros": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "versao_corpus": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "estado": {
+      "enum": [
+        "completo",
+        "incompleto"
+      ]
+    },
+    "motivo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dimensao": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "trechos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tamanho_trechos": {
+      "type": "object",
+      "required": [
+        "media",
+        "mediana",
+        "maximo"
+      ],
+      "description": "tamanho dos trechos em caracteres (R2)",
+      "properties": {
+        "media": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mediana": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximo": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "textos_distintos": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "quantos textos foram vetorizados: texto repetido é vetorizado uma vez só"
+    },
+    "bytes_trechos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tempo_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "trechos_cortados": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "limite_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "pico_memoria_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "bytes_modelo": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "latencia_pergunta_ms": {
       "type": "object",
-      "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+      "properties": {
+        "p50": {
+          "type": "number"
+        },
+        "p95": {
+          "type": "number"
+        }
+      }
+    },
+    "perguntas_reaproveitadas": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "pasta do índice de onde os vetores das perguntas foram copiados (R2), ou null se foram vetorizados"
     },
     "custo": {
       "type": "object",
-      "required": ["usd", "tokens_entrada", "fonte"],
+      "required": [
+        "usd",
+        "tokens_entrada",
+        "fonte"
+      ],
       "properties": {
-        "usd": { "type": "number", "minimum": 0 },
-        "tokens_entrada": { "type": "integer", "minimum": 0 },
-        "fonte": { "enum": ["provedor", "estimado", "nenhum"] }
+        "usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tokens_entrada": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fonte": {
+          "enum": [
+            "provedor",
+            "estimado",
+            "nenhum"
+          ]
+        }
       }
     },
-    "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0 }
+    "custo_mil_perguntas_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "estado": { "const": "completo" } } },
-      "then": { "required": ["dimensao", "trechos", "tempo_s", "latencia_pergunta_ms", "custo"] }
+      "if": {
+        "properties": {
+          "estado": {
+            "const": "completo"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "dimensao",
+          "trechos",
+          "tempo_s",
+          "latencia_pergunta_ms",
+          "custo"
+        ]
+      }
     },
     {
-      "if": { "properties": { "estado": { "const": "incompleto" } } },
-      "then": { "required": ["motivo"] }
+      "if": {
+        "properties": {
+          "estado": {
+            "const": "incompleto"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "motivo"
+        ]
+      }
     }
   ]
 }

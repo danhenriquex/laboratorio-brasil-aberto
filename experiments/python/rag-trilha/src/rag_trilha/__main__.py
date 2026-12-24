@@ -7,14 +7,19 @@ import json
 import re
 import sys
 import time
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import yaml
 
-from datetime import date
-
 from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
-from rag_trilha.concordancia import ErroConcordancia, calcular_concordancia, gerar_amostra, ler_amostra, sortear
+from rag_trilha.concordancia import (
+    ErroConcordancia,
+    calcular_concordancia,
+    gerar_amostra,
+    ler_amostra,
+    sortear,
+)
 from rag_trilha.config import Configuracao
 from rag_trilha.conjunto import (
     Conjunto,
@@ -25,16 +30,32 @@ from rag_trilha.conjunto import (
     gerar_revisao,
     ler_conjunto,
 )
-from rag_trilha.corpus import VERSAO, Corpus, ErroCorpus, carregar_corpus, conferir_sha256, ler_corpus, obter_copia
-from datetime import UTC, datetime
-
+from rag_trilha.corpus import (
+    VERSAO,
+    Corpus,
+    ErroCorpus,
+    carregar_corpus,
+    conferir_sha256,
+    ler_corpus,
+    obter_copia,
+)
+from rag_trilha.divisao import ErroDivisao, ler_divisao
 from rag_trilha.embeddings import Formato, criar_embedding
 from rag_trilha.indice import ErroIndice, indexar, indice_valido
-from rag_trilha.tabela import ErroTabela, montar_tabela
-from rag_trilha.openrouter import ErroConfiguracaoComercial, conferir_configuracao_comercial, criar_embedding_openrouter
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
+from rag_trilha.openrouter import (
+    ErroConfiguracaoComercial,
+    conferir_configuracao_comercial,
+    criar_embedding_openrouter,
+)
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
-from rag_trilha.rodada import ErroRodada, configuracao_de_resposta, ler_configuracao, rodar
+from rag_trilha.rodada import (
+    ErroRodada,
+    configuracao_de_resposta,
+    ler_configuracao,
+    rodar,
+)
+from rag_trilha.tabela import ErroTabela, montar_tabela
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
 ARQUIVO_REVISAO = Path("conjunto") / "revisao.md"
@@ -170,12 +191,16 @@ def _indexar(config: Configuracao, args) -> int:
     formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
     conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]
-    argumentos = {"corpus": corpus, "perguntas": conjunto.perguntas, "formato": formato, "dir_dados": config.dir_dados}
+    divisao = ler_divisao(configuracao.get("trecho"))
+    rotulo = modelo if divisao.regra == "dispositivo" else f"{modelo} ({divisao.nome})"
+    argumentos = {
+        "corpus": corpus, "perguntas": conjunto.perguntas, "formato": formato, "dir_dados": config.dir_dados, "divisao": divisao,
+    }
     comercial = configuracao["embedding"].get("fornecedor", "local") == "openrouter"
     if comercial:
         conferir_configuracao_comercial(configuracao)
     if not args.refazer and indice_valido(modelo=modelo, **argumentos) is not None:
-        print(f"{modelo} já indexado para o corpus {corpus.versao} com este formato; use --refazer para refazer")
+        print(f"{rotulo} já indexado para o corpus {corpus.versao} com este formato; use --refazer para refazer")
         return 0
     orcamento = None
     if comercial:
@@ -187,19 +212,25 @@ def _indexar(config: Configuracao, args) -> int:
     try:
         dados = indexar(embedding=embedding, agora=agora, refazer=args.refazer, **argumentos)
     except Exception as erro:  # o índice ficou incompleto, com o motivo gravado
-        raise ErroComando(f"índice de {modelo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
+        raise ErroComando(f"índice de {rotulo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
     finally:
         if orcamento is not None and embedding.gasto.fonte != "nenhum":
-            orcamento.lancar(f"indexacao:{modelo}:{agora.isoformat()}", embedding.gasto)  # completa ou não
+            # completa ou não; fora da divisão por dispositivo, o lançamento leva o nome da divisão (R2)
+            meio = "" if divisao.regra == "dispositivo" else f"{divisao.nome}:"
+            orcamento.lancar(f"indexacao:{modelo}:{meio}{agora.isoformat()}", embedding.gasto)
     latencia = dados["latencia_pergunta_ms"]
     print(
-        f"{dados['trechos']} trechos indexados com {modelo} ({dados['textos_distintos']} textos distintos) "
+        f"{dados['trechos']} trechos indexados com {rotulo} ({dados['textos_distintos']} textos distintos) "
         f"em {dados['tempo_s']:.1f} s; dimensão {dados['dimensao']}"
     )
     print(f"vetores dos trechos {_mb(dados['bytes_trechos'])}; modelo {_mb(dados['bytes_modelo'])}; pico de memória {_mb(dados['pico_memoria_bytes'])}")
     if dados["limite_tokens"] is not None:
         print(f"trechos cortados no limite de {dados['limite_tokens']} tokens: {dados['trechos_cortados']}")
+    tamanho = dados["tamanho_trechos"]
+    print(f"tamanho dos trechos: média {tamanho['media']:.0f}, mediana {tamanho['mediana']:.0f}, máximo {tamanho['maximo']} caracteres")
     print(f"latência da pergunta: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
+    if dados.get("perguntas_reaproveitadas"):
+        print(f"perguntas copiadas de {dados['perguntas_reaproveitadas']}, sem vetorizar de novo")
     custo = dados["custo"]
     if custo["fonte"] != "nenhum":
         print(f"custo {reais(custo['usd'])} ({custo['fonte']}); por mil perguntas {reais(dados['custo_mil_perguntas_usd'] or 0)}")
@@ -359,7 +390,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroDivisao, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:
