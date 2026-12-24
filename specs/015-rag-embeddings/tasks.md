@@ -156,7 +156,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
     - a mensagem não traz a chave, nem quando o provedor a devolve no corpo;
   - **teto:** atingido antes de um lote, nenhuma chamada sai, o índice fica `incompleto` com o motivo e o gasto dos lotes anteriores vai para o orçamento;
   - **configuração:** sem chave, saída 2 com `defina OPENROUTER_API_KEY no .env`; sem `preco` ou sem `teto_por_indexacao_usd`, saída 2.
-- [ ] T011 [US2] Implementar `P/src/rag_trilha/openrouter.py`:
+- [x] T011 [US2] Implementar `P/src/rag_trilha/openrouter.py`:
   - `httpx` com o prazo de `RAG_TRILHA_PRAZO_MODELO_S`;
   - o pior caso de cada lote (caracteres ÷ 3 × preço);
   - `TetoDaRodada` e `Orcamento` do R0 aplicados à indexação, com o lançamento `indexacao:<modelo>:<data>`;

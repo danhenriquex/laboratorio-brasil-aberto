@@ -85,6 +85,11 @@ def _textos_das_perguntas(perguntas: Iterable[Pergunta], formato: Formato) -> tu
     return [p.id for p in perguntas], [formato.na_pergunta(p.texto) for p in perguntas]
 
 
+def _usd(embedding: Embedding) -> float:
+    custo_fn = getattr(embedding, "custo", None)
+    return float(custo_fn()["usd"]) if callable(custo_fn) else 0.0
+
+
 def indice_valido(*, corpus: Corpus, perguntas: Iterable[Pergunta], modelo: str, formato: Formato, dir_dados: Path) -> dict | None:
     """Os metadados do índice guardado, se ele está completo e serve para este corpus, formato e perguntas."""
     pasta = pasta_do_indice(dir_dados, modelo, corpus.versao)
@@ -150,6 +155,7 @@ def indexar(
         _gravar_npz(pasta / "trechos.npz", ids, [resumo(t) for t in textos], matriz)
 
         ids_p, textos_p = _textos_das_perguntas(perguntas, formato)
+        usd_antes_das_perguntas = _usd(embedding)
         vetores, latencias = [], []
         for texto in textos_p:
             antes = cronometro()
@@ -158,6 +164,7 @@ def indexar(
         matriz_p = np.stack(vetores) if vetores else np.zeros((0, matriz.shape[1]), dtype=np.float32)
         _gravar_npz(pasta / "perguntas.npz", ids_p, [resumo(t) for t in textos_p], matriz_p)
         tempo = cronometro() - inicio
+        usd_das_perguntas = _usd(embedding) - usd_antes_das_perguntas
     except BaseException as erro:
         dados["motivo"] = f"{type(erro).__name__}: {erro}"
         _gravar_json(pasta / "indice.json", dados)
@@ -168,7 +175,8 @@ def indexar(
     custo = custo_fn() if callable(custo_fn) else {"usd": 0, "tokens_entrada": 0, "fonte": "nenhum"}
     mil = None
     if custo["fonte"] != "nenhum" and perguntas:
-        mil = getattr(embedding, "custo_mil_perguntas", lambda: None)()
+        # o custo de vetorizar uma pergunta na hora, para mil perguntas (o que o produto pagaria por mil consultas)
+        mil = round(usd_das_perguntas / len(perguntas) * 1000, 6)
     dados.update(
         {
             "estado": "completo",
