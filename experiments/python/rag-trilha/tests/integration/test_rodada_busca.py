@@ -200,3 +200,75 @@ def test_rodada_registra_o_orcamento_o_texto_entregue_e_a_citacao(indexado):
     assert all(len(l["devolvidos"]) == 30 for l in com_metricas)  # os 30 primeiros não mudam
     assert any(l["orcamento"]["8000"]["trechos"] > 30 for l in com_metricas)  # o orçamento olha além dos 30
     assert all("orcamento" not in l for l in linhas if not l["metricas"])
+
+
+# --- opcionais: entrega por artigo e semântica (T014 do R2) ---------------------------------------------------------
+
+
+def _configuracao(projeto, nome, trecho):
+    base = yaml.safe_load((projeto / "configuracoes" / "teste.yaml").read_text(encoding="utf-8"))
+    (projeto / "configuracoes" / f"{nome}.yaml").write_text(yaml.safe_dump({**base, "nome": nome, "trecho": trecho}), encoding="utf-8")
+
+
+class _Contadora:
+    """A fábrica do falso, contando quantos embeddings foram criados (rodar não deveria criar nenhum)."""
+
+    def __init__(self):
+        self.criados = 0
+
+    def __call__(self, modelo, _dir_dados=None):
+        self.criados += 1
+        return EmbeddingFalso(nome=modelo)
+
+
+def _rodada(projeto, sufixo):
+    pasta = next(p for p in sorted((projeto / "rodadas").iterdir()) if p.name.endswith(sufixo))
+    linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
+    return json.loads((pasta / "rodada.json").read_text(encoding="utf-8")), {l["pergunta"]: l for l in linhas}
+
+
+def test_entrega_por_artigo_busca_no_dispositivo_e_entrega_os_artigos(indexado):
+    from rag_trilha.divisao import artigo_de
+
+    _configuracao(indexado, "pequeno-grande", {"divisao": "dispositivo", "entrega": "artigo"})
+    fabrica = _Contadora()
+    assert main(["rodar", "teste", "--so-busca"], fabrica_embedding=fabrica) == 0
+    assert main(["rodar", "pequeno-grande", "--so-busca"], fabrica_embedding=fabrica) == 0
+    assert fabrica.criados == 0  # nada indexado, nada vetorizado: só o índice por dispositivo
+
+    rodada, linhas = _rodada(indexado, "-pequeno-grande")
+    _, base = _rodada(indexado, "-teste")
+    Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
+    assert rodada["indice"]["divisao"] == "dispositivo" and rodada["indice"]["entrega"] == "artigo"
+    lit = linhas["lit-01"]
+    # os artigos na ordem do primeiro dispositivo achado de cada um
+    esperados = list(dict.fromkeys(artigo_de(d["id"]) for d in base["lit-01"]["devolvidos"]))
+    assert [d["id"] for d in lit["devolvidos"]][: len(esperados)] == esperados[: len(lit["devolvidos"])]
+    assert all("_" not in d["id"] and d["cobre"] for d in lit["devolvidos"])
+    assert lit["metricas"]["recall_30"] >= base["lit-01"]["metricas"]["recall_30"]
+
+
+def test_entrega_por_artigo_sem_o_indice_por_dispositivo_e_recusada(projeto, capsys):
+    _configuracao(projeto, "pequeno-grande", {"divisao": "dispositivo", "entrega": "artigo"})
+    assert main(["rodar", "pequeno-grande", "--so-busca"], fabrica_embedding=_fabrica) == 2
+    assert "incompleto ou ausente" in capsys.readouterr().err
+
+
+def test_semantica_indexa_com_os_vetores_do_dispositivo_e_roda(indexado, capsys):
+    _configuracao(indexado, "semantica", {"divisao": "semantica", "trechos": 20})
+    assert main(["indexar", "semantica"], fabrica_embedding=_fabrica) == 0
+    assert "20 trechos indexados" in capsys.readouterr().out
+    indice = json.loads((indexado / "indices" / "falso--semantica-20.json").read_text(encoding="utf-8"))
+    assert indice["divisao"]["nome"] == "semantica-20" and indice["perguntas_reaproveitadas"] is not None
+
+    assert main(["rodar", "semantica", "--so-busca"], fabrica_embedding=_fabrica) == 0
+    rodada, linhas = _rodada(indexado, "-semantica")
+    assert rodada["indice"]["divisao"] == "semantica-20"
+    assert all(d["id"].startswith("sem-") for d in linhas["lit-01"]["devolvidos"])
+    assert len(linhas["lit-01"]["devolvidos"]) == 20  # só há 20 trechos
+
+
+def test_semantica_sem_o_indice_por_dispositivo_e_recusada(projeto, capsys):
+    _configuracao(projeto, "semantica", {"divisao": "semantica", "trechos": 20})
+    assert main(["indexar", "semantica"], fabrica_embedding=_fabrica) == 2
+    assert "a divisão semântica usa os vetores do índice por dispositivo de falso" in capsys.readouterr().err

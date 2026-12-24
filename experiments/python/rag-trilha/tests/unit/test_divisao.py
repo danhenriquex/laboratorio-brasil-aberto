@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from collections import Counter
 
+import numpy as np
 import pytest
 
 from rag_trilha.corpus import Corpus, Dispositivo
-from rag_trilha.divisao import Cobertura, ErroDivisao, ler_divisao
+from rag_trilha.divisao import Cobertura, ErroDivisao, artigo_de, ler_divisao
 
 
 def _dispositivo(id_: str, texto: str, ordem: int) -> Dispositivo:
@@ -193,3 +194,83 @@ def test_tamanho_fixo_janela_maior_que_o_corpus_da_um_trecho_so():
 def test_a_divisao_e_deterministica(bloco):
     divisao = ler_divisao(bloco)
     assert divisao.dividir(corpus_pequeno()) == divisao.dividir(corpus_pequeno())
+
+
+# --- opcionais: semântica e entrega por artigo (T014 do R2) -------------------------------------------------------
+
+# 7 dispositivos no corpus pequeno, 6 fronteiras; a semelhança vizinha de cada fronteira é escolhida à mão
+IDS = ["art10_cpt", "art10_cpt_inc1", "art10-1_cpt", "art11_cpt", "art11_dpg1", "art11_dpg2", "art11_par2"]
+
+
+def _vetores(semelhancas: list[float]) -> dict[str, np.ndarray]:
+    """Vetores unitários no plano em que o cosseno entre vizinhos é o dado (ângulos somados)."""
+    angulos = np.concatenate([[0.0], np.cumsum(np.arccos(np.clip(semelhancas, -1, 1)))])
+    return {id_: np.array([np.cos(a), np.sin(a)], dtype=np.float32) for id_, a in zip(IDS, angulos, strict=True)}
+
+
+def test_semantica_corta_nas_menores_semelhancas_vizinhas():
+    # fronteiras: 0-1 0,9 | 1-2 0,2 | 2-3 0,95 | 3-4 0,1 | 4-5 0,99 | 5-6 0,8
+    vetores = _vetores([0.9, 0.2, 0.95, 0.1, 0.99, 0.8])
+    trechos = ler_divisao({"divisao": "semantica", "trechos": 3}).dividir(corpus_pequeno(), vetores=vetores)
+    assert [t.id for t in trechos] == ["sem-0000", "sem-0001", "sem-0002"]
+    assert [t.dispositivos for t in trechos] == [IDS[:2], IDS[2:4], IDS[4:]]
+    assert all(c.inteiro for t in trechos for c in t.cobre)
+    assert trechos[1].texto == "Art. 10-A. Poderão ser convidados a participar.\nArt. 11. Dirigir sem possuir habilitação:"
+
+
+def test_semantica_os_cortes_podem_cruzar_artigos():
+    # art10-1_cpt e art11_cpt são de artigos diferentes, mas parecidos: ficam juntos (como no teste acima)
+    vetores = _vetores([0.9, 0.2, 0.95, 0.1, 0.99, 0.8])
+    trechos = ler_divisao({"divisao": "semantica", "trechos": 3}).dividir(corpus_pequeno(), vetores=vetores)
+    assert {artigo_de(d) for d in trechos[1].dispositivos} == {"art10-1", "art11"}
+
+
+def test_semantica_empate_corta_primeiro_a_fronteira_mais_cedo():
+    vetores = _vetores([0.5] * 6)
+    trechos = ler_divisao({"divisao": "semantica", "trechos": 3}).dividir(corpus_pequeno(), vetores=vetores)
+    assert [t.dispositivos for t in trechos] == [IDS[:1], IDS[1:2], IDS[2:]]
+
+
+@pytest.mark.parametrize(("n", "tamanhos"), [(1, [7]), (7, [1] * 7)])
+def test_semantica_nos_extremos(n, tamanhos):
+    vetores = _vetores([0.9, 0.2, 0.95, 0.1, 0.99, 0.8])
+    trechos = ler_divisao({"divisao": "semantica", "trechos": n}).dividir(corpus_pequeno(), vetores=vetores)
+    assert [len(t.cobre) for t in trechos] == tamanhos
+
+
+def test_semantica_com_mais_trechos_que_dispositivos_e_recusada():
+    vetores = _vetores([0.5] * 6)
+    with pytest.raises(ErroDivisao, match="a divisão semantica precisa de trechos entre 1 e 7"):
+        ler_divisao({"divisao": "semantica", "trechos": 8}).dividir(corpus_pequeno(), vetores=vetores)
+
+
+def test_semantica_sem_os_vetores_e_recusada():
+    with pytest.raises(ErroDivisao, match="vetores do índice por dispositivo") as erro:
+        ler_divisao({"divisao": "semantica", "trechos": 3}).dividir(corpus_pequeno())
+    assert erro.value.saida == 2
+
+
+def test_semantica_e_deterministica():
+    vetores = _vetores([0.9, 0.2, 0.95, 0.1, 0.99, 0.8])
+    divisao = ler_divisao({"divisao": "semantica", "trechos": 4})
+    assert divisao.dividir(corpus_pequeno(), vetores=vetores) == divisao.dividir(corpus_pequeno(), vetores=vetores)
+
+
+def test_entrega_por_artigo_busca_por_dispositivo():
+    divisao = ler_divisao({"divisao": "dispositivo", "entrega": "artigo"})
+    assert divisao.regra == "dispositivo" and divisao.entrega == "artigo"
+    assert divisao.nome == "dispositivo"  # o índice é o por dispositivo
+    assert divisao.rotulo == "dispositivo, entrega artigo"
+    assert ler_divisao("dispositivo").entrega is None
+
+
+@pytest.mark.parametrize(
+    ("bloco", "mensagem"),
+    [
+        ({"divisao": "artigo", "entrega": "artigo"}, "a entrega por artigo só vale com a busca por dispositivo"),
+        ({"divisao": "dispositivo", "entrega": "paragrafo"}, "entrega desconhecida: paragrafo"),
+    ],
+)
+def test_entrega_invalida_e_recusada(bloco, mensagem):
+    with pytest.raises(ErroDivisao, match=mensagem):
+        ler_divisao(bloco)
