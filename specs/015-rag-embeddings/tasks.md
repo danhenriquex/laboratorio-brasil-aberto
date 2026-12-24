@@ -163,7 +163,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
   - no índice comercial: tokens, custo, fonte e `custo_mil_perguntas_usd`.
 
   Ligar ao `criar_embedding` pelo `fornecedor`. Rode a suíte inteira.
-- [ ] T012 [US2] Teste de ponta a ponta em `P/tests/integration/test_indexar_comercial.py`, com o `respx`:
+- [x] T012 [US2] Teste de ponta a ponta em `P/tests/integration/test_indexar_comercial.py`, com o `respx`:
   - `indexar` uma configuração `openrouter` grava o índice completo e o lançamento;
   - `rodar --so-busca` funciona com a rede bloqueada e sem nova chamada;
   - a chave não aparece em nenhum arquivo gravado.
