@@ -90,8 +90,8 @@ Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`t
 |---|---|---|
 | R0 | Conjunto de avaliação e métricas (recall@k, MRR, nDCG, fidelidade, abstenção) | feito em 2026-12-23 ([RESULTS](../specs/014-rag-conjunto-avaliacao/RESULTS.md)): recall@30 de 0,474 no ponto de partida |
 | R1 | Embeddings abertos e comerciais | feito em 2026-12-24 ([RESULTS](../specs/015-rag-embeddings/RESULTS.md)): recall@30 de 0,474 a 0,753; Gemini Embedding 2 escolhido |
-| R2 | Divisão do texto | próximo: hipótese em discussão |
-| R3 | Busca densa, esparsa e híbrida (RRF) | pendente |
+| R2 | Divisão do texto | feito em 2026-12-24 ([RESULTS](../specs/016-rag-divisao/RESULTS.md)): com 4.000 caracteres, recall de 0,797 (dispositivo) a 0,945 (artigo); pequeno→grande escolhido |
+| R3 | Busca densa, esparsa e híbrida (RRF) | próximo: hipótese em discussão |
 | S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | pendente |
 | R4 | Reranker | pendente |
 | R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | pendente |

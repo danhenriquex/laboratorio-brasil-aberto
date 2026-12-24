@@ -203,7 +203,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - os SC-001 a SC-007, um a um;
   - as limitações;
   - a divisão escolhida para os passos seguintes, com o motivo.
-- [ ] T023 Atualizar:
+- [x] T023 Atualizar:
   - `docs/trilha-rag.md`: o R2 feito, os números, a hipótese conferida, a divisão escolhida e a discussão do R3 aberta (FR-015);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
