@@ -96,7 +96,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - o `rodada.json` traz `indice.busca`, `indice.esparsa`, `latencia_busca_ms` (que já existe) e `perguntas_sem_termo`, e valida no `R0/contracts/rodada.schema.json` com os campos novos opcionais, sem invalidar as rodadas do R0 ao R2;
   - recusas: a esparsa sem `--so-busca`; o índice esparso ausente, incompleto ou de outra divisão;
   - a trava do R0 continua: nenhum modelo carregado, nenhuma rede.
-- [ ] T008 [US1] Ligar a esparsa ao `indexar` e ao `rodar` em `P/src/rag_trilha/__main__.py` e `P/src/rag_trilha/rodada.py`, com o tempo de busca e as perguntas sem palavra. Acrescentar os campos ao `R0/contracts/rodada.schema.json`. Criar `P/configuracoes/r3-esparsa-dispositivo.yaml` e `P/configuracoes/r3-esparsa-artigo.yaml`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T008 [US1] Ligar a esparsa ao `indexar` e ao `rodar` em `P/src/rag_trilha/__main__.py` e `P/src/rag_trilha/rodada.py`, com o tempo de busca e as perguntas sem palavra. Acrescentar os campos ao `R0/contracts/rodada.schema.json`. Criar `P/configuracoes/r3-esparsa-dispositivo.yaml` e `P/configuracoes/r3-esparsa-artigo.yaml`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [ ] T009 [US1] **Verificação real das esparsas** (sem custo):
   - `indexar` das duas, com o tempo, as palavras distintas e o tamanho;
   - `rodar --so-busca` duas vezes cada (SC-003);

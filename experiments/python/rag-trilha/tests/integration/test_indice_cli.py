@@ -57,6 +57,7 @@ def test_indexar_mostra_as_medidas_e_rodar_nao_vetoriza(projeto, capsys):  # noq
         "latencia_pergunta_ms": indice["latencia_pergunta_ms"],  # FR-007: a vetorização da pergunta, medida no índice
         "custo_mil_perguntas_usd": None,  # modelo local
         "divisao": "dispositivo",  # R2: a divisão do índice usado
+        "busca": "densa",  # R3: a busca da rodada
     }
 
 

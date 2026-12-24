@@ -1,0 +1,12 @@
+nome: r3-esparsa-dispositivo
+# R3: BM25 sobre o dispositivo, entregando o artigo do primeiro dispositivo achado, como o pequeno→grande do R2.
+# Sem embedding: a esparsa roda local, sem modelo e sem rede (research R1 a R3 do R3).
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca:
+  tipo: esparsa
+  preparo: portugues   # a configuração portuguese do Postgres: palavras vazias e radical do Snowball, números mantidos
+  k1: 1.2              # os padrões do Lucene e do Elasticsearch, fixados antes de medir
+  b: 0.75
+k_contexto: 10

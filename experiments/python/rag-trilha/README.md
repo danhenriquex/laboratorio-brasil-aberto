@@ -41,6 +41,8 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r2-tamanho-fixo` | R2: o mesmo, com janelas de 110 palavras e 22 de sobreposição |
 | `r2-semantica` | R2 (opcional): o mesmo, com 364 trechos cortados pelo assunto |
 | `r2-pequeno-grande` | R2 (opcional): busca no índice por dispositivo e entrega o artigo |
+| `r3-esparsa-dispositivo` | R3: BM25 sobre o dispositivo, entregando o artigo |
+| `r3-esparsa-artigo` | R3: BM25 sobre o artigo inteiro |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -112,6 +114,15 @@ busca: {tipo: hibrida, k_rrf: 60, esparsa: {divisao: artigo, preparo: portugues,
 - A esparsa não usa o bloco `embedding`; a densa e a híbrida usam.
 - Sem os parâmetros, valem os do plano do R3: `preparo: portugues`, `k1: 1.2`, `b: 0.75` e `k_rrf: 60`. Eles foram fixados antes de medir e não são ajustados no conjunto.
 - Recusas: tipo desconhecido, `preparo` diferente de `portugues`, `k1` menor ou igual a 0, `b` fora de 0 a 1, `k_rrf` menor ou igual a 0 e a híbrida sem o bloco `esparsa`.
+
+**A esparsa (US1 do R3).** É o BM25 de Okapi, em NumPy, sobre listas invertidas (`src/rag_trilha/esparsa.py`):
+- **preparo `portugues`:** o da configuração `portuguese` da busca textual do Postgres. O texto vai para minúsculas e é separado em palavras por `\w+`; saem as palavras vazias da lista do Postgres (`src/rag_trilha/dados/portugues.stop`, 203 palavras, com a fonte no cabeçalho); cada palavra vira o radical do `snowballstemmer`. Os números ficam, para achar "art. 305";
+- **nota:** IDF do Lucene, `ln(1 + (N − df + 0,5) / (df + 0,5))`, com `k1` e `b`. Todos os trechos são ordenados; o empate, e os de nota zero no fim, vão pela ordem no corpus;
+- **unidade:** a divisão do bloco `trecho`. Com `{divisao: dispositivo, entrega: artigo}`, entrega o artigo do primeiro dispositivo achado, como o pequeno→grande do R2.
+
+`indexar` monta o índice esparso local, sem modelo e sem lançamento no orçamento, em `<dados>/esparso/<versão>/<nome>/`, com a cópia em `indices/esparso--<nome>.json`. O nome junta a divisão, o preparo e os parâmetros (`artigo--portugues-k1-1.2-b-0.75`). Como no R1, o índice só vale para os mesmos ids e textos dos trechos. Schema: [`indice-esparso.schema.json`](../../../specs/017-rag-busca-hibrida/contracts/indice-esparso.schema.json).
+
+A rodada com a esparsa só roda com `--so-busca`, lê o texto da pergunta e registra `indice.busca`, `indice.esparsa` e `perguntas_sem_termo` (as perguntas sem nenhuma palavra do corpus depois do preparo). A latência da busca fica no `latencia_busca_ms`, como sempre.
 
 ## Variáveis
 
