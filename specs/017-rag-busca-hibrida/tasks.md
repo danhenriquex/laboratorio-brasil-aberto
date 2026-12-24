@@ -225,8 +225,8 @@ Issues criadas em 2026-12-24, no projeto 6, com as labels `agentic` e `R3`. Cada
 
 | Fase | Issue mãe | Sub-issues |
 |---|---|---|
-| Setup, fundação e US1 (as esparsas) | — | — |
-| US2 (híbrida) | — | — |
-| Opcionais (outra esparsa e o k) | — | — |
-| US3 (hipótese conferida e JSON da trilha) | — | — |
-| Fechamento | — | — |
+| Setup, fundação e US1 (as esparsas) | #504 | T001 #505, T002 #506, T003 #507, T004 #508, T005 #509, T006 #510, T007 #511, T008 #512, T009 #513 |
+| US2 (híbrida) | #514 | T010 #515, T011 #516, T012 #517 |
+| Opcionais (outra esparsa e o k) | #518 | T013 #519 |
+| US3 (hipótese conferida e JSON da trilha) | #520 | T014 #521, T015 #522, T016 #523, T017 #524, T018 #525, T019 #526 |
+| Fechamento | #527 | T020 #528, T021 #529, T022 #530, T023 #531, T024 #532 |
