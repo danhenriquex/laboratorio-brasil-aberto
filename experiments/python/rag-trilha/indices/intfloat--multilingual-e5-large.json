@@ -1,0 +1,31 @@
+{
+  "modelo": "intfloat/multilingual-e5-large",
+  "fornecedor": "local",
+  "formato": {
+    "pergunta": "query: {texto}",
+    "trecho": "passage: {texto}"
+  },
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-24T02:23:08.684868+00:00",
+  "estado": "completo",
+  "motivo": null,
+  "dimensao": 1024,
+  "trechos": 1910,
+  "textos_distintos": 1573,
+  "bytes_trechos": 8504070,
+  "tempo_s": 97.807,
+  "pico_memoria_bytes": 1645412352,
+  "bytes_modelo": 2261925136,
+  "trechos_cortados": 0,
+  "limite_tokens": 512,
+  "latencia_pergunta_ms": {
+    "p50": 123.986,
+    "p95": 140.133
+  },
+  "custo": {
+    "usd": 0,
+    "tokens_entrada": 0,
+    "fonte": "nenhum"
+  },
+  "custo_mil_perguntas_usd": null
+}

@@ -94,3 +94,67 @@ A rodada `2026-12-24-020830-r1-bge-m3` (o mesmo índice, depois da T007) grava `
 - demais essenciais nos 30: 57 de 112 (0,509).
 
 São os números que o research R8 contou à mão no R0. Essa é a rodada de referência do BGE-M3 para a T009. O `comparar` contra o R0 agora mostra o teste do sinal (0 ganhos, 0 perdas, 59 empates; p = 1,000) e o intervalo da diferença média ([+0,000, +0,000]). As rodadas anteriores à T007 aparecem com as sanções como "—".
+
+## T009: os modelos abertos
+
+**Hipótese de quem estuda, antes da medição:** o Arctic Embed L v2.0 ganha um pouco do BGE-M3.
+
+Sem custo: os três modelos rodam na CPU da máquina, e o orçamento continua em US$ 0,19 de US$ 2,00, sem lançamento novo.
+
+### Busca
+
+Referência: `2026-12-24-020830-r1-bge-m3`. Rodadas: e5 `2026-12-24-021832-r1-e5-large` e Arctic `2026-12-24-022248-r1-arctic-l-v2`.
+
+| recall@30 | BGE-M3 | e5-large | Arctic L v2.0 |
+|---|---|---|---|
+| total (59) | 0,474 | 0,468 | **0,557** |
+| literal (10) | 0,600 | 0,483 | 0,583 |
+| paráfrase (16) | 0,542 | 0,505 | **0,688** |
+| várias normas (10) | 0,517 | 0,508 | 0,550 |
+| caso concreto (13) | 0,205 | 0,244 | 0,256 |
+| vários saltos (10) | 0,545 | 0,645 | **0,720** |
+| recall@10 | 0,392 | 0,412 | 0,469 |
+| nDCG@10 | 0,314 | 0,371 | 0,399 |
+| MRR | 0,402 | 0,501 | 0,523 |
+| sanções nos 30 | 6/39 | 4/39 | 4/39 |
+| demais essenciais nos 30 | 57/112 | 60/112 | **71/112** |
+
+| Comparação (recall@30, B − A) | ganhou / perdeu / empatou | teste do sinal | diferença média [IC 95%] |
+|---|---|---|---|
+| BGE-M3 → e5 | 13 / 11 / 35 | p = 0,839, não passa do acaso | −0,006 [−0,099, +0,085] |
+| BGE-M3 → Arctic | 13 / 2 / 44 | **p = 0,007, passa do acaso** | **+0,083 [+0,028, +0,143]** |
+| e5 → Arctic | 13 / 6 / 40 | p = 0,167, não passa do acaso | +0,089 [+0,013, +0,174] |
+
+### O que a medição diz
+
+- **A hipótese de quem estuda se confirmou:** o Arctic ganha do BGE-M3, e passa do acaso. Foi mais que "um pouco": +8,3 pontos de recall@30, com intervalo de +2,8 a +14,3. O ganho vem da paráfrase (5 ganhos, nenhuma perda) e dos vários saltos (3 e 0). No literal, empata.
+- **O e5 empata com o BGE-M3 no recall@30, mas ordena melhor:** o nDCG@10 sobe de 0,314 para 0,371 e o MRR de 0,402 para 0,501. Ele acha os mesmos dispositivos e põe mais deles no topo.
+- **As sanções não melhoram com modelo nenhum:** 6/39 no BGE-M3 e 4/39 nos outros dois. O ganho do Arctic está todo nos demais essenciais (57 → 71 de 112). Isso confirma o achado da T005: as sanções dependem do trecho (R2), não do modelo.
+- **e5 → Arctic, onde os dois testes discordam:** o teste do sinal não passa do acaso (13 contra 6, p = 0,167), mas o intervalo do bootstrap não chega a zero. O sinal só conta quem ganhou. O bootstrap pesa o tamanho de cada mudança, e os ganhos do Arctic sobre o e5 são maiores que as perdas. Com 59 perguntas, a leitura honesta é "provavelmente melhor, sem prova forte".
+- **Contra a hipótese registrada do R1:**
+  - o melhor modelo ficaria entre 0,49 e 0,53, e o Arctic passou da faixa com 0,557;
+  - nenhum passaria de 0,60, e nenhum passou;
+  - o caso concreto ficaria abaixo de 0,25, e o Arctic chegou a 0,256, no limite: são 13 perguntas, com 3 ganhos e 1 perda.
+
+### Custo de cada modelo
+
+| Medida | BGE-M3 | e5-large | Arctic L v2.0 |
+|---|---|---|---|
+| Dimensão | 1024 | 1024 | 1024 |
+| Vetores dos trechos | 8,5 MB | 8,5 MB | 8,5 MB |
+| Modelo em disco (arquivos baixados) | 4,56 GB | 2,26 GB | 2,29 GB |
+| Tempo de indexação, com o modelo já baixado | 108 s | 98 s | 205 s |
+| Tempo da primeira vez, com o download | — | 181 s | 250 s |
+| Pico de memória (RSS) | 1,49 GB | 1,65 GB | 1,46 GB |
+| Trechos cortados (limite de 512 tokens) | 0 | 0 | 0 |
+| Latência da pergunta, p50 / p95 | 119 / 155 ms | 124 / 140 ms | 139 / 275 ms |
+| Custo | nenhum | nenhum | nenhum |
+
+- **Tempo e download:** o `tempo_s` inclui o carregamento do modelo, que acontece na primeira vetorização. Por isso o e5 e o Arctic foram refeitos com `--refazer` depois do download. Os índices refeitos deram as mesmas listas: 0 mudanças nas rodadas `2026-12-24-023411-r1-e5-large` e `2026-12-24-023413-r1-arctic-l-v2`.
+- **Latência:** o p95 do Arctic oscilou entre 168 ms e 275 ms de uma indexação para a outra, com a máquina carregada. O p50 é a medida estável.
+- **Tamanho do BGE-M3:** o repositório dele baixa mais arquivos do que os outros dois. Não verifiquei quais.
+
+### SC-002 e SC-003
+
+- **SC-002, rodadas repetíveis:** as duas rodadas de cada modelo são idênticas lista a lista, e as do e5 e do Arctic também batem com as do índice refeito.
+- **SC-003, viabilidade:** nenhum modelo passou de 30 minutos nem de 2 GB de memória, então nenhum é inviável.
