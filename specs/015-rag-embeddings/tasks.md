@@ -207,7 +207,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 - [x] T018 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
 - [x] T019 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
-- [ ] T020 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T020 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;
   - a tabela;
   - o veredito de cada item da hipótese, com o número que o decide (SC-006);
