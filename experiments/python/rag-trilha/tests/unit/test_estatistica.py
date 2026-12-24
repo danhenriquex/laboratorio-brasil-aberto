@@ -5,7 +5,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from rag_trilha.estatistica import bootstrap_pareado, teste_do_sinal
+from rag_trilha import estatistica
+from rag_trilha.estatistica import bootstrap_pareado
+
+_sinal = estatistica.teste_do_sinal  # com outro nome: "teste_do_sinal" começa com "test" e o pytest o coletaria
 
 
 # --- teste do sinal ----------------------------------------------------------------------------------------------
@@ -14,7 +17,7 @@ from rag_trilha.estatistica import bootstrap_pareado, teste_do_sinal
 
 
 def test_oito_ganhos_e_duas_perdas_nao_passa_do_acaso():
-    r = teste_do_sinal(ganhou=8, perdeu=2, empatou=49)
+    r = _sinal(ganhou=8, perdeu=2, empatou=49)
     assert r["p"] == pytest.approx(112 / 1024)
     assert round(r["p"], 3) == 0.109
     assert r["passa_do_acaso"] is False
@@ -22,27 +25,27 @@ def test_oito_ganhos_e_duas_perdas_nao_passa_do_acaso():
 
 
 def test_nove_ganhos_e_uma_perda_passa_do_acaso():
-    r = teste_do_sinal(ganhou=9, perdeu=1)
+    r = _sinal(ganhou=9, perdeu=1)
     assert r["p"] == pytest.approx(22 / 1024)
     assert round(r["p"], 3) == 0.021
     assert r["passa_do_acaso"] is True
 
 
 def test_e_bilateral_perder_conta_igual_a_ganhar():
-    assert teste_do_sinal(ganhou=1, perdeu=9)["p"] == teste_do_sinal(ganhou=9, perdeu=1)["p"]
+    assert _sinal(ganhou=1, perdeu=9)["p"] == _sinal(ganhou=9, perdeu=1)["p"]
 
 
 def test_empates_nao_contam():
-    assert teste_do_sinal(ganhou=8, perdeu=2, empatou=0)["p"] == teste_do_sinal(ganhou=8, perdeu=2, empatou=500)["p"]
+    assert _sinal(ganhou=8, perdeu=2, empatou=0)["p"] == _sinal(ganhou=8, perdeu=2, empatou=500)["p"]
 
 
 def test_sem_ganhos_nem_perdas_p_1():
-    r = teste_do_sinal(ganhou=0, perdeu=0, empatou=59)
+    r = _sinal(ganhou=0, perdeu=0, empatou=59)
     assert r["p"] == 1.0 and r["passa_do_acaso"] is False
 
 
 def test_equilibrio_nao_passa_de_1():
-    assert teste_do_sinal(ganhou=3, perdeu=3)["p"] == 1.0
+    assert _sinal(ganhou=3, perdeu=3)["p"] == 1.0
 
 
 # --- bootstrap pareado -------------------------------------------------------------------------------------------

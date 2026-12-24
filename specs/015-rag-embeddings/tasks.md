@@ -117,7 +117,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
     - diferença zero dá um intervalo em torno de zero;
   - **sanções** (research R8): o recall@30 agregado dos essenciais com `_dpg` e dos demais, num exemplo de duas perguntas feito à mão;
   - **comparação:** traz `teste_sinal`, `bootstrap` e `sancoes` A → B, e a saída formatada os mostra.
-- [ ] T007 [US1] Implementar:
+- [x] T007 [US1] Implementar:
   - `P/src/rag_trilha/estatistica.py`, com `math.comb` e `numpy`, sem dependência nova;
   - as sanções em `P/src/rag_trilha/metricas.py` e em `rodada.py` (`metricas.total.sancoes` e `outros`);
   - o teste e as sanções em `P/src/rag_trilha/comparacao.py`.

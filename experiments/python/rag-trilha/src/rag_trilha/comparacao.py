@@ -9,6 +9,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from rag_trilha.estatistica import bootstrap_pareado, teste_do_sinal
 from rag_trilha.metricas import NOMES
 
 CRITERIOS = ("recall_30", "recall_10")
@@ -34,6 +35,9 @@ class Comparacao:
     mudaram: list[Mudanca] = field(default_factory=list)
     grupos: dict[str, dict[str, tuple[bool | None, bool | None]]] = field(default_factory=dict)
     so_em_uma: list[str] = field(default_factory=list)
+    teste_sinal: dict = field(default_factory=dict)
+    bootstrap: dict = field(default_factory=dict)
+    sancoes: dict[str, tuple[dict | None, dict | None]] = field(default_factory=dict)
 
 
 class ErroComparacao(Exception):
@@ -103,6 +107,12 @@ def comparar(pasta_a: Path, pasta_b: Path) -> Comparacao:
                 lb.get("essenciais_nos_30"),
             )
 
+    contagem = comparacao.contagem.get("total", {}).get("recall_30", {"ganhou": 0, "perdeu": 0, "empatou": 0})
+    comparacao.teste_sinal = teste_do_sinal(**contagem)
+    comparacao.bootstrap = bootstrap_pareado([b - a for a, b in valores.get("total", {}).get("recall_30", [])])
+    total_a, total_b = _total_da_rodada(Path(pasta_a)), _total_da_rodada(Path(pasta_b))
+    comparacao.sancoes = {nome: (total_a.get(nome), total_b.get(nome)) for nome in ("sancoes", "outros")}
+
     comparacao.medias = {
         chave: {nome: (sum(a for a, _ in pares) / len(pares), sum(b for _, b in pares) / len(pares)) for nome, pares in por_nome.items()}
         for chave, por_nome in valores.items()
@@ -110,8 +120,23 @@ def comparar(pasta_a: Path, pasta_b: Path) -> Comparacao:
     return comparacao
 
 
+def _total_da_rodada(pasta: Path) -> dict:
+    """As métricas totais do `rodada.json`; as rodadas do R0 não têm as sanções separadas."""
+    caminho = pasta / "rodada.json"
+    if not caminho.is_file():
+        return {}
+    rodada = json.loads(caminho.read_text(encoding="utf-8"))
+    return (rodada.get("metricas") or {}).get("total") or {}
+
+
 def _num(valor: float | None) -> str:
     return "—" if valor is None else f"{valor:.3f}"
+
+
+def _fracao(conta: dict | None) -> str:
+    if conta is None:
+        return "—"
+    return f"{conta['nos_30']}/{conta['essenciais']} ({_num(conta['recall_30'])})"
 
 
 def formatar(c: Comparacao) -> str:
@@ -126,6 +151,24 @@ def formatar(c: Comparacao) -> str:
             partes.append(f"{rotulo} {_num(a)} → {_num(b)} (ganhou {n['ganhou']}, perdeu {n['perdeu']}, empatou {n['empatou']})")
         a, b = medias["ndcg_10"]
         linhas.append(f"  {chave}: " + "; ".join(partes) + f"; nDCG@10 {_num(a)} → {_num(b)}")
+    if c.teste_sinal:
+        t = c.teste_sinal
+        veredito = "passa do acaso" if t["passa_do_acaso"] else "não passa do acaso"
+        linhas += [
+            "",
+            f"teste do sinal: ganhou {t['ganhou']}, perdeu {t['perdeu']}, empatou {t['empatou']}; p = {t['p']:.3f} ({veredito})",
+        ]
+    if c.bootstrap.get("ic95"):
+        bt = c.bootstrap
+        inferior, superior = bt["ic95"]
+        linhas.append(
+            f"intervalo de 95% da diferença média do recall@30 (B − A): {bt['diferenca_media']:+.3f} "
+            f"[{inferior:+.3f}, {superior:+.3f}], bootstrap com {bt['reamostragens']} reamostragens, semente {bt['semente']}"
+        )
+    if c.sancoes:
+        for nome, rotulo in (("sancoes", "sanções (essenciais com _dpg nos 30)"), ("outros", "demais essenciais nos 30")):
+            a, b = c.sancoes[nome]
+            linhas.append(f"{rotulo}: {_fracao(a)} → {_fracao(b)}")
     linhas += ["", f"Perguntas cuja lista mudou: {len(c.mudaram)}"]
     for m in c.mudaram:
         linhas.append(

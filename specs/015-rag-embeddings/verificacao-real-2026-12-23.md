@@ -85,3 +85,12 @@ Conclusão: a cauda é sensível à carga da máquina. Comparar a latência entr
 
 - **Tamanho do modelo:** a primeira indexação mostrou "modelo 0 MB". No cache novo do Hugging Face, a pasta do modelo só tem links para uma pasta `blobs` compartilhada, e a medida descartava links. Agora a medida segue os links do `snapshots/` e conta cada arquivo uma vez só.
 - **Pico de memória:** o valor é o RSS do processo. No Mac com MPS, a memória da GPU é a mesma da CPU, mas nem toda ela aparece no RSS. Os pesos em fp32 têm cerca de 2,2 GB, mais do que o pico medido. Por isso o pico serve para comparar modelos na mesma máquina, não como necessidade absoluta de memória.
+
+## T007: a rodada com as sanções separadas
+
+A rodada `2026-12-24-020830-r1-bge-m3` (o mesmo índice, depois da T007) grava `metricas.total.sancoes` e `metricas.total.outros`:
+
+- sanções nos 30: 6 de 39 (0,154);
+- demais essenciais nos 30: 57 de 112 (0,509).
+
+São os números que o research R8 contou à mão no R0. Essa é a rodada de referência do BGE-M3 para a T009. O `comparar` contra o R0 agora mostra o teste do sinal (0 ganhos, 0 perdas, 59 empates; p = 1,000) e o intervalo da diferença média ([+0,000, +0,000]). As rodadas anteriores à T007 aparecem com as sanções como "—".

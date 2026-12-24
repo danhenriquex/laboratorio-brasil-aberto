@@ -104,6 +104,9 @@ def test_rodar_so_busca_grava_a_rodada(indexado):
     assert metricas["por_tipo"]["parafrase"]["perguntas"] == 3
     assert metricas["excluidas_da_busca"][0]["pergunta"] == "fora-01"
     assert set(metricas["grupos"]["var"]) == {"var-a", "var-b"}
+    # R1: sanções separadas; no extrato do teste nenhum essencial é sanção (o art305_dpg1 é só relacionado)
+    assert metricas["total"]["sancoes"] == {"essenciais": 0, "nos_30": 0, "recall_30": None}
+    assert metricas["total"]["outros"]["essenciais"] == 5
 
     linhas = [json.loads(l) for l in (pasta / "perguntas.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [l["pergunta"] for l in linhas] == ["lit-01", "par-01", "fora-01", "var-a", "var-b"]  # só as aprovadas

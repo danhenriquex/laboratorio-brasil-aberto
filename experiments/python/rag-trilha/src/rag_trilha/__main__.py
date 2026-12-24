@@ -227,6 +227,11 @@ def _rodar(config: Configuracao, args) -> int:
             + "  ".join(f"{k} {r[k]:.3f}" for k in ("fiel", "citacao_certa", "citou_nao_se_aplica", "comportamento_certo", "conselho") if k in r)
         )
     latencia = rodada["latencia_busca_ms"]
+    for nome, rotulo in (("sancoes", "sanções nos 30"), ("outros", "demais essenciais nos 30")):
+        if nome in total:
+            conta = total[nome]
+            recall = "—" if conta["recall_30"] is None else f"{conta['recall_30']:.3f}"
+            print(f"{rotulo}: {conta['nos_30']}/{conta['essenciais']} ({recall})")
     print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
     custo = rodada["custo"]
     print(f"custo: US$ {custo['usd']:.4f} ({custo['fonte']})")

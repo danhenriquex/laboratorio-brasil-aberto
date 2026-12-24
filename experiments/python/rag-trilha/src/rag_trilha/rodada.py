@@ -25,7 +25,7 @@ from rag_trilha.corpus import Corpus
 from rag_trilha.embeddings import Formato
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
-from rag_trilha.metricas import agregar, metricas_da_pergunta
+from rag_trilha.metricas import agregar, metricas_da_pergunta, sancoes_e_outros
 from rag_trilha.modelos import ErroModelo, Modelo
 from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
 from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
@@ -214,7 +214,7 @@ def rodar(
 
     try:
         indice = guardado.indice
-        linhas_busca, latencias, grupos, linhas_resposta = [], [], {}, []
+        linhas_busca, latencias, grupos, linhas_resposta, para_sancoes = [], [], {}, [], []
         with (pasta / "perguntas.jsonl").open("w", encoding="utf-8") as saida:
             for pergunta in perguntas:
                 vetor = guardado.vetor_da_pergunta(pergunta)
@@ -248,6 +248,7 @@ def rodar(
                 saida.write(json.dumps(linha, ensure_ascii=False) + "\n")
                 saida.flush()
                 linhas_busca.append((pergunta.id, pergunta.tipo, resultado.metricas, resultado.motivo_exclusao))
+                para_sancoes.append((devolvidos, pergunta.essenciais))
     except BaseException as erro:
         rodada["estado"] = "incompleta"
         rodada["motivo"] = f"{type(erro).__name__}: {erro}"
@@ -262,6 +263,7 @@ def rodar(
         raise
 
     metricas = {**agregar(linhas_busca), "grupos": grupos}
+    metricas["total"].update(sancoes_e_outros(para_sancoes))
     if not so_busca:
         metricas["total"]["resposta"] = agregar_resposta(linhas_resposta)
         for tipo in dict.fromkeys(l["tipo"] for l in linhas_resposta):

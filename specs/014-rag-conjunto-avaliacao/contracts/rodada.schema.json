@@ -75,6 +75,16 @@
     }
   },
   "$defs": {
+    "essenciais": {
+      "type": "object",
+      "required": ["essenciais", "nos_30", "recall_30"],
+      "additionalProperties": false,
+      "properties": {
+        "essenciais": { "type": "integer", "minimum": 0 },
+        "nos_30": { "type": "integer", "minimum": 0 },
+        "recall_30": { "type": ["number", "null"] }
+      }
+    },
     "metricas": {
       "type": "object",
       "properties": {
@@ -84,6 +94,8 @@
         "recall_30": { "type": "number" },
         "mrr": { "type": "number" },
         "ndcg_10": { "type": "number" },
+        "sancoes": { "$ref": "#/$defs/essenciais", "description": "R1: essenciais com _dpg no id, agregados sobre todas as perguntas (só no total)" },
+        "outros": { "$ref": "#/$defs/essenciais", "description": "R1: os demais essenciais, agregados sobre todas as perguntas (só no total)" },
         "resposta": {
           "type": "object",
           "properties": {
