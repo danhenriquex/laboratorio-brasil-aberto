@@ -105,3 +105,56 @@ def test_comando_com_rodada_inexistente_saida_2(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["tabela", "nao-existe"]) == 2
     assert "nao-existe" in capsys.readouterr().err
+
+
+# --- R2: as colunas da divisão (T017 do R2) ------------------------------------------------------------------------
+
+
+def _rodada_r2(pasta, nome, divisao, entrega=None):
+    destino = _rodada(pasta, nome, "google/gemini-embedding-2", 1.0, sancoes=(39, 39))
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    rodada["indice"] = {"modelo": "google/gemini-embedding-2", "divisao": divisao, **({"entrega": entrega} if entrega else {})}
+    rodada["metricas"]["total"].update(
+        {"orcamento": {"2000": 0.836, "4000": 0.9449, "8000": 1.0}, "entregue_30_chars": 16191.3,
+         "citacao_exata": 0.0328, "dispositivos_por_achado": 10.77}
+    )
+    (destino / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    return destino
+
+
+def test_a_linha_traz_a_divisao_o_contexto_igualado_e_a_citacao(medidas, tmp_path):
+    _, indices = medidas
+    (indices / "google--gemini-embedding-2--artigo.json").write_text(
+        json.dumps({"dimensao": 3072, "tempo_s": 18.1, "tamanho_trechos": {"media": 678.6, "mediana": 362, "maximo": 6225},
+                    "custo": {"usd": 0.0122, "tokens_entrada": 60903, "fonte": "provedor"}}),
+        encoding="utf-8",
+    )
+    linha = linha_da_rodada(_rodada_r2(tmp_path / "r2", "r-artigo", "artigo"), dir_indices=indices)
+    assert linha["divisao"] == "artigo"
+    assert linha["recall_4000"] == "0,945"
+    assert linha["entregue_30"] == "16.191"
+    assert linha["citacao_exata"] == "3,3%"
+    assert linha["tamanho_medio"] == "679"
+    assert linha["custo"] == "US$ 0,0122" and linha["tempo"] == "18 s"  # as medidas do índice da divisão
+
+
+def test_rodada_do_r1_sem_os_campos_novos_mostra_traco(medidas):
+    pastas, indices = medidas
+    linha = linha_da_rodada(pastas[1], dir_indices=indices)
+    assert linha["divisao"] == "dispositivo"
+    assert all(linha[c] == "—" for c in ("recall_4000", "entregue_30", "citacao_exata", "tamanho_medio"))
+    assert linha["custo"] == "US$ 0,0117"  # o índice por dispositivo, como no R1
+
+
+def test_entrega_por_artigo_usa_o_indice_por_dispositivo(medidas, tmp_path):
+    _, indices = medidas
+    linha = linha_da_rodada(_rodada_r2(tmp_path / "r2", "r-pg", "dispositivo", entrega="artigo"), dir_indices=indices)
+    assert linha["divisao"] == "dispositivo, entrega artigo"
+    assert linha["custo"] == "US$ 0,0117"
+
+
+def test_o_cabecalho_traz_as_colunas_novas(medidas):
+    pastas, indices = medidas
+    cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
+    for rotulo in ("divisão", "recall com 4.000", "entregue nos 30", "citação exata", "tamanho médio"):
+        assert rotulo in cabecalho
