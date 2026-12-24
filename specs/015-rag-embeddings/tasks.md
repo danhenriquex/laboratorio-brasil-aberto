@@ -191,13 +191,13 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Independent Test**: `rag-trilha tabela` com as rodadas de todos os modelos dá uma linha por modelo, com a busca por tipo, as sanções e o custo.
 
-- [ ] T015 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
+- [x] T015 [P] [US3] Testes em `P/tests/unit/test_tabela.py`:
   - uma linha por rodada, na ordem dada, com o modelo, o recall@30 total e por tipo, o nDCG@10, as sanções e as medidas do `indices/<modelo>.json`;
   - um índice ausente deixa as medidas como "—", sem falhar;
   - `--saida` grava o markdown;
   - sai em menos de 1 minuto sem modelo (SC-005).
-- [ ] T016 [US3] Implementar `P/src/rag_trilha/tabela.py` e o comando `tabela` em `__main__.py`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T017 [US3] Gerar `S/tabela.md` com as rodadas de todos os modelos medidos.
+- [x] T016 [US3] Implementar `P/src/rag_trilha/tabela.py` e o comando `tabela` em `__main__.py`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T017 [US3] Gerar `S/tabela.md` com as rodadas de todos os modelos medidos.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
 

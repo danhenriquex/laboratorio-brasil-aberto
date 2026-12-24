@@ -30,6 +30,7 @@ from datetime import UTC, datetime
 
 from rag_trilha.embeddings import Formato, criar_embedding
 from rag_trilha.indice import ErroIndice, indexar, indice_valido
+from rag_trilha.tabela import ErroTabela, montar_tabela
 from rag_trilha.openrouter import ErroConfiguracaoComercial, conferir_configuracao_comercial, criar_embedding_openrouter
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
@@ -61,6 +62,9 @@ def _montar_parser() -> argparse.ArgumentParser:
     rodar = sub.add_parser("rodar", help="roda a configuração sobre as perguntas aprovadas")
     rodar.add_argument("configuracao")
     rodar.add_argument("--so-busca", action="store_true")
+    tabela = sub.add_parser("tabela", help="tabela lado a lado das rodadas, com as medidas e o custo de cada índice")
+    tabela.add_argument("rodadas", nargs="+")
+    tabela.add_argument("--saida", help="grava o markdown neste arquivo em vez de mostrar")
     comparar = sub.add_parser("comparar", help="compara duas rodadas pergunta a pergunta")
     comparar.add_argument("rodada_a")
     comparar.add_argument("rodada_b")
@@ -261,6 +265,16 @@ def _comparar(_config: Configuracao, args) -> int:
     return 0
 
 
+def _tabela(_config: Configuracao, args) -> int:
+    texto = montar_tabela([_pasta_da_rodada(r) for r in args.rodadas])
+    if args.saida:
+        Path(args.saida).write_text(texto, encoding="utf-8")
+        print(f"tabela de {len(args.rodadas)} rodadas gravada em {args.saida}")
+    else:
+        print(texto, end="")
+    return 0
+
+
 def _rodada_julgada(nome: str) -> tuple[Path, dict[str, dict]]:
     """A pasta e as linhas de uma rodada completa com respostas julgadas; recusa as de só busca e as incompletas."""
     pasta = _pasta_da_rodada(nome)
@@ -327,6 +341,7 @@ COMANDOS = {
     "indexar": _indexar,
     "rodar": _rodar,
     "comparar": _comparar,
+    "tabela": _tabela,
     "amostra": _amostra,
     "concordancia": _concordancia,
     "orcamento": _orcamento,
@@ -344,7 +359,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

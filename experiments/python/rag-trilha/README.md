@@ -18,7 +18,8 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `aprovar <id>... --por <nome>` | Marca perguntas como conferidas |
 | `indexar <configuracao> [--refazer]` | Vetoriza o corpus e as perguntas com o formato da configuração e grava o índice do modelo, com o estado e as medidas. Um índice completo não é refeito sem `--refazer` |
 | `rodar <configuracao> [--so-busca]` | Roda a busca sobre o índice guardado (sem vetorizar nada) e, sem `--so-busca`, a resposta e o juiz. Recusa índice ausente, incompleto ou de outro formato |
-| `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta (a resposta se compara pelo `rodada.json`) |
+| `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta, com o teste do sinal, o intervalo por bootstrap e as sanções (a resposta se compara pelo `rodada.json`) |
+| `tabela <rodada>... [--saida arquivo.md]` | Tabela lado a lado: uma linha por rodada com a busca por tipo, as sanções e as medidas e o custo do índice (`indices/<modelo>.json`) |
 | `amostra <rodada>` / `concordancia <rodada>` | Amostra para quem estuda e o acordo com o juiz |
 | `orcamento` | Gasto acumulado, teto e lançamentos |
 
