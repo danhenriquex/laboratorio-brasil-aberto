@@ -27,9 +27,14 @@ from rag_trilha.embeddings import Formato
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import (
+    ORCAMENTOS,
     agregar,
+    agregar_contexto,
+    citacao,
+    entregue,
     metricas_da_cobertura,
     posicoes,
+    recall_no_orcamento,
     sancoes_e_outros_da_cobertura,
 )
 from rag_trilha.modelos import ErroModelo, Modelo
@@ -236,13 +241,15 @@ def rodar(
 
     try:
         indice = guardado.indice
-        linhas_busca, latencias, grupos, linhas_resposta, para_sancoes = [], [], {}, [], []
+        linhas_busca, latencias, grupos, linhas_resposta, para_sancoes, contextos = [], [], {}, [], [], []
         with (pasta / "perguntas.jsonl").open("w", encoding="utf-8") as saida:
             for pergunta in perguntas:
                 vetor = guardado.vetor_da_pergunta(pergunta)
                 inicio = cronometro()  # só a busca: o tempo de vetorizar a pergunta está no índice
-                achados = buscar(indice, vetor, k=K_BUSCA)
+                # R2: a ordem inteira, para o orçamento de contexto passar dos 30; os 30 primeiros são os de sempre
+                ordem_inteira = buscar(indice, vetor, k=len(indice.ids))
                 latencias.append((cronometro() - inicio) * 1000)
+                achados = ordem_inteira[:K_BUSCA]
                 devolvidos = [a.id for a in achados]
                 # R2: as métricas contam os dispositivos cobertos pelos trechos; por dispositivo, é a conta do R0
                 cobertos = [trechos[a.id].dispositivos for a in achados]
@@ -265,6 +272,9 @@ def rodar(
                     "essenciais_nos_30": essenciais_nos_30,
                     "latencia_ms": round(latencias[-1], 3),
                 }
+                if pergunta.essenciais:
+                    linha.update(_contexto(ordem_inteira, trechos, pergunta.essenciais))
+                    contextos.append((pergunta.tipo, linha))
                 if not so_busca:
                     linha.update(_responder(pergunta, devolvidos[:k_contexto], corpus, configuracao, redator, juiz, teto))
                     linhas_resposta.append(linha)
@@ -287,6 +297,10 @@ def rodar(
 
     metricas = {**agregar(linhas_busca), "grupos": grupos}
     metricas["total"].update(sancoes_e_outros_da_cobertura(para_sancoes))
+    contexto = agregar_contexto(contextos)
+    metricas["total"].update(contexto["total"])
+    for tipo, valores in contexto["por_tipo"].items():
+        metricas["por_tipo"].setdefault(tipo, {}).update(valores)
     if not so_busca:
         metricas["total"]["resposta"] = agregar_resposta(linhas_resposta)
         for tipo in dict.fromkeys(l["tipo"] for l in linhas_resposta):
@@ -300,6 +314,22 @@ def rodar(
     rodada["estado"] = "completa"
     _gravar_json(pasta / "rodada.json", rodada)
     return pasta
+
+
+def _contexto(ordem_inteira, trechos, essenciais) -> dict:
+    """O orçamento de contexto, o texto entregue nos 30 e a citação de uma pergunta (US2 do R2)."""
+    cobertos = [trechos[a.id].dispositivos for a in ordem_inteira]
+    tamanhos = [len(trechos[a.id].texto) for a in ordem_inteira]
+    orcamento = {}
+    for limite in ORCAMENTOS:
+        recall, n = recall_no_orcamento(cobertos, tamanhos, essenciais, limite)
+        orcamento[str(limite)] = {"recall": recall, "trechos": n}
+    trechos_30 = [[(c.id, c.inteiro) for c in trechos[a.id].cobre] for a in ordem_inteira[:K_BUSCA]]
+    return {
+        "orcamento": orcamento,
+        "entregue_30_chars": entregue(tamanhos),
+        "citacao": citacao(trechos_30, essenciais),
+    }
 
 
 _ORDEM_DO_NIVEL = ("essencial", "relacionado", "nao_se_aplica")

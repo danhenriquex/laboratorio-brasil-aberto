@@ -103,6 +103,19 @@
         "ndcg_10": { "type": "number" },
         "sancoes": { "$ref": "#/$defs/essenciais", "description": "R1: essenciais com _dpg no id, agregados sobre todas as perguntas (só no total)" },
         "outros": { "$ref": "#/$defs/essenciais", "description": "R1: os demais essenciais, agregados sobre todas as perguntas (só no total)" },
+        "orcamento": {
+          "description": "R2: o recall médio dos essenciais com 2.000, 4.000 e 8.000 caracteres entregues (research R4 do R2)",
+          "type": "object", "additionalProperties": false,
+          "properties": { "2000": { "type": "number" }, "4000": { "type": "number" }, "8000": { "type": "number" } }
+        },
+        "trechos_no_orcamento": {
+          "description": "R2: quantos trechos couberam, em média, em cada orçamento",
+          "type": "object", "additionalProperties": false,
+          "properties": { "2000": { "type": "number" }, "4000": { "type": "number" }, "8000": { "type": "number" } }
+        },
+        "entregue_30_chars": { "type": "number", "minimum": 0, "description": "R2: caracteres médios dos 30 primeiros trechos" },
+        "citacao_exata": { "type": ["number", "null"], "description": "R2: fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro (research R5 do R2)" },
+        "dispositivos_por_achado": { "type": ["number", "null"], "description": "R2: média de dispositivos do trecho que trouxe cada essencial achado nos 30" },
         "resposta": {
           "type": "object",
           "properties": {

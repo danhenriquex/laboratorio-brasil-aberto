@@ -139,7 +139,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - **citação exata:** a fração dos essenciais encontrados nos 30 cujo primeiro trecho cobre só ele, inteiro, e a média de dispositivos por achado; na divisão por dispositivo, 100%;
   - os agregados por tipo e no total, e os campos novos validando no `rodada.schema.json`, sem invalidar as rodadas do R0 e do R1;
   - **comparação:** `contexto_igualado` com o teste do sinal e o bootstrap no recall com 4.000 caracteres, e a saída formatada mostrando os dois lado a lado.
-- [ ] T012 [US2] Implementar:
+- [x] T012 [US2] Implementar:
   - em `P/src/rag_trilha/rodada.py`, a busca ordenando todos os trechos para o orçamento, sem mudar os 30 primeiros;
   - em `P/src/rag_trilha/metricas.py`, o orçamento, o texto entregue e a citação;
   - em `P/src/rag_trilha/comparacao.py`, o `contexto_igualado`;
