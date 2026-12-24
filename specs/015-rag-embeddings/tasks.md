@@ -205,7 +205,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 ## Phase 6: Fechamento
 
-- [ ] T018 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
+- [x] T018 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
 - [ ] T019 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
 - [ ] T020 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;

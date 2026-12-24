@@ -4,7 +4,7 @@ O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-ra
 
 - **O conjunto** (`conjunto/perguntas.yaml`): perguntas sobre o CTB com relevância em três níveis por dispositivo e o comportamento esperado, conferidas contra a versão do corpus do E10 e aprovadas por quem estuda.
 - **O medidor**: roda uma configuração (`configuracoes/*.yaml`) sobre o conjunto, grava a rodada em `rodadas/` e compara rodadas pergunta a pergunta.
-- **O orçamento** (`orcamento.json`): US$ 0,50 por rodada e US$ 2,00 no total, travados no código.
+- **O orçamento** (`orcamento.json`): US$ 0,50 por rodada, US$ 0,10 por indexação comercial e US$ 2,00 no total, travados no código.
 
 ## Comandos
 
@@ -33,6 +33,10 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r1-bge-m3` | R1: a busca do `r0-ponto-de-partida` pelo índice guardado, a referência dos outros modelos |
 | `r1-e5-large` | R1: multilingual-e5-large, com `query: ` na pergunta e `passage: ` no trecho |
 | `r1-arctic-l-v2` | R1: Snowflake Arctic Embed L v2.0, com `query: ` só na pergunta |
+| `r1-openai-3-large` | R1: OpenAI text-embedding-3-large pelo OpenRouter (US$ 0,13 por milhão de tokens) |
+| `r1-gemini-2` | R1: Google Gemini Embedding 2 pelo OpenRouter (US$ 0,20 por milhão) |
+| `r1-voyage-4-large` | R1: Voyage 4 large pelo OpenRouter (US$ 0,12 por milhão) |
+| `r1-prova-da-trava` | A `r1-openai-3-large` com teto de US$ 0,00001: o índice fica `incompleto` antes do primeiro lote, sem gasto |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -51,6 +55,18 @@ embedding:
 ```
 
 Mudar o formato pede `indexar --refazer`; a rodada recusa um índice feito com outro formato.
+
+Com `fornecedor: openrouter`, a configuração precisa de `preco.entrada_por_milhao` e `teto_por_indexacao_usd`:
+
+```yaml
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+```
+
+`indexar` chama o OpenRouter em lotes de 64. Antes de cada lote, confere o pior caso (caracteres ÷ 3 × preço) contra o teto da indexação e contra o orçamento total. O custo vem do `usage.cost` do provedor, ou dos tokens quando ele falta. Completa ou não, a indexação lança o gasto no `orcamento.json` como `indexacao:<modelo>:<data>`. O texto repetido no corpus é vetorizado uma vez só.
 
 ## Variáveis
 
