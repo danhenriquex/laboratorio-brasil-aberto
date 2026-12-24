@@ -30,6 +30,7 @@ from datetime import UTC, datetime
 
 from rag_trilha.embeddings import Formato, criar_embedding
 from rag_trilha.indice import ErroIndice, indexar, indice_valido
+from rag_trilha.openrouter import ErroConfiguracaoComercial, conferir_configuracao_comercial, criar_embedding_openrouter
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
 from rag_trilha.rodada import ErroRodada, configuracao_de_resposta, ler_configuracao, rodar
@@ -166,14 +167,26 @@ def _indexar(config: Configuracao, args) -> int:
     conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]
     argumentos = {"corpus": corpus, "perguntas": conjunto.perguntas, "formato": formato, "dir_dados": config.dir_dados}
+    comercial = configuracao["embedding"].get("fornecedor", "local") == "openrouter"
+    if comercial:
+        conferir_configuracao_comercial(configuracao)
     if not args.refazer and indice_valido(modelo=modelo, **argumentos) is not None:
         print(f"{modelo} já indexado para o corpus {corpus.versao} com este formato; use --refazer para refazer")
         return 0
-    embedding = args.fabrica_embedding(modelo, config.dir_dados)
+    orcamento = None
+    if comercial:
+        orcamento = Orcamento.carregar()
+        embedding = criar_embedding_openrouter(configuracao, config, orcamento)
+    else:
+        embedding = args.fabrica_embedding(modelo, config.dir_dados)
+    agora = datetime.now(UTC)
     try:
-        dados = indexar(embedding=embedding, agora=datetime.now(UTC), refazer=args.refazer, **argumentos)
+        dados = indexar(embedding=embedding, agora=agora, refazer=args.refazer, **argumentos)
     except Exception as erro:  # o índice ficou incompleto, com o motivo gravado
         raise ErroComando(f"índice de {modelo} incompleto: {type(erro).__name__}: {erro}", saida=3) from None
+    finally:
+        if orcamento is not None and embedding.gasto.fonte != "nenhum":
+            orcamento.lancar(f"indexacao:{modelo}:{agora.isoformat()}", embedding.gasto)  # completa ou não
     latencia = dados["latencia_pergunta_ms"]
     print(
         f"{dados['trechos']} trechos indexados com {modelo} ({dados['textos_distintos']} textos distintos) "
@@ -331,7 +344,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

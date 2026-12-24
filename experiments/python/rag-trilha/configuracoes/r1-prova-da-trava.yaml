@@ -1,0 +1,15 @@
+nome: r1-prova-da-trava
+# R1: a r1-openai-3-large com teto mínimo, para provar a trava sem gastar (T014)
+embedding:
+  modelo: openai/text-embedding-3-large
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.13}
+  teto_por_indexacao_usd: 0.00001  # prova da trava: o índice fica incompleto antes do primeiro lote, sem gasto
+trecho: dispositivo
+busca: densa_exata
+k_contexto: 10

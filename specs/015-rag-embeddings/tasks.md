@@ -145,7 +145,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Independent Test**: com o `respx`, `indexar` uma configuração `openrouter` grava um índice completo, lança o custo no orçamento e `rodar` funciona sem rede.
 
-- [ ] T010 [P] [US2] Testes em `P/tests/unit/test_openrouter.py`, com o `respx`:
+- [x] T010 [P] [US2] Testes em `P/tests/unit/test_openrouter.py`, com o `respx`:
   - **a chamada:**
     - o corpo é `{"model", "input": [...]}` com lotes de 64;
     - a ordem dos vetores segue a do `input`, mesmo que a resposta venha com `index` fora de ordem;
@@ -156,22 +156,22 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
     - a mensagem não traz a chave, nem quando o provedor a devolve no corpo;
   - **teto:** atingido antes de um lote, nenhuma chamada sai, o índice fica `incompleto` com o motivo e o gasto dos lotes anteriores vai para o orçamento;
   - **configuração:** sem chave, saída 2 com `defina OPENROUTER_API_KEY no .env`; sem `preco` ou sem `teto_por_indexacao_usd`, saída 2.
-- [ ] T011 [US2] Implementar `P/src/rag_trilha/openrouter.py`:
+- [x] T011 [US2] Implementar `P/src/rag_trilha/openrouter.py`:
   - `httpx` com o prazo de `RAG_TRILHA_PRAZO_MODELO_S`;
   - o pior caso de cada lote (caracteres ÷ 3 × preço);
   - `TetoDaRodada` e `Orcamento` do R0 aplicados à indexação, com o lançamento `indexacao:<modelo>:<data>`;
   - no índice comercial: tokens, custo, fonte e `custo_mil_perguntas_usd`.
 
   Ligar ao `criar_embedding` pelo `fornecedor`. Rode a suíte inteira.
-- [ ] T012 [US2] Teste de ponta a ponta em `P/tests/integration/test_indexar_comercial.py`, com o `respx`:
+- [x] T012 [US2] Teste de ponta a ponta em `P/tests/integration/test_indexar_comercial.py`, com o `respx`:
   - `indexar` uma configuração `openrouter` grava o índice completo e o lançamento;
   - `rodar --so-busca` funciona com a rede bloqueada e sem nova chamada;
   - a chave não aparece em nenhum arquivo gravado.
-- [ ] T013 [US2] **Parada para quem estuda: aprovar os modelos e o gasto.**
+- [x] T013 [US2] **Parada para quem estuda: aprovar os modelos e o gasto.**
   - Criar `P/configuracoes/r1-openai-3-large.yaml` e `P/configuracoes/r1-gemini-2.yaml`, e o opcional `r1-voyage-4-large.yaml`. Todos com o preço do catálogo do OpenRouter na data e `teto_por_indexacao_usd: 0.10`.
   - Reconferir no catálogo (`/api/v1/embeddings/models`) que os modelos continuam lá, com os preços.
   - Apresentar ao usuário a lista, os preços e a estimativa de gasto (research R6), e esperar a aprovação. Ele pode tirar ou trocar modelos.
-- [ ] T014 [US2] **Verificação real dos comerciais** (gasto real, dentro dos tetos):
+- [x] T014 [US2] **Verificação real dos comerciais** (gasto real, dentro dos tetos):
   - `orcamento`; `indexar` de cada configuração aprovada; `orcamento`; `rodar --so-busca` duas vezes por modelo; `comparar` com o BGE-M3;
   - conferir:
     - a dimensão de cada modelo;
