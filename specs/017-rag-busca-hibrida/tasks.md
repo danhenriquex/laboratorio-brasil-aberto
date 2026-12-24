@@ -62,7 +62,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 - [x] T002 [P] Testes em `P/tests/unit/test_busca_config.py` e `P/tests/unit/test_comparacao.py` (data-model "Configuração" e "Comparação e tabela"; `S/contracts/cli.md`):
   - **configuração:** o texto `densa_exata` é o mesmo que `{tipo: densa}`; os blocos da esparsa e da híbrida são lidos com `preparo`, `k1`, `b`, `k_rrf` e a divisão da esparsa; tipo desconhecido, `preparo` diferente de `portugues`, `k1` ≤ 0, `b` fora de 0 a 1 e `k_rrf` ≤ 0 são recusados com as mensagens do contrato; a esparsa não exige o bloco `embedding`, e a densa e a híbrida exigem;
   - **comparação:** o teste do sinal e o bootstrap com 2.000 e com 4.000 caracteres, nessa ordem; a saída do `comparar` traz as duas frases, com o número formatado como no R2; rodadas do R2, que já registram os dois orçamentos, comparam sem mudança.
-- [ ] T003 Implementar a leitura da busca (em `P/src/rag_trilha/rodada.py` ou num módulo `busca_config.py`, conforme couber) e a comparação com os dois orçamentos em `P/src/rag_trilha/comparacao.py`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T003 Implementar a leitura da busca (em `P/src/rag_trilha/rodada.py` ou num módulo `busca_config.py`, conforme couber) e a comparação com os dois orçamentos em `P/src/rag_trilha/comparacao.py`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [ ] T004 **A régua não mudou** (verificação real, sem custo):
   - `rag-trilha rodar r2-pequeno-grande --so-busca`;
   - `comparar` com `2026-12-24-143222-r2-pequeno-grande`.

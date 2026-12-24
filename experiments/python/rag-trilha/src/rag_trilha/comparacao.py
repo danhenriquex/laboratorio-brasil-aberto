@@ -13,7 +13,8 @@ from rag_trilha.estatistica import bootstrap_pareado, teste_do_sinal
 from rag_trilha.metricas import NOMES
 
 CRITERIOS = ("recall_30", "recall_10")
-ORCAMENTO_IGUALADO = "4000"  # o que 30 dispositivos entregam hoje (research R4 do R2)
+# o de 2.000 é a medida principal do R3 (research R7 do R3); o de 4.000, a do R2, o que 30 dispositivos entregam
+ORCAMENTOS_IGUALADOS = ("2000", "4000")
 TOLERANCIA = 1e-9
 
 
@@ -75,7 +76,7 @@ def comparar(pasta_a: Path, pasta_b: Path) -> Comparacao:
     comparacao = Comparacao(a=Path(pasta_a).name, b=Path(pasta_b).name)
     comparacao.so_em_uma = sorted(set(linhas_a) ^ set(linhas_b))
     valores: dict[str, dict[str, list[tuple[float, float]]]] = {}
-    igualado: dict[str, list[tuple[float, float]]] = {}
+    igualado: dict[str, dict[str, list[tuple[float, float]]]] = {}
 
     for pergunta, la in linhas_a.items():
         lb = linhas_b.get(pergunta)
@@ -92,9 +93,10 @@ def comparar(pasta_a: Path, pasta_b: Path) -> Comparacao:
                 for nome in NOMES:
                     valores.setdefault(chave, {}).setdefault(nome, []).append((ma[nome], mb[nome]))
             if la.get("orcamento") and lb.get("orcamento"):
-                par = (la["orcamento"][ORCAMENTO_IGUALADO]["recall"], lb["orcamento"][ORCAMENTO_IGUALADO]["recall"])
-                for chave in (la["tipo"], "total"):
-                    igualado.setdefault(chave, []).append(par)
+                for orcamento in ORCAMENTOS_IGUALADOS:
+                    par = (la["orcamento"][orcamento]["recall"], lb["orcamento"][orcamento]["recall"])
+                    for chave in (la["tipo"], "total"):
+                        igualado.setdefault(orcamento, {}).setdefault(chave, []).append(par)
 
         ids_a, ids_b = _ids(la), _ids(lb)
         if ids_a != ids_b:
@@ -120,23 +122,28 @@ def comparar(pasta_a: Path, pasta_b: Path) -> Comparacao:
     total_a, total_b = _total_da_rodada(Path(pasta_a)), _total_da_rodada(Path(pasta_b))
     comparacao.sancoes = {nome: (total_a.get(nome), total_b.get(nome)) for nome in ("sancoes", "outros")}
 
-    if igualado:
-        pares = igualado["total"]
-        contagem_igualada = {"ganhou": 0, "perdeu": 0, "empatou": 0}
-        for a, b in pares:
-            contagem_igualada[_resultado(a, b)] += 1
-        comparacao.contexto_igualado = {
-            "orcamento": int(ORCAMENTO_IGUALADO),
-            "medias": {chave: (sum(a for a, _ in p) / len(p), sum(b for _, b in p) / len(p)) for chave, p in igualado.items()},
-            "teste_sinal": teste_do_sinal(**contagem_igualada),
-            "bootstrap": bootstrap_pareado([b - a for a, b in pares]),
-        }
+    for orcamento in ORCAMENTOS_IGUALADOS:
+        if orcamento in igualado:
+            comparacao.contexto_igualado[orcamento] = _igualado(int(orcamento), igualado[orcamento])
 
     comparacao.medias = {
         chave: {nome: (sum(a for a, _ in pares) / len(pares), sum(b for _, b in pares) / len(pares)) for nome, pares in por_nome.items()}
         for chave, por_nome in valores.items()
     }
     return comparacao
+
+
+def _igualado(orcamento: int, por_chave: dict[str, list[tuple[float, float]]]) -> dict:
+    pares = por_chave["total"]
+    contagem = {"ganhou": 0, "perdeu": 0, "empatou": 0}
+    for a, b in pares:
+        contagem[_resultado(a, b)] += 1
+    return {
+        "orcamento": orcamento,
+        "medias": {chave: (sum(a for a, _ in p) / len(p), sum(b for _, b in p) / len(p)) for chave, p in por_chave.items()},
+        "teste_sinal": teste_do_sinal(**contagem),
+        "bootstrap": bootstrap_pareado([b - a for a, b in pares]),
+    }
 
 
 def _total_da_rodada(pasta: Path) -> dict:
@@ -184,8 +191,7 @@ def formatar(c: Comparacao) -> str:
             f"intervalo de 95% da diferença média do recall@30 (B − A): {bt['diferenca_media']:+.3f} "
             f"[{inferior:+.3f}, {superior:+.3f}], bootstrap com {bt['reamostragens']} reamostragens, semente {bt['semente']}"
         )
-    if c.contexto_igualado:
-        ci = c.contexto_igualado
+    for ci in c.contexto_igualado.values():
         t, bt = ci["teste_sinal"], ci["bootstrap"]
         inferior, superior = bt["ic95"]
         veredito = "passa do acaso" if t["passa_do_acaso"] else "não passa do acaso"

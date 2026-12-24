@@ -20,6 +20,7 @@ import numpy as np
 import yaml
 
 from rag_trilha.busca import K_BUSCA, Achado, buscar
+from rag_trilha.busca_config import ErroBusca, ler_busca
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
 from rag_trilha.divisao import Divisao, ErroDivisao, artigo_de, ler_divisao
@@ -61,10 +62,12 @@ def ler_configuracao(nome: str, pasta: Path = DIR_CONFIGURACOES) -> dict:
     dados = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
     if dados.get("nome") != nome:
         raise ErroRodada(f"{caminho}: o campo nome precisa ser {nome!r}")
-    if not (dados.get("embedding") or {}).get("modelo"):
+    try:
+        busca = ler_busca(dados.get("busca"))
+    except ErroBusca as erro:
+        raise ErroRodada(f"{caminho}: {erro}") from None
+    if busca.tipo != "esparsa" and not (dados.get("embedding") or {}).get("modelo"):
         raise ErroRodada(f"{caminho}: falta embedding.modelo")
-    if dados.get("busca", "densa_exata") != "densa_exata":
-        raise ErroRodada(f"{caminho}: a trilha só tem busca densa_exata até o R3")
     try:
         ler_divisao(dados.get("trecho"))
     except ErroDivisao as erro:
@@ -397,4 +400,4 @@ def rodar_busca(**argumentos) -> Path:
     return rodar(**argumentos)
 
 
-__all__ = ["ErroIndice", "ErroRodada", "TetoAtingido", "ErroModelo", "ler_configuracao", "rodar", "rodar_busca", "NENHUM"]
+__all__ = ["NENHUM", "ErroIndice", "ErroModelo", "ErroRodada", "TetoAtingido", "ler_configuracao", "rodar", "rodar_busca"]
