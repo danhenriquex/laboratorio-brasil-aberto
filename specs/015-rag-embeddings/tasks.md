@@ -145,7 +145,7 @@ description: "Lista de tarefas do R1 — Embeddings abertos e comerciais na busc
 
 **Independent Test**: com o `respx`, `indexar` uma configuração `openrouter` grava um índice completo, lança o custo no orçamento e `rodar` funciona sem rede.
 
-- [ ] T010 [P] [US2] Testes em `P/tests/unit/test_openrouter.py`, com o `respx`:
+- [x] T010 [P] [US2] Testes em `P/tests/unit/test_openrouter.py`, com o `respx`:
   - **a chamada:**
     - o corpo é `{"model", "input": [...]}` com lotes de 64;
     - a ordem dos vetores segue a do `input`, mesmo que a resposta venha com `index` fora de ordem;
