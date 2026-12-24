@@ -115,7 +115,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
   Copiar o schema para `P/src/rag_trilha/esquemas/indice.schema.json`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [x] T009 [US1] Criar `P/configuracoes/r2-artigo.yaml` e `P/configuracoes/r2-tamanho-fixo.yaml`, com o bloco `embedding` igual ao do `r1-gemini-2`. Conferir sem rede o número de trechos e o tamanho de cada divisão, e a estimativa de custo pelo pior caso (caracteres ÷ 3 × preço). Se alguma passar de US$ 0,05, pare e avise o usuário.
-- [ ] T010 [US1] **Verificação real do artigo e do tamanho fixo** (gasto real, perto de US$ 0,03):
+- [x] T010 [US1] **Verificação real do artigo e do tamanho fixo** (gasto real, perto de US$ 0,03):
   - `orcamento`; `indexar` das duas; `orcamento`;
   - `rodar --so-busca` duas vezes cada (SC-003);
   - `comparar` cada uma com a rodada do dispositivo da T006.
