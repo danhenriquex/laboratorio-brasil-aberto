@@ -132,7 +132,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Independent Test**: `comparar` entre o dispositivo e o artigo mostra o recall@30 e o recall com 4.000 caracteres lado a lado, com o teste do sinal e o bootstrap nos dois.
 
-- [ ] T011 [P] [US2] Testes em `P/tests/unit/test_metricas_cobertura.py`, `P/tests/unit/test_comparacao.py` e `P/tests/integration/test_rodada_busca.py` (research R4 e R5):
+- [x] T011 [P] [US2] Testes em `P/tests/unit/test_metricas_cobertura.py`, `P/tests/unit/test_comparacao.py` e `P/tests/integration/test_rodada_busca.py` (research R4 e R5):
   - **orçamento:** os trechos entram na ordem enquanto a soma cabe; o primeiro que não cabe encerra a entrega, sem pular para um menor; um trecho maior que o orçamento na primeira posição entrega nada e dá recall zero; registra quantos trechos couberam;
   - o orçamento olha além dos 30 primeiros: 8.000 caracteres com dispositivos usa cerca de 60 trechos;
   - **texto entregue:** os caracteres dos 30 primeiros;
