@@ -90,7 +90,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - copiar o schema para `P/src/rag_trilha/esquemas/indice-esparso.schema.json`.
 
   Rode a suíte inteira.
-- [ ] T007 [P] [US1] Testes em `P/tests/integration/test_rodada_hibrida.py` (research R5; data-model "Rodada"), com um corpus pequeno de teste:
+- [x] T007 [P] [US1] Testes em `P/tests/integration/test_rodada_hibrida.py` (research R5; data-model "Rodada"), com um corpus pequeno de teste:
   - `indexar` com a esparsa monta o índice local, sem lançamento no `orcamento.json` e sem tocar o embedding;
   - `rodar --so-busca` com a esparsa sobre o dispositivo entrega os artigos na ordem do primeiro dispositivo achado; com a esparsa sobre o artigo, na ordem da esparsa; as métricas são as do R2;
   - o `rodada.json` traz `indice.busca`, `indice.esparsa`, `latencia_busca_ms` (que já existe) e `perguntas_sem_termo`, e valida no `R0/contracts/rodada.schema.json` com os campos novos opcionais, sem invalidar as rodadas do R0 ao R2;
