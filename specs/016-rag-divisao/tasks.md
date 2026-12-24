@@ -62,7 +62,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
 
 **Purpose**: a divisão como módulo, as métricas contando os dispositivos cobertos e a prova de que a régua do R1 não mudou. Bloqueia todas as histórias.
 
-- [ ] T002 [P] Testes em `P/tests/unit/test_divisao.py` (research R1 e R2; data-model "Configuração" e "Trecho"), com um corpus pequeno de teste:
+- [x] T002 [P] Testes em `P/tests/unit/test_divisao.py` (research R1 e R2; data-model "Configuração" e "Trecho"), com um corpus pequeno de teste:
   - **configuração:** o texto `dispositivo` é o mesmo que `{divisao: dispositivo}`; regra desconhecida, parâmetro faltando, `sobreposicao` maior ou igual a `palavras` e `trechos` fora de 1 a N são recusados com as mensagens de `S/contracts/cli.md`;
   - **nome:** `dispositivo`, `artigo`, `tamanho_fixo-110-22`, `semantica-364`;
   - **dispositivo:** um trecho por dispositivo com texto, com o id, o texto e a ordem do corpus, cobrindo só ele, inteiro;
@@ -73,7 +73,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - a expansão põe cada dispositivo na posição, em trechos, do primeiro trecho que o cobre, e conta uma vez só quem aparece em dois trechos (sobreposição);
   - recall@5, @10 e @30 contam os essenciais cobertos pelos k primeiros trechos;
   - o MRR usa a posição do primeiro trecho que cobre um essencial;
-  - o nDCG@10 soma, por trecho, os níveis dos dispositivos relevantes cobertos pela primeira vez;
+  - o nDCG@10 usa, por trecho, o maior nível entre os dispositivos relevantes cobertos pela primeira vez, e fica entre 0 e 1 mesmo com um artigo de vários relevantes na primeira posição;
   - **na divisão por dispositivo**, as cinco métricas dão exatamente o mesmo que as do R0 para o mesmo ranking;
   - sanções e demais (R1) contados sobre a cobertura.
 - [ ] T004 Implementar `P/src/rag_trilha/divisao.py` (Divisao, Trecho com `cobre`, as regras `dispositivo`, `artigo` e `tamanho_fixo`, o nome e a leitura da configuração) e as métricas sobre a cobertura em `P/src/rag_trilha/metricas.py`. A `semantica` fica para a T015. Rode a suíte inteira.
