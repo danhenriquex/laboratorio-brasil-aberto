@@ -69,7 +69,7 @@ description: "Lista de tarefas do R2 — Divisão do texto na busca"
   - **artigo:** um trecho por artigo com os dispositivos na ordem, separados por quebra de linha, começando pelo caput ("Art. N."); cobre todos, inteiros; artigos com letra (`art10-1`) ficam separados do `art10`; revogados e vetados não entram;
   - **tamanho fixo:** janelas de `palavras` com passo `palavras − sobreposicao` sobre o texto corrido, na ordem; a última janela pega o fim do corpus; a cobertura marca `inteiro` só quando todas as palavras do dispositivo estão na janela; um dispositivo maior que a janela aparece em mais de uma, como `parte`; ids `fixo-0000` em diante;
   - a divisão é determinística: duas chamadas dão os mesmos trechos.
-- [ ] T003 [P] Testes em `P/tests/unit/test_metricas_cobertura.py` (research R3), com rankings feitos à mão:
+- [x] T003 [P] Testes em `P/tests/unit/test_metricas_cobertura.py` (research R3), com rankings feitos à mão:
   - a expansão põe cada dispositivo na posição, em trechos, do primeiro trecho que o cobre, e conta uma vez só quem aparece em dois trechos (sobreposição);
   - recall@5, @10 e @30 contam os essenciais cobertos pelos k primeiros trechos;
   - o MRR usa a posição do primeiro trecho que cobre um essencial;

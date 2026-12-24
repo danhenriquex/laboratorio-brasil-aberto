@@ -33,7 +33,7 @@ Conferido em 2026-12-24, sobre o corpus `1bc08fd5-cf68-4863-a4f6-dfd07874aad1` (
   - a busca devolve trechos; a lista de dispositivos é a expansão dos trechos na ordem, cada dispositivo na primeira posição (em trechos) em que aparece;
   - **recall@k:** essenciais cobertos pelos k primeiros trechos ÷ essenciais;
   - **MRR:** 1 ÷ posição, em trechos, do primeiro trecho que cobre um essencial;
-  - **nDCG@10:** o ganho de um trecho é a soma dos níveis dos dispositivos relevantes que ele cobre pela primeira vez, com o ideal calculado do mesmo jeito sobre os dispositivos, um por posição. Na divisão por dispositivo, isso dá exatamente o nDCG do R0.
+  - **nDCG@10:** o ganho de um trecho é o maior nível entre os dispositivos relevantes que ele cobre pela primeira vez, com o ideal dos níveis marcados, um por posição, como no R0. Somar os níveis passaria de 1: um artigo na primeira posição com três relevantes somaria mais do que o ideal, que os espalha por três posições. Com o maior nível, o valor fica entre 0 e 1, e na divisão por dispositivo dá exatamente o nDCG do R0.
 - **Motivo:** o essencial é um dispositivo, e é ele que a resposta cita. Contar pelo trecho favoreceria trechos grandes, e por isso o contexto igualado (R4) acompanha toda comparação.
 - **Prova da régua:** com a divisão por dispositivo, as três métricas têm de dar o mesmo que a rodada do Gemini do R1 (recall@30 0,753), o SC-002.
 
