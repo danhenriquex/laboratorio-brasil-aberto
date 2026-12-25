@@ -1,0 +1,11 @@
+nome: r3-esparsa-artigo
+# R3: BM25 sobre o artigo inteiro, entregando o artigo. No artigo, "Penalidade - multa." pesa junto com o resto do
+# artigo, e não empata com as outras 74 iguais, como no dispositivo (research R1 do R3).
+trecho:
+  divisao: artigo
+busca:
+  tipo: esparsa
+  preparo: portugues
+  k1: 1.2
+  b: 0.75
+k_contexto: 10

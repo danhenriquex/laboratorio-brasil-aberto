@@ -141,34 +141,42 @@ def test_comparar_rodada_inexistente(tmp_path, capsys, monkeypatch):
 # --- US2: o contexto igualado na comparação (T011 do R2) ----------------------------------------------------------
 
 
-def _com_orcamento(linha, r4000):
-    linha["orcamento"] = {"2000": {"recall": r4000, "trechos": 1}, "4000": {"recall": r4000, "trechos": 2}, "8000": {"recall": r4000, "trechos": 3}}
+def _com_orcamento(linha, r4000, r2000=None):
+    r2000 = r4000 if r2000 is None else r2000
+    linha["orcamento"] = {"2000": {"recall": r2000, "trechos": 1}, "4000": {"recall": r4000, "trechos": 2}, "8000": {"recall": r4000, "trechos": 3}}
     return linha
 
 
-def test_contexto_igualado_com_o_teste_no_recall_com_4000(tmp_path):
+def test_contexto_igualado_com_o_teste_com_2000_e_com_4000(tmp_path):
     a = _gravar(tmp_path / "a", [
-        _com_orcamento(_linha("p1", "literal", ["x"], 0.0, 1.0), 0.0),
-        _com_orcamento(_linha("p2", "literal", ["x"], 0.0, 1.0), 0.5),
-        _com_orcamento(_linha("p3", "parafrase", ["x"], 0.0, 1.0), 1.0),
+        _com_orcamento(_linha("p1", "literal", ["x"], 0.0, 1.0), 0.0, r2000=0.0),
+        _com_orcamento(_linha("p2", "literal", ["x"], 0.0, 1.0), 0.5, r2000=0.0),
+        _com_orcamento(_linha("p3", "parafrase", ["x"], 0.0, 1.0), 1.0, r2000=1.0),
     ], "a")
     b = _gravar(tmp_path / "b", [
-        _com_orcamento(_linha("p1", "literal", ["y"], 0.0, 1.0), 1.0),  # ganhou com 4.000
-        _com_orcamento(_linha("p2", "literal", ["y"], 0.0, 1.0), 1.0),  # ganhou
-        _com_orcamento(_linha("p3", "parafrase", ["y"], 0.0, 1.0), 0.0),  # perdeu
+        _com_orcamento(_linha("p1", "literal", ["y"], 0.0, 1.0), 1.0, r2000=0.0),  # ganhou com 4.000, empatou com 2.000
+        _com_orcamento(_linha("p2", "literal", ["y"], 0.0, 1.0), 1.0, r2000=1.0),  # ganhou nos dois
+        _com_orcamento(_linha("p3", "parafrase", ["y"], 0.0, 1.0), 0.0, r2000=0.0),  # perdeu nos dois
     ], "b")
     c = comparar(a, b)
-    igualado = c.contexto_igualado
-    assert igualado["orcamento"] == 4000
-    assert igualado["medias"]["total"] == pytest.approx((0.5, 2 / 3))
-    assert igualado["medias"]["literal"] == pytest.approx((0.25, 1.0))
-    assert igualado["teste_sinal"]["ganhou"] == 2 and igualado["teste_sinal"]["perdeu"] == 1
-    assert igualado["bootstrap"]["diferenca_media"] == pytest.approx(1 / 6)
+    assert list(c.contexto_igualado) == ["2000", "4000"]  # o de 2.000, a medida principal do R3, primeiro
+    quatro = c.contexto_igualado["4000"]
+    assert quatro["orcamento"] == 4000
+    assert quatro["medias"]["total"] == pytest.approx((0.5, 2 / 3))
+    assert quatro["medias"]["literal"] == pytest.approx((0.25, 1.0))
+    assert quatro["teste_sinal"]["ganhou"] == 2 and quatro["teste_sinal"]["perdeu"] == 1
+    assert quatro["bootstrap"]["diferenca_media"] == pytest.approx(1 / 6)
+    dois = c.contexto_igualado["2000"]
+    assert dois["orcamento"] == 2000
+    assert dois["medias"]["total"] == pytest.approx((1 / 3, 1 / 3))
+    assert (dois["teste_sinal"]["ganhou"], dois["teste_sinal"]["perdeu"], dois["teste_sinal"]["empatou"]) == (1, 1, 1)
     texto = formatar(c)
-    assert "contexto igualado, recall com 4.000 caracteres" in texto and "recall@30" in texto
+    assert "contexto igualado, recall com 2.000 caracteres (lado a lado com o recall@30 acima): 0.333 → 0.333" in texto
+    assert "contexto igualado, recall com 4.000 caracteres (lado a lado com o recall@30 acima): 0.500 → 0.667" in texto
+    assert texto.index("2.000 caracteres") < texto.index("4.000 caracteres")
 
 
 def test_sem_orcamento_nas_rodadas_o_contexto_igualado_fica_de_fora(rodadas):
     c = comparar(*rodadas)
     assert c.contexto_igualado == {}
-    assert "4.000 caracteres" not in formatar(c)
+    assert "caracteres" not in formatar(c)

@@ -1,0 +1,80 @@
+# Verificação real do R3 (2026-12-24)
+
+Rodadas na máquina do R0 (Apple M1, 8 GB). Corpus `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`, conjunto versão 1. Nada no R3 chama a rede.
+
+## T004: a régua não mudou
+
+A comparação passou a fazer o teste pareado com 2.000 e com 4.000 caracteres, e a configuração passou a ler o campo `busca`. A densa do pequeno→grande, que é a referência do R3, tem de dar o mesmo que no R2.
+
+- Comando: `rag-trilha rodar r2-pequeno-grande --so-busca`, que lê o índice guardado no R1, sem vetorizar nada.
+- Rodada: `2026-12-24-195147-r2-pequeno-grande`, comparada com a do R2, `2026-12-24-143222-r2-pequeno-grande`.
+- Gasto: nenhum. O orçamento seguiu em US$ 0,26 de US$ 2,00.
+
+| | R2 | R3, a mesma configuração |
+|---|---|---|
+| recall com 2.000 caracteres | 0,754 | 0,754 |
+| recall com 4.000 caracteres | 0,939 | 0,939 |
+| recall@30 | 1,000 | 1,000 |
+| sanções nos 30 | 39/39 | 39/39 |
+| latência da busca (p50 / p95) | — | 1,5 ms / 1,6 ms |
+
+- As 59 perguntas empatam nos três testes (recall@30, 2.000 e 4.000 caracteres; p = 1,000), e nenhuma lista mudou.
+- O `comparar` mostra o de 2.000 antes do de 4.000.
+
+**Achado:** a rodada já grava `latencia_busca_ms` (p50 e p95) desde o R0. O campo `tempo_busca_ms` que o plano previa seria redundante; a esparsa e a híbrida usam o que existe. O modelo de dados, a pesquisa e a T007 foram corrigidos.
+
+**Resultado:** a régua é a mesma. O SC-002 está atendido.
+
+## T009: as duas esparsas, sem custo
+
+**Índices**, montados local, sem modelo nem rede:
+
+| Índice | Trechos | Palavras distintas | Palavras por trecho | Tamanho | Tempo |
+|---|---|---|---|---|---|
+| `dispositivo--portugues-k1-1.2-b-0.75` | 1.910 | 2.724 | 12,3 | 1.229 KB | 0,41 s |
+| `artigo--portugues-k1-1.2-b-0.75` | 364 | 2.724 | 64,6 | 557 KB | 0,41 s |
+
+- O preparo reduz as 4.373 palavras distintas do corpus a 2.724 radicais.
+- Preparo: `snowballstemmer` 3.2.1 e a lista de 203 palavras vazias do Postgres. A lista tira "não" e "sem", que mudam o sentido de um texto jurídico; o Postgres faz o mesmo.
+- O radical do Snowball junta "multa" e "multas" ("mult"), mas não "infração" e "infrações" ("infraçã" e "infraçõ").
+
+**Rodadas**, duas de cada; a repetição dá as mesmas métricas (SC-003). O orçamento seguiu em US$ 0,26.
+
+| | Densa (T004) | Esparsa no dispositivo | Esparsa no artigo |
+|---|---|---|---|
+| Rodada | `…195147-r2-pequeno-grande` | `…201744-r3-esparsa-dispositivo` | `…201745-r3-esparsa-artigo` |
+| recall com **2.000** caracteres | **0,754** | 0,399 | 0,483 |
+| recall com 4.000 caracteres | 0,939 | 0,468 | 0,645 |
+| recall@10 | 0,969 | 0,644 | 0,754 |
+| recall@30 | 1,000 | 0,802 | 0,825 |
+| MRR | — | 0,520 | 0,597 |
+| nDCG@10 | 0,564 | 0,332 | 0,380 |
+| sanções nos 30 | 39/39 | 26/39 | 28/39 |
+| perguntas sem palavra do corpus | — | 0 | 0 |
+| latência da busca (p50) | 1,5 ms | 0,8 ms | 0,3 ms |
+
+**Com 2.000 caracteres, por tipo:**
+
+| Tipo | Densa | Esparsa no dispositivo | Esparsa no artigo |
+|---|---|---|---|
+| literal | 1,000 | 0,900 | 0,900 |
+| paráfrase | 0,802 | 0,125 | 0,292 |
+| várias normas | 0,583 | 0,350 | 0,533 |
+| caso concreto | 0,641 | 0,179 | 0,154 |
+| vários saltos | 0,750 | 0,670 | 0,750 |
+
+**Teste pareado com 2.000 caracteres** (com 4.000 ao lado):
+
+| Comparação (A → B) | Ganhou / perdeu / empatou | p | Diferença [IC 95%] | Com 4.000 |
+|---|---|---|---|---|
+| densa → esparsa no dispositivo | 0 / 26 / 33 | < 0,001 | −0,355 [−0,469, −0,245] | −0,472, 0 / 31 / 28 |
+| densa → esparsa no artigo | 2 / 19 / 38 | < 0,001 | −0,271 [−0,390, −0,161] | −0,294, 1 / 21 / 37 |
+| esparsa no dispositivo → no artigo | 10 / 3 / 46 | 0,092 | +0,084 [−0,006, +0,177] | +0,178 [+0,090, +0,277], 12 / 0 / 47, p < 0,001 |
+
+**Leitura:**
+- **A esparsa sozinha perde da densa com folga**, nas duas unidades, e a diferença passa do acaso. A perda está onde a pergunta não usa as palavras da lei: paráfrase (0,802 → 0,125 e 0,292) e caso concreto (0,641 → 0,179 e 0,154).
+- **Nas literais, quase empata** (1,000 → 0,900 com 2.000 caracteres e 1,000 nas duas com 4.000). Nos vários saltos, a esparsa no artigo empata (0,750).
+- **A esparsa no artigo ganha da no dispositivo:** com 4.000 caracteres, por 12 a 0 (p < 0,001); com 2.000, por 10 a 3, sem passar do acaso (p = 0,092; o intervalo encosta no zero).
+- **Nenhuma pergunta ficou sem palavra do corpus:** o vocabulário do CTB cobre o das perguntas, mesmo nas de caso concreto.
+
+**A esparsa da híbrida: a esparsa no artigo**, a de maior recall com 2.000 caracteres (0,483 contra 0,399), escolhida antes de rodar a híbrida. A esparsa no dispositivo entra só na opcional `r3-hibrida-outra`.

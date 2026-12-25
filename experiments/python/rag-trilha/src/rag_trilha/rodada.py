@@ -20,10 +20,17 @@ import numpy as np
 import yaml
 
 from rag_trilha.busca import K_BUSCA, Achado, buscar
+from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
 from rag_trilha.divisao import Divisao, ErroDivisao, artigo_de, ler_divisao
 from rag_trilha.embeddings import Formato
+from rag_trilha.esparsa import (
+    ErroEsparsa,
+    buscar_esparsa,
+    carregar_indice_esparso,
+    tem_termo,
+)
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import (
@@ -61,10 +68,12 @@ def ler_configuracao(nome: str, pasta: Path = DIR_CONFIGURACOES) -> dict:
     dados = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
     if dados.get("nome") != nome:
         raise ErroRodada(f"{caminho}: o campo nome precisa ser {nome!r}")
-    if not (dados.get("embedding") or {}).get("modelo"):
+    try:
+        busca = ler_busca(dados.get("busca"))
+    except ErroBusca as erro:
+        raise ErroRodada(f"{caminho}: {erro}") from None
+    if busca.tipo != "esparsa" and not (dados.get("embedding") or {}).get("modelo"):
         raise ErroRodada(f"{caminho}: falta embedding.modelo")
-    if dados.get("busca", "densa_exata") != "densa_exata":
-        raise ErroRodada(f"{caminho}: a trilha só tem busca densa_exata até o R3")
     try:
         ler_divisao(dados.get("trecho"))
     except ErroDivisao as erro:
@@ -187,28 +196,19 @@ def rodar(
     if not perguntas:
         raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
     try:
-        formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
-    except ValueError as erro:
-        raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
-    try:
         divisao = ler_divisao(configuracao.get("trecho"))
-    except ErroDivisao as erro:
+        busca = ler_busca(configuracao.get("busca"))
+    except (ErroDivisao, ErroBusca) as erro:
         raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+    conferir_so_busca(busca, so_busca)
     if divisao.regra != "dispositivo" and not so_busca:
         raise ErroRodada(f"a divisão {divisao.nome} só é medida na busca (R2); rode com --so-busca")
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
-    guardado = carregar_indice(
-        corpus=corpus,
-        perguntas=perguntas,
-        modelo=configuracao["embedding"]["modelo"],
-        formato=formato,
-        dir_dados=dir_dados,
-        nome_configuracao=configuracao["nome"],
-        divisao=divisao,
-    )
-    for pergunta in perguntas:
-        guardado.vetor_da_pergunta(pergunta)  # recusa já, se alguma aprovada não foi indexada
-    trechos = {t.id: t for t in guardado.trechos}
+    if busca.tipo == "esparsa":
+        buscador = _Esparsa(configuracao, corpus, divisao, busca, dir_dados, perguntas)
+    else:
+        buscador = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
+    trechos = buscador.trechos
     if divisao.entrega == "artigo":
         # busca no pequeno, entrega o grande: o índice é o por dispositivo, e a rodada entrega o artigo de cada achado
         trechos = {t.id: t for t in Divisao("artigo").dividir(corpus)}
@@ -230,28 +230,23 @@ def rodar(
         "so_busca": so_busca,
         "custo": {"usd": 0, "fonte": "nenhum"},
         "indice": {
-            "modelo": guardado.metadados["modelo"],
-            "data": guardado.metadados["data"],
-            "dimensao": guardado.metadados["dimensao"],
-            # FR-007: a vetorização da pergunta foi medida na indexação; a rodada registra o que valia para ela
-            "latencia_pergunta_ms": guardado.metadados.get("latencia_pergunta_ms"),
-            "custo_mil_perguntas_usd": guardado.metadados.get("custo_mil_perguntas_usd"),
+            **buscador.indice_da_rodada(),
             "divisao": divisao.nome,
             **({"entrega": divisao.entrega} if divisao.entrega else {}),
         },
+        **buscador.extras_da_rodada(),
     }
     _gravar_json(pasta / "rodada.json", rodada)
     k_contexto = int(configuracao.get("k_contexto", 10))
 
     try:
-        indice = guardado.indice
         linhas_busca, latencias, grupos, linhas_resposta, para_sancoes, contextos = [], [], {}, [], [], []
         with (pasta / "perguntas.jsonl").open("w", encoding="utf-8") as saida:
             for pergunta in perguntas:
-                vetor = guardado.vetor_da_pergunta(pergunta)
+                entrada = buscador.entrada(pergunta)
                 inicio = cronometro()  # só a busca: o tempo de vetorizar a pergunta está no índice
                 # R2: a ordem inteira, para o orçamento de contexto passar dos 30; os 30 primeiros são os de sempre
-                ordem_inteira = buscar(indice, vetor, k=len(indice.ids))
+                ordem_inteira = buscador.ordenar(entrada)
                 latencias.append((cronometro() - inicio) * 1000)
                 if divisao.entrega == "artigo":
                     ordem_inteira = _por_artigo(ordem_inteira)
@@ -320,6 +315,84 @@ def rodar(
     rodada["estado"] = "completa"
     _gravar_json(pasta / "rodada.json", rodada)
     return pasta
+
+
+def conferir_so_busca(busca: Busca, so_busca: bool) -> None:
+    if busca.tipo != "densa" and not so_busca:
+        raise ErroRodada(f"a busca {busca.tipo} só roda com --so-busca até o redator usar o R3")
+
+
+class _Densa:
+    """A busca densa do R0 ao R2: o índice de vetores guardado e o vetor guardado de cada pergunta."""
+
+    def __init__(self, configuracao, corpus, divisao, dir_dados, perguntas) -> None:
+        try:
+            formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+        except ValueError as erro:
+            raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+        self.guardado = carregar_indice(
+            corpus=corpus,
+            perguntas=perguntas,
+            modelo=configuracao["embedding"]["modelo"],
+            formato=formato,
+            dir_dados=dir_dados,
+            nome_configuracao=configuracao["nome"],
+            divisao=divisao,
+        )
+        for pergunta in perguntas:
+            self.guardado.vetor_da_pergunta(pergunta)  # recusa já, se alguma aprovada não foi indexada
+        self.trechos = {t.id: t for t in self.guardado.trechos}
+
+    def entrada(self, pergunta):
+        return self.guardado.vetor_da_pergunta(pergunta)
+
+    def ordenar(self, vetor) -> list[Achado]:
+        indice = self.guardado.indice
+        return buscar(indice, vetor, k=len(indice.ids))
+
+    def indice_da_rodada(self) -> dict:
+        m = self.guardado.metadados
+        return {
+            "busca": "densa",
+            "modelo": m["modelo"],
+            "data": m["data"],
+            "dimensao": m["dimensao"],
+            # FR-007: a vetorização da pergunta foi medida na indexação; a rodada registra o que valia para ela
+            "latencia_pergunta_ms": m.get("latencia_pergunta_ms"),
+            "custo_mil_perguntas_usd": m.get("custo_mil_perguntas_usd"),
+        }
+
+    def extras_da_rodada(self) -> dict:
+        return {}
+
+
+class _Esparsa:
+    """O BM25 do R3 sobre a divisão da configuração, pelo índice esparso local; a pergunta entra como texto."""
+
+    def __init__(self, configuracao, corpus, divisao, busca, dir_dados, perguntas) -> None:
+        lista = divisao.dividir(corpus)
+        try:
+            self.indice = carregar_indice_esparso(
+                lista, divisao=divisao, busca=busca, dir_dados=dir_dados, versao_corpus=corpus.versao,
+                nome_configuracao=configuracao["nome"],
+            )
+        except ErroEsparsa as erro:
+            raise ErroRodada(str(erro)) from None
+        self.trechos = {t.id: t for t in lista}
+        self.preparo = busca.preparo
+        self.sem_termo = sum(not tem_termo(self.indice, p.texto) for p in perguntas)
+
+    def entrada(self, pergunta):
+        return pergunta.texto
+
+    def ordenar(self, texto) -> list[Achado]:
+        return buscar_esparsa(self.indice, texto)
+
+    def indice_da_rodada(self) -> dict:
+        return {"busca": "esparsa", "esparsa": {"nome": self.indice.nome, "divisao": self.indice.divisao, "preparo": self.preparo}}
+
+    def extras_da_rodada(self) -> dict:
+        return {"perguntas_sem_termo": self.sem_termo}
 
 
 def _por_artigo(ordem: list[Achado]) -> list[Achado]:
@@ -397,4 +470,4 @@ def rodar_busca(**argumentos) -> Path:
     return rodar(**argumentos)
 
 
-__all__ = ["ErroIndice", "ErroRodada", "TetoAtingido", "ErroModelo", "ler_configuracao", "rodar", "rodar_busca", "NENHUM"]
+__all__ = ["NENHUM", "ErroIndice", "ErroModelo", "ErroRodada", "TetoAtingido", "ler_configuracao", "rodar", "rodar_busca"]

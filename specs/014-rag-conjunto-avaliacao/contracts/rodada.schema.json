@@ -48,6 +48,7 @@
         }
       }
     },
+    "perguntas_sem_termo": { "type": "integer", "minimum": 0, "description": "R3: na esparsa e na híbrida, as perguntas sem nenhuma palavra do corpus depois do preparo" },
     "latencia_busca_ms": {
       "type": "object",
       "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
@@ -65,7 +66,10 @@
     "indice": {
       "description": "O índice guardado que a rodada leu (R1, specs/015-rag-embeddings); ausente nas rodadas do R0",
       "type": "object",
-      "required": ["modelo", "data", "dimensao"],
+      "anyOf": [
+        { "required": ["modelo", "data", "dimensao"] },
+        { "required": ["busca", "esparsa"], "properties": { "busca": { "const": "esparsa" } } }
+      ],
       "additionalProperties": false,
       "properties": {
         "modelo": { "type": "string" },
@@ -78,6 +82,14 @@
         },
         "custo_mil_perguntas_usd": { "type": ["number", "null"], "minimum": 0, "description": "R1, FR-007: só nos comerciais" },
         "divisao": { "type": "string", "description": "R2 (specs/016-rag-divisao): o nome da divisão do índice usado; ausente nas rodadas anteriores, que são por dispositivo" },
+        "busca": { "enum": ["densa", "esparsa", "hibrida"], "description": "R3 (specs/017-rag-busca-hibrida): a busca da rodada; ausente nas rodadas anteriores, que são densas" },
+        "esparsa": {
+          "type": "object",
+          "description": "R3: o índice esparso da esparsa ou da híbrida",
+          "required": ["nome", "divisao", "preparo"],
+          "properties": { "nome": { "type": "string" }, "divisao": { "type": "string" }, "preparo": { "type": "string" } }
+        },
+        "k_rrf": { "type": "integer", "minimum": 1, "description": "R3: o k da fusão pela posição, na híbrida" },
         "entrega": { "enum": ["artigo"], "description": "R2, opcional: a busca usou o índice por dispositivo e a rodada entregou o artigo de cada achado" }
       }
     }

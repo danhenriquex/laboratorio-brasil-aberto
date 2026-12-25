@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Índice esparso (BM25) do R3",
+  "type": "object",
+  "required": ["nome", "divisao", "preparo", "bm25", "versao_corpus", "data", "estado", "trechos"],
+  "properties": {
+    "nome": { "type": "string", "description": "<divisão>--<preparo>-k1-<k1>-b-<b>" },
+    "divisao": { "type": "string", "description": "o nome da divisão do R2 (dispositivo, artigo…)" },
+    "preparo": {
+      "type": "object",
+      "required": ["nome", "radical", "palavras_vazias"],
+      "properties": {
+        "nome": { "enum": ["portugues"] },
+        "radical": { "type": "string", "description": "snowballstemmer <versão>, português" },
+        "palavras_vazias": { "type": "string", "description": "a fonte e o número de palavras da lista" }
+      }
+    },
+    "bm25": {
+      "type": "object",
+      "required": ["k1", "b"],
+      "properties": {
+        "k1": { "type": "number", "exclusiveMinimum": 0 },
+        "b": { "type": "number", "minimum": 0, "maximum": 1 },
+        "idf": { "const": "ln(1 + (N - df + 0.5) / (df + 0.5))" }
+      }
+    },
+    "versao_corpus": { "type": "string" },
+    "data": { "type": "string", "format": "date-time" },
+    "estado": { "enum": ["completo", "incompleto"] },
+    "trechos": { "type": "integer", "minimum": 0 },
+    "palavras_distintas": { "type": "integer", "minimum": 0 },
+    "tamanho_medio_palavras": { "type": "number", "minimum": 0 },
+    "bytes_indice": { "type": "integer", "minimum": 0 },
+    "tempo_s": { "type": "number", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

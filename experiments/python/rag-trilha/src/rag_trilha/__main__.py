@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
 from rag_trilha.concordancia import (
     ErroConcordancia,
@@ -39,9 +40,16 @@ from rag_trilha.corpus import (
     ler_corpus,
     obter_copia,
 )
-from rag_trilha.divisao import ErroDivisao, ler_divisao
+from rag_trilha.divisao import Divisao, ErroDivisao, ler_divisao
 from rag_trilha.embeddings import Formato, criar_embedding
-from rag_trilha.indice import ErroIndice, indexar, indice_valido
+from rag_trilha.esparsa import (
+    ErroEsparsa,
+    carregar_indice_esparso,
+    gravar_indice_esparso,
+    montar_indice,
+    nome_do_indice,
+)
+from rag_trilha.indice import DIR_INDICES, ErroIndice, indexar, indice_valido
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.openrouter import (
     ErroConfiguracaoComercial,
@@ -51,6 +59,7 @@ from rag_trilha.openrouter import (
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
 from rag_trilha.rodada import (
     ErroRodada,
+    conferir_so_busca,
     configuracao_de_resposta,
     ler_configuracao,
     rodar,
@@ -186,8 +195,37 @@ def _mb(valor) -> str:
     return "—" if valor is None else f"{valor / 1e6:,.0f} MB".replace(",", ".")
 
 
+def _indexar_esparsa(config: Configuracao, configuracao: dict, divisao: Divisao, busca: Busca, corpus: Corpus, refazer: bool) -> int:
+    """O índice esparso do R3: local, sem modelo e sem custo; nada vai para o orçamento."""
+    trechos = divisao.dividir(corpus)
+    nome = nome_do_indice(divisao, busca)
+    if not refazer:
+        try:
+            carregar_indice_esparso(trechos, divisao=divisao, busca=busca, dir_dados=config.dir_dados,
+                                    versao_corpus=corpus.versao, nome_configuracao=configuracao["nome"])
+        except ErroEsparsa:
+            pass
+        else:
+            print(f"índice esparso {nome} já montado para o corpus {corpus.versao}; use --refazer para refazer")
+            return 0
+    inicio = time.perf_counter()
+    indice = montar_indice(trechos, divisao=divisao, busca=busca)
+    dados = gravar_indice_esparso(indice, dir_dados=config.dir_dados, dir_indices=DIR_INDICES, versao_corpus=corpus.versao,
+                                  tempo_s=time.perf_counter() - inicio)
+    print(
+        f"índice esparso {nome}: {dados['trechos']} trechos, {dados['palavras_distintas']} palavras distintas, "
+        f"{dados['tamanho_medio_palavras']:.1f} palavras por trecho em média; {dados['bytes_indice'] / 1024:.0f} KB em {dados['tempo_s']:.2f} s"
+    )
+    print(f"preparo: {dados['preparo']['radical']}; palavras vazias: {dados['preparo']['palavras_vazias']}")
+    return 0
+
+
 def _indexar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
+    busca = ler_busca(configuracao.get("busca"))
+    if busca.tipo == "esparsa":
+        _, corpus = _conjunto_conferido(config)
+        return _indexar_esparsa(config, configuracao, ler_divisao(configuracao.get("trecho")), busca, corpus, args.refazer)
     formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
     conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]
@@ -241,6 +279,7 @@ def _indexar(config: Configuracao, args) -> int:
 
 def _rodar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
+    conferir_so_busca(ler_busca(configuracao.get("busca")), args.so_busca)
     redator = juiz = orcamento = None
     if not args.so_busca:
         configuracao_de_resposta(configuracao)
@@ -392,7 +431,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroDivisao, ErroIndice, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

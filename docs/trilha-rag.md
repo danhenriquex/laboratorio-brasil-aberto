@@ -291,9 +291,14 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 
 **Como medir:** as métricas de busca do R0, separadas por tipo de pergunta. A hipótese natural é que a esparsa ganhe nas literais e a densa nas paráfrases, e por isso a separação importa: a média esconde essa troca.
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda** (2026-12-24, antes da medição):
+- a esparsa sozinha perde da densa no total, sobretudo na paráfrase e no caso concreto, e empata nas literais;
+- a híbrida com RRF ganha pouco da densa: com 2.000 caracteres a diferença passa do acaso, com 4.000 não;
+- a esparsa sobre o artigo ganha da esparsa sobre o dispositivo, por causa do texto repetido.
 
-**Situação:** pendente.
+**Medida principal:** o recall com 2.000 caracteres entregues, onde o ponto de partida (0,754) deixa espaço para ganho. O de 4.000 segue ao lado, para comparar com o R2.
+
+**Situação:** spec em `specs/017-rag-busca-hibrida`.
 
 ## S1, onde guardar os vetores: pgvector, ChromaDB e Qdrant
 
@@ -489,6 +494,13 @@ Perguntas para a hipótese de quem estuda:
 1. A esparsa sozinha ganha ou perde da densa no total? Em quais tipos? As literais já estão em 1,000 com a densa.
 2. A híbrida com RRF ganha da densa, e a diferença passa do acaso? Com pouco espaço em 4.000 caracteres (0,939), a medida principal do R3 deveria ser a de 2.000 (0,754), onde sobra mais?
 3. A esparsa deve buscar no dispositivo ou no artigo? No dispositivo, "Penalidade - multa." aparece 75 vezes com as mesmas palavras.
+
+Resposta de quem estuda (2026-12-24): testar as três abordagens, e "vamos de recomendado" na previsão.
+1. A esparsa sozinha perde da densa no total, sobretudo na paráfrase e no caso concreto, e empata nas literais.
+2. A híbrida ganha pouco: passa do acaso com 2.000 caracteres, não com 4.000. A medida principal do R3 passa a ser a de 2.000.
+3. A esparsa sobre o artigo ganha da esparsa sobre o dispositivo.
+
+A hipótese ficou na seção do R3, acima.
 
 ## Como retomar
 

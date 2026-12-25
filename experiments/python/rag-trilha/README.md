@@ -41,6 +41,8 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r2-tamanho-fixo` | R2: o mesmo, com janelas de 110 palavras e 22 de sobreposição |
 | `r2-semantica` | R2 (opcional): o mesmo, com 364 trechos cortados pelo assunto |
 | `r2-pequeno-grande` | R2 (opcional): busca no índice por dispositivo e entrega o artigo |
+| `r3-esparsa-dispositivo` | R3: BM25 sobre o dispositivo, entregando o artigo |
+| `r3-esparsa-artigo` | R3: BM25 sobre o artigo inteiro |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -97,7 +99,30 @@ O índice de uma divisão que não é por dispositivo fica em `<dados>/vetores/<
 - `citacao_exata` é a fração dos essenciais achados nos 30 cujo primeiro trecho é só ele, inteiro.
 - `achados_em_parte` conta os essenciais achados nos 30 e quantos deles nenhum dos 30 cobre inteiro: só um pedaço chegou, como no corte por tamanho fixo.
 
-O `comparar` mostra o recall com 4.000 caracteres ao lado do recall@30, com o teste do sinal e o bootstrap nos dois.
+O `comparar` mostra o recall com 2.000 e com 4.000 caracteres ao lado do recall@30, com o teste do sinal e o bootstrap nos três. O de 2.000 sai primeiro: é a medida principal do R3.
+
+## A busca (R3)
+
+O campo `busca` da configuração diz como os trechos são ordenados. Sem ele, ou com `busca: densa_exata`, vale a busca densa do R0 ao R2, que é o mesmo que `{tipo: densa}`:
+
+```yaml
+busca: {tipo: esparsa, preparo: portugues, k1: 1.2, b: 0.75}            # BM25 na unidade do bloco trecho
+# ou
+busca: {tipo: hibrida, k_rrf: 60, esparsa: {divisao: artigo, preparo: portugues, k1: 1.2, b: 0.75}}
+```
+
+- A esparsa não usa o bloco `embedding`; a densa e a híbrida usam.
+- Sem os parâmetros, valem os do plano do R3: `preparo: portugues`, `k1: 1.2`, `b: 0.75` e `k_rrf: 60`. Eles foram fixados antes de medir e não são ajustados no conjunto.
+- Recusas: tipo desconhecido, `preparo` diferente de `portugues`, `k1` menor ou igual a 0, `b` fora de 0 a 1, `k_rrf` menor ou igual a 0 e a híbrida sem o bloco `esparsa`.
+
+**A esparsa (US1 do R3).** É o BM25 de Okapi, em NumPy, sobre listas invertidas (`src/rag_trilha/esparsa.py`):
+- **preparo `portugues`:** o da configuração `portuguese` da busca textual do Postgres. O texto vai para minúsculas e é separado em palavras por `\w+`; saem as palavras vazias da lista do Postgres (`src/rag_trilha/dados/portugues.stop`, 203 palavras, com a fonte no cabeçalho); cada palavra vira o radical do `snowballstemmer`. Os números ficam, para achar "art. 305";
+- **nota:** IDF do Lucene, `ln(1 + (N − df + 0,5) / (df + 0,5))`, com `k1` e `b`. Todos os trechos são ordenados; o empate, e os de nota zero no fim, vão pela ordem no corpus;
+- **unidade:** a divisão do bloco `trecho`. Com `{divisao: dispositivo, entrega: artigo}`, entrega o artigo do primeiro dispositivo achado, como o pequeno→grande do R2.
+
+`indexar` monta o índice esparso local, sem modelo e sem lançamento no orçamento, em `<dados>/esparso/<versão>/<nome>/`, com a cópia em `indices/esparso--<nome>.json`. O nome junta a divisão, o preparo e os parâmetros (`artigo--portugues-k1-1.2-b-0.75`). Como no R1, o índice só vale para os mesmos ids e textos dos trechos. Schema: [`indice-esparso.schema.json`](../../../specs/017-rag-busca-hibrida/contracts/indice-esparso.schema.json).
+
+A rodada com a esparsa só roda com `--so-busca`, lê o texto da pergunta e registra `indice.busca`, `indice.esparsa` e `perguntas_sem_termo` (as perguntas sem nenhuma palavra do corpus depois do preparo). A latência da busca fica no `latencia_busca_ms`, como sempre.
 
 ## Variáveis
 

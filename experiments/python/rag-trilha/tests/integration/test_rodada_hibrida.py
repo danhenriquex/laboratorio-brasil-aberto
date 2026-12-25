@@ -1,0 +1,120 @@
+"""A esparsa e a híbrida de ponta a ponta pela linha de comando (T007 e T010 do R3; research R5 e R6)."""
+
+from __future__ import annotations
+
+import json
+
+import yaml
+from jsonschema import Draft202012Validator
+
+from rag_trilha.__main__ import main
+from rag_trilha.busca_config import ler_busca
+from rag_trilha.corpus import VERSAO, ler_corpus
+from rag_trilha.divisao import artigo_de, ler_divisao
+from rag_trilha.esparsa import buscar_esparsa, montar_indice, tem_termo
+from tests.conftest import PROJETO
+from tests.integration.test_rodada_busca import (  # noqa: F401 (fixtures do pytest)
+    ESQUEMA_RODADA,
+    EXTRATO,
+    PERGUNTAS,
+    _Contadora,
+    _rodada,
+    indexado,
+    projeto,
+)
+
+ESPARSA = ler_busca({"tipo": "esparsa"})
+NOME_ARTIGO = "artigo--portugues-k1-1.2-b-0.75"
+
+
+def _configuracao(pasta, nome, trecho, busca):
+    dados = {"nome": nome, "trecho": trecho, "busca": busca, "k_contexto": 10}
+    (pasta / "configuracoes" / f"{nome}.yaml").write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+
+
+def _validar(rodada):
+    Draft202012Validator(ESQUEMA_RODADA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(rodada)
+
+
+def _esperado(divisao_bloco, texto):
+    """A ordem da esparsa feita direto pelo módulo, sobre o mesmo corpus."""
+    corpus = ler_corpus(EXTRATO, versao=VERSAO)
+    divisao = ler_divisao(divisao_bloco)
+    indice = montar_indice(divisao.dividir(corpus), divisao=divisao, busca=ESPARSA)
+    return indice, [a.id for a in buscar_esparsa(indice, texto)]
+
+
+# --- a esparsa (T007) ---------------------------------------------------------------------------------------------
+
+
+def test_indexar_a_esparsa_e_local_e_nao_toca_o_orcamento(projeto, capsys):  # noqa: F811
+    _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
+    fabrica = _Contadora()
+    assert main(["indexar", "esparsa-artigo"], fabrica_embedding=fabrica) == 0
+    assert fabrica.criados == 0  # nenhum embedding
+    saida = capsys.readouterr().out
+    assert f"índice esparso {NOME_ARTIGO}" in saida and "palavras distintas" in saida
+    dados = json.loads((projeto / "indices" / f"esparso--{NOME_ARTIGO}.json").read_text(encoding="utf-8"))
+    assert dados["estado"] == "completo" and dados["divisao"] == "artigo"
+    assert not (projeto / "orcamento.json").exists()  # nada lançado
+
+
+def test_esparsa_sobre_o_artigo_entrega_os_artigos_na_ordem_da_esparsa(projeto):  # noqa: F811
+    _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
+    assert main(["indexar", "esparsa-artigo"]) == 0
+    assert main(["rodar", "esparsa-artigo", "--so-busca"]) == 0
+    rodada, linhas = _rodada(projeto, "-esparsa-artigo")
+    _validar(rodada)
+    assert rodada["indice"]["busca"] == "esparsa" and rodada["indice"]["divisao"] == "artigo"
+    assert rodada["indice"]["esparsa"] == {"nome": NOME_ARTIGO, "divisao": "artigo", "preparo": "portugues"}
+    assert "modelo" not in rodada["indice"]
+    assert set(rodada["latencia_busca_ms"]) == {"p50", "p95"}
+    lit = linhas["lit-01"]
+    _, esperado = _esperado({"divisao": "artigo"}, lit["texto"])
+    assert [d["id"] for d in lit["devolvidos"]] == esperado[:30]
+    assert all(d["cobre"] for d in lit["devolvidos"])
+    assert lit["metricas"]["recall_30"] is not None and "orcamento" in lit
+
+
+def test_esparsa_sobre_o_dispositivo_entrega_o_artigo_do_primeiro_achado(projeto):  # noqa: F811
+    trecho = {"divisao": "dispositivo", "entrega": "artigo"}
+    _configuracao(projeto, "esparsa-dispositivo", trecho, {"tipo": "esparsa"})
+    assert main(["indexar", "esparsa-dispositivo"]) == 0
+    assert (projeto / "indices" / "esparso--dispositivo--portugues-k1-1.2-b-0.75.json").is_file()
+    assert main(["rodar", "esparsa-dispositivo", "--so-busca"]) == 0
+    rodada, linhas = _rodada(projeto, "-esparsa-dispositivo")
+    _validar(rodada)
+    assert rodada["indice"]["divisao"] == "dispositivo" and rodada["indice"]["entrega"] == "artigo"
+    lit = linhas["lit-01"]
+    _, dispositivos = _esperado("dispositivo", lit["texto"])
+    artigos = list(dict.fromkeys(artigo_de(d) for d in dispositivos))
+    assert [d["id"] for d in lit["devolvidos"]] == artigos[:30]
+
+
+def test_a_rodada_conta_as_perguntas_sem_palavra_do_corpus(projeto):  # noqa: F811
+    _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
+    assert main(["indexar", "esparsa-artigo"]) == 0
+    assert main(["rodar", "esparsa-artigo", "--so-busca"]) == 0
+    rodada, _ = _rodada(projeto, "-esparsa-artigo")
+    indice, _ = _esperado({"divisao": "artigo"}, "")
+    esperado = sum(not tem_termo(indice, p["texto"]) for p in PERGUNTAS)
+    assert rodada["perguntas_sem_termo"] == esperado
+
+
+def test_a_esparsa_so_roda_com_so_busca(projeto, capsys):  # noqa: F811
+    _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
+    assert main(["indexar", "esparsa-artigo"]) == 0
+    assert main(["rodar", "esparsa-artigo"]) == 2
+    assert "a busca esparsa só roda com --so-busca até o redator usar o R3" in capsys.readouterr().err
+
+
+def test_sem_o_indice_esparso_a_rodada_e_recusada(projeto, capsys):  # noqa: F811
+    _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
+    assert main(["rodar", "esparsa-artigo", "--so-busca"]) == 2
+    assert f"índice esparso {NOME_ARTIGO} incompleto ou ausente; rode indexar esparsa-artigo" in capsys.readouterr().err
+    assert not (projeto / "rodadas").exists() or not any((projeto / "rodadas").iterdir())
+
+
+def test_as_rodadas_versionadas_seguem_validas_no_schema():
+    for caminho in sorted((PROJETO / "rodadas").glob("*/rodada.json")):
+        _validar(json.loads(caminho.read_text(encoding="utf-8")))
