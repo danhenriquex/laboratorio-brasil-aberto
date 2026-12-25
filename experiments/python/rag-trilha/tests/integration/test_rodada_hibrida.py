@@ -118,3 +118,75 @@ def test_sem_o_indice_esparso_a_rodada_e_recusada(projeto, capsys):  # noqa: F81
 def test_as_rodadas_versionadas_seguem_validas_no_schema():
     for caminho in sorted((PROJETO / "rodadas").glob("*/rodada.json")):
         _validar(json.loads(caminho.read_text(encoding="utf-8")))
+
+
+# --- a híbrida (T010) ---------------------------------------------------------------------------------------------
+
+HIBRIDA = {"tipo": "hibrida", "k_rrf": 60, "esparsa": {"divisao": "artigo"}}
+PEQUENO_GRANDE = {"divisao": "dispositivo", "entrega": "artigo"}
+
+
+def _hibrida(pasta, nome="hibrida", trecho=None, busca=None):
+    dados = {"nome": nome, "embedding": {"modelo": "falso"}, "trecho": trecho or PEQUENO_GRANDE, "busca": busca or HIBRIDA,
+             "k_contexto": 10}
+    (pasta / "configuracoes" / f"{nome}.yaml").write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+
+
+def _fundida_esperada(projeto, texto, id_pergunta):
+    """A RRF feita direto pelos módulos: a densa pelo índice do falso, a esparsa no artigo, k = 60."""
+    from rag_trilha.fusao import artigos_na_ordem, rrf
+
+    from rag_trilha.busca import buscar
+    from rag_trilha.conjunto import ler_conjunto
+    from rag_trilha.embeddings import Formato
+    from rag_trilha.indice import carregar_indice
+
+    corpus = ler_corpus(EXTRATO, versao=VERSAO)
+    perguntas = ler_conjunto(projeto / "conjunto" / "perguntas.yaml").aprovadas()
+    guardado = carregar_indice(corpus=corpus, perguntas=perguntas, modelo="falso", formato=Formato.da_configuracao(None),
+                               dir_dados=projeto / "dados", nome_configuracao="teste")
+    pergunta = next(p for p in perguntas if p.id == id_pergunta)
+    densa = artigos_na_ordem(buscar(guardado.indice, guardado.vetor_da_pergunta(pergunta), k=len(guardado.indice.ids)))
+    artigos = ler_divisao("artigo").dividir(corpus)
+    esparsa = buscar_esparsa(montar_indice(artigos, divisao=ler_divisao("artigo"), busca=ESPARSA), texto)
+    return [a.id for a in rrf(densa, esparsa, k=60, ordem={t.id: t.ordem for t in artigos})]
+
+
+def test_hibrida_funde_a_densa_e_a_esparsa_e_entrega_os_artigos(indexado, capsys):  # noqa: F811
+    _hibrida(indexado)
+    fabrica = _Contadora()
+    assert main(["indexar", "hibrida"], fabrica_embedding=fabrica) == 0
+    assert fabrica.criados == 0  # a híbrida só monta o índice esparso; o denso já existe
+    assert f"índice esparso {NOME_ARTIGO}" in capsys.readouterr().out
+    assert main(["rodar", "hibrida", "--so-busca"], fabrica_embedding=fabrica) == 0
+    assert fabrica.criados == 0
+    rodada, linhas = _rodada(indexado, "-hibrida")
+    _validar(rodada)
+    indice = rodada["indice"]
+    assert indice["busca"] == "hibrida" and indice["k_rrf"] == 60 and indice["modelo"] == "falso"
+    assert indice["divisao"] == "dispositivo" and indice["entrega"] == "artigo"
+    assert indice["esparsa"] == {"nome": NOME_ARTIGO, "divisao": "artigo", "preparo": "portugues"}
+    assert isinstance(rodada["perguntas_sem_termo"], int)
+    lit = linhas["lit-01"]
+    assert [d["id"] for d in lit["devolvidos"]] == _fundida_esperada(indexado, lit["texto"], "lit-01")[:30]
+
+
+def test_hibrida_recusa_a_densa_sem_entrega_por_artigo(indexado, capsys):  # noqa: F811
+    _hibrida(indexado, trecho="dispositivo")
+    assert main(["indexar", "hibrida"]) == 0
+    assert main(["rodar", "hibrida", "--so-busca"]) == 2
+    assert "a híbrida funde artigos: a densa precisa de entrega: artigo" in capsys.readouterr().err
+
+
+def test_hibrida_sem_o_indice_denso_e_recusada(projeto, capsys):  # noqa: F811
+    _hibrida(projeto)
+    assert main(["indexar", "hibrida"]) == 2
+    assert "a híbrida usa o índice denso de falso por dispositivo; indexe-o antes" in capsys.readouterr().err
+    assert main(["rodar", "hibrida", "--so-busca"]) == 2
+    assert "incompleto ou ausente" in capsys.readouterr().err
+
+
+def test_hibrida_so_roda_com_so_busca(indexado, capsys):  # noqa: F811
+    _hibrida(indexado)
+    assert main(["rodar", "hibrida"]) == 2
+    assert "a busca hibrida só roda com --so-busca até o redator usar o R3" in capsys.readouterr().err
