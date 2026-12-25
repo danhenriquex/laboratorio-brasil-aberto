@@ -78,3 +78,41 @@ A comparação passou a fazer o teste pareado com 2.000 e com 4.000 caracteres, 
 - **Nenhuma pergunta ficou sem palavra do corpus:** o vocabulário do CTB cobre o das perguntas, mesmo nas de caso concreto.
 
 **A esparsa da híbrida: a esparsa no artigo**, a de maior recall com 2.000 caracteres (0,483 contra 0,399), escolhida antes de rodar a híbrida. A esparsa no dispositivo entra só na opcional `r3-hibrida-outra`.
+
+## T012: a híbrida, sem custo
+
+`indexar r3-hibrida` só achou o índice esparso no artigo já montado ("já montado"). As rodadas são `2026-12-25-000741-r3-hibrida` e `-2`; o carimbo é em UTC, por isso o dia 25. As duas repetições têm as mesmas listas nas 69 perguntas; só a latência muda (SC-003). O `orcamento.json` ficou igual, byte a byte (US$ 0,00).
+
+| Medida | Densa (pequeno→grande) | Esparsa no artigo | Híbrida (RRF, k = 60) |
+|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | 0,483 | 0,633 |
+| recall com 4.000 caracteres | 0,939 | 0,645 | 0,781 |
+| recall@10 | 0,969 | 0,754 | 0,831 |
+| recall@30 | 1,000 | 0,825 | 0,962 |
+| nDCG@10 | 0,564 | 0,380 | 0,491 |
+| sanções nos 30 | 39/39 | 28/39 | 37/39 |
+| latência da busca (p50 / p95) | 1,5 / 1,6 ms | 0,3 / 0,4 ms | 2,6 / 2,9 ms |
+
+**Com 2.000 caracteres, por tipo:**
+
+| Tipo | Densa | Esparsa no artigo | Híbrida |
+|---|---|---|---|
+| literal | 1,000 | 0,900 | 1,000 |
+| paráfrase | 0,802 | 0,292 | 0,615 |
+| várias normas | 0,583 | 0,533 | 0,533 |
+| caso concreto | 0,641 | 0,154 | 0,359 |
+| vários saltos | 0,750 | 0,750 | 0,750 |
+
+**Teste pareado com 2.000 caracteres** (com 4.000 ao lado):
+
+| Comparação (A → B) | Ganhou / perdeu / empatou | p | Diferença [IC 95%] | Com 4.000 |
+|---|---|---|---|---|
+| densa → híbrida | 2 / 9 / 48 | 0,065 | −0,121 [−0,223, −0,028] | −0,158 [−0,257, −0,071], 2 / 13 / 44, p = 0,007 |
+| esparsa no artigo → híbrida | 11 / 1 / 47 | 0,006 | +0,150 [+0,065, +0,243] | +0,136 [+0,065, +0,215], 12 / 0 / 47, p < 0,001 |
+
+**Leitura:**
+- **A híbrida perde da densa.** Com 2.000 caracteres, por 9 a 2; o sinal não passa do acaso (p = 0,065), mas o intervalo da diferença não toca o zero. Com 4.000, por 13 a 2, e aí passa do acaso (p = 0,007). Até o recall@30 cai (1,000 → 0,962: 3 perguntas perdem um essencial dos 30), e 2 sanções saem dos 30.
+- **A perda está onde a esparsa é fraca:** paráfrase (0,802 → 0,615) e caso concreto (0,641 → 0,359). Nas literais e nos vários saltos, a híbrida empata com a densa.
+- **A híbrida ganha da esparsa** com folga (11 a 1 com 2.000 caracteres, p = 0,006). Ela fica entre as duas, mais perto da densa.
+- **Por quê:** a RRF dá o mesmo peso às duas listas. Ela ajuda quando as duas acertam perto e erram em perguntas diferentes. Aqui a esparsa quase nunca acerta onde a densa erra: na T009 ganhou da densa em só 2 perguntas e perdeu em 19. Então o que ela traz para o topo é, na maioria, artigo que a densa tinha deixado para trás com razão. Isso empurra para baixo artigos que a densa punha no topo (ver "Perguntas cuja lista mudou" no `comparar`: até nas literais entram e saem 5 a 20 artigos dos 30).
+- **Custo de tempo:** a híbrida faz as duas buscas e a fusão, 2,6 ms no p50 contra 1,5 ms da densa; continua desprezível perto da vetorização da pergunta (≈ 630 ms).

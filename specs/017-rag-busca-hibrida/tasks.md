@@ -121,7 +121,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - **rodada:** a híbrida lê o índice denso e o esparso, funde e entrega os artigos; registra as duas buscas, a unidade de cada uma e o `k_rrf`; recusa a densa sem `entrega: artigo` e o índice denso ausente, com as mensagens do contrato;
   - a pergunta sem palavra do corpus é decidida só pela densa.
 - [x] T011 [US2] Implementar `P/src/rag_trilha/fusao.py` e a híbrida em `P/src/rag_trilha/rodada.py`. Criar `P/configuracoes/r3-hibrida.yaml` com a esparsa escolhida na T009. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T012 [US2] **Verificação real da híbrida** (sem custo):
+- [x] T012 [US2] **Verificação real da híbrida** (sem custo):
   - `rodar r3-hibrida --so-busca` duas vezes (SC-003);
   - `comparar` com a densa da T004 e com a esparsa escolhida.
 
