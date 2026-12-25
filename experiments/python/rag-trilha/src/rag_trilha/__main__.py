@@ -226,6 +226,15 @@ def _indexar(config: Configuracao, args) -> int:
     if busca.tipo == "esparsa":
         _, corpus = _conjunto_conferido(config)
         return _indexar_esparsa(config, configuracao, ler_divisao(configuracao.get("trecho")), busca, corpus, args.refazer)
+    if busca.tipo == "hibrida":
+        # a híbrida só monta o índice esparso do bloco `esparsa`; o denso tem de existir, e não é refeito aqui
+        conjunto, corpus = _conjunto_conferido(config)
+        modelo = configuracao["embedding"]["modelo"]
+        densa = ler_divisao(configuracao.get("trecho"))
+        if indice_valido(corpus=corpus, perguntas=conjunto.perguntas, modelo=modelo, dir_dados=config.dir_dados, divisao=densa,
+                         formato=Formato.da_configuracao(configuracao["embedding"].get("formato"))) is None:
+            raise ErroComando(f"a híbrida usa o índice denso de {modelo} por {densa.nome}; indexe-o antes")
+        return _indexar_esparsa(config, configuracao, busca.esparsa.divisao, busca.esparsa, corpus, args.refazer)
     formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
     conjunto, corpus = _conjunto_conferido(config)
     modelo = configuracao["embedding"]["modelo"]

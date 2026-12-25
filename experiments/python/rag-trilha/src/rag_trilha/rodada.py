@@ -23,7 +23,7 @@ from rag_trilha.busca import K_BUSCA, Achado, buscar
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.conjunto import Conjunto, Pergunta
 from rag_trilha.corpus import Corpus
-from rag_trilha.divisao import Divisao, ErroDivisao, artigo_de, ler_divisao
+from rag_trilha.divisao import Divisao, ErroDivisao, ler_divisao
 from rag_trilha.embeddings import Formato
 from rag_trilha.esparsa import (
     ErroEsparsa,
@@ -31,6 +31,7 @@ from rag_trilha.esparsa import (
     carregar_indice_esparso,
     tem_termo,
 )
+from rag_trilha.fusao import artigos_na_ordem, rrf
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import (
@@ -204,8 +205,12 @@ def rodar(
     if divisao.regra != "dispositivo" and not so_busca:
         raise ErroRodada(f"a divisão {divisao.nome} só é medida na busca (R2); rode com --so-busca")
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
+    if busca.tipo == "hibrida" and divisao.entrega != "artigo":
+        raise ErroRodada("a híbrida funde artigos: a densa precisa de entrega: artigo")
     if busca.tipo == "esparsa":
         buscador = _Esparsa(configuracao, corpus, divisao, busca, dir_dados, perguntas)
+    elif busca.tipo == "hibrida":
+        buscador = _Hibrida(configuracao, corpus, divisao, busca, dir_dados, perguntas)
     else:
         buscador = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
     trechos = buscador.trechos
@@ -249,7 +254,7 @@ def rodar(
                 ordem_inteira = buscador.ordenar(entrada)
                 latencias.append((cronometro() - inicio) * 1000)
                 if divisao.entrega == "artigo":
-                    ordem_inteira = _por_artigo(ordem_inteira)
+                    ordem_inteira = artigos_na_ordem(ordem_inteira)
                 achados = ordem_inteira[:K_BUSCA]
                 devolvidos = [a.id for a in achados]
                 # R2: as métricas contam os dispositivos cobertos pelos trechos; por dispositivo, é a conta do R0
@@ -395,12 +400,32 @@ class _Esparsa:
         return {"perguntas_sem_termo": self.sem_termo}
 
 
-def _por_artigo(ordem: list[Achado]) -> list[Achado]:
-    """Os artigos na ordem do primeiro dispositivo achado de cada um, com a pontuação desse dispositivo."""
-    vistos: dict[str, Achado] = {}
-    for achado in ordem:
-        vistos.setdefault(artigo_de(achado.id), Achado(artigo_de(achado.id), achado.score))
-    return list(vistos.values())
+class _Hibrida:
+    """A RRF da densa do pequeno→grande com a esparsa do bloco `esparsa`, sobre os artigos entregues (R3)."""
+
+    def __init__(self, configuracao, corpus, divisao, busca, dir_dados, perguntas) -> None:
+        self.densa = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
+        self.esparsa = _Esparsa(configuracao, corpus, busca.esparsa.divisao, busca.esparsa, dir_dados, perguntas)
+        self.por_dispositivo = busca.esparsa.divisao.regra == "dispositivo"
+        self.k = busca.k_rrf
+        self.ordem = {t.id: t.ordem for t in Divisao("artigo").dividir(corpus)}
+        self.trechos = self.densa.trechos
+
+    def entrada(self, pergunta):
+        return self.densa.entrada(pergunta), self.esparsa.entrada(pergunta)
+
+    def ordenar(self, entrada) -> list[Achado]:
+        vetor, texto = entrada
+        esparsa = self.esparsa.ordenar(texto)
+        if self.por_dispositivo:
+            esparsa = artigos_na_ordem(esparsa)
+        return rrf(artigos_na_ordem(self.densa.ordenar(vetor)), esparsa, k=self.k, ordem=self.ordem)
+
+    def indice_da_rodada(self) -> dict:
+        return {**self.densa.indice_da_rodada(), "busca": "hibrida", "esparsa": self.esparsa.indice_da_rodada()["esparsa"], "k_rrf": self.k}
+
+    def extras_da_rodada(self) -> dict:
+        return self.esparsa.extras_da_rodada()
 
 
 def _contexto(ordem_inteira, trechos, essenciais) -> dict:

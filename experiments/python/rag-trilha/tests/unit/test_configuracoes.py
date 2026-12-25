@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from rag_trilha.busca_config import ler_busca
 from rag_trilha.embeddings import Formato
 from rag_trilha.rodada import ler_configuracao
 from tests.conftest import PROJETO
@@ -15,6 +16,9 @@ NOMES = sorted(p.stem for p in PASTA.glob("*.yaml"))
 @pytest.mark.parametrize("nome", NOMES)
 def test_cada_configuracao_le_e_tem_formato_valido(nome):
     configuracao = ler_configuracao(nome, PASTA)
+    if ler_busca(configuracao.get("busca")).tipo == "esparsa":
+        assert "embedding" not in configuracao  # R3: a esparsa roda sem modelo
+        return
     Formato.da_configuracao(configuracao["embedding"].get("formato"))
 
 

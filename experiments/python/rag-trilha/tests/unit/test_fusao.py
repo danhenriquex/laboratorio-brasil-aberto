@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import pytest
-from rag_trilha.fusao import artigos_na_ordem, rrf
 
 from rag_trilha.busca import Achado
+from rag_trilha.fusao import artigos_na_ordem, rrf
 
 ORDEM = {f"art{i}": i - 1 for i in range(1, 9)}
 

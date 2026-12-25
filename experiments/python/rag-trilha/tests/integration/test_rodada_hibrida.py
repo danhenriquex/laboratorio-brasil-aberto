@@ -132,19 +132,18 @@ def _hibrida(pasta, nome="hibrida", trecho=None, busca=None):
     (pasta / "configuracoes" / f"{nome}.yaml").write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
 
 
-def _fundida_esperada(projeto, texto, id_pergunta):
+def _fundida_esperada(pasta, texto, id_pergunta):
     """A RRF feita direto pelos módulos: a densa pelo índice do falso, a esparsa no artigo, k = 60."""
-    from rag_trilha.fusao import artigos_na_ordem, rrf
-
     from rag_trilha.busca import buscar
     from rag_trilha.conjunto import ler_conjunto
     from rag_trilha.embeddings import Formato
+    from rag_trilha.fusao import artigos_na_ordem, rrf
     from rag_trilha.indice import carregar_indice
 
     corpus = ler_corpus(EXTRATO, versao=VERSAO)
-    perguntas = ler_conjunto(projeto / "conjunto" / "perguntas.yaml").aprovadas()
+    perguntas = ler_conjunto(pasta / "conjunto" / "perguntas.yaml").aprovadas()
     guardado = carregar_indice(corpus=corpus, perguntas=perguntas, modelo="falso", formato=Formato.da_configuracao(None),
-                               dir_dados=projeto / "dados", nome_configuracao="teste")
+                               dir_dados=pasta / "dados", nome_configuracao="teste")
     pergunta = next(p for p in perguntas if p.id == id_pergunta)
     densa = artigos_na_ordem(buscar(guardado.indice, guardado.vetor_da_pergunta(pergunta), k=len(guardado.indice.ids)))
     artigos = ler_divisao("artigo").dividir(corpus)
