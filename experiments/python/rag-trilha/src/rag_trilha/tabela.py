@@ -1,7 +1,8 @@
-"""A tabela lado a lado das rodadas (research R9 do R1): a busca de cada modelo com as medidas e o custo do índice.
+"""A tabela lado a lado das rodadas (research R9 do R1): a busca de cada rodada com as medidas e o custo do índice.
 
 Lê só os arquivos gravados: o `rodada.json` de cada rodada e o índice da divisão dela, `indices/<modelo>.json` por
-dispositivo e `indices/<modelo>--<divisão>.json` nas outras (R2). Nenhum modelo, nenhum vetor.
+dispositivo e `indices/<modelo>--<divisão>.json` nas outras (R2); a esparsa, `indices/esparso--<nome>.json` (R3).
+Nenhum modelo, nenhum vetor.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ COLUNAS = (
     ("modelo", "Modelo"),
     ("rodada", "Rodada"),
     ("divisao", "divisão"),
+    ("busca", "busca"),
     ("recall_30", "recall@30"),
     ("literal", "literal"),
     ("parafrase", "paráfrase"),
@@ -27,6 +29,7 @@ COLUNAS = (
     ("varios_saltos", "vários saltos"),
     ("ndcg_10", "nDCG@10"),
     ("sancoes", "sanções nos 30"),
+    ("recall_2000", "recall com 2.000 caracteres"),
     ("recall_4000", "recall com 4.000 caracteres"),
     ("entregue_30", "entregue nos 30 (caracteres)"),
     ("citacao_exata", "citação exata"),
@@ -35,6 +38,7 @@ COLUNAS = (
     ("vetores", "vetores"),
     ("tempo", "indexação"),
     ("pergunta_p50", "pergunta p50"),
+    ("busca_p50", "busca p50"),
     ("custo", "custo de indexar"),
     ("mil_perguntas", "por mil perguntas"),
 )
@@ -60,6 +64,26 @@ def _porcento(valor: float | None) -> str:
     return VAZIO if valor is None else f"{valor * 100:.1f}%".replace(".", ",")
 
 
+def _segundos(valor: float) -> str:
+    return f"{valor:.0f} s" if valor >= 10 else f"{_decimal(valor, 1)} s"
+
+
+def _busca(da_rodada: dict) -> str:
+    """densa, esparsa no <unidade> ou híbrida: esparsa no <unidade>, k <k>; a rodada do R1 e do R2 é densa."""
+    tipo = da_rodada.get("busca", "densa")
+    unidade = (da_rodada.get("esparsa") or {}).get("divisao")
+    if tipo == "esparsa":
+        return f"esparsa no {unidade}"
+    if tipo == "hibrida":
+        return f"híbrida: esparsa no {unidade}, k {da_rodada.get('k_rrf')}"
+    return "densa"
+
+
+def _ler_indice_esparso(dir_indices: Path, nome: str) -> dict:
+    caminho = dir_indices / f"esparso--{nome}.json"
+    return json.loads(caminho.read_text(encoding="utf-8")) if caminho.is_file() else {}
+
+
 def _ler_indice(dir_indices: Path, modelo: str, divisao: str = "dispositivo") -> dict:
     """O índice da divisão; a entrega por artigo não muda o índice, que segue o por dispositivo."""
     sufixo = "" if divisao == "dispositivo" else f"--{divisao}"
@@ -72,32 +96,43 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
     if not caminho.is_file():
         raise ErroTabela(f"rodada {pasta} não encontrada (falta {caminho})")
     rodada = json.loads(caminho.read_text(encoding="utf-8"))
-    modelo = rodada["configuracao"]["embedding"]["modelo"]
     metricas = rodada.get("metricas") or {}
     total, por_tipo = metricas.get("total") or {}, metricas.get("por_tipo") or {}
     sancoes = total.get("sancoes")
     da_rodada = rodada.get("indice") or {}
     divisao = da_rodada.get("divisao", "dispositivo")
-    indice = _ler_indice(dir_indices, modelo, divisao)
+    esparsa_so = da_rodada.get("busca") == "esparsa"
+    modelo = None if esparsa_so else rodada["configuracao"]["embedding"]["modelo"]
+    # a esparsa não tem modelo nem vetor: só o tempo de montar o índice, na máquina (R3)
+    indice = (
+        {k: v for k, v in _ler_indice_esparso(dir_indices, da_rodada["esparsa"]["nome"]).items() if k == "tempo_s"}
+        if esparsa_so
+        else _ler_indice(dir_indices, modelo, divisao)
+    )
+    busca_ms = (rodada.get("latencia_busca_ms") or {}).get("p50")
+    orcamento = total.get("orcamento") or {}
     tamanho = (indice.get("tamanho_trechos") or {}).get("media")
     custo = indice.get("custo")
     linha = {
-        "modelo": modelo,
+        "modelo": modelo or VAZIO,
         "rodada": rodada.get("id", Path(pasta).name),
         "divisao": divisao + (f", entrega {da_rodada['entrega']}" if da_rodada.get("entrega") else ""),
+        "busca": _busca(da_rodada),
         "recall_30": _decimal(total.get("recall_30")),
         **{tipo: _decimal((por_tipo.get(tipo) or {}).get("recall_30")) for tipo in TIPOS},
         "ndcg_10": _decimal(total.get("ndcg_10")),
         "sancoes": f"{sancoes['nos_30']}/{sancoes['essenciais']}" if sancoes else VAZIO,
-        "recall_4000": _decimal((total.get("orcamento") or {}).get(ORCAMENTO_PRINCIPAL)),
+        "recall_2000": _decimal(orcamento.get("2000")),
+        "recall_4000": _decimal(orcamento.get(ORCAMENTO_PRINCIPAL)),
         "entregue_30": _milhar(total.get("entregue_30_chars")),
         "citacao_exata": _porcento(total.get("citacao_exata")),
         "tamanho_medio": _milhar(tamanho),
         "dimensao": str(indice["dimensao"]) if "dimensao" in indice else VAZIO,
         "vetores": f"{_decimal(indice['bytes_trechos'] / 1e6, 1)} MB" if "bytes_trechos" in indice else VAZIO,
-        "tempo": f"{indice['tempo_s']:.0f} s" if "tempo_s" in indice else VAZIO,
+        "tempo": _segundos(indice["tempo_s"]) if "tempo_s" in indice else VAZIO,
         "pergunta_p50": f"{indice['latencia_pergunta_ms']['p50']:.0f} ms" if "latencia_pergunta_ms" in indice else VAZIO,
         "custo": VAZIO if custo is None else ("nenhum" if custo["fonte"] == "nenhum" else _dolares(custo["usd"])),
+        "busca_p50": VAZIO if busca_ms is None else f"{_decimal(busca_ms, 1)} ms",
         "mil_perguntas": VAZIO if indice.get("custo_mil_perguntas_usd") is None else _dolares(indice["custo_mil_perguntas_usd"]),
     }
     return linha
