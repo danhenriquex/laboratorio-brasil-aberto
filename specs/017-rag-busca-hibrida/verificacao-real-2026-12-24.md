@@ -116,3 +116,49 @@ A comparação passou a fazer o teste pareado com 2.000 e com 4.000 caracteres, 
 - **A híbrida ganha da esparsa** com folga (11 a 1 com 2.000 caracteres, p = 0,006). Ela fica entre as duas, mais perto da densa.
 - **Por quê:** a RRF dá o mesmo peso às duas listas. Ela ajuda quando as duas acertam perto e erram em perguntas diferentes. Aqui a esparsa quase nunca acerta onde a densa erra: na T009 ganhou da densa em só 2 perguntas e perdeu em 19. Então o que ela traz para o topo é, na maioria, artigo que a densa tinha deixado para trás com razão. Isso empurra para baixo artigos que a densa punha no topo (ver "Perguntas cuja lista mudou" no `comparar`: até nas literais entram e saem 5 a 20 artigos dos 30).
 - **Custo de tempo:** a híbrida faz as duas buscas e a fusão, 2,6 ms no p50 contra 1,5 ms da densa; continua desprezível perto da vetorização da pergunta (≈ 630 ms).
+
+## T013: as opcionais (a outra esparsa e o k), sem custo
+
+Rodadas, cada uma repetida com as mesmas listas nas 69 perguntas (só a latência muda):
+- `2026-12-26-131435-r3-hibrida-outra` e `-131436`;
+- `2026-12-26-131437-r3-hibrida-k10` e `-131438`;
+- `2026-12-26-131438-r3-hibrida-k100` e `-131439`.
+
+O índice esparso no dispositivo já existia, e o `orcamento.json` ficou igual, byte a byte.
+
+| Medida | Densa | Híbrida (artigo, k 60) | Outra esparsa (dispositivo, k 60) | k 10 | k 100 |
+|---|---|---|---|---|---|
+| recall com 2.000 caracteres | **0,754** | 0,633 | 0,556 | 0,658 | 0,633 |
+| recall com 4.000 caracteres | **0,939** | 0,781 | 0,694 | 0,871 | 0,781 |
+| recall@10 | 0,969 | 0,831 | 0,870 | **0,975** | 0,831 |
+| recall@30 | **1,000** | 0,962 | 0,962 | 0,996 | 0,951 |
+| sanções nos 30 | **39/39** | 37/39 | 37/39 | **39/39** | 36/39 |
+| latência da busca (p50) | 1,5 ms | 2,6 ms | 4,1 ms | 3,2 ms | 3,0 ms |
+
+**Com 2.000 caracteres, por tipo:**
+
+| Tipo | Densa | Híbrida (k 60) | Outra esparsa | k 10 | k 100 |
+|---|---|---|---|---|---|
+| literal | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 |
+| paráfrase | 0,802 | 0,615 | 0,469 | 0,615 | 0,615 |
+| várias normas | 0,583 | 0,533 | 0,483 | 0,583 | 0,533 |
+| caso concreto | 0,641 | 0,359 | 0,231 | 0,436 | 0,359 |
+| vários saltos | 0,750 | 0,750 | 0,750 | 0,750 | 0,750 |
+
+**Teste pareado com 2.000 caracteres** (com 4.000 ao lado):
+
+| Comparação (A → B) | Ganhou / perdeu / empatou | p | Diferença [IC 95%] | Com 4.000 |
+|---|---|---|---|---|
+| híbrida → outra esparsa | 0 / 6 / 53 | 0,031 | −0,076 [−0,144, −0,023] | −0,088 [−0,161, −0,028], 0 / 7 / 52, p = 0,016 |
+| híbrida → k 10 | 2 / 0 / 57 | 0,500 | +0,025 [+0,000, +0,068] | +0,090 [+0,023, +0,169], 6 / 1 / 52, p = 0,125 |
+| híbrida → k 100 | 0 / 0 / 59 | 1,000 | +0,000 | +0,000, 0 / 0 / 59 |
+| densa → outra esparsa | 0 / 14 / 45 | < 0,001 | −0,198 [−0,299, −0,107] | −0,246, 1 / 18 / 40, p < 0,001 |
+| densa → k 10 | 3 / 8 / 48 | 0,227 | −0,096 [−0,195, −0,006] | −0,068 [−0,133, −0,017], 1 / 8 / 50, p = 0,039 |
+| densa → k 100 | 2 / 9 / 48 | 0,065 | −0,121 [−0,223, −0,028] | −0,158, 2 / 13 / 44, p = 0,007 |
+
+**Leitura:**
+- **Nenhuma variação ganha da densa.** Mesmo a melhor (k 10) fica abaixo dela: com 2.000 caracteres, por 8 a 3, sem passar do acaso, mas com o intervalo abaixo de zero; com 4.000, por 8 a 1 (p = 0,039).
+- **A outra esparsa piora a híbrida** (0 a 6 com 2.000 caracteres, p = 0,031), como a T009 previa: a esparsa no dispositivo é a mais fraca das duas.
+- **O k mexe, e para o lado de dar mais peso ao topo de cada lista.** Com k 100, nada muda nos 2.000 caracteres. Com k 10, a híbrida melhora: o recall@10 sobe de 0,831 para 0,975, e com 4.000 caracteres o recall vai de 0,781 para 0,871 (o intervalo não toca o zero, o sinal não passa do acaso). As sanções voltam para 39/39.
+- **Por quê:** com k grande, a nota de quem está no meio das duas listas (por exemplo, 20º nas duas: 2/80 = 0,025) passa a de quem está em 1º em só uma (1/61 ≈ 0,016). O artigo que a densa punha no topo e a esparsa não achava desce, e sobe um artigo morno nas duas. Com k 10, o 1º de uma lista (1/11 ≈ 0,091) volta a valer mais que o 20º nas duas (2/30 ≈ 0,067), e o topo da densa se segura.
+- **A principal continua com k 60**, como manda a spec. O k 10 foi medido no mesmo conjunto, então escolhê-lo agora seria ajustar no conjunto.

@@ -1,0 +1,26 @@
+nome: r3-hibrida-k10
+# R3, opcional (T013): a r3-hibrida com k_rrf 10, para ver o efeito do k; a principal continua com 60, qualquer que seja o resultado.
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca:
+  tipo: hibrida
+  k_rrf: 10
+  esparsa:
+    divisao: artigo
+    preparo: portugues
+    k1: 1.2
+    b: 0.75
+k_contexto: 10

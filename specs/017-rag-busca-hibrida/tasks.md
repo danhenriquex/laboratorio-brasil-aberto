@@ -135,7 +135,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 **Goal**: a unidade da esparsa na fusão e a sensibilidade ao k, sem escolher nada pelo resultado.
 
-- [ ] T013 Criar `P/configuracoes/r3-hibrida-outra.yaml` (a híbrida com a outra esparsa), `r3-hibrida-k10.yaml` e `r3-hibrida-k100.yaml`. Rodar cada uma duas vezes e comparar com a `r3-hibrida`. Registrar em `S/verificacao-real-<data>.md`. O k da híbrida principal continua 60, qualquer que seja o resultado.
+- [x] T013 Criar `P/configuracoes/r3-hibrida-outra.yaml` (a híbrida com a outra esparsa), `r3-hibrida-k10.yaml` e `r3-hibrida-k100.yaml`. Rodar cada uma duas vezes e comparar com a `r3-hibrida`. Registrar em `S/verificacao-real-<data>.md`. O k da híbrida principal continua 60, qualquer que seja o resultado.
 
 **Checkpoint**: parar para o usuário aprovar o PR das opcionais.
 

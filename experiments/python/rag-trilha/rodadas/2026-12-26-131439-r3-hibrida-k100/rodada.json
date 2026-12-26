@@ -1,0 +1,293 @@
+{
+  "id": "2026-12-26-131439-r3-hibrida-k100",
+  "configuracao": {
+    "nome": "r3-hibrida-k100",
+    "embedding": {
+      "modelo": "google/gemini-embedding-2",
+      "fornecedor": "openrouter",
+      "formato": {
+        "pergunta": "{texto}",
+        "trecho": "{texto}"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.2
+      },
+      "teto_por_indexacao_usd": 0.1,
+      "limite_tokens": 8192
+    },
+    "trecho": {
+      "divisao": "dispositivo",
+      "entrega": "artigo"
+    },
+    "busca": {
+      "tipo": "hibrida",
+      "k_rrf": 100,
+      "esparsa": {
+        "divisao": "artigo",
+        "preparo": "portugues",
+        "k1": 1.2,
+        "b": 0.75
+      }
+    },
+    "k_contexto": 10
+  },
+  "versao_do_conjunto": 1,
+  "corpus": {
+    "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+    "sha256": "56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5"
+  },
+  "data": "2026-12-26T13:14:39.563963+00:00",
+  "estado": "completa",
+  "so_busca": true,
+  "custo": {
+    "usd": 0,
+    "fonte": "nenhum"
+  },
+  "indice": {
+    "busca": "hibrida",
+    "modelo": "google/gemini-embedding-2",
+    "data": "2026-12-24T02:49:13.229091+00:00",
+    "dimensao": 3072,
+    "latencia_pergunta_ms": {
+      "p50": 628.786,
+      "p95": 803.827
+    },
+    "custo_mil_perguntas_usd": 0.004496,
+    "esparsa": {
+      "nome": "artigo--portugues-k1-1.2-b-0.75",
+      "divisao": "artigo",
+      "preparo": "portugues"
+    },
+    "k_rrf": 100,
+    "divisao": "dispositivo",
+    "entrega": "artigo"
+  },
+  "perguntas_sem_termo": 0,
+  "metricas": {
+    "total": {
+      "perguntas": 59,
+      "recall_5": 0.7909604519774011,
+      "recall_10": 0.8305084745762712,
+      "recall_30": 0.9505649717514125,
+      "mrr": 0.8120628090665347,
+      "ndcg_10": 0.491032878165163,
+      "sancoes": {
+        "essenciais": 39,
+        "nos_30": 36,
+        "recall_30": 0.9230769230769231
+      },
+      "outros": {
+        "essenciais": 112,
+        "nos_30": 107,
+        "recall_30": 0.9553571428571429
+      },
+      "orcamento": {
+        "2000": 0.632768361581921,
+        "4000": 0.7810734463276836,
+        "8000": 0.8135593220338984
+      },
+      "trechos_no_orcamento": {
+        "2000": 2.23728813559322,
+        "4000": 4.389830508474576,
+        "8000": 8.64406779661017
+      },
+      "entregue_30_chars": 29225.01694915254,
+      "citacao_exata": 0.027972027972027972,
+      "dispositivos_por_achado": 11.195804195804195,
+      "achados_em_parte": {
+        "achados": 143,
+        "em_parte": 0
+      }
+    },
+    "por_tipo": {
+      "literal": {
+        "perguntas": 10,
+        "recall_5": 1.0,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 1.0,
+        "ndcg_10": 0.633005488491411,
+        "orcamento": {
+          "2000": 1.0,
+          "4000": 1.0,
+          "8000": 1.0
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.6,
+          "4000": 5.6,
+          "8000": 9.0
+        },
+        "entregue_30_chars": 30076.3,
+        "citacao_exata": 0.11764705882352941,
+        "dispositivos_por_achado": 7.9411764705882355,
+        "achados_em_parte": {
+          "achados": 17,
+          "em_parte": 0
+        }
+      },
+      "parafrase": {
+        "perguntas": 16,
+        "recall_5": 0.7395833333333334,
+        "recall_10": 0.7604166666666666,
+        "recall_30": 0.921875,
+        "mrr": 0.6845394736842105,
+        "ndcg_10": 0.4568351320057219,
+        "orcamento": {
+          "2000": 0.6145833333333334,
+          "4000": 0.7395833333333334,
+          "8000": 0.7604166666666666
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.3125,
+          "4000": 3.875,
+          "8000": 8.5625
+        },
+        "entregue_30_chars": 29986.0625,
+        "citacao_exata": 0.030303030303030304,
+        "dispositivos_por_achado": 9.393939393939394,
+        "achados_em_parte": {
+          "achados": 33,
+          "em_parte": 0
+        }
+      },
+      "varias_normas": {
+        "perguntas": 10,
+        "recall_5": 0.8,
+        "recall_10": 0.95,
+        "recall_30": 1.0,
+        "mrr": 0.875,
+        "ndcg_10": 0.4823038486886465,
+        "orcamento": {
+          "2000": 0.5333333333333333,
+          "4000": 0.8166666666666667,
+          "8000": 0.9
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.4,
+          "4000": 5.5,
+          "8000": 9.8
+        },
+        "entregue_30_chars": 29064.7,
+        "citacao_exata": 0.0,
+        "dispositivos_por_achado": 9.054054054054054,
+        "achados_em_parte": {
+          "achados": 37,
+          "em_parte": 0
+        }
+      },
+      "caso_concreto": {
+        "perguntas": 13,
+        "recall_5": 0.5641025641025641,
+        "recall_10": 0.5641025641025641,
+        "recall_30": 0.8717948717948718,
+        "mrr": 0.6314672427675524,
+        "ndcg_10": 0.30207177622634096,
+        "orcamento": {
+          "2000": 0.358974358974359,
+          "4000": 0.5641025641025641,
+          "8000": 0.5641025641025641
+        },
+        "trechos_no_orcamento": {
+          "2000": 1.9230769230769231,
+          "4000": 3.6923076923076925,
+          "8000": 7.384615384615385
+        },
+        "entregue_30_chars": 25631.846153846152,
+        "citacao_exata": 0.0,
+        "dispositivos_por_achado": 18.79310344827586,
+        "achados_em_parte": {
+          "achados": 29,
+          "em_parte": 0
+        }
+      },
+      "varios_saltos": {
+        "perguntas": 10,
+        "recall_5": 0.95,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 1.0,
+        "ndcg_10": 0.6581551236910059,
+        "orcamento": {
+          "2000": 0.75,
+          "4000": 0.875,
+          "8000": 0.95
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.0,
+          "4000": 3.8,
+          "8000": 8.9
+        },
+        "entregue_30_chars": 31987.5,
+        "citacao_exata": 0.037037037037037035,
+        "dispositivos_por_achado": 10.222222222222221,
+        "achados_em_parte": {
+          "achados": 27,
+          "em_parte": 0
+        }
+      }
+    },
+    "excluidas_da_busca": [
+      {
+        "pergunta": "fora-01",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-02",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-03",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-04",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-05",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-06",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-07",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-08",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-09",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-10",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      }
+    ],
+    "grupos": {
+      "ir-embora": {
+        "ir-embora-sem-vitima": true,
+        "ir-embora-com-vitima": true,
+        "ir-embora-com-bebida": false
+      },
+      "velocidade": {
+        "velocidade-10": true,
+        "velocidade-30": true,
+        "velocidade-60": true
+      },
+      "crime-culposo": {
+        "crime-culposo-ferido": true,
+        "crime-culposo-morte": true,
+        "crime-culposo-morte-bebida": true
+      }
+    }
+  },
+  "latencia_busca_ms": {
+    "p50": 3.051,
+    "p95": 4.754
+  }
+}
