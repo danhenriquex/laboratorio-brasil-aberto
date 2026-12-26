@@ -44,6 +44,8 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r3-esparsa-dispositivo` | R3: BM25 sobre o dispositivo, entregando o artigo |
 | `r3-esparsa-artigo` | R3: BM25 sobre o artigo inteiro |
 | `r3-hibrida` | R3: RRF (k = 60) da densa do pequeno→grande com a esparsa no artigo |
+| `r3-hibrida-outra` | R3, opcional: a híbrida com a esparsa no dispositivo |
+| `r3-hibrida-k10` e `r3-hibrida-k100` | R3, opcional: a híbrida com k = 10 e k = 100, para ver o efeito do k |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
