@@ -9,11 +9,11 @@ rag-trilha tabela rodadas/2026-12-24-195147-r2-pequeno-grande rodadas/2026-12-24
   rodadas/2026-12-26-131438-r3-hibrida-k100
 ```
 
-| Modelo | Rodada | divisão | busca | recall@30 | literal | paráfrase | várias normas | caso concreto | vários saltos | nDCG@10 | sanções nos 30 | recall com 2.000 caracteres | recall com 4.000 caracteres | entregue nos 30 (caracteres) | citação exata | tamanho médio do trecho | dimensão | vetores | indexação | pergunta p50 | busca p50 | custo de indexar | por mil perguntas |
+| Modelo | Rodada | divisão | busca | recall@30 | literal | paráfrase | várias normas | caso concreto | vários saltos | nDCG@10 | sanções nos 30 | recall com 2.000 caracteres | recall com 4.000 caracteres | entregue nos 30 (caracteres) | citação exata | tamanho médio do trecho | dimensão | tamanho do índice | indexação | pergunta p50 | busca p50 | custo de indexar | por mil perguntas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | google/gemini-embedding-2 | 2026-12-24-195147-r2-pequeno-grande | dispositivo, entrega artigo | densa | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 | 0,564 | 39/39 | 0,754 | 0,939 | 23.634 | 3,3% | — | 3072 | 24,2 MB | 111 s | 629 ms | 1,5 ms | US$ 0,011702 | US$ 0,004496 |
-| — | 2026-12-24-201744-r3-esparsa-dispositivo | dispositivo, entrega artigo | esparsa no dispositivo | 0,802 | 1,000 | 0,719 | 0,850 | 0,564 | 1,000 | 0,332 | 26/39 | 0,399 | 0,468 | 38.318 | 3,3% | — | — | — | 0,4 s | — | 0,8 ms | — | — |
-| — | 2026-12-24-201745-r3-esparsa-artigo | artigo | esparsa no artigo | 0,825 | 1,000 | 0,740 | 0,950 | 0,564 | 1,000 | 0,380 | 28/39 | 0,483 | 0,645 | 27.539 | 3,2% | — | — | — | 0,4 s | — | 0,3 ms | — | — |
+| — | 2026-12-24-201744-r3-esparsa-dispositivo | dispositivo, entrega artigo | esparsa no dispositivo | 0,802 | 1,000 | 0,719 | 0,850 | 0,564 | 1,000 | 0,332 | 26/39 | 0,399 | 0,468 | 38.318 | 3,3% | — | — | 1,3 MB | 0,4 s | — | 0,8 ms | — | — |
+| — | 2026-12-24-201745-r3-esparsa-artigo | artigo | esparsa no artigo | 0,825 | 1,000 | 0,740 | 0,950 | 0,564 | 1,000 | 0,380 | 28/39 | 0,483 | 0,645 | 27.539 | 3,2% | — | — | 0,6 MB | 0,4 s | — | 0,3 ms | — | — |
 | google/gemini-embedding-2 | 2026-12-25-000741-r3-hibrida | dispositivo, entrega artigo | híbrida: esparsa no artigo, k 60 | 0,962 | 1,000 | 0,922 | 1,000 | 0,923 | 1,000 | 0,491 | 37/39 | 0,633 | 0,781 | 28.551 | 2,8% | — | 3072 | 24,2 MB | 111 s | 629 ms | 2,6 ms | US$ 0,011702 | US$ 0,004496 |
 | google/gemini-embedding-2 | 2026-12-26-131435-r3-hibrida-outra | dispositivo, entrega artigo | híbrida: esparsa no dispositivo, k 60 | 0,962 | 1,000 | 0,922 | 1,000 | 0,923 | 1,000 | 0,456 | 37/39 | 0,556 | 0,694 | 33.128 | 2,8% | — | 3072 | 24,2 MB | 111 s | 629 ms | 4,1 ms | US$ 0,011702 | US$ 0,004496 |
 | google/gemini-embedding-2 | 2026-12-26-131437-r3-hibrida-k10 | dispositivo, entrega artigo | híbrida: esparsa no artigo, k 10 | 0,996 | 1,000 | 0,984 | 1,000 | 1,000 | 1,000 | 0,524 | 39/39 | 0,658 | 0,871 | 26.018 | 3,3% | — | 3072 | 24,2 MB | 111 s | 629 ms | 3,2 ms | US$ 0,011702 | US$ 0,004496 |
@@ -24,7 +24,7 @@ Leitura das colunas:
 - **recall com 2.000 caracteres** é a medida principal do R3: a densa parte de 0,754 e deixa espaço para ganho. O **de 4.000** fica ao lado, para comparar com o R2.
 - **busca** diz a busca e, na esparsa e na híbrida, a unidade do índice esparso (BM25, `k1` 1,2, `b` 0,75, preparo `portugues`) e o `k` da RRF.
 - **busca p50** é a mediana do tempo de busca de uma pergunta já vetorizada, sem a chamada ao modelo de embedding (a **pergunta p50**, cerca de 630 ms, é a mesma para a densa e a híbrida).
-- Na esparsa, o modelo, os vetores, a dimensão e os custos ficam com traço, e **indexação** é o tempo de montar o índice esparso na máquina. A híbrida mostra as medidas do índice denso, que ela reaproveita.
+- Na esparsa, o modelo, a dimensão e os custos ficam com traço. **Tamanho do índice** é o arquivo do índice esparso, e **indexação** é o tempo de montá-lo na máquina. Na densa e na híbrida, o tamanho é o dos vetores do índice denso, que a híbrida reaproveita; o índice esparso da híbrida (0,6 MB) não entra na coluna.
 - **recall@30** conta artigos: a esparsa no artigo e as buscas que entregam o artigo têm o mesmo tamanho de trecho, então a coluna compara, mas o contexto igualado continua sendo a medida justa.
 
 ## Cada busca contra a densa

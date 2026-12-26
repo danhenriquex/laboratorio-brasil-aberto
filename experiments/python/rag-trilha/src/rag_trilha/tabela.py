@@ -35,7 +35,7 @@ COLUNAS = (
     ("citacao_exata", "citação exata"),
     ("tamanho_medio", "tamanho médio do trecho"),
     ("dimensao", "dimensão"),
-    ("vetores", "vetores"),
+    ("vetores", "tamanho do índice"),
     ("tempo", "indexação"),
     ("pergunta_p50", "pergunta p50"),
     ("busca_p50", "busca p50"),
@@ -62,6 +62,11 @@ def _milhar(valor: float | None) -> str:
 
 def _porcento(valor: float | None) -> str:
     return VAZIO if valor is None else f"{valor * 100:.1f}%".replace(".", ",")
+
+
+def _megabytes(valor: int | None) -> str:
+    """Os vetores do índice denso ou o arquivo do índice esparso (FR-009 do R3)."""
+    return VAZIO if valor is None else f"{_decimal(valor / 1e6, 1)} MB"
 
 
 def _segundos(valor: float) -> str:
@@ -103,9 +108,9 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
     divisao = da_rodada.get("divisao", "dispositivo")
     esparsa_so = da_rodada.get("busca") == "esparsa"
     modelo = None if esparsa_so else rodada["configuracao"]["embedding"]["modelo"]
-    # a esparsa não tem modelo nem vetor: só o tempo de montar o índice, na máquina (R3)
+    # a esparsa não tem modelo nem vetor: só o tempo de montar o índice, na máquina, e o tamanho dele (R3)
     indice = (
-        {k: v for k, v in _ler_indice_esparso(dir_indices, da_rodada["esparsa"]["nome"]).items() if k == "tempo_s"}
+        {k: v for k, v in _ler_indice_esparso(dir_indices, da_rodada["esparsa"]["nome"]).items() if k in ("tempo_s", "bytes_indice")}
         if esparsa_so
         else ler_indice_da_divisao(dir_indices, modelo, divisao)
     )
@@ -128,7 +133,7 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
         "citacao_exata": _porcento(total.get("citacao_exata")),
         "tamanho_medio": _milhar(tamanho),
         "dimensao": str(indice["dimensao"]) if "dimensao" in indice else VAZIO,
-        "vetores": f"{_decimal(indice['bytes_trechos'] / 1e6, 1)} MB" if "bytes_trechos" in indice else VAZIO,
+        "vetores": _megabytes(indice.get("bytes_trechos", indice.get("bytes_indice"))),
         "tempo": _segundos(indice["tempo_s"]) if "tempo_s" in indice else VAZIO,
         "pergunta_p50": f"{indice['latencia_pergunta_ms']['p50']:.0f} ms" if "latencia_pergunta_ms" in indice else VAZIO,
         "custo": VAZIO if custo is None else ("nenhum" if custo["fonte"] == "nenhum" else _dolares(custo["usd"])),

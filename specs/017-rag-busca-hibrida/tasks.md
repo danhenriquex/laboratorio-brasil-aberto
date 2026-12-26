@@ -234,4 +234,4 @@ Issues criadas em 2026-12-24, no projeto 6, com as labels `agentic` e `R3`. Cada
 ## Phase 8: Convergence
 
 - [x] T025 Recusar em `P/src/rag_trilha/esparsa.py` (`carregar_indice_esparso`) o índice esparso cujo `preparo` gravado no `indice.json` (radical e palavras vazias) difere do atual, com a mensagem de "não bate" e o teste em `P/tests/unit/test_esparsa.py` per FR-005 (partial)
-- [ ] T026 Mostrar na `rag-trilha tabela` o tamanho do índice esparso (`bytes_indice` de `indices/esparso--<nome>.json`) na coluna do tamanho do índice, com o teste em `P/tests/unit/test_tabela.py`, e gerar de novo `S/tabela.md` per FR-009 (partial)
+- [x] T026 Mostrar na `rag-trilha tabela` o tamanho do índice esparso (`bytes_indice` de `indices/esparso--<nome>.json`) na coluna do tamanho do índice, com o teste em `P/tests/unit/test_tabela.py`, e gerar de novo `S/tabela.md` per FR-009 (partial)
