@@ -48,7 +48,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Purpose**: o board, as versões e os contêineres.
 
-- [ ] T001 Puxar as issues do S1 (tabela "Board").
+- [x] T001 Puxar as issues do S1 (tabela "Board").
   - Atribuir a issue mãe de "Setup, fundação e US1" ao usuário.
   - No projeto 6, preencher o Status "In progress" e a Start date do dia.
   - Se algum passo falhar, pare e avise o usuário.
@@ -262,12 +262,12 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 ## Board
 
-Issues a criar no projeto 6, com as labels `agentic` e `S1`. Cada issue mãe tem as tarefas da fase como sub-issues.
+Issues criadas em 2026-12-26, no projeto 6, com as labels `agentic` e `S1`. Cada issue mãe tem as tarefas da fase como sub-issues.
 
 | Fase | Issue mãe | Sub-issues |
 |---|---|---|
-| Setup, fundação e US1 (os mesmos vizinhos) | | T001 a T012 |
-| US2 (tempo, espaço e consulta) | | T013 a T015 |
-| Opcionais (mais candidatos e o sintético) | | T016, T017 |
-| US3 (hipótese conferida e o que operar) | | T018 a T020 |
-| Fechamento | | T021 a T025 |
+| Setup, fundação e US1 (os mesmos vizinhos) | #540 | T001 #541, T002 #542, T003 #543, T004 #544, T005 #545, T006 #546, T007 #547, T008 #548, T009 #549, T010 #550, T011 #551, T012 #552 |
+| US2 (tempo, espaço e consulta) | #553 | T013 #554, T014 #555, T015 #556 |
+| Opcionais (mais candidatos e o sintético) | #557 | T016 #558, T017 #559 |
+| US3 (hipótese conferida e o que operar) | #560 | T018 #561, T019 #562, T020 #563 |
+| Fechamento | #564 | T021 #565, T022 #566, T023 #567, T024 #568, T025 #569 |
