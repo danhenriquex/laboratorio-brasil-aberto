@@ -167,7 +167,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 ## Phase 7: Fechamento
 
 - [x] T020 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
-- [ ] T021 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
+- [x] T021 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
 - [ ] T022 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;
   - a tabela;

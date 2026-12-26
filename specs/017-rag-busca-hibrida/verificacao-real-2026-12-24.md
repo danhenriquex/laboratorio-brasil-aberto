@@ -191,3 +191,9 @@ O índice esparso no dispositivo já existia, e o `orcamento.json` ficou igual, 
 - **A densa já acha o artigo citado em 1º em todas as literais.** O Gemini Embedding 2 aprende o "art. 305" do próprio texto, e não sobra o que a esparsa salvar.
 - **A híbrida empata com a densa aqui.** Nas literais, os dois topos concordam, e a fusão não estraga.
 - **As duas perdas que sobram não são da busca.** Na vs-08, o artigo não cabe no orçamento. Na vs-07, o artigo citado é secundário na pergunta, e nenhuma das buscas o põe no topo.
+
+## T021: os testes sem rede e sem modelo (SC-007), em 2026-12-26
+
+- **Suíte inteira:** `unset VIRTUAL_ENV; uv run pytest -p no:cacheprovider` deu 415 testes passando em 2,7 s, com saída 0. Os testes do R3 (esparsa, fusão, busca na configuração, resumo, rodada híbrida, tabela e comparação) são 84 deles.
+- **A trava de rede do `conftest.py` do R0 vale para todos:** um teste descartável que pede `socket.getaddrinfo("openrouter.ai", 443)` recebeu "rede externa bloqueada nos testes". O arquivo foi apagado em seguida.
+- **Nenhum modelo real foi carregado:** o `pytest_sessionfinish` encerra com saída 1 se `litellm`, `sentence_transformers` ou `torch` estiverem em `sys.modules`, e a sessão terminou com 0. O BM25 e a RRF são NumPy e Python puros, e o `snowballstemmer` não abre rede.
