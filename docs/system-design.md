@@ -126,6 +126,12 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Contexto resolve o que o modelo não resolve:** as 22 sanções de texto repetido, que nenhum embedding achava, chegaram aos 30 quando viajaram com o caput. O preço é a citação: o trecho que traz um essencial tem em média 10,8 dispositivos.
 
   No produto, a divisão entra junto com o embedding numa ADR: o índice por dispositivo com entrega do artigo, e a citação apontando o dispositivo achado, e não o artigo inteiro. [RESULTS](../specs/016-rag-divisao/RESULTS.md)
+- **R3 da trilha de RAG (2026-12-26):** a busca híbrida é a recomendação comum de RAG, e aqui ela piorou. Foram medidas a densa, a esparsa (BM25 local) e as duas fundidas pela posição (RRF), com o mesmo embedding, a mesma divisão e o mesmo conjunto:
+  - **Fundir só ajuda quando os erros são diferentes:** com 2.000 caracteres, a esparsa achou 0,483 contra 0,754 da densa e ganhou dela em só 2 perguntas. Fundida com peso igual, puxou a densa para 0,633. Vale para réplicas que votam e para ensembles: antes de juntar dois sistemas, meça quanto um acerta onde o outro erra.
+  - **Peça nova só com necessidade medida:** a híbrida pediria um segundo índice, sempre em dia com o corpus, e uma segunda consulta por pergunta. A medição mostrou que ela não paga esse custo, como pede a ADR 0008 para o que fica ligado.
+  - **Parâmetro escolhido no conjunto de teste é número otimista:** o k da RRF mudou o recall com 4.000 caracteres de 0,781 para 0,871. Sem um conjunto de validação separado, o k ficou no valor da literatura (60).
+
+  No produto, a busca fica densa, sem índice de palavras. O `tsvector` do Postgres continua disponível para uma busca por código ou número exato, se um caso real pedir. [RESULTS](../specs/017-rag-busca-hibrida/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 

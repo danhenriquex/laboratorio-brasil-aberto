@@ -180,7 +180,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - a busca escolhida para os passos seguintes, com o motivo.
 
   Depois, atualizar o bloco do R3 no `P/referencias.yaml` com o veredito e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T023 Atualizar:
+- [x] T023 Atualizar:
   - `docs/trilha-rag.md`: o R3 feito, os números, a hipótese conferida, a busca escolhida e a discussão do S1 aberta (FR-014), com o que o R3 deixa para ele (research R9);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
