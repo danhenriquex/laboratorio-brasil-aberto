@@ -1,0 +1,161 @@
+"""O resumo da trilha (T016 do R3): as rodadas de referência de cada passo num JSON só, para o site."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+import yaml
+from jsonschema import Draft202012Validator
+
+from rag_trilha.__main__ import main
+from rag_trilha.resumo import ESQUEMA_TRILHA, ErroResumo, montar_resumo
+
+PROJETO = Path(__file__).resolve().parents[2]
+TEXTO_DA_PERGUNTA = "Estacionei na calçada em frente à padaria, qual a multa?"
+
+
+def _rodada(dir_rodadas, nome, configuracao, indice=None, total=None, por_tipo=None, latencia=None):
+    total = total or {"perguntas": 59, "recall_5": 0.9, "recall_10": 0.95, "recall_30": 1.0, "mrr": 0.9, "ndcg_10": 0.56,
+                      "sancoes": {"essenciais": 39, "nos_30": 39, "recall_30": 1.0}}
+    rodada = {"id": nome, "estado": "completa", "configuracao": {"nome": nome, **configuracao},
+              "metricas": {"total": total, "por_tipo": por_tipo or {"literal": {"perguntas": 10, "recall_30": 1.0}}}}
+    if indice is not None:
+        rodada["indice"] = indice
+    if latencia is not None:
+        rodada["latencia_busca_ms"] = latencia
+    pasta = dir_rodadas / nome
+    pasta.mkdir(parents=True)
+    (pasta / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    linha = {"id": "cas-01", "pergunta": TEXTO_DA_PERGUNTA, "achados": []}
+    (pasta / "perguntas.jsonl").write_text(json.dumps(linha, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+GEMINI = {"embedding": {"modelo": "google/gemini-embedding-2"}}
+ESPARSA = {"nome": "artigo--portugues-k1-1.2-b-0.75", "divisao": "artigo", "preparo": "portugues"}
+REFERENCIAS = {
+    "passos": [
+        {"id": "R1", "titulo": "Embeddings", "pergunta": "Qual embedding?", "results": "specs/015-rag-embeddings/RESULTS.md",
+         "escolha": "Gemini Embedding 2",
+         "hipotese": [{"item": "o comercial ganha", "numero": "0,753 contra 0,474", "veredito": "confirmada"}],
+         "rodadas": [{"rodada": "r1-bge", "papel": "ponto de partida"}, {"rodada": "r1-gemini", "papel": "escolhido"}]},
+        {"id": "R3", "titulo": "Busca", "pergunta": "Densa, esparsa ou híbrida?",
+         "results": "specs/017-rag-busca-hibrida/RESULTS.md", "escolha": None, "hipotese": [],
+         "rodadas": [{"rodada": "r3-esparsa", "papel": "comparada"}, {"rodada": "r3-hibrida", "papel": "comparada"}]},
+    ]
+}
+
+
+@pytest.fixture
+def trilha(tmp_path):
+    rodadas, indices = tmp_path / "rodadas", tmp_path / "indices"
+    _rodada(rodadas, "r1-bge", {"embedding": {"modelo": "BAAI/bge-m3"}, "busca": "densa_exata"})
+    _rodada(rodadas, "r1-gemini", {**GEMINI, "busca": "densa_exata"}, indice={"modelo": "google/gemini-embedding-2"})
+    total_r3 = {"perguntas": 59, "recall_5": 0.5, "recall_10": 0.75, "recall_30": 0.825, "mrr": 0.6, "ndcg_10": 0.38,
+                "sancoes": {"essenciais": 39, "nos_30": 28, "recall_30": 0.718},
+                "orcamento": {"2000": 0.483, "4000": 0.645, "8000": 0.8}, "citacao_exata": 0.03}
+    _rodada(rodadas, "r3-esparsa", {"trecho": {"divisao": "artigo"}, "busca": {"tipo": "esparsa", "preparo": "portugues"}},
+            indice={"busca": "esparsa", "esparsa": ESPARSA, "divisao": "artigo"}, total=total_r3,
+            por_tipo={"literal": {"perguntas": 10, "recall_30": 0.9, "orcamento": {"2000": 0.9}}},
+            latencia={"p50": 0.315, "p95": 0.434})
+    _rodada(rodadas, "r3-hibrida",
+            {**GEMINI, "trecho": {"divisao": "dispositivo", "entrega": "artigo"}, "busca": {"tipo": "hibrida", "k_rrf": 60}},
+            indice={"busca": "hibrida", "modelo": "google/gemini-embedding-2", "esparsa": ESPARSA, "k_rrf": 60,
+                    "divisao": "dispositivo", "entrega": "artigo"},
+            latencia={"p50": 2.643, "p95": 2.86})
+    indices.mkdir()
+    (indices / "google--gemini-embedding-2.json").write_text(
+        json.dumps({"custo": {"usd": 0.0117, "fonte": "provedor"}}), encoding="utf-8")
+    (indices / "BAAI--bge-m3.json").write_text(json.dumps({"custo": {"usd": 0, "fonte": "nenhum"}}), encoding="utf-8")
+    orcamento = tmp_path / "orcamento.json"
+    orcamento.write_text(json.dumps({"teto_total_usd": 2.0, "gasto_usd": 0.257681, "lancamentos": []}), encoding="utf-8")
+    return {"dir_rodadas": rodadas, "dir_indices": indices, "arquivo_orcamento": orcamento}
+
+
+def _por_id(resumo):
+    return {r["id"]: r for r in resumo["rodadas"]}
+
+
+def test_o_resumo_valida_contra_o_contrato_e_segue_a_ordem_das_referencias(trilha):
+    resumo = montar_resumo(REFERENCIAS, **trilha)
+    Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
+    assert [r["id"] for r in resumo["rodadas"]] == ["r1-bge", "r1-gemini", "r3-esparsa", "r3-hibrida"]
+    assert [(r["passo"], r["papel"]) for r in resumo["rodadas"][:2]] == [("R1", "ponto de partida"), ("R1", "escolhido")]
+
+
+def test_o_contrato_da_spec_e_o_do_pacote_sao_iguais():
+    spec = PROJETO.parents[2] / "specs/017-rag-busca-hibrida/contracts/trilha.schema.json"
+    assert json.loads(spec.read_text(encoding="utf-8")) == ESQUEMA_TRILHA
+
+
+def test_a_configuracao_resumida_de_cada_busca(trilha):
+    rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
+    assert rodadas["r1-gemini"]["configuracao"] == {
+        "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
+        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}}
+    assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
+    assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}
+    hibrida = rodadas["r3-hibrida"]["configuracao"]
+    assert hibrida["entrega"] == "artigo" and hibrida["busca"] == {"tipo": "hibrida", "esparsa": "artigo", "k_rrf": 60}
+
+
+def test_as_medidas_no_total_e_por_tipo_com_null_no_que_a_rodada_antiga_nao_mede(trilha):
+    rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
+    esparsa = rodadas["r3-esparsa"]
+    assert esparsa["total"]["recall_2000"] == 0.483 and esparsa["total"]["recall_8000"] == 0.8
+    assert esparsa["total"]["sancoes"] == {"essenciais": 39, "nos_30": 28}
+    assert esparsa["por_tipo"]["literal"]["recall_2000"] == 0.9 and esparsa["por_tipo"]["literal"]["sancoes"] is None
+    antiga = rodadas["r1-bge"]["total"]
+    assert antiga["recall_30"] == 1.0
+    assert antiga["recall_2000"] is None and antiga["citacao_exata"] is None
+
+
+def test_o_tempo_de_busca_e_o_custo_do_indice(trilha):
+    rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
+    assert rodadas["r3-esparsa"]["busca_p50_ms"] == 0.315 and rodadas["r3-esparsa"]["custo_indice_usd"] == 0
+    assert rodadas["r3-hibrida"]["custo_indice_usd"] == 0.0117  # o índice denso por dispositivo
+    assert rodadas["r1-gemini"]["busca_p50_ms"] is None
+    assert rodadas["r1-bge"]["custo_indice_usd"] == 0
+
+
+def test_os_passos_com_a_hipotese_e_o_gasto_acumulado(trilha):
+    resumo = montar_resumo(REFERENCIAS, **trilha)
+    r1 = resumo["passos"][0]
+    assert r1["id"] == "R1" and r1["escolha"] == "Gemini Embedding 2"
+    assert r1["results"] == "specs/015-rag-embeddings/RESULTS.md"
+    assert r1["hipotese"] == [{"item": "o comercial ganha", "numero": "0,753 contra 0,474", "veredito": "confirmada"}]
+    assert "rodadas" not in r1  # as rodadas vão na lista de rodadas, com o passo
+    assert resumo["orcamento"] == {"teto_usd": 2.0, "gasto_usd": 0.257681}
+
+
+def test_nenhum_texto_de_pergunta_vai_para_o_json(trilha):
+    texto = json.dumps(montar_resumo(REFERENCIAS, **trilha), ensure_ascii=False)
+    assert TEXTO_DA_PERGUNTA not in texto and "calçada" not in texto
+
+
+def test_rodada_ausente_e_papel_desconhecido_sao_recusados(trilha):
+    falta = {"passos": [{**REFERENCIAS["passos"][0], "rodadas": [{"rodada": "nao-existe", "papel": "escolhido"}]}]}
+    with pytest.raises(ErroResumo, match="nao-existe"):
+        montar_resumo(falta, **trilha)
+    papel = {"passos": [{**REFERENCIAS["passos"][0], "rodadas": [{"rodada": "r1-bge", "papel": "campeã"}]}]}
+    with pytest.raises(ErroResumo, match="campeã"):
+        montar_resumo(papel, **trilha)
+
+
+def test_comando_grava_o_json_e_repete_igual(trilha, tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)  # rodadas/, indices/ e orcamento.json relativos à pasta do projeto
+    (tmp_path / "referencias.yaml").write_text(yaml.safe_dump(REFERENCIAS, allow_unicode=True), encoding="utf-8")
+    saida = tmp_path / "docs" / "dados" / "trilha-rag.json"
+    assert main(["resumo", "--saida", str(saida)]) == 0
+    primeiro = saida.read_bytes()
+    Draft202012Validator(ESQUEMA_TRILHA).validate(json.loads(primeiro))
+    assert "4 rodadas" in capsys.readouterr().out
+    assert main(["resumo", "--saida", str(saida)]) == 0
+    assert saida.read_bytes() == primeiro  # sem data de geração: o JSON só muda quando as rodadas mudam
+
+
+def test_comando_sem_referencias_saida_2(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    assert main(["resumo", "--saida", str(tmp_path / "x.json")]) == 2
+    assert "referencias.yaml" in capsys.readouterr().err

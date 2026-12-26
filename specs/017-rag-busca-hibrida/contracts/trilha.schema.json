@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/danhenriquex/laboratorio-brasil-aberto/specs/017-rag-busca-hibrida/contracts/trilha.schema.json",
+  "title": "Resumo da trilha de RAG",
+  "description": "O JSON único que o site da trilha lê (T016 do R3): as rodadas de referência de cada passo, com a configuração resumida e as medidas, a hipótese de cada passo com o veredito e o gasto acumulado. Sem texto de pergunta do conjunto. Campo que uma rodada antiga não mede sai como null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "versao",
+    "orcamento",
+    "passos",
+    "rodadas"
+  ],
+  "properties": {
+    "versao": {
+      "const": 1
+    },
+    "orcamento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "teto_usd",
+        "gasto_usd"
+      ],
+      "properties": {
+        "teto_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gasto_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "passos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "titulo",
+          "pergunta",
+          "results",
+          "hipotese",
+          "escolha"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R[0-9]+$"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pergunta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "results": {
+            "type": "string",
+            "description": "caminho do RESULTS.md do passo, a partir da raiz do repositório"
+          },
+          "hipotese": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "item",
+                "numero",
+                "veredito"
+              ],
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "numero": {
+                  "type": "string"
+                },
+                "veredito": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "escolha": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "rodadas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "passo",
+          "papel",
+          "configuracao",
+          "total",
+          "por_tipo",
+          "busca_p50_ms",
+          "custo_indice_usd"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "passo": {
+            "type": "string",
+            "pattern": "^R[0-9]+$"
+          },
+          "papel": {
+            "enum": [
+              "ponto de partida",
+              "escolhido",
+              "comparada"
+            ]
+          },
+          "configuracao": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nome",
+              "embedding",
+              "divisao",
+              "entrega",
+              "busca"
+            ],
+            "properties": {
+              "nome": {
+                "type": "string"
+              },
+              "embedding": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "divisao": {
+                "type": "string"
+              },
+              "entrega": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "busca": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tipo",
+                  "esparsa",
+                  "k_rrf"
+                ],
+                "properties": {
+                  "tipo": {
+                    "enum": [
+                      "densa",
+                      "esparsa",
+                      "hibrida"
+                    ]
+                  },
+                  "esparsa": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "k_rrf": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "total": {
+            "$ref": "#/$defs/medidas"
+          },
+          "por_tipo": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/medidas"
+            }
+          },
+          "busca_p50_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "custo_indice_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "medidas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perguntas",
+        "recall_5",
+        "recall_10",
+        "recall_30",
+        "mrr",
+        "ndcg_10",
+        "recall_2000",
+        "recall_4000",
+        "recall_8000",
+        "citacao_exata",
+        "sancoes"
+      ],
+      "properties": {
+        "perguntas": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "recall_5": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recall_10": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recall_30": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mrr": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ndcg_10": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recall_2000": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recall_4000": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recall_8000": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "citacao_exata": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sancoes": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "essenciais",
+                "nos_30"
+              ],
+              "properties": {
+                "essenciais": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "nos_30": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

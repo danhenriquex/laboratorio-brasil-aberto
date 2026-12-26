@@ -149,7 +149,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 - [x] T014 [P] [US3] Testes em `P/tests/unit/test_tabela.py`: as colunas `busca` (densa, esparsa ou híbrida, com a unidade da esparsa), `recall com 2.000 caracteres` e `busca p50`; a rodada do R1 e do R2 sem esses campos mostra `densa` e traço no tempo; a esparsa mostra traço no modelo, no custo e na coluna `pergunta p50`.
 - [x] T015 [US3] Implementar as colunas em `P/src/rag_trilha/tabela.py`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T016 [P] [US3] Testes do resumo da trilha em `P/tests/unit/test_resumo.py`, com um contrato novo em `S/contracts/trilha.schema.json`:
+- [x] T016 [P] [US3] Testes do resumo da trilha em `P/tests/unit/test_resumo.py`, com um contrato novo em `S/contracts/trilha.schema.json`:
   - o `rag-trilha resumo` lê a lista de rodadas de referência de `P/referencias.yaml` (passo, papel, rodada) e grava um JSON só;
   - para cada rodada: o passo (R0 a R3), o papel ("ponto de partida", "escolhido", "comparada"), a configuração resumida (embedding, divisão, entrega, busca), as métricas no total e por tipo (recall@5, @10 e @30, MRR, nDCG@10, o recall com 2.000, 4.000 e 8.000 caracteres quando houver, a citação exata, as sanções), o tempo de busca e o custo do índice;
   - para cada passo: a pergunta, a hipótese e o veredito de cada item, lidos de um bloco do `referencias.yaml`, e o link do `RESULTS.md`;
