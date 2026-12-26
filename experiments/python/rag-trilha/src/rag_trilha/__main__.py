@@ -64,6 +64,7 @@ from rag_trilha.rodada import (
     ler_configuracao,
     rodar,
 )
+from rag_trilha.resumo import REFERENCIAS, SAIDA, ErroResumo, gravar_resumo, ler_referencias, montar_resumo
 from rag_trilha.tabela import ErroTabela, montar_tabela
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
@@ -95,6 +96,9 @@ def _montar_parser() -> argparse.ArgumentParser:
     tabela = sub.add_parser("tabela", help="tabela lado a lado das rodadas, com as medidas e o custo de cada índice")
     tabela.add_argument("rodadas", nargs="+")
     tabela.add_argument("--saida", help="grava o markdown neste arquivo em vez de mostrar")
+    resumo = sub.add_parser("resumo", help="grava o JSON da trilha para o site, com as rodadas de referência de cada passo")
+    resumo.add_argument("--referencias", default=str(REFERENCIAS), help=f"a lista das rodadas de referência (padrão: {REFERENCIAS})")
+    resumo.add_argument("--saida", default=str(SAIDA), help=f"onde gravar o JSON (padrão: {SAIDA}, o docs/dados da raiz)")
     comparar = sub.add_parser("comparar", help="compara duas rodadas pergunta a pergunta")
     comparar.add_argument("rodada_a")
     comparar.add_argument("rodada_b")
@@ -356,6 +360,13 @@ def _tabela(_config: Configuracao, args) -> int:
     return 0
 
 
+def _resumo(_config: Configuracao, args) -> int:
+    resumo = montar_resumo(ler_referencias(Path(args.referencias)))
+    gravar_resumo(resumo, Path(args.saida))
+    print(f"resumo da trilha com {len(resumo['rodadas'])} rodadas de {len(resumo['passos'])} passos gravado em {args.saida}")
+    return 0
+
+
 def _rodada_julgada(nome: str) -> tuple[Path, dict[str, dict]]:
     """A pasta e as linhas de uma rodada completa com respostas julgadas; recusa as de só busca e as incompletas."""
     pasta = _pasta_da_rodada(nome)
@@ -423,6 +434,7 @@ COMANDOS = {
     "rodar": _rodar,
     "comparar": _comparar,
     "tabela": _tabela,
+    "resumo": _resumo,
     "amostra": _amostra,
     "concordancia": _concordancia,
     "orcamento": _orcamento,
@@ -440,7 +452,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

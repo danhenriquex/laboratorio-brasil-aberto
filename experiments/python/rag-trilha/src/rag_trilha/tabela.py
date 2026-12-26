@@ -84,7 +84,7 @@ def _ler_indice_esparso(dir_indices: Path, nome: str) -> dict:
     return json.loads(caminho.read_text(encoding="utf-8")) if caminho.is_file() else {}
 
 
-def _ler_indice(dir_indices: Path, modelo: str, divisao: str = "dispositivo") -> dict:
+def ler_indice_da_divisao(dir_indices: Path, modelo: str, divisao: str = "dispositivo") -> dict:
     """O índice da divisão; a entrega por artigo não muda o índice, que segue o por dispositivo."""
     sufixo = "" if divisao == "dispositivo" else f"--{divisao}"
     caminho = dir_indices / f"{nome_da_pasta(modelo)}{sufixo}.json"
@@ -107,7 +107,7 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
     indice = (
         {k: v for k, v in _ler_indice_esparso(dir_indices, da_rodada["esparsa"]["nome"]).items() if k == "tempo_s"}
         if esparsa_so
-        else _ler_indice(dir_indices, modelo, divisao)
+        else ler_indice_da_divisao(dir_indices, modelo, divisao)
     )
     busca_ms = (rodada.get("latencia_busca_ms") or {}).get("p50")
     orcamento = total.get("orcamento") or {}

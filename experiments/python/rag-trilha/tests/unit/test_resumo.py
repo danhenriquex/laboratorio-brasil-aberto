@@ -50,7 +50,7 @@ REFERENCIAS = {
 @pytest.fixture
 def trilha(tmp_path):
     rodadas, indices = tmp_path / "rodadas", tmp_path / "indices"
-    _rodada(rodadas, "r1-bge", {"embedding": {"modelo": "BAAI/bge-m3"}, "busca": "densa_exata"})
+    _rodada(rodadas, "r1-bge", {"embedding": {"modelo": "BAAI/bge-m3"}, "trecho": "dispositivo", "busca": "densa_exata"})
     _rodada(rodadas, "r1-gemini", {**GEMINI, "busca": "densa_exata"}, indice={"modelo": "google/gemini-embedding-2"})
     total_r3 = {"perguntas": 59, "recall_5": 0.5, "recall_10": 0.75, "recall_30": 0.825, "mrr": 0.6, "ndcg_10": 0.38,
                 "sancoes": {"essenciais": 39, "nos_30": 28, "recall_30": 0.718},
@@ -94,6 +94,7 @@ def test_a_configuracao_resumida_de_cada_busca(trilha):
     assert rodadas["r1-gemini"]["configuracao"] == {
         "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
         "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}}
+    assert rodadas["r1-bge"]["configuracao"]["divisao"] == "dispositivo"  # o R0 e o R1 gravavam o trecho como texto
     assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
     assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}
     hibrida = rodadas["r3-hibrida"]["configuracao"]

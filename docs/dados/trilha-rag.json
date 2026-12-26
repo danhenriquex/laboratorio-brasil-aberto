@@ -1,0 +1,2060 @@
+{
+  "versao": 1,
+  "orcamento": {
+    "teto_usd": 2.0,
+    "gasto_usd": 0.257681
+  },
+  "passos": [
+    {
+      "id": "R0",
+      "titulo": "Conjunto de avaliação e ponto de partida",
+      "pergunta": "Como medir, de forma repetível e comparável entre rodadas, se uma configuração de RAG acha os dispositivos do CTB que importam para cada pergunta? E quanto a configuração mais simples consegue?",
+      "results": "specs/014-rag-conjunto-avaliacao/RESULTS.md",
+      "hipotese": [],
+      "escolha": "BGE-M3 denso, um trecho por dispositivo, busca exata (o ponto de partida)"
+    },
+    {
+      "id": "R1",
+      "titulo": "Embeddings",
+      "pergunta": "Quanto o modelo de embedding muda o recall dos essenciais, com tudo o mais igual ao R0?",
+      "results": "specs/015-rag-embeddings/RESULTS.md",
+      "hipotese": [
+        {
+          "item": "O comercial ganha pouco do BGE-M3",
+          "numero": "Gemini +0,280 [+0,198, +0,364], 30 a 0; Voyage +0,264",
+          "veredito": "não se confirmou"
+        },
+        {
+          "item": "O caso concreto só melhora no R5",
+          "numero": "caso concreto 0,205 → 0,551 (Gemini) e 0,577 (Voyage)",
+          "veredito": "não se confirmou"
+        },
+        {
+          "item": "Melhor modelo com recall@30 entre 0,49 e 0,53",
+          "numero": "Gemini 0,753",
+          "veredito": "não se confirmou, muito acima da faixa"
+        },
+        {
+          "item": "Nenhum modelo passa de 0,60",
+          "numero": "OpenAI 0,607, Voyage 0,737, Gemini 0,753",
+          "veredito": "não se confirmou, três passaram"
+        },
+        {
+          "item": "Caso concreto abaixo de 0,25",
+          "numero": "0,551 e 0,577 nos melhores; 0,256 no Arctic",
+          "veredito": "não se confirmou"
+        },
+        {
+          "item": "O ganho maior fica na paráfrase e nas várias normas",
+          "numero": "caso concreto +0,346, paráfrase +0,297, várias normas +0,300, vários saltos +0,275, literal +0,150",
+          "veredito": "em parte, o caso concreto ganha mais"
+        },
+        {
+          "item": "Teto teórico de 0,781, com as sanções como estão (6 de 39)",
+          "numero": "Gemini 0,753 com 12 de 39 sanções",
+          "veredito": "a premissa mudou, o teto é mais alto"
+        },
+        {
+          "item": "Arctic ganha um pouco do BGE-M3",
+          "numero": "+0,083 [+0,028, +0,143], 13 a 2",
+          "veredito": "confirmou-se, com mais folga"
+        },
+        {
+          "item": "O desempate pela ordem faz as sanções subirem",
+          "numero": "sanções 6/39 antes e depois",
+          "veredito": "não se confirmou"
+        }
+      ],
+      "escolha": "Gemini Embedding 2"
+    },
+    {
+      "id": "R2",
+      "titulo": "Divisão do texto",
+      "pergunta": "Quanto a divisão do texto em trechos muda o recall, com o mesmo embedding e o contexto igualado?",
+      "results": "specs/016-rag-divisao/RESULTS.md",
+      "hipotese": [
+        {
+          "item": "O artigo inteiro ganha do dispositivo nas sanções e no caso concreto",
+          "numero": "sanções nos 30 12/39 → 39/39; caso concreto com 4.000 caracteres 0,692 → 0,872",
+          "veredito": "confirmou-se"
+        },
+        {
+          "item": "O artigo inteiro perde nas literais, porque o vetor de um artigo grande fica diluído",
+          "numero": "literal com 4.000 caracteres 0,800 → 1,000",
+          "veredito": "não se confirmou"
+        },
+        {
+          "item": "Com o mesmo volume de contexto, o artigo empata ou perde um pouco no total",
+          "numero": "0,797 → 0,945, +0,148 [+0,066, +0,230], 20 a 5, p = 0,004",
+          "veredito": "não se confirmou, ganha"
+        },
+        {
+          "item": "O tamanho fixo fica abaixo do dispositivo, porque corta o inciso e mistura artigos",
+          "numero": "tamanho fixo 0,931 contra dispositivo 0,797, p = 0,007",
+          "veredito": "não se confirmou no recall; a estrutura importa para a citação"
+        },
+        {
+          "item": "A divisão recupera menos da metade do caminho de 0,753 ao teto de 0,860",
+          "numero": "78% com 2.000 caracteres, 179% com 4.000",
+          "veredito": "não se confirmou"
+        }
+      ],
+      "escolha": "pequeno→grande (busca por dispositivo, entrega o artigo)"
+    },
+    {
+      "id": "R3",
+      "titulo": "Busca densa, esparsa e híbrida",
+      "pergunta": "A busca por palavras (BM25), sozinha ou fundida à densa pela RRF, acha mais essenciais com 2.000 caracteres?",
+      "results": "specs/017-rag-busca-hibrida/RESULTS.md",
+      "hipotese": [
+        {
+          "item": "A esparsa sozinha perde da densa no total, sobretudo na paráfrase e no caso concreto, e empata nas literais",
+          "numero": "com 2.000 caracteres, 0,754 → 0,483 (artigo) e 0,399 (dispositivo), p < 0,001; literal 1,000 → 0,900",
+          "veredito": "confirmou-se"
+        },
+        {
+          "item": "A híbrida com RRF ganha pouco da densa, passando do acaso com 2.000 caracteres e não com 4.000",
+          "numero": "0,754 → 0,633, 2 a 9, p = 0,065; com 4.000, 0,939 → 0,781, 2 a 13, p = 0,007",
+          "veredito": "não se confirmou, a híbrida perde"
+        },
+        {
+          "item": "A esparsa sobre o artigo ganha da esparsa sobre o dispositivo",
+          "numero": "com 2.000 caracteres, 0,399 → 0,483, 10 a 3, p = 0,092; com 4.000, 12 a 0, p < 0,001",
+          "veredito": "em parte, só passa do acaso com 4.000"
+        }
+      ],
+      "escolha": null
+    }
+  ],
+  "rodadas": [
+    {
+      "id": "2026-12-23-194434-r0-ponto-de-partida",
+      "passo": "R0",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r0-ponto-de-partida",
+        "embedding": "BAAI/bge-m3",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.3395,
+        "recall_10": 0.3918,
+        "recall_30": 0.4737,
+        "mrr": 0.4025,
+        "ndcg_10": 0.3136,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": null
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.5167,
+          "recall_10": 0.55,
+          "recall_30": 0.6,
+          "mrr": 0.4457,
+          "ndcg_10": 0.427,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.3802,
+          "recall_10": 0.4948,
+          "recall_30": 0.5417,
+          "mrr": 0.4115,
+          "ndcg_10": 0.3212,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.3333,
+          "recall_10": 0.3583,
+          "recall_30": 0.5167,
+          "mrr": 0.3458,
+          "ndcg_10": 0.3364,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.0385,
+          "recall_10": 0.0897,
+          "recall_30": 0.2051,
+          "mrr": 0.0704,
+          "ndcg_10": 0.0531,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.495,
+          "recall_10": 0.495,
+          "recall_30": 0.545,
+          "mrr": 0.8333,
+          "ndcg_10": 0.5038,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "fora_do_escopo": {
+          "perguntas": null,
+          "recall_5": null,
+          "recall_10": null,
+          "recall_30": null,
+          "mrr": null,
+          "ndcg_10": null,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 215.708,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-24-020830-r1-bge-m3",
+      "passo": "R1",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r1-bge-m3",
+        "embedding": "BAAI/bge-m3",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.3395,
+        "recall_10": 0.3918,
+        "recall_30": 0.4737,
+        "mrr": 0.4025,
+        "ndcg_10": 0.3136,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 6
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.5167,
+          "recall_10": 0.55,
+          "recall_30": 0.6,
+          "mrr": 0.4457,
+          "ndcg_10": 0.427,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.3802,
+          "recall_10": 0.4948,
+          "recall_30": 0.5417,
+          "mrr": 0.4115,
+          "ndcg_10": 0.3212,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.3333,
+          "recall_10": 0.3583,
+          "recall_30": 0.5167,
+          "mrr": 0.3458,
+          "ndcg_10": 0.3364,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.0385,
+          "recall_10": 0.0897,
+          "recall_30": 0.2051,
+          "mrr": 0.0704,
+          "ndcg_10": 0.0531,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.495,
+          "recall_10": 0.495,
+          "recall_30": 0.545,
+          "mrr": 0.8333,
+          "ndcg_10": 0.5038,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.218,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-24-021832-r1-e5-large",
+      "passo": "R1",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r1-e5-large",
+        "embedding": "intfloat/multilingual-e5-large",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.365,
+        "recall_10": 0.4116,
+        "recall_30": 0.4681,
+        "mrr": 0.5013,
+        "ndcg_10": 0.371,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 4
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.4167,
+          "recall_10": 0.4167,
+          "recall_30": 0.4833,
+          "mrr": 0.525,
+          "ndcg_10": 0.4516,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.4271,
+          "recall_10": 0.4583,
+          "recall_30": 0.5052,
+          "mrr": 0.565,
+          "ndcg_10": 0.4015,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.2833,
+          "recall_10": 0.4333,
+          "recall_30": 0.5083,
+          "mrr": 0.454,
+          "ndcg_10": 0.378,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.1538,
+          "recall_10": 0.1538,
+          "recall_30": 0.2436,
+          "mrr": 0.2401,
+          "ndcg_10": 0.1344,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.57,
+          "recall_10": 0.645,
+          "recall_30": 0.645,
+          "mrr": 0.7625,
+          "ndcg_10": 0.5424,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.264,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-24-022248-r1-arctic-l-v2",
+      "passo": "R1",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r1-arctic-l-v2",
+        "embedding": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.4144,
+        "recall_10": 0.4695,
+        "recall_30": 0.5571,
+        "mrr": 0.5232,
+        "ndcg_10": 0.3992,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 4
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.5167,
+          "recall_10": 0.5167,
+          "recall_30": 0.5833,
+          "mrr": 0.575,
+          "ndcg_10": 0.4862,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.5469,
+          "recall_10": 0.6406,
+          "recall_30": 0.6875,
+          "mrr": 0.6204,
+          "ndcg_10": 0.4867,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.2833,
+          "recall_10": 0.3417,
+          "recall_30": 0.55,
+          "mrr": 0.3238,
+          "ndcg_10": 0.3278,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.1538,
+          "recall_10": 0.2051,
+          "recall_30": 0.2564,
+          "mrr": 0.2549,
+          "ndcg_10": 0.1462,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.57,
+          "recall_10": 0.62,
+          "recall_30": 0.72,
+          "mrr": 0.8643,
+          "ndcg_10": 0.5729,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.215,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-24-025225-r1-openai-3-large",
+      "passo": "R1",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r1-openai-3-large",
+        "embedding": "openai/text-embedding-3-large",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.4299,
+        "recall_10": 0.4977,
+        "recall_30": 0.6073,
+        "mrr": 0.5373,
+        "ndcg_10": 0.4056,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 12
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.5667,
+          "recall_10": 0.6,
+          "recall_30": 0.6,
+          "mrr": 0.47,
+          "ndcg_10": 0.4476,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.5521,
+          "recall_10": 0.651,
+          "recall_30": 0.8333,
+          "mrr": 0.6736,
+          "ndcg_10": 0.5,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.3917,
+          "recall_10": 0.5,
+          "recall_30": 0.63,
+          "mrr": 0.3869,
+          "ndcg_10": 0.4252,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.1923,
+          "recall_10": 0.2308,
+          "recall_30": 0.3846,
+          "mrr": 0.4221,
+          "ndcg_10": 0.2191,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.445,
+          "recall_10": 0.495,
+          "recall_30": 0.52,
+          "mrr": 0.6867,
+          "ndcg_10": 0.4352,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.832,
+      "custo_indice_usd": 0.00909298
+    },
+    {
+      "id": "2026-12-24-025231-r1-voyage-4-large",
+      "passo": "R1",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r1-voyage-4-large",
+        "embedding": "mongodb/voyage-4-large",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.5331,
+        "recall_10": 0.6246,
+        "recall_30": 0.7373,
+        "mrr": 0.6646,
+        "ndcg_10": 0.5139,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 9
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.6167,
+          "recall_10": 0.7,
+          "recall_30": 0.8333,
+          "mrr": 0.6958,
+          "ndcg_10": 0.5453,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.6771,
+          "recall_10": 0.75,
+          "recall_30": 0.8854,
+          "mrr": 0.8125,
+          "ndcg_10": 0.6249,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.3417,
+          "recall_10": 0.54,
+          "recall_30": 0.605,
+          "mrr": 0.3619,
+          "ndcg_10": 0.4515,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.4872,
+          "recall_10": 0.5385,
+          "recall_30": 0.5769,
+          "mrr": 0.7115,
+          "ndcg_10": 0.45,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.47,
+          "recall_10": 0.545,
+          "recall_30": 0.745,
+          "mrr": 0.6384,
+          "ndcg_10": 0.4507,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.219,
+      "custo_indice_usd": 0.00834912
+    },
+    {
+      "id": "2026-12-24-025228-r1-gemini-2",
+      "passo": "R1",
+      "papel": "escolhido",
+      "configuracao": {
+        "nome": "r1-gemini-2",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.5726,
+        "recall_10": 0.6678,
+        "recall_30": 0.7534,
+        "mrr": 0.7223,
+        "ndcg_10": 0.5658,
+        "recall_2000": null,
+        "recall_4000": null,
+        "recall_8000": null,
+        "citacao_exata": null,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 12
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.6167,
+          "recall_10": 0.7,
+          "recall_30": 0.75,
+          "mrr": 0.6643,
+          "ndcg_10": 0.6244,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.7396,
+          "recall_10": 0.8229,
+          "recall_30": 0.8385,
+          "mrr": 0.8542,
+          "ndcg_10": 0.6678,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.35,
+          "recall_10": 0.52,
+          "recall_30": 0.8167,
+          "mrr": 0.4464,
+          "ndcg_10": 0.4628,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.4103,
+          "recall_10": 0.5256,
+          "recall_30": 0.5513,
+          "mrr": 0.6929,
+          "ndcg_10": 0.4095,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.695,
+          "recall_10": 0.72,
+          "recall_30": 0.82,
+          "mrr": 0.8833,
+          "ndcg_10": 0.6503,
+          "recall_2000": null,
+          "recall_4000": null,
+          "recall_8000": null,
+          "citacao_exata": null,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.12,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-24-142403-r1-gemini-2",
+      "passo": "R2",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r1-gemini-2",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.5726,
+        "recall_10": 0.6678,
+        "recall_30": 0.7534,
+        "mrr": 0.7223,
+        "ndcg_10": 0.5658,
+        "recall_2000": 0.7424,
+        "recall_4000": 0.7972,
+        "recall_8000": 0.8556,
+        "citacao_exata": 1.0,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 12
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.6167,
+          "recall_10": 0.7,
+          "recall_30": 0.75,
+          "mrr": 0.6643,
+          "ndcg_10": 0.6244,
+          "recall_2000": 0.75,
+          "recall_4000": 0.8,
+          "recall_8000": 0.8833,
+          "citacao_exata": 1.0,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.7396,
+          "recall_10": 0.8229,
+          "recall_30": 0.8385,
+          "mrr": 0.8542,
+          "ndcg_10": 0.6678,
+          "recall_2000": 0.8385,
+          "recall_4000": 0.8854,
+          "recall_8000": 0.8854,
+          "citacao_exata": 1.0,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.35,
+          "recall_10": 0.52,
+          "recall_30": 0.8167,
+          "mrr": 0.4464,
+          "ndcg_10": 0.4628,
+          "recall_2000": 0.71,
+          "recall_4000": 0.8167,
+          "recall_8000": 0.8167,
+          "citacao_exata": 1.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.4103,
+          "recall_10": 0.5256,
+          "recall_30": 0.5513,
+          "mrr": 0.6929,
+          "ndcg_10": 0.4095,
+          "recall_2000": 0.641,
+          "recall_4000": 0.6923,
+          "recall_8000": 0.8205,
+          "citacao_exata": 1.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.695,
+          "recall_10": 0.72,
+          "recall_30": 0.82,
+          "mrr": 0.8833,
+          "ndcg_10": 0.6503,
+          "recall_2000": 0.745,
+          "recall_4000": 0.77,
+          "recall_8000": 0.865,
+          "citacao_exata": 1.0,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.561,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-24-142404-r2-artigo",
+      "passo": "R2",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r2-artigo",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "artigo",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9661,
+        "recall_10": 0.9802,
+        "recall_30": 1.0,
+        "mrr": 0.9407,
+        "ndcg_10": 0.5814,
+        "recall_2000": 0.8362,
+        "recall_4000": 0.9449,
+        "recall_8000": 1.0,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6293,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9688,
+          "recall_30": 1.0,
+          "mrr": 0.9375,
+          "ndcg_10": 0.6135,
+          "recall_2000": 0.8438,
+          "recall_4000": 0.9688,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.5561,
+          "recall_2000": 0.8167,
+          "recall_4000": 0.9667,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.9231,
+          "recall_10": 0.9487,
+          "recall_30": 1.0,
+          "mrr": 0.8462,
+          "ndcg_10": 0.4743,
+          "recall_2000": 0.7436,
+          "recall_4000": 0.8718,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.6469,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.169,
+      "custo_indice_usd": 0.0121806
+    },
+    {
+      "id": "2026-12-24-142406-r2-tamanho-fixo",
+      "passo": "R2",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r2-tamanho-fixo",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "tamanho_fixo-110-22",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9312,
+        "recall_10": 0.9689,
+        "recall_30": 1.0,
+        "mrr": 0.872,
+        "ndcg_10": 0.5839,
+        "recall_2000": 0.8182,
+        "recall_4000": 0.9312,
+        "recall_8000": 0.9689,
+        "citacao_exata": 0.0,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9,
+          "ndcg_10": 0.6455,
+          "recall_2000": 0.95,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9844,
+          "recall_30": 1.0,
+          "mrr": 0.8333,
+          "ndcg_10": 0.6066,
+          "recall_2000": 0.8958,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.8024,
+          "recall_10": 0.9167,
+          "recall_30": 1.0,
+          "mrr": 0.9333,
+          "ndcg_10": 0.5356,
+          "recall_2000": 0.7107,
+          "recall_4000": 0.8024,
+          "recall_8000": 0.9167,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.9744,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.7526,
+          "ndcg_10": 0.4466,
+          "recall_2000": 0.7179,
+          "recall_4000": 0.9744,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.875,
+          "recall_10": 0.925,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.7129,
+          "recall_2000": 0.8,
+          "recall_4000": 0.875,
+          "recall_8000": 0.925,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.256,
+      "custo_indice_usd": 0.0153332
+    },
+    {
+      "id": "2026-12-24-143219-r2-semantica",
+      "passo": "R2",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r2-semantica",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "semantica-364",
+        "entrega": null,
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.6314,
+        "recall_10": 0.7302,
+        "recall_30": 0.7811,
+        "mrr": 0.5862,
+        "ndcg_10": 0.4261,
+        "recall_2000": 0.5297,
+        "recall_4000": 0.709,
+        "recall_8000": 0.7782,
+        "citacao_exata": 0.0435,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 29
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.8,
+          "recall_10": 0.8,
+          "recall_30": 0.8,
+          "mrr": 0.7,
+          "ndcg_10": 0.59,
+          "recall_2000": 0.55,
+          "recall_4000": 0.8,
+          "recall_8000": 0.8,
+          "citacao_exata": 0.0714,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.625,
+          "recall_10": 0.8125,
+          "recall_30": 0.8281,
+          "mrr": 0.7346,
+          "ndcg_10": 0.5085,
+          "recall_2000": 0.5833,
+          "recall_4000": 0.7031,
+          "recall_8000": 0.8281,
+          "citacao_exata": 0.069,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.6167,
+          "recall_10": 0.7,
+          "recall_30": 0.825,
+          "mrr": 0.4138,
+          "ndcg_10": 0.3396,
+          "recall_2000": 0.3,
+          "recall_4000": 0.6667,
+          "recall_8000": 0.825,
+          "citacao_exata": 0.0645,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.4872,
+          "recall_10": 0.641,
+          "recall_30": 0.7179,
+          "mrr": 0.4092,
+          "ndcg_10": 0.2281,
+          "recall_2000": 0.6667,
+          "recall_4000": 0.7436,
+          "recall_8000": 0.7436,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.675,
+          "recall_10": 0.675,
+          "recall_30": 0.725,
+          "mrr": 0.6375,
+          "ndcg_10": 0.474,
+          "recall_2000": 0.475,
+          "recall_4000": 0.625,
+          "recall_8000": 0.675,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.168,
+      "custo_indice_usd": 0.0120912
+    },
+    {
+      "id": "2026-12-24-143222-r2-pequeno-grande",
+      "passo": "R2",
+      "papel": "escolhido",
+      "configuracao": {
+        "nome": "r2-pequeno-grande",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.935,
+        "recall_10": 0.9689,
+        "recall_30": 1.0,
+        "mrr": 0.9362,
+        "ndcg_10": 0.5642,
+        "recall_2000": 0.7542,
+        "recall_4000": 0.9393,
+        "recall_8000": 0.9732,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6297,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9688,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6127,
+          "recall_2000": 0.8021,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.85,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.8611,
+          "ndcg_10": 0.4992,
+          "recall_2000": 0.5833,
+          "recall_4000": 0.85,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 0.9744,
+          "recall_30": 1.0,
+          "mrr": 0.8558,
+          "ndcg_10": 0.4449,
+          "recall_2000": 0.641,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6414,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.57,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-24-195147-r2-pequeno-grande",
+      "passo": "R3",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r2-pequeno-grande",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.935,
+        "recall_10": 0.9689,
+        "recall_30": 1.0,
+        "mrr": 0.9362,
+        "ndcg_10": 0.5642,
+        "recall_2000": 0.7542,
+        "recall_4000": 0.9393,
+        "recall_8000": 0.9732,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6297,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9688,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6127,
+          "recall_2000": 0.8021,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.85,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.8611,
+          "ndcg_10": 0.4992,
+          "recall_2000": 0.5833,
+          "recall_4000": 0.85,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 0.9744,
+          "recall_30": 1.0,
+          "mrr": 0.8558,
+          "ndcg_10": 0.4449,
+          "recall_2000": 0.641,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6414,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.476,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-24-201744-r3-esparsa-dispositivo",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-esparsa-dispositivo",
+        "embedding": null,
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "esparsa",
+          "esparsa": "dispositivo",
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.5169,
+        "recall_10": 0.6441,
+        "recall_30": 0.8023,
+        "mrr": 0.5199,
+        "ndcg_10": 0.3324,
+        "recall_2000": 0.3989,
+        "recall_4000": 0.4675,
+        "recall_8000": 0.5339,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 26
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.875,
+          "ndcg_10": 0.5894,
+          "recall_2000": 0.9,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.125,
+          "recall_10": 0.4375,
+          "recall_30": 0.7188,
+          "mrr": 0.194,
+          "ndcg_10": 0.1626,
+          "recall_2000": 0.125,
+          "recall_4000": 0.125,
+          "recall_8000": 0.1667,
+          "citacao_exata": 0.0417,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.6,
+          "recall_10": 0.6833,
+          "recall_30": 0.85,
+          "mrr": 0.5233,
+          "ndcg_10": 0.3023,
+          "recall_2000": 0.35,
+          "recall_4000": 0.4167,
+          "recall_8000": 0.6,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.2308,
+          "recall_10": 0.359,
+          "recall_30": 0.5641,
+          "mrr": 0.2758,
+          "ndcg_10": 0.1361,
+          "recall_2000": 0.1795,
+          "recall_4000": 0.2051,
+          "recall_8000": 0.2564,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6324,
+          "recall_2000": 0.67,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.846,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-24-201745-r3-esparsa-artigo",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-esparsa-artigo",
+        "embedding": null,
+        "divisao": "artigo",
+        "entrega": null,
+        "busca": {
+          "tipo": "esparsa",
+          "esparsa": "artigo",
+          "k_rrf": null
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.7062,
+        "recall_10": 0.7542,
+        "recall_30": 0.8249,
+        "mrr": 0.597,
+        "ndcg_10": 0.3802,
+        "recall_2000": 0.4831,
+        "recall_4000": 0.6455,
+        "recall_8000": 0.7514,
+        "citacao_exata": 0.0323,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 28
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.85,
+          "ndcg_10": 0.5734,
+          "recall_2000": 0.9,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.5417,
+          "recall_10": 0.625,
+          "recall_30": 0.7396,
+          "mrr": 0.3271,
+          "ndcg_10": 0.2556,
+          "recall_2000": 0.2917,
+          "recall_4000": 0.4792,
+          "recall_8000": 0.6042,
+          "citacao_exata": 0.04,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.65,
+          "recall_10": 0.7667,
+          "recall_30": 0.95,
+          "mrr": 0.6756,
+          "ndcg_10": 0.3597,
+          "recall_2000": 0.5333,
+          "recall_4000": 0.5667,
+          "recall_8000": 0.7833,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.5385,
+          "recall_10": 0.5641,
+          "recall_30": 0.5641,
+          "mrr": 0.3641,
+          "ndcg_10": 0.2054,
+          "recall_2000": 0.1538,
+          "recall_4000": 0.4615,
+          "recall_8000": 0.5641,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6341,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 0.315,
+      "custo_indice_usd": 0
+    },
+    {
+      "id": "2026-12-25-000741-r3-hibrida",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-hibrida",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "hibrida",
+          "esparsa": "artigo",
+          "k_rrf": 60
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.791,
+        "recall_10": 0.8305,
+        "recall_30": 0.9619,
+        "mrr": 0.8135,
+        "ndcg_10": 0.4907,
+        "recall_2000": 0.6328,
+        "recall_4000": 0.7811,
+        "recall_8000": 0.8192,
+        "citacao_exata": 0.0276,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 37
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.633,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.7396,
+          "recall_10": 0.7604,
+          "recall_30": 0.9219,
+          "mrr": 0.6864,
+          "ndcg_10": 0.4573,
+          "recall_2000": 0.6146,
+          "recall_4000": 0.7396,
+          "recall_8000": 0.7812,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.8,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.875,
+          "ndcg_10": 0.4823,
+          "recall_2000": 0.5333,
+          "recall_4000": 0.8167,
+          "recall_8000": 0.9,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.5641,
+          "recall_10": 0.5641,
+          "recall_30": 0.9231,
+          "mrr": 0.6358,
+          "ndcg_10": 0.3008,
+          "recall_2000": 0.359,
+          "recall_4000": 0.5641,
+          "recall_8000": 0.5641,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6574,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 2.643,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-26-131435-r3-hibrida-outra",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-hibrida-outra",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "hibrida",
+          "esparsa": "dispositivo",
+          "k_rrf": 60
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.7853,
+        "recall_10": 0.8701,
+        "recall_30": 0.9619,
+        "mrr": 0.6823,
+        "ndcg_10": 0.4558,
+        "recall_2000": 0.5565,
+        "recall_4000": 0.6935,
+        "recall_8000": 0.7994,
+        "citacao_exata": 0.0276,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 37
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.6177,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.7396,
+          "recall_10": 0.8021,
+          "recall_30": 0.9219,
+          "mrr": 0.5491,
+          "ndcg_10": 0.4133,
+          "recall_2000": 0.4688,
+          "recall_4000": 0.5938,
+          "recall_8000": 0.7396,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.7667,
+          "recall_10": 0.85,
+          "recall_30": 1.0,
+          "mrr": 0.6125,
+          "ndcg_10": 0.407,
+          "recall_2000": 0.4833,
+          "recall_4000": 0.7333,
+          "recall_8000": 0.8,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.5641,
+          "recall_10": 0.7692,
+          "recall_30": 0.9231,
+          "mrr": 0.4495,
+          "ndcg_10": 0.2662,
+          "recall_2000": 0.2308,
+          "recall_4000": 0.4103,
+          "recall_8000": 0.5641,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6574,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 4.143,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-26-131437-r3-hibrida-k10",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-hibrida-k10",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "hibrida",
+          "esparsa": "artigo",
+          "k_rrf": 10
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9068,
+        "recall_10": 0.9746,
+        "recall_30": 0.9958,
+        "mrr": 0.8494,
+        "ndcg_10": 0.5239,
+        "recall_2000": 0.6582,
+        "recall_4000": 0.8715,
+        "recall_8000": 0.9605,
+        "citacao_exata": 0.0333,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6318,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.8646,
+          "recall_10": 0.9688,
+          "recall_30": 0.9844,
+          "mrr": 0.7188,
+          "ndcg_10": 0.5017,
+          "recall_2000": 0.6146,
+          "recall_4000": 0.8646,
+          "recall_8000": 0.9479,
+          "citacao_exata": 0.0286,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.85,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.9,
+          "ndcg_10": 0.4921,
+          "recall_2000": 0.5833,
+          "recall_4000": 0.8167,
+          "recall_8000": 0.9,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.7397,
+          "ndcg_10": 0.4023,
+          "recall_2000": 0.4359,
+          "recall_4000": 0.8205,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6414,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 3.193,
+      "custo_indice_usd": 0.0117016
+    },
+    {
+      "id": "2026-12-26-131438-r3-hibrida-k100",
+      "passo": "R3",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r3-hibrida-k100",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "hibrida",
+          "esparsa": "artigo",
+          "k_rrf": 100
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.791,
+        "recall_10": 0.8305,
+        "recall_30": 0.9506,
+        "mrr": 0.8121,
+        "ndcg_10": 0.491,
+        "recall_2000": 0.6328,
+        "recall_4000": 0.7811,
+        "recall_8000": 0.8136,
+        "citacao_exata": 0.028,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 36
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.633,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.7396,
+          "recall_10": 0.7604,
+          "recall_30": 0.9219,
+          "mrr": 0.6845,
+          "ndcg_10": 0.4568,
+          "recall_2000": 0.6146,
+          "recall_4000": 0.7396,
+          "recall_8000": 0.7604,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.8,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.875,
+          "ndcg_10": 0.4823,
+          "recall_2000": 0.5333,
+          "recall_4000": 0.8167,
+          "recall_8000": 0.9,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.5641,
+          "recall_10": 0.5641,
+          "recall_30": 0.8718,
+          "mrr": 0.6315,
+          "ndcg_10": 0.3021,
+          "recall_2000": 0.359,
+          "recall_4000": 0.5641,
+          "recall_8000": 0.5641,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6582,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 3.021,
+      "custo_indice_usd": 0.0117016
+    }
+  ]
+}
