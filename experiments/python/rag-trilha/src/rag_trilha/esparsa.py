@@ -37,6 +37,7 @@ _LINHAS_VAZIAS = resources.files("rag_trilha").joinpath("dados/portugues.stop").
 PALAVRAS_VAZIAS = frozenset(linha.strip() for linha in _LINHAS_VAZIAS if linha.strip() and not linha.startswith("#"))
 RADICAL = f"snowballstemmer {version('snowballstemmer')}, português"
 FONTE_VAZIAS = f"PostgreSQL, src/backend/snowball/stopwords/portuguese.stop (Snowball), {len(PALAVRAS_VAZIAS)} palavras"
+_PREPARO = {"nome": "portugues", "radical": RADICAL, "palavras_vazias": FONTE_VAZIAS}
 
 
 class ErroEsparsa(Exception):
@@ -148,7 +149,7 @@ def gravar_indice_esparso(indice: IndiceEsparso, *, dir_dados: Path, dir_indices
     dados = {
         "nome": indice.nome,
         "divisao": indice.divisao,
-        "preparo": {"nome": "portugues", "radical": RADICAL, "palavras_vazias": FONTE_VAZIAS},
+        "preparo": _PREPARO,
         "bm25": {"k1": indice.k1, "b": indice.b, "idf": IDF},
         "versao_corpus": versao_corpus,
         "data": datetime.now(UTC).isoformat(),
@@ -174,8 +175,15 @@ def carregar_indice_esparso(
     ausente = ErroEsparsa(f"índice esparso {nome} incompleto ou ausente; rode indexar {nome_configuracao}")
     if not (pasta / "indice.json").is_file() or not (pasta / "indice.npz").is_file():
         raise ausente
-    if json.loads((pasta / "indice.json").read_text(encoding="utf-8")).get("estado") != "completo":
+    gravado = json.loads((pasta / "indice.json").read_text(encoding="utf-8"))
+    if gravado.get("estado") != "completo":
         raise ausente
+    # o nome "portugues" não muda se o radical ou as palavras vazias mudarem: o preparo gravado tem de ser o de agora (FR-005)
+    if gravado.get("preparo") != _PREPARO:
+        raise ErroEsparsa(
+            f"índice esparso {nome} montado com outro preparo ({(gravado.get('preparo') or {}).get('radical')}); "
+            f"rode indexar {nome_configuracao} --refazer"
+        )
     with np.load(pasta / "indice.npz") as arquivo:
         ids, resumos = [str(i) for i in arquivo["ids"]], [str(r) for r in arquivo["resumos"]]
         if ids != [t.id for t in trechos] or resumos != [resumo(t.texto) for t in trechos]:

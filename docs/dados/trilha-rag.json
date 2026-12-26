@@ -123,7 +123,7 @@
           "veredito": "em parte, só passa do acaso com 4.000"
         }
       ],
-      "escolha": null
+      "escolha": "densa (pequeno→grande, como desde o R2)"
     }
   ],
   "rodadas": [
@@ -1352,7 +1352,7 @@
     {
       "id": "2026-12-24-195147-r2-pequeno-grande",
       "passo": "R3",
-      "papel": "ponto de partida",
+      "papel": "escolhido",
       "configuracao": {
         "nome": "r2-pequeno-grande",
         "embedding": "google/gemini-embedding-2",

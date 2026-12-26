@@ -166,9 +166,9 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 ## Phase 7: Fechamento
 
-- [ ] T020 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
-- [ ] T021 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
-- [ ] T022 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T020 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
+- [x] T021 [P] Conferir o SC-007: `uv run pytest` com a rede bloqueada, sem carregar modelo real (a trava do `conftest.py` do R0).
+- [x] T022 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta do experimento;
   - a tabela;
   - o veredito de cada item da hipótese, com o número que o decide (SC-006);
@@ -180,14 +180,14 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - a busca escolhida para os passos seguintes, com o motivo.
 
   Depois, atualizar o bloco do R3 no `P/referencias.yaml` com o veredito e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T023 Atualizar:
+- [x] T023 Atualizar:
   - `docs/trilha-rag.md`: o R3 feito, os números, a hipótese conferida, a busca escolhida e a discussão do S1 aberta (FR-014), com o que o R3 deixa para ele (research R9);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T024 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T024 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
@@ -229,4 +229,9 @@ Issues criadas em 2026-12-24, no projeto 6, com as labels `agentic` e `R3`. Cada
 | US2 (híbrida) | #514 | T010 #515, T011 #516, T012 #517 |
 | Opcionais (outra esparsa e o k) | #518 | T013 #519 |
 | US3 (hipótese conferida e JSON da trilha) | #520 | T014 #521, T015 #522, T016 #523, T017 #524, T018 #525, T019 #526 |
-| Fechamento | #527 | T020 #528, T021 #529, T022 #530, T023 #531, T024 #532 |
+| Fechamento | #527 | T020 #528, T021 #529, T022 #530, T023 #531, T024 #532; convergência: T025 #537, T026 #538 |
+
+## Phase 8: Convergence
+
+- [x] T025 Recusar em `P/src/rag_trilha/esparsa.py` (`carregar_indice_esparso`) o índice esparso cujo `preparo` gravado no `indice.json` (radical e palavras vazias) difere do atual, com a mensagem de "não bate" e o teste em `P/tests/unit/test_esparsa.py` per FR-005 (partial)
+- [x] T026 Mostrar na `rag-trilha tabela` o tamanho do índice esparso (`bytes_indice` de `indices/esparso--<nome>.json`) na coluna do tamanho do índice, com o teste em `P/tests/unit/test_tabela.py`, e gerar de novo `S/tabela.md` per FR-009 (partial)

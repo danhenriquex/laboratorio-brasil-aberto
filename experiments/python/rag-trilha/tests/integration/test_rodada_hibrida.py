@@ -59,10 +59,11 @@ def test_indexar_a_esparsa_e_local_e_nao_toca_o_orcamento(projeto, capsys):  # n
     assert not (projeto / "orcamento.json").exists()  # nada lançado
 
 
-def test_esparsa_sobre_o_artigo_entrega_os_artigos_na_ordem_da_esparsa(projeto):  # noqa: F811
+def test_esparsa_sobre_o_artigo_entrega_os_artigos_na_ordem_da_esparsa(projeto, capsys):  # noqa: F811
     _configuracao(projeto, "esparsa-artigo", {"divisao": "artigo"}, {"tipo": "esparsa"})
     assert main(["indexar", "esparsa-artigo"]) == 0
     assert main(["rodar", "esparsa-artigo", "--so-busca"]) == 0
+    assert "contexto igualado: recall com 2.000 caracteres" in capsys.readouterr().out  # a medida principal do R3 (T020)
     rodada, linhas = _rodada(projeto, "-esparsa-artigo")
     _validar(rodada)
     assert rodada["indice"]["busca"] == "esparsa" and rodada["indice"]["divisao"] == "artigo"

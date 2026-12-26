@@ -1,6 +1,5 @@
 # As rodadas de referência de cada passo da trilha de RAG, lidas pelo `rag-trilha resumo` (T017 do R3), que grava
-# docs/dados/trilha-rag.json para o site. A hipótese e o veredito vêm do RESULTS.md de cada passo; o do R3 sai no
-# fechamento (T020 e T021) e é conferido lá contra este arquivo.
+# docs/dados/trilha-rag.json para o site. A hipótese, o veredito e a escolha vêm do RESULTS.md de cada passo.
 # papel: "ponto de partida" (a configuração de que o passo partiu), "escolhido" (o que segue para o passo seguinte) ou
 # "comparada" (as outras medidas no passo).
 passos:
@@ -88,7 +87,7 @@ passos:
     titulo: Busca densa, esparsa e híbrida
     pergunta: A busca por palavras (BM25), sozinha ou fundida à densa pela RRF, acha mais essenciais com 2.000 caracteres?
     results: specs/017-rag-busca-hibrida/RESULTS.md
-    escolha: null
+    escolha: densa (pequeno→grande, como desde o R2)
     hipotese:
       - item: A esparsa sozinha perde da densa no total, sobretudo na paráfrase e no caso concreto, e empata nas literais
         numero: com 2.000 caracteres, 0,754 → 0,483 (artigo) e 0,399 (dispositivo), p < 0,001; literal 1,000 → 0,900
@@ -100,7 +99,7 @@ passos:
         numero: com 2.000 caracteres, 0,399 → 0,483, 10 a 3, p = 0,092; com 4.000, 12 a 0, p < 0,001
         veredito: em parte, só passa do acaso com 4.000
     rodadas:
-      - {rodada: 2026-12-24-195147-r2-pequeno-grande, papel: ponto de partida}
+      - {rodada: 2026-12-24-195147-r2-pequeno-grande, papel: escolhido}
       - {rodada: 2026-12-24-201744-r3-esparsa-dispositivo, papel: comparada}
       - {rodada: 2026-12-24-201745-r3-esparsa-artigo, papel: comparada}
       - {rodada: 2026-12-25-000741-r3-hibrida, papel: comparada}

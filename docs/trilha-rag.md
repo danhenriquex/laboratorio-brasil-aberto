@@ -298,7 +298,39 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 
 **Medida principal:** o recall com 2.000 caracteres entregues, onde o ponto de partida (0,754) deixa espaço para ganho. O de 4.000 segue ao lado, para comparar com o R2.
 
-**Situação:** spec em `specs/017-rag-busca-hibrida`.
+**Situação:** feito em 2026-12-26, na spec [`017-rag-busca-hibrida`](../specs/017-rag-busca-hibrida/spec.md) ([RESULTS](../specs/017-rag-busca-hibrida/RESULTS.md)).
+
+**Resultado.** Trocando só a busca, com o Gemini Embedding 2 e o pequeno→grande. A esparsa é um BM25 local (preparo do Postgres `portuguese`, `k1` 1,2, `b` 0,75); a híbrida funde as listas de artigos pela RRF:
+
+| Busca | recall com 2.000 caracteres | recall com 4.000 | recall@30 | Sanções nos 30 | Busca p50 |
+|---|---|---|---|---|---|
+| **densa** (pequeno→grande) | **0,754** | **0,939** | **1,000** | **39/39** | 1,5 ms |
+| esparsa no dispositivo | 0,399 | 0,468 | 0,802 | 26/39 | 0,8 ms |
+| esparsa no artigo | 0,483 | 0,645 | 0,825 | 28/39 | 0,3 ms |
+| híbrida (esparsa no artigo, k 60) | 0,633 | 0,781 | 0,962 | 37/39 | 2,6 ms |
+| híbrida com k 10 (opcional) | 0,658 | 0,871 | 0,996 | 39/39 | 3,2 ms |
+
+- **Com 2.000 caracteres, contra a densa:**
+  - a esparsa no artigo perdeu 19 perguntas e ganhou 2 (−0,271, p < 0,001);
+  - a híbrida perdeu 9 e ganhou 2 (−0,121, IC 95% de −0,223 a −0,028, p = 0,065); com 4.000, perdeu 13 a 2 (p = 0,007).
+- **O artigo citado na pergunta** ("art. 305"): das 23 citações, a densa e a híbrida entregam 20 com 2.000 caracteres, a esparsa no artigo 19 e a no dispositivo 18.
+- **Custo:** nenhum. Os índices esparsos montam em 0,4 s, na máquina.
+
+**A hipótese, conferida:**
+- **"A esparsa perde da densa, sobretudo na paráfrase e no caso concreto, e empata nas literais":** confirmou-se. Paráfrase 0,802 → 0,292, caso concreto 0,641 → 0,154, literal 1,000 → 0,900.
+- **"A híbrida ganha pouco, passando do acaso com 2.000 caracteres":** não se confirmou. A híbrida perde, e com 4.000 a perda passa do acaso.
+- **"A esparsa no artigo ganha da no dispositivo":** em parte. Ganha, mas só passa do acaso com 4.000 caracteres (12 a 0).
+
+**O que o R3 ensinou:**
+- **Fundir só ajuda quando os erros são diferentes.** A esparsa ganhou da densa em 2 perguntas e perdeu em 19. Com peso igual, o que ela traz para o topo empurra para baixo artigos bons da densa.
+- **O k da RRF importa.** Com k 10, o topo de cada lista pesa mais, e a híbrida sobe de 0,781 para 0,871 com 4.000 caracteres, ainda abaixo da densa. Escolher o k no mesmo conjunto deixaria o número otimista.
+- **O embedding já aprendeu o número do artigo.** A densa põe o artigo citado em 1º em todas as literais; o motivo dado na seção "O corpus" para a híbrida não apareceu com o Gemini Embedding 2.
+- **O vocabulário não falta: falta ordem.** Nenhuma pergunta ficou sem palavra do corpus. A esparsa perde por ordenar mal as perguntas que não usam as palavras da lei.
+
+**Busca escolhida para os passos seguintes: a densa** (pequeno→grande), por escolha de quem estuda em 2026-12-26.
+- **Motivo:** ficou à frente de todas, e é a mais simples: um índice só e uma consulta.
+- **O que se aceita:** cada pergunta depende da chamada do embedding (≈ 630 ms), sem um caminho por palavra exata.
+- **A esparsa no artigo** fica como a alternativa sem rede e sem custo.
 
 ## S1, onde guardar os vetores: pgvector, ChromaDB e Qdrant
 
@@ -314,7 +346,7 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 | **ChromaDB** | Banco vetorial embutido no processo, ou servidor | Simplicidade: sobe em minutos; a busca por termos e a junção com outros dados ficam fora dele |
 | **Qdrant** | Banco vetorial de servidor, em Rust (HNSW) | Filtros por atributos no próprio índice e vetores esparsos ao lado dos densos, para híbrida nativa; é mais uma peça ligada |
 
-**O que muda:** o banco. **Fixo:** o melhor do R1 ao R3, os mesmos vetores nos três.
+**O que muda:** o banco. **Fixo:** o melhor do R1 ao R3 (o Gemini Embedding 2, o pequeno→grande e a busca densa), os mesmos vetores nos três.
 
 **Como medir:**
 - recall do índice aproximado contra a busca exata, nos parâmetros padrão e ajustados (`ef_search`, `m`);
@@ -501,6 +533,20 @@ Resposta de quem estuda (2026-12-24): testar as três abordagens, e "vamos de re
 3. A esparsa sobre o artigo ganha da esparsa sobre o dispositivo.
 
 A hipótese ficou na seção do R3, acima.
+
+**R3, fechada em 2026-12-26.** Dos três itens da hipótese, um se confirmou (a esparsa perde da densa e quase empata nas literais), um em parte (a esparsa no artigo ganha da no dispositivo, só com 4.000 caracteres) e um não: a híbrida perde da densa. A busca escolhida foi a densa. A conclusão está na seção do R3, acima.
+
+**S1, onde guardar os vetores, aberta em 2026-12-26.** O ponto de partida é o que o R3 deixou: a busca densa exata em NumPy sobre 1.910 vetores de 3.072 dimensões (24,2 MB), com 1,5 ms de busca, e 0,754 com 2.000 caracteres. Com busca exata, qualquer banco devolve os mesmos vizinhos; o que muda é o índice aproximado, a consulta que cada um expressa e o que fica ligado. A híbrida não foi escolhida, então ela deixa de ser o que diferencia os bancos; o filtro por vigência e a junção com o resto dos dados continuam.
+
+O que o R3 deixa para o S1 (research R9 do R3):
+- os tamanhos e tempos de cada busca, na seção "Tempo e tamanho" do RESULTS do R3;
+- a conferência, se a esparsa voltar, de que o banco reproduz a ordem deste BM25: o `ts_rank` do Postgres não usa o IDF;
+- **a conferir:** o índice HNSW do pgvector tem limite de dimensões para o tipo `vector`, abaixo das 3.072 do Gemini Embedding 2; o `halfvec` ou a redução de dimensões seriam a saída.
+
+Perguntas para a hipótese de quem estuda:
+1. Com o índice aproximado (HNSW) nos parâmetros padrão, quanto do recall com 2.000 caracteres (0,754) você acha que se perde? Algum dos três bancos perde mais?
+2. Com 1.910 vetores, a busca exata leva 1,5 ms. Algum banco fica mais rápido que isso, ou a diferença vai ser o caminho até ele (processo, rede, contêiner)?
+3. Para o produto, que já tem o Postgres (ADR 0012), o que pesaria mais: ficar no pgvector, mesmo com o limite de dimensões, ou ligar uma peça nova (Qdrant ou ChromaDB)?
 
 ## Como retomar
 

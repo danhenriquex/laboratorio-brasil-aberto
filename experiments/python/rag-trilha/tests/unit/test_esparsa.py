@@ -151,6 +151,18 @@ def test_indice_ausente_ou_de_outros_textos_e_recusado(corpus, tmp_path):
         carregar_indice_esparso(outro, **argumentos)
 
 
+def test_indice_de_outro_preparo_e_recusado(corpus, tmp_path):
+    """FR-005 (T025): o radical atualizado no uv.lock não pode reaproveitar o índice montado com o antigo."""
+    _gravar(corpus, tmp_path)
+    caminho = tmp_path / "dados" / "esparso" / VERSAO / "artigo--portugues-k1-1.2-b-0.75" / "indice.json"
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    dados["preparo"]["radical"] = "snowballstemmer 2.2.0, português"
+    caminho.write_text(json.dumps(dados), encoding="utf-8")
+    with pytest.raises(ErroEsparsa, match="montado com outro preparo .snowballstemmer 2.2.0, português.; rode indexar r3-teste --refazer"):
+        carregar_indice_esparso(ARTIGO.dividir(corpus), divisao=ARTIGO, busca=ESPARSA, dir_dados=tmp_path / "dados",
+                                versao_corpus=VERSAO, nome_configuracao="r3-teste")
+
+
 def test_mudar_k1_da_outro_indice_sem_sobrescrever(corpus, tmp_path):
     _gravar(corpus, tmp_path)
     _gravar(corpus, tmp_path, ler_busca({"tipo": "esparsa", "k1": 1.5}))

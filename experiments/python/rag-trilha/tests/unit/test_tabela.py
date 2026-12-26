@@ -193,6 +193,7 @@ def test_a_esparsa_mostra_a_unidade_e_traco_no_modelo_no_custo_e_na_pergunta(med
     assert linha["busca_p50"] == "0,3 ms"
     assert linha["recall_2000"] == "0,836"
     assert linha["tempo"] == "0,4 s"  # o índice esparso, montado na máquina
+    assert linha["vetores"] == "0,6 MB"  # o tamanho do índice esparso (T026, FR-009)
 
 
 def test_a_hibrida_mostra_a_esparsa_e_o_k_e_o_custo_da_densa(medidas, tmp_path):
@@ -221,5 +222,5 @@ def test_a_rodada_densa_do_r2_mostra_densa_e_a_do_r1_traco_no_tempo(medidas, tmp
 def test_o_cabecalho_traz_as_colunas_do_r3(medidas):
     pastas, indices = medidas
     cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
-    for rotulo in ("busca", "recall com 2.000", "busca p50"):
+    for rotulo in ("busca", "recall com 2.000", "busca p50", "tamanho do índice"):
         assert rotulo in cabecalho
