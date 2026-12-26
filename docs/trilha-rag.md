@@ -363,7 +363,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 - **dimensões:** o índice HNSW do pgvector não aceita as 3.072 dimensões no tipo `vector` (limite a conferir), e o `halfvec` (meia precisão) resolve, sem perda de recall que passe de 0,005;
 - **para o produto:** o pgvector ganha, porque já está no Postgres (ADR 0012), põe o filtro por vigência e a junção com o resto dos dados na mesma consulta SQL e não liga peça nova. O Qdrant e o ChromaDB não trazem, nesta escala, nada que pague uma peça a mais.
 
-**Situação:** hipótese registrada; spec a abrir.
+**Situação:** spec em `specs/018-rag-banco-vetorial`.
 
 ## R4, reranker
 
