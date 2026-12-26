@@ -1,0 +1,21 @@
+nome: s1-pgvector-exato-halfvec
+# S1: a exata em halfvec: mede só a troca de precisão (float32 → 16 bits), sem índice
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca:
+  tipo: densa
+  banco: {nome: pgvector, indice: exato, precisao: halfvec}
+k_contexto: 10

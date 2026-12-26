@@ -1,0 +1,21 @@
+nome: s1-pgvector-hnsw
+# S1: o HNSW padrão do pgvector 1.0.0 sobre halfvec (m 16, ef_construction 64, ef_search 40, iterative_scan strict_order, conferidos na T003)
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca:
+  tipo: densa
+  banco: {nome: pgvector, indice: hnsw, precisao: halfvec}
+k_contexto: 10

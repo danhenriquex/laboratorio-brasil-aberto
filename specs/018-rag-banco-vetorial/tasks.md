@@ -90,7 +90,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - os campos novos no `rodada.schema.json` (opcionais) e o `P/src/rag_trilha/esquemas/carga.schema.json`.
 
   Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T006 O pgvector:
+- [x] T006 O pgvector:
   - testes em `P/tests/unit/test_pgvector_sql.py`, só das funções puras: a tabela (`id`, `artigo`, `ordem`, `alteracoes text[]`, `embedding vector(3072)`), o índice sobre `(embedding::halfvec(3072)) halfvec_cosine_ops`, a consulta exata em `vector` e em `halfvec`, a consulta pelo índice com o mesmo cast, e o `SET hnsw.ef_search` só quando a configuração pede;
   - `P/src/rag_trilha/banco/pgvector.py`, com o `psycopg` importado só ao conectar; a carga em lotes; a versão do PostgreSQL e da extensão; o espaço por `pg_total_relation_size`;
   - as configurações `P/configuracoes/s1-pgvector-exato.yaml`, `s1-pgvector-exato-halfvec.yaml` e `s1-pgvector-hnsw.yaml`.

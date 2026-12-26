@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Protocol
 
 import numpy as np
+import yaml
 
 from rag_trilha.busca import Achado
 
@@ -125,6 +126,14 @@ def criar_banco(config: ConfigBanco) -> Banco:
             raise ErroBanco(f"o banco {config.nome} ainda não tem adaptador") from None
         raise
     return modulo.criar(config)
+
+
+def imagem_do_compose(servico: str, compose: Path = COMPOSE) -> str:
+    """A imagem do serviço, com o digest, como está fixada no compose do S1."""
+    servicos = (yaml.safe_load(compose.read_text(encoding="utf-8")) or {}).get("services") or {}
+    if servico not in servicos:
+        raise ErroBanco(f"o {compose} não tem o serviço {servico}")
+    return servicos[servico]["image"]
 
 
 def ler_carga(nome_configuracao: str, dir_cargas: Path = DIR_CARGAS) -> dict | None:
