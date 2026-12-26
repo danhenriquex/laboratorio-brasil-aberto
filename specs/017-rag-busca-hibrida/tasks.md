@@ -158,7 +158,7 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
   - nenhum texto de pergunta do conjunto vai para o JSON sem o id (o conjunto é do laboratório, mas o resumo fica pequeno e estável).
 - [x] T017 [US3] Implementar `P/src/rag_trilha/resumo.py` e o comando `resumo`. Escrever `P/referencias.yaml` com as rodadas de referência do R0 ao R3 e as hipóteses dos `RESULTS.md`. Gerar `docs/dados/trilha-rag.json`. Atualizar `P/README.md`. Rode a suíte inteira.
 - [x] T018 [US3] O artigo citado (research R8): para as 17 perguntas que citam um artigo, conferir em cada rodada se o artigo citado entra nos entregues com 2.000 caracteres. Registrar a conta e o resultado em `S/verificacao-real-<data>.md`.
-- [ ] T019 [US3] Gerar `S/tabela.md` com as rodadas de todas as buscas e a comparação de cada uma com a densa, com 2.000 e 4.000 caracteres.
+- [x] T019 [US3] Gerar `S/tabela.md` com as rodadas de todas as buscas e a comparação de cada uma com a densa, com 2.000 e 4.000 caracteres.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
 
