@@ -59,7 +59,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - acrescentar `psycopg`, `qdrant_client` e `chromadb` à trava de import de `P/tests/conftest.py`.
 
   Rode a suíte inteira.
-- [ ] T003 **Conferir os padrões na versão instalada** (verificação real, sem custo; research R3 a R5):
+- [x] T003 **Conferir os padrões na versão instalada** (verificação real, sem custo; research R3 a R5):
   - subir cada banco sozinho e anotar a versão;
   - **pgvector:** o limite de dimensões do HNSW em `vector` e `halfvec` e o `hnsw.ef_search`, `m` e `ef_construction` padrão;
   - **Qdrant:** `m`, `ef_construct`, `full_scan_threshold`, `indexing_threshold` e `default_segment_number` padrão, lidos de uma coleção criada sem parâmetros;

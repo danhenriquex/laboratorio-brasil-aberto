@@ -33,6 +33,7 @@ Fontes conferidas em 2026-12-26. O grau de verificação segue a Constituição 
   - **A coluna:** guarda o vetor em precisão cheia (`vector(3072)`).
   - **A busca exata:** é a consulta sem índice (`ORDER BY embedding <=> $1 LIMIT 100`).
   - **O índice aproximado:** é sobre a expressão `(embedding::halfvec(3072)) halfvec_cosine_ops`, com os padrões de construção e a consulta com o mesmo cast. A troca de precisão é medida à parte: a busca exata em `halfvec`, sem índice, contra a exata em `vector`.
+  - **Conferido na T003:** na 1.0.0 o `hnsw.iterative_scan` padrão é `strict_order`, e o HNSW devolve as 100 linhas; só com `off` volta a devolver 40.
   - **A conferir na T004:** se o HNSW com `ef_search = 40` devolve menos de 100 linhas. Se devolver, isso é registrado como achado do padrão, com quantos vizinhos vieram e quantos artigos a entrega encheu. A variante "olhar mais candidatos" (FR-005) usa `ef_search = 100`.
 
 ## R4. Qdrant: o padrão pode nem montar o HNSW
@@ -49,6 +50,8 @@ Fontes conferidas em 2026-12-26. O grau de verificação segue a Constituição 
   - o padrão puro, registrando `indexed_vectors_count` (quantos vetores entraram no grafo);
   - o HNSW forçado (`indexing_threshold = 0` no otimizador e `full_scan_threshold` baixo), para medir o índice aproximado de fato, com os padrões de `m`, `ef_construct` e `hnsw_ef`.
 
+  **Conferido na T003:** `indexing_threshold = 0` desliga a indexação. O forçado usa `indexing_threshold = 1` e `full_scan_threshold = 10`, o mínimo aceito (verificacao-real-2026-12-26.md).
+
   A distância é `Cosine`.
 - **Por que importa para o estudo:** "padrão" num banco não quer dizer "índice aproximado". Saber quando o grafo é montado é parte de operar o banco.
 
@@ -61,7 +64,7 @@ Fontes conferidas em 2026-12-26. O grau de verificação segue a Constituição 
   - não há busca exata exposta (**a conferir**). Os vetores novos ficam num buffer de força bruta até serem levados ao HNSW.
 - **Decisão:**
   - **Distância:** a coleção é criada com `cosine`. Com vetores de norma 1, a `l2` padrão daria a mesma ordem, e isso fica registrado.
-  - **Rodadas:** os parâmetros padrão e, como variante, `ef_search = 100` se o padrão for menor.
+  - **Rodadas:** os parâmetros padrão e, como variante, `ef_search = 100` se o padrão for menor. **Conferido na T003:** o padrão já é 100, então não há variante.
   - **Referência:** a densa do R3 em memória (caso de borda "banco sem busca exata").
   - **Antes de medir:** a carga espera o buffer ser levado ao índice e registra como confirmou isso.
 
