@@ -7,8 +7,8 @@ contêiner. Ele pode estar desligado e pode "perder" de propósito os dispositiv
 from __future__ import annotations
 
 import numpy as np
-from rag_trilha.banco import ConfigBanco, ErroBanco, mensagem_desligado
 
+from rag_trilha.banco import ConfigBanco, ErroBanco, mensagem_desligado
 from rag_trilha.busca import Indice, buscar
 from rag_trilha.divisao import artigo_de
 
@@ -61,6 +61,9 @@ class BancoFalso:
 
     def memoria_repouso_mb(self) -> float | None:
         return None
+
+    def fechar(self) -> None:
+        self.estado["fechados"] = self.estado.get("fechados", 0) + 1
 
 
 def fabrica(estado: dict, **opcoes):

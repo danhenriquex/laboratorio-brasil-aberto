@@ -11,7 +11,16 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import yaml
+from jsonschema import Draft202012Validator
 
+from rag_trilha.banco import (
+    DIR_CARGAS,
+    ESQUEMA_CARGA,
+    ConfigBanco,
+    ErroBanco,
+    criar_banco,
+    ler_carga,
+)
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
 from rag_trilha.concordancia import (
@@ -40,7 +49,7 @@ from rag_trilha.corpus import (
     ler_corpus,
     obter_copia,
 )
-from rag_trilha.divisao import Divisao, ErroDivisao, ler_divisao
+from rag_trilha.divisao import Divisao, ErroDivisao, artigo_de, ler_divisao
 from rag_trilha.embeddings import Formato, criar_embedding
 from rag_trilha.esparsa import (
     ErroEsparsa,
@@ -49,7 +58,13 @@ from rag_trilha.esparsa import (
     montar_indice,
     nome_do_indice,
 )
-from rag_trilha.indice import DIR_INDICES, ErroIndice, indexar, indice_valido
+from rag_trilha.indice import (
+    DIR_INDICES,
+    ErroIndice,
+    carregar_indice,
+    indexar,
+    indice_valido,
+)
 from rag_trilha.modelos import ErroChaveAusente, ErroModelo, criar_modelo
 from rag_trilha.openrouter import (
     ErroConfiguracaoComercial,
@@ -57,6 +72,14 @@ from rag_trilha.openrouter import (
     criar_embedding_openrouter,
 )
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
+from rag_trilha.resumo import (
+    REFERENCIAS,
+    SAIDA,
+    ErroResumo,
+    gravar_resumo,
+    ler_referencias,
+    montar_resumo,
+)
 from rag_trilha.rodada import (
     ErroRodada,
     conferir_so_busca,
@@ -64,7 +87,6 @@ from rag_trilha.rodada import (
     ler_configuracao,
     rodar,
 )
-from rag_trilha.resumo import REFERENCIAS, SAIDA, ErroResumo, gravar_resumo, ler_referencias, montar_resumo
 from rag_trilha.tabela import ErroTabela, montar_tabela
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
@@ -224,9 +246,60 @@ def _indexar_esparsa(config: Configuracao, configuracao: dict, divisao: Divisao,
     return 0
 
 
+def _virgula(valor: float, casas: int = 3) -> str:
+    return f"{valor:.{casas}f}".replace(".", ",")
+
+
+def _indexar_banco(config: Configuracao, configuracao: dict, banco_cfg: ConfigBanco, refazer: bool, fabrica_banco) -> int:
+    """S1: envia os vetores do índice denso guardado para o banco e grava o registro da carga em bancos/cargas/."""
+    conjunto, corpus = _conjunto_conferido(config)
+    nome, modelo = configuracao["nome"], configuracao["embedding"]["modelo"]
+    divisao = ler_divisao(configuracao.get("trecho"))
+    formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+    argumentos = {"corpus": corpus, "perguntas": conjunto.perguntas, "modelo": modelo, "formato": formato,
+                  "dir_dados": config.dir_dados, "divisao": divisao}
+    if indice_valido(**argumentos) is None:
+        raise ErroComando(f"o banco usa o índice denso de {modelo} por {divisao.nome}; indexe-o antes")
+    guardado = carregar_indice(nome_configuracao=nome, **argumentos)
+    banco = fabrica_banco(banco_cfg)
+    banco.conectar()
+    try:
+        if not refazer and banco.carga_atual() == nome and ler_carga(nome) is not None:
+            print(f"banco {banco_cfg.nome} já carregado com o índice {banco_cfg.indice}; use --refazer para refazer")
+            return 0
+        indice = guardado.indice
+        metadados = [{"artigo": artigo_de(i), "ordem": o} for i, o in zip(indice.ids, indice.ordens, strict=True)]
+        carga = banco.carregar(list(indice.ids), indice.matriz, metadados, configuracao=nome)
+        registro = {
+            "configuracao": nome,
+            **carga,
+            "versao_corpus": corpus.versao,
+            "memoria_repouso_mb": banco.memoria_repouso_mb(),
+            "data": datetime.now(UTC).isoformat(),
+        }
+    finally:
+        banco.fechar()
+    Draft202012Validator(ESQUEMA_CARGA, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(registro)
+    DIR_CARGAS.mkdir(parents=True, exist_ok=True)
+    (DIR_CARGAS / f"{nome}.json").write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    b, i = registro["banco"], registro["indice"]
+    parametros = ", ".join(f"{k} {v}" for k, v in i["parametros"].items())
+    memoria = registro["memoria_repouso_mb"]
+    print(
+        f"banco {b['nome']} {b['versao']}: {registro['vetores']['no_banco']} vetores, índice {i['tipo']} {i['precisao']} "
+        f"({parametros}) em {registro['tempo_indice_s']:.1f} s; espaço {_virgula(registro['espaco_bytes'] / 1e6, 1)} MB; "
+        f"memória em repouso {'—' if memoria is None else _virgula(memoria, 0) + ' MB'}"
+    )
+    if registro["vetores"].get("no_grafo") is not None:
+        print(f"vetores no grafo: {registro['vetores']['no_grafo']}")
+    return 0
+
+
 def _indexar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
     busca = ler_busca(configuracao.get("busca"))
+    if busca.banco is not None:
+        return _indexar_banco(config, configuracao, busca.banco, args.refazer, args.fabrica_banco)
     if busca.tipo == "esparsa":
         _, corpus = _conjunto_conferido(config)
         return _indexar_esparsa(config, configuracao, ler_divisao(configuracao.get("trecho")), busca, corpus, args.refazer)
@@ -311,6 +384,7 @@ def _rodar(config: Configuracao, args) -> int:
         redator=redator,
         juiz=juiz,
         orcamento=orcamento,
+        fabrica_banco=args.fabrica_banco,
     )
     rodada = json.loads((pasta / "rodada.json").read_text(encoding="utf-8"))
     total = rodada["metricas"]["total"]
@@ -330,6 +404,10 @@ def _rodar(config: Configuracao, args) -> int:
             f"resposta ({r['perguntas']} perguntas, {r['julgadas']} julgadas): "
             + "  ".join(f"{k} {r[k]:.3f}" for k in ("fiel", "citacao_certa", "citou_nao_se_aplica", "comportamento_certo", "conselho") if k in r)
         )
+    if "vizinhos_em_comum" in rodada["indice"]:  # S1: a densa pelo banco, contra a exata em NumPy
+        em_comum, devolvidos = rodada["indice"]["vizinhos_em_comum"], rodada["indice"]["vizinhos_devolvidos"]
+        print("vizinhos em comum com a exata: " + "  ".join(f"{n} {_virgula(v)}" for n, v in em_comum.items()))
+        print(f"vizinhos devolvidos: menor {devolvidos['menor']}, mediana {devolvidos['mediana']}")
     latencia = rodada["latencia_busca_ms"]
     for nome, rotulo in (("sancoes", "sanções nos 30"), ("outros", "demais essenciais nos 30")):
         if nome in total:
@@ -443,18 +521,19 @@ COMANDOS = {
 }
 
 
-def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_modelo=None) -> int:
-    """As fábricas trocam o embedding e os modelos nos testes; o padrão são os reais."""
+def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_modelo=None, fabrica_banco=None) -> int:
+    """As fábricas trocam o embedding, os modelos e o banco nos testes; o padrão são os reais."""
     args = _montar_parser().parse_args(argv)
     args.fabrica_embedding = fabrica_embedding or criar_embedding
     args.fabrica_modelo = fabrica_modelo or criar_modelo
+    args.fabrica_banco = fabrica_banco or criar_banco
     comando = COMANDOS.get(args.comando)
     if comando is None:
         print(f"rag-trilha {args.comando}: ainda não implementado", file=sys.stderr)
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

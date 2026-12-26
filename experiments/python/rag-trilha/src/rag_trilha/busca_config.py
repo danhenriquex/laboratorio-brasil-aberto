@@ -1,7 +1,8 @@
 """A busca da configuração (R3): densa, esparsa (BM25) ou híbrida (RRF da densa com uma esparsa).
 
 `busca: densa_exata` continua valendo, e é o mesmo que `{tipo: densa}`. Os parâmetros da esparsa e o k da RRF têm os
-padrões do plano do R3 (research R2 a R4), fixados antes de medir.
+padrões do plano do R3 (research R2 a R4), fixados antes de medir. No S1, a densa ganha o bloco `banco`: os vizinhos vêm
+de um banco de vetores em vez do NumPy.
 """
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from rag_trilha.banco import ConfigBanco, ErroBanco, ler_banco
 from rag_trilha.divisao import Divisao, ErroDivisao, ler_divisao
 
 TIPOS = ("densa", "esparsa", "hibrida")
@@ -29,6 +31,7 @@ class Busca:
     k_rrf: int | None = None
     esparsa: Busca | None = None
     divisao: Divisao | None = None  # só na esparsa de dentro da híbrida; a de fora usa a do bloco `trecho`
+    banco: ConfigBanco | None = None  # S1: só na densa; sem ele, a densa roda em NumPy
 
 
 def _numero(valor) -> bool:
@@ -61,8 +64,15 @@ def ler_busca(bloco: str | Mapping | None) -> Busca:
     tipo = bloco.get("tipo")
     if tipo not in TIPOS:
         raise ErroBusca(f"busca desconhecida: {tipo}")
+    if bloco.get("banco") is not None and tipo != "densa":
+        raise ErroBusca("o banco só guarda os vetores da busca densa")
     if tipo == "densa":
-        return Busca("densa")
+        if bloco.get("banco") is None:
+            return Busca("densa")
+        try:
+            return Busca("densa", banco=ler_banco(bloco["banco"]))
+        except ErroBanco as erro:
+            raise ErroBusca(str(erro)) from None
     if tipo == "esparsa":
         return _esparsa(bloco, com_divisao=False)
     k_rrf = bloco.get("k_rrf", K_RRF)

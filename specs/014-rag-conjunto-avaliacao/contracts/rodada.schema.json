@@ -90,7 +90,37 @@
           "properties": { "nome": { "type": "string" }, "divisao": { "type": "string" }, "preparo": { "type": "string" } }
         },
         "k_rrf": { "type": "integer", "minimum": 1, "description": "R3: o k da fusão pela posição, na híbrida" },
-        "entrega": { "enum": ["artigo"], "description": "R2, opcional: a busca usou o índice por dispositivo e a rodada entregou o artigo de cada achado" }
+        "entrega": { "enum": ["artigo"], "description": "R2, opcional: a busca usou o índice por dispositivo e a rodada entregou o artigo de cada achado" },
+        "banco": {
+          "type": "object",
+          "description": "S1 (specs/018-rag-banco-vetorial): o banco de onde vieram os vizinhos da densa; ausente na densa em NumPy",
+          "required": ["nome", "indice", "precisao", "vizinhos", "parametros", "versao"],
+          "properties": {
+            "nome": { "enum": ["pgvector", "qdrant", "chroma"] },
+            "indice": { "enum": ["exato", "hnsw", "padrao"] },
+            "precisao": { "enum": ["vector", "halfvec", "float32"] },
+            "vizinhos": { "type": "integer", "minimum": 1 },
+            "parametros": { "type": "object", "description": "os efetivos, lidos do banco na carga" },
+            "versao": { "type": "string" },
+            "extensao": { "type": ["string", "null"] },
+            "imagem": { "type": "string" },
+            "carga": { "type": "string", "format": "date-time" },
+            "latencia": { "enum": ["cliente"] },
+            "aquecimento": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "vizinhos_em_comum": {
+          "type": "object",
+          "description": "S1: média, sobre as perguntas, da fração dos 30 e dos 100 primeiros da busca exata em NumPy que o banco devolveu",
+          "required": ["30", "100"],
+          "properties": { "30": { "type": "number", "minimum": 0, "maximum": 1 }, "100": { "type": "number", "minimum": 0, "maximum": 1 } }
+        },
+        "vizinhos_devolvidos": {
+          "type": "object",
+          "description": "S1: quantos vizinhos o banco devolveu, o menor e a mediana sobre as perguntas",
+          "required": ["menor", "mediana"],
+          "properties": { "menor": { "type": "integer", "minimum": 0 }, "mediana": { "type": "number", "minimum": 0 } }
+        }
       }
     }
   },

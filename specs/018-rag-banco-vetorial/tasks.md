@@ -82,7 +82,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
     - a rodada registra o banco, os parâmetros da carga, a latência do cliente e valida contra o `rodada.schema.json`;
     - as recusas: sem `--so-busca`, banco desligado (com a mensagem que diz como subir) e carga de outra configuração;
   - o `carga.schema.json` do pacote igual ao do contrato, e uma carga do banco falso validando contra ele.
-- [ ] T005 Implementar:
+- [x] T005 Implementar:
   - `P/src/rag_trilha/banco/__init__.py`: o `Protocol` `Banco`, o `ErroBanco` (saída 2) e a leitura do bloco `banco`;
   - `P/src/rag_trilha/banco/medidas.py`: os vizinhos em comum, os devolvidos e a memória pelo `docker stats`;
   - na `P/src/rag_trilha/rodada.py`, a densa pelo banco, com os vizinhos em comum e a latência do cliente (5 consultas de aquecimento descartadas);

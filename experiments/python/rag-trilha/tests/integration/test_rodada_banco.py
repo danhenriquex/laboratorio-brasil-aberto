@@ -6,9 +6,9 @@ import json
 
 import yaml
 from jsonschema import Draft202012Validator
-from rag_trilha.banco import mensagem_desligado
 
 from rag_trilha.__main__ import main
+from rag_trilha.banco import mensagem_desligado
 from rag_trilha.divisao import artigo_de
 from tests.banco_falso import fabrica
 from tests.conftest import PROJETO
@@ -98,24 +98,26 @@ def test_o_schema_da_carga_do_pacote_e_o_do_contrato():
 
 
 def test_o_banco_exato_reproduz_a_densa(indexado, capsys):  # noqa: F811
+    # no extrato, 146 dispositivos em poucos artigos: 100 vizinhos não enchem 30 artigos, então o teste pede todos.
+    # No CTB inteiro, o 30º artigo aparece no máximo na posição 80 (research R1 do S1), e a T007 confere a régua.
     estado = {}
-    _carregado(indexado, estado)
+    _carregado(indexado, estado, banco={**EXATO, "vizinhos": 146})
     _configuracao(indexado, "numpy")
     assert main(["rodar", "numpy", "--so-busca"]) == 0
     assert main(["rodar", "banco", "--so-busca"], fabrica_banco=fabrica(estado)) == 0
     saida = capsys.readouterr().out
     assert "vizinhos em comum com a exata: 30 1,000  100 1,000" in saida
-    assert "vizinhos devolvidos: menor 100, mediana 100" in saida
+    assert "vizinhos devolvidos: menor 146, mediana 146" in saida
 
     densa, linhas_densa = _rodada(indexado, "numpy")
     banco, linhas_banco = _rodada(indexado, "banco")
     for pergunta, linha in linhas_densa.items():
         assert [d["id"] for d in linhas_banco[pergunta]["devolvidos"]] == [d["id"] for d in linha["devolvidos"]]
         assert linhas_banco[pergunta]["vizinhos_em_comum"] == {"30": 1.0, "100": 1.0}
-        assert linhas_banco[pergunta]["vizinhos_devolvidos"] == 100
+        assert linhas_banco[pergunta]["vizinhos_devolvidos"] == 146
     assert banco["metricas"]["total"] == densa["metricas"]["total"]
     assert banco["indice"]["vizinhos_em_comum"] == {"30": 1.0, "100": 1.0}
-    assert banco["indice"]["vizinhos_devolvidos"] == {"menor": 100, "mediana": 100}
+    assert banco["indice"]["vizinhos_devolvidos"] == {"menor": 146, "mediana": 146}
 
 
 def test_o_banco_que_perde_vizinhos_baixa_os_em_comum_e_muda_a_entrega(indexado):  # noqa: F811

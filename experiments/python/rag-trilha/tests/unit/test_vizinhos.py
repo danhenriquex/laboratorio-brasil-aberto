@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+
 from rag_trilha.banco.medidas import resumo_devolvidos, vizinhos_em_comum
 
 EXATO = [f"d{i}" for i in range(100)]
@@ -34,3 +35,24 @@ def test_o_que_o_banco_nao_devolveu_conta_como_perdido():
 def test_os_devolvidos_menor_e_mediana():
     assert resumo_devolvidos([100, 100, 40, 100]) == {"menor": 40, "mediana": 100}
     assert resumo_devolvidos([40, 60]) == {"menor": 40, "mediana": 50}
+
+
+def test_a_memoria_do_docker_stats_em_mb():
+    from rag_trilha.banco.medidas import megabytes_do_docker, memoria_do_conteiner
+
+    assert megabytes_do_docker("100MiB / 7.6GiB") == 104.9
+    assert megabytes_do_docker("1.5GiB / 7.6GiB") == 1610.6
+
+    class _Resultado:
+        def __init__(self, codigo, saida):
+            self.returncode, self.stdout = codigo, saida
+
+    chamadas = []
+
+    def executar(comando, **_):
+        chamadas.append(comando)
+        return _Resultado(0, "100MiB / 7.6GiB\n")
+
+    assert memoria_do_conteiner("qdrant", executar=executar) == 104.9
+    assert chamadas[0][-1] == "rag-trilha-s1-qdrant-1"
+    assert memoria_do_conteiner("qdrant", executar=lambda *a, **k: _Resultado(1, "")) is None

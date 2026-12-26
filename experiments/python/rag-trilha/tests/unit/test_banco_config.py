@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 import yaml
+
 from rag_trilha.banco import (
     ENDERECOS,
     ConfigBanco,
@@ -11,7 +12,6 @@ from rag_trilha.banco import (
     ler_banco,
     mensagem_desligado,
 )
-
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.rodada import ErroRodada, ler_configuracao
 

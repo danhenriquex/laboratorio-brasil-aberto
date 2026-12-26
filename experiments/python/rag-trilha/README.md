@@ -1,4 +1,4 @@
-# rag-trilha — R0, R1 e R2 da trilha de RAG
+# rag-trilha — R0 a R3 e S1 da trilha de RAG
 
 O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings) e a [016](../../../specs/016-rag-divisao/spec.md) (divisão do texto).
 
@@ -134,6 +134,49 @@ A rodada com a esparsa só roda com `--so-busca`, lê o texto da pergunta e regi
 - a unidade da esparsa vem do bloco `busca.esparsa` (`divisao: artigo` ou `dispositivo`).
 
 `indexar` com a híbrida só monta o índice esparso, e recusa se o índice denso por dispositivo do mesmo modelo não existe. A rodada lê os dois índices, sem vetorizar nada, e registra no `indice` a densa, a `esparsa` e o `k_rrf`.
+
+## O banco de vetores (S1)
+
+A [spec 018](../../../specs/018-rag-banco-vetorial/spec.md) troca só onde os vetores ficam. Com o bloco `banco`, a densa pergunta os vizinhos a um banco em contêiner, em vez de ordenar em NumPy:
+
+```yaml
+busca:
+  tipo: densa
+  banco:
+    nome: pgvector        # pgvector | qdrant | chroma
+    indice: hnsw          # exato | hnsw | padrao (só Qdrant: o que o banco decidir)
+    precisao: halfvec     # vector | halfvec, só no pgvector; os outros guardam float32
+    parametros: {}        # vazio = os padrões da versão instalada; ou ef_search (pgvector, chroma) / hnsw_ef (qdrant)
+    vizinhos: 100
+```
+
+- **Os bancos** sobem um de cada vez, só em `127.0.0.1`, pelo `bancos/compose.yaml` (imagens fixadas por versão e digest; os dados em `dados/bancos/<banco>/`, fora do Git):
+
+  ```sh
+  docker compose -f bancos/compose.yaml --profile pgvector up -d --wait   # 127.0.0.1:5433
+  docker compose -f bancos/compose.yaml --profile qdrant up -d --wait     # 127.0.0.1:6333
+  docker compose -f bancos/compose.yaml --profile chroma up -d --wait     # 127.0.0.1:8000
+  docker compose -f bancos/compose.yaml --profile <banco> down -v         # sempre, no fim
+  ```
+
+- **Recusas da configuração:**
+  - banco, índice ou precisão desconhecidos, e parâmetro que o banco não tem;
+  - parâmetro de busca num índice `exato`;
+  - `halfvec` ou `vector` fora do pgvector, e `hnsw` em `vector` no pgvector, porque o HNSW do pgvector vai até 2.000 dimensões em `vector` e 4.000 em `halfvec`;
+  - `padrao` fora do Qdrant, e `exato` no ChromaDB, que não tem busca exata;
+  - o bloco `banco` na esparsa ou na híbrida.
+
+  Os padrões de cada versão estão conferidos em [`verificacao-real-2026-12-26.md`](../../../specs/018-rag-banco-vetorial/verificacao-real-2026-12-26.md).
+- **`indexar`** com banco:
+  - envia os vetores do índice denso guardado, com o artigo e a ordem de cada dispositivo. Não vetoriza nada e não toca o orçamento, e recusa se o índice denso não existe;
+  - grava `bancos/cargas/<configuração>.json`, no contrato [`carga.schema.json`](../../../specs/018-rag-banco-vetorial/contracts/carga.schema.json): versão, imagem, parâmetros efetivos lidos do banco, vetores, tempos, espaço e memória em repouso;
+  - uma carga já feita não é refeita sem `--refazer`.
+- **`rodar --so-busca`** com banco:
+  - recusa o banco desligado (diz como subir), o banco sem carga e o banco com a carga de outra configuração;
+  - descarta 5 consultas de aquecimento e mede a latência vista pelo cliente;
+  - entrega e mede como o R3, e compara os vizinhos do banco com os da busca exata em NumPy;
+  - registra no `indice` o `banco`, os `vizinhos_em_comum` nos 30 e nos 100 (por conjunto, e o que não veio conta como perdido) e os `vizinhos_devolvidos` (menor e mediana). Cada linha do `perguntas.jsonl` traz os dois por pergunta.
+- **Nos testes**, os bancos entram por uma fábrica (`main(..., fabrica_banco=...)`) e o teste usa um banco falso em NumPy (`tests/banco_falso.py`). A trava do `conftest.py` falha a sessão se `psycopg`, `qdrant_client` ou `chromadb` forem importados.
 
 ## Variáveis
 
