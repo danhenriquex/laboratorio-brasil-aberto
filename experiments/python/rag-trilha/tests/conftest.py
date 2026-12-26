@@ -55,8 +55,15 @@ def _sem_env_real(monkeypatch):
     monkeypatch.setattr(config, "raiz_do_laboratorio", lambda inicio=None: None)
 
 
-# SC-008: nenhum teste carrega o adaptador real do embedding ou do LLM. Se algum carregar, a sessão falha.
-_ADAPTADORES_REAIS = ("litellm", "sentence_transformers", "torch")
+# SC-008: nenhum teste carrega o adaptador real do embedding, do LLM ou dos clientes dos bancos (S1). Se algum carregar, a sessão falha.
+_ADAPTADORES_REAIS = (
+    "litellm",
+    "sentence_transformers",
+    "torch",
+    "psycopg",
+    "qdrant_client",
+    "chromadb",
+)
 
 
 def pytest_sessionfinish(session, exitstatus):

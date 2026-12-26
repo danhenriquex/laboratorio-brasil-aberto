@@ -52,7 +52,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - Atribuir a issue mãe de "Setup, fundação e US1" ao usuário.
   - No projeto 6, preencher o Status "In progress" e a Start date do dia.
   - Se algum passo falhar, pare e avise o usuário.
-- [ ] T002 Os contêineres e os clientes (research R2 e R9):
+- [x] T002 Os contêineres e os clientes (research R2 e R9):
   - escrever `P/bancos/compose.yaml`, com um perfil por banco (`pgvector`, `qdrant`, `chroma`), as imagens fixadas por versão e digest, as portas em `127.0.0.1`, os volumes em `P/dados/bancos/<banco>/` e um healthcheck;
   - acrescentar `psycopg[binary]`, `qdrant-client` e `chromadb-client` ao `P/pyproject.toml`, nas versões estáveis vigentes;
   - pôr `P/dados/bancos/` no `.gitignore`;
