@@ -319,6 +319,8 @@ def _rodar(config: Configuracao, args) -> int:
         f"busca ({total['perguntas']} perguntas): recall@5 {total['recall_5']:.3f}  recall@10 {total['recall_10']:.3f}  "
         f"recall@30 {total['recall_30']:.3f}  MRR {total['mrr']:.3f}  nDCG@10 {total['ndcg_10']:.3f}"
     )
+    if "orcamento" in total:  # o contexto igualado (R2), que é a medida principal do R2 e do R3
+        print("contexto igualado: " + "  ".join(f"recall com {int(o):,} caracteres {v:.3f}".replace(",", ".") for o, v in total["orcamento"].items()))
     for tipo, m in rodada["metricas"]["por_tipo"].items():
         if "recall_10" in m:
             print(f"  {tipo} ({m['perguntas']}): recall@10 {m['recall_10']:.3f}  recall@30 {m['recall_30']:.3f}  nDCG@10 {m['ndcg_10']:.3f}")
