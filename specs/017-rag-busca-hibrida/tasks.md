@@ -115,13 +115,13 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 **Independent Test**: `comparar` entre a densa e a híbrida mostra o teste do sinal e o bootstrap com 2.000 caracteres, ao lado do de 4.000 e do recall@30.
 
-- [ ] T010 [P] [US2] Testes em `P/tests/unit/test_fusao.py` e `P/tests/integration/test_rodada_hibrida.py` (research R4):
+- [x] T010 [P] [US2] Testes em `P/tests/unit/test_fusao.py` e `P/tests/integration/test_rodada_hibrida.py` (research R4):
   - **artigos na ordem do primeiro achado:** uma lista de dispositivos vira a lista de artigos, cada artigo na posição do seu primeiro dispositivo; uma lista de artigos fica igual;
   - **RRF:** a nota é a soma de `1 / (k + posição)`, com a posição a partir de 1, conferida à mão com k = 60; um artigo que só está numa lista soma só ela; da esparsa entram só os artigos com nota maior que zero; empate pela ordem no corpus;
   - **rodada:** a híbrida lê o índice denso e o esparso, funde e entrega os artigos; registra as duas buscas, a unidade de cada uma e o `k_rrf`; recusa a densa sem `entrega: artigo` e o índice denso ausente, com as mensagens do contrato;
   - a pergunta sem palavra do corpus é decidida só pela densa.
-- [ ] T011 [US2] Implementar `P/src/rag_trilha/fusao.py` e a híbrida em `P/src/rag_trilha/rodada.py`. Criar `P/configuracoes/r3-hibrida.yaml` com a esparsa escolhida na T009. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T012 [US2] **Verificação real da híbrida** (sem custo):
+- [x] T011 [US2] Implementar `P/src/rag_trilha/fusao.py` e a híbrida em `P/src/rag_trilha/rodada.py`. Criar `P/configuracoes/r3-hibrida.yaml` com a esparsa escolhida na T009. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T012 [US2] **Verificação real da híbrida** (sem custo):
   - `rodar r3-hibrida --so-busca` duas vezes (SC-003);
   - `comparar` com a densa da T004 e com a esparsa escolhida.
 

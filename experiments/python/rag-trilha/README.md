@@ -43,6 +43,7 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r2-pequeno-grande` | R2 (opcional): busca no índice por dispositivo e entrega o artigo |
 | `r3-esparsa-dispositivo` | R3: BM25 sobre o dispositivo, entregando o artigo |
 | `r3-esparsa-artigo` | R3: BM25 sobre o artigo inteiro |
+| `r3-hibrida` | R3: RRF (k = 60) da densa do pequeno→grande com a esparsa no artigo |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -123,6 +124,13 @@ busca: {tipo: hibrida, k_rrf: 60, esparsa: {divisao: artigo, preparo: portugues,
 `indexar` monta o índice esparso local, sem modelo e sem lançamento no orçamento, em `<dados>/esparso/<versão>/<nome>/`, com a cópia em `indices/esparso--<nome>.json`. O nome junta a divisão, o preparo e os parâmetros (`artigo--portugues-k1-1.2-b-0.75`). Como no R1, o índice só vale para os mesmos ids e textos dos trechos. Schema: [`indice-esparso.schema.json`](../../../specs/017-rag-busca-hibrida/contracts/indice-esparso.schema.json).
 
 A rodada com a esparsa só roda com `--so-busca`, lê o texto da pergunta e registra `indice.busca`, `indice.esparsa` e `perguntas_sem_termo` (as perguntas sem nenhuma palavra do corpus depois do preparo). A latência da busca fica no `latencia_busca_ms`, como sempre.
+
+**A híbrida (US2 do R3).** Junta a densa e uma esparsa pela posição (RRF, `src/rag_trilha/fusao.py`):
+- cada busca vira a lista de artigos na ordem do primeiro achado, por isso a densa precisa de `trecho: {divisao: dispositivo, entrega: artigo}`;
+- a nota de um artigo é a soma de `1 / (k_rrf + posição)` nas duas listas; da esparsa entram só os artigos com nota maior que zero; o empate vai pela ordem no corpus;
+- a unidade da esparsa vem do bloco `busca.esparsa` (`divisao: artigo` ou `dispositivo`).
+
+`indexar` com a híbrida só monta o índice esparso, e recusa se o índice denso por dispositivo do mesmo modelo não existe. A rodada lê os dois índices, sem vetorizar nada, e registra no `indice` a densa, a `esparsa` e o `k_rrf`.
 
 ## Variáveis
 
