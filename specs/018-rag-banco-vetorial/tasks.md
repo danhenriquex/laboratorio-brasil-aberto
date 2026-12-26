@@ -73,7 +73,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Purpose**: a rodada busca pelo banco com a mesma entrega e as mesmas métricas do R3, e a exata do pgvector reproduz a densa. Bloqueia todas as histórias.
 
-- [ ] T004 [P] Testes (data-model; `S/contracts/cli.md`; `S/contracts/carga.schema.json`):
+- [x] T004 [P] Testes (data-model; `S/contracts/cli.md`; `S/contracts/carga.schema.json`):
   - `P/tests/unit/test_banco_config.py`: o bloco `banco` lido com o nome, o índice, a precisão, os parâmetros e os vizinhos; as recusas do contrato (banco desconhecido, parâmetro que o banco não tem, `halfvec` fora do pgvector, `hnsw` em `vector` no pgvector, `padrao` fora do Qdrant); sem o bloco, a densa continua em NumPy;
   - `P/tests/unit/test_vizinhos.py`: os vizinhos em comum com a exata nos 30 e nos 100, por conjunto e não por ordem; os vizinhos devolvidos (menor e mediana) quando o banco traz menos de 100;
   - `P/tests/integration/test_rodada_banco.py`, com um banco falso em NumPy:
