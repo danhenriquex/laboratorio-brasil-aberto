@@ -229,4 +229,9 @@ Issues criadas em 2026-12-24, no projeto 6, com as labels `agentic` e `R3`. Cada
 | US2 (híbrida) | #514 | T010 #515, T011 #516, T012 #517 |
 | Opcionais (outra esparsa e o k) | #518 | T013 #519 |
 | US3 (hipótese conferida e JSON da trilha) | #520 | T014 #521, T015 #522, T016 #523, T017 #524, T018 #525, T019 #526 |
-| Fechamento | #527 | T020 #528, T021 #529, T022 #530, T023 #531, T024 #532 |
+| Fechamento | #527 | T020 #528, T021 #529, T022 #530, T023 #531, T024 #532; convergência: T025 #537, T026 #538 |
+
+## Phase 8: Convergence
+
+- [x] T025 Recusar em `P/src/rag_trilha/esparsa.py` (`carregar_indice_esparso`) o índice esparso cujo `preparo` gravado no `indice.json` (radical e palavras vazias) difere do atual, com a mensagem de "não bate" e o teste em `P/tests/unit/test_esparsa.py` per FR-005 (partial)
+- [ ] T026 Mostrar na `rag-trilha tabela` o tamanho do índice esparso (`bytes_indice` de `indices/esparso--<nome>.json`) na coluna do tamanho do índice, com o teste em `P/tests/unit/test_tabela.py`, e gerar de novo `S/tabela.md` per FR-009 (partial)
