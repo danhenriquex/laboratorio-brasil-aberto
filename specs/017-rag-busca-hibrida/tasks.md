@@ -147,18 +147,18 @@ description: "Lista de tarefas do R3 — Busca densa, esparsa e híbrida"
 
 **Independent Test**: `tabela` com as rodadas do R3 gera uma linha por busca com o recall com 2.000 e 4.000 caracteres por tipo e o tempo de busca; `resumo` gera o JSON da trilha, que valida contra o schema.
 
-- [ ] T014 [P] [US3] Testes em `P/tests/unit/test_tabela.py`: as colunas `busca` (densa, esparsa ou híbrida, com a unidade da esparsa), `recall com 2.000 caracteres` e `busca p50`; a rodada do R1 e do R2 sem esses campos mostra `densa` e traço no tempo; a esparsa mostra traço no modelo, no custo e na coluna `pergunta p50`.
-- [ ] T015 [US3] Implementar as colunas em `P/src/rag_trilha/tabela.py`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T016 [P] [US3] Testes do resumo da trilha em `P/tests/unit/test_resumo.py`, com um contrato novo em `S/contracts/trilha.schema.json`:
+- [x] T014 [P] [US3] Testes em `P/tests/unit/test_tabela.py`: as colunas `busca` (densa, esparsa ou híbrida, com a unidade da esparsa), `recall com 2.000 caracteres` e `busca p50`; a rodada do R1 e do R2 sem esses campos mostra `densa` e traço no tempo; a esparsa mostra traço no modelo, no custo e na coluna `pergunta p50`.
+- [x] T015 [US3] Implementar as colunas em `P/src/rag_trilha/tabela.py`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T016 [P] [US3] Testes do resumo da trilha em `P/tests/unit/test_resumo.py`, com um contrato novo em `S/contracts/trilha.schema.json`:
   - o `rag-trilha resumo` lê a lista de rodadas de referência de `P/referencias.yaml` (passo, papel, rodada) e grava um JSON só;
   - para cada rodada: o passo (R0 a R3), o papel ("ponto de partida", "escolhido", "comparada"), a configuração resumida (embedding, divisão, entrega, busca), as métricas no total e por tipo (recall@5, @10 e @30, MRR, nDCG@10, o recall com 2.000, 4.000 e 8.000 caracteres quando houver, a citação exata, as sanções), o tempo de busca e o custo do índice;
   - para cada passo: a pergunta, a hipótese e o veredito de cada item, lidos de um bloco do `referencias.yaml`, e o link do `RESULTS.md`;
   - o gasto acumulado do `orcamento.json`;
   - campo ausente numa rodada antiga sai como `null`, e o JSON valida contra o schema;
   - nenhum texto de pergunta do conjunto vai para o JSON sem o id (o conjunto é do laboratório, mas o resumo fica pequeno e estável).
-- [ ] T017 [US3] Implementar `P/src/rag_trilha/resumo.py` e o comando `resumo`. Escrever `P/referencias.yaml` com as rodadas de referência do R0 ao R3 e as hipóteses dos `RESULTS.md`. Gerar `docs/dados/trilha-rag.json`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T018 [US3] O artigo citado (research R8): para as 17 perguntas que citam um artigo, conferir em cada rodada se o artigo citado entra nos entregues com 2.000 caracteres. Registrar a conta e o resultado em `S/verificacao-real-<data>.md`.
-- [ ] T019 [US3] Gerar `S/tabela.md` com as rodadas de todas as buscas e a comparação de cada uma com a densa, com 2.000 e 4.000 caracteres.
+- [x] T017 [US3] Implementar `P/src/rag_trilha/resumo.py` e o comando `resumo`. Escrever `P/referencias.yaml` com as rodadas de referência do R0 ao R3 e as hipóteses dos `RESULTS.md`. Gerar `docs/dados/trilha-rag.json`. Atualizar `P/README.md`. Rode a suíte inteira.
+- [x] T018 [US3] O artigo citado (research R8): para as 17 perguntas que citam um artigo, conferir em cada rodada se o artigo citado entra nos entregues com 2.000 caracteres. Registrar a conta e o resultado em `S/verificacao-real-<data>.md`.
+- [x] T019 [US3] Gerar `S/tabela.md` com as rodadas de todas as buscas e a comparação de cada uma com a densa, com 2.000 e 4.000 caracteres.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
 

@@ -158,3 +158,68 @@ def test_o_cabecalho_traz_as_colunas_novas(medidas):
     cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
     for rotulo in ("divisão", "recall com 4.000", "entregue nos 30", "citação exata", "tamanho médio"):
         assert rotulo in cabecalho
+
+
+# --- R3: a busca, o recall com 2.000 caracteres e o tempo de busca (T014 do R3) ------------------------------------
+
+
+def _rodada_r3(pasta, nome, indice, configuracao_busca, latencia=None):
+    destino = _rodada_r2(pasta, nome, indice["divisao"], indice.get("entrega"))
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    rodada["indice"] = indice
+    rodada["configuracao"]["busca"] = configuracao_busca
+    if configuracao_busca.get("tipo") == "esparsa":
+        del rodada["configuracao"]["embedding"]
+    if latencia:
+        rodada["latencia_busca_ms"] = latencia
+    (destino / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    return destino
+
+
+ESPARSA_ARTIGO = {"nome": "artigo--portugues-k1-1.2-b-0.75", "divisao": "artigo", "preparo": "portugues"}
+
+
+def test_a_esparsa_mostra_a_unidade_e_traco_no_modelo_no_custo_e_na_pergunta(medidas, tmp_path):
+    _, indices = medidas
+    (indices / "esparso--artigo--portugues-k1-1.2-b-0.75.json").write_text(
+        json.dumps({"nome": ESPARSA_ARTIGO["nome"], "trechos": 364, "tempo_s": 0.412, "bytes_indice": 570852}),
+        encoding="utf-8",
+    )
+    pasta = _rodada_r3(tmp_path / "r3", "r-esparsa", {"busca": "esparsa", "esparsa": ESPARSA_ARTIGO, "divisao": "artigo"},
+                       {"tipo": "esparsa", "preparo": "portugues", "k1": 1.2, "b": 0.75}, {"p50": 0.315, "p95": 0.434})
+    linha = linha_da_rodada(pasta, dir_indices=indices)
+    assert linha["busca"] == "esparsa no artigo"
+    assert all(linha[c] == "—" for c in ("modelo", "custo", "pergunta_p50", "mil_perguntas", "dimensao"))
+    assert linha["busca_p50"] == "0,3 ms"
+    assert linha["recall_2000"] == "0,836"
+    assert linha["tempo"] == "0,4 s"  # o índice esparso, montado na máquina
+
+
+def test_a_hibrida_mostra_a_esparsa_e_o_k_e_o_custo_da_densa(medidas, tmp_path):
+    _, indices = medidas
+    indice = {"busca": "hibrida", "modelo": "google/gemini-embedding-2", "esparsa": ESPARSA_ARTIGO, "k_rrf": 60,
+              "divisao": "dispositivo", "entrega": "artigo"}
+    pasta = _rodada_r3(tmp_path / "r3", "r-hibrida", indice,
+                       {"tipo": "hibrida", "k_rrf": 60, "esparsa": {"divisao": "artigo"}}, {"p50": 2.643, "p95": 2.86})
+    linha = linha_da_rodada(pasta, dir_indices=indices)
+    assert linha["busca"] == "híbrida: esparsa no artigo, k 60"
+    assert linha["modelo"] == "google/gemini-embedding-2"
+    assert linha["divisao"] == "dispositivo, entrega artigo"
+    assert linha["custo"] == "US$ 0,0117" and linha["pergunta_p50"] == "629 ms"  # o índice denso por dispositivo
+    assert linha["busca_p50"] == "2,6 ms"
+
+
+def test_a_rodada_densa_do_r2_mostra_densa_e_a_do_r1_traco_no_tempo(medidas, tmp_path):
+    pastas, indices = medidas
+    r2 = linha_da_rodada(_rodada_r2(tmp_path / "r2", "r-artigo", "artigo"), dir_indices=indices)
+    assert r2["busca"] == "densa" and r2["recall_2000"] == "0,836"
+    r1 = linha_da_rodada(pastas[1], dir_indices=indices)
+    assert r1["busca"] == "densa"
+    assert r1["busca_p50"] == "—" and r1["recall_2000"] == "—"
+
+
+def test_o_cabecalho_traz_as_colunas_do_r3(medidas):
+    pastas, indices = medidas
+    cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
+    for rotulo in ("busca", "recall com 2.000", "busca p50"):
+        assert rotulo in cabecalho

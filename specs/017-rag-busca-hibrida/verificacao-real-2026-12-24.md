@@ -162,3 +162,32 @@ O índice esparso no dispositivo já existia, e o `orcamento.json` ficou igual, 
 - **O k mexe, e para o lado de dar mais peso ao topo de cada lista.** Com k 100, nada muda nos 2.000 caracteres. Com k 10, a híbrida melhora: o recall@10 sobe de 0,831 para 0,975, e com 4.000 caracteres o recall vai de 0,781 para 0,871 (o intervalo não toca o zero, o sinal não passa do acaso). As sanções voltam para 39/39.
 - **Por quê:** com k grande, a nota de quem está no meio das duas listas (por exemplo, 20º nas duas: 2/80 = 0,025) passa a de quem está em 1º em só uma (1/61 ≈ 0,016). O artigo que a densa punha no topo e a esparsa não achava desce, e sobe um artigo morno nas duas. Com k 10, o 1º de uma lista (1/11 ≈ 0,091) volta a valer mais que o 20º nas duas (2/30 ≈ 0,067), e o topo da densa se segura.
 - **A principal continua com k 60**, como manda a spec. O k 10 foi medido no mesmo conjunto, então escolhê-lo agora seria ajustar no conjunto.
+
+## T018: o artigo citado na pergunta, com 2.000 caracteres
+
+**A conta** (research R8), feita só com as rodadas guardadas:
+- **Perguntas:** as que citam "art. N" no texto, que são as 10 literais e 7 de vários saltos (vs-01, vs-05 a vs-10). São 17 perguntas e 23 citações, porque 6 das de vários saltos citam dois artigos.
+- **Números com letra:** "312-A" vira `art312-1`, como no corpus.
+- **O que conta como entregue:** o artigo citado tem de estar entre os primeiros `orcamento["2000"]["trechos"]` da lista `devolvidos` da pergunta, ou seja, entre os artigos que cabem em 2.000 caracteres.
+
+| Busca | Perguntas com todos os citados entregues | Citações entregues | Literais | Vários saltos |
+|---|---|---|---|---|
+| densa (`195147`) | **15/17** | **20/23** | 10/10 | 5/7 |
+| esparsa no dispositivo (`201744`) | 13/17 | 18/23 | 9/10 | 4/7 |
+| esparsa no artigo (`201745`) | 14/17 | 19/23 | 9/10 | 5/7 |
+| híbrida, k 60 (`000741`) | **15/17** | **20/23** | 10/10 | 5/7 |
+| híbrida com a outra esparsa, k 10 e k 100 (T013) | **15/17** | **20/23** | 10/10 | 5/7 |
+
+**Onde cada uma perde** (posição do artigo citado na lista; "cabem" é quantos artigos cabem em 2.000 caracteres):
+- **lit-07 (art. 302):** a esparsa no dispositivo põe o artigo em 4º, e só cabem 3. A no artigo põe em 2º e entrega.
+- **lit-05 (art. 40):** a esparsa no artigo põe o art. 40 em 2º, e só cabe 1 (o art. 40 tem 1.500 caracteres).
+- **vs-05 (art. 303 e 302):** a esparsa no dispositivo põe o art. 302 em 3º, e só cabem 2; as outras o põem em 2º e entregam.
+- **lit-01 (art. 305):** as duas esparsas põem em 2º, e cabem de 3 a 4; entrega.
+- **vs-07 (art. 293):** ninguém entrega. A densa põe o art. 293 em 12º, a esparsa no dispositivo em 24º, a no artigo em 18º e a híbrida em 8º a 14º. O número aparece no texto do artigo ("Art. 293.") e o preparo o mantém, mas só uma vez e só em 3 trechos. As palavras comuns da pergunta ("prazo", "parágrafo") somam mais nota nos artigos longos.
+- **vs-08 (art. 261 e 162):** ninguém entrega nada. O art. 261, que todas põem em 1º, tem 3.143 caracteres e não cabe em 2.000. Como a régua não corta trecho, nada é entregue.
+
+**Leitura:**
+- **A esparsa não brilha no artigo citado.** Ela fica abaixo da densa (19/23 e 18/23 contra 20/23).
+- **A densa já acha o artigo citado em 1º em todas as literais.** O Gemini Embedding 2 aprende o "art. 305" do próprio texto, e não sobra o que a esparsa salvar.
+- **A híbrida empata com a densa aqui.** Nas literais, os dois topos concordam, e a fusão não estraga.
+- **As duas perdas que sobram não são da busca.** Na vs-08, o artigo não cabe no orçamento. Na vs-07, o artigo citado é secundário na pergunta, e nenhuma das buscas o põe no topo.

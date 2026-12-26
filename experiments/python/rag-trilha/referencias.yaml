@@ -1,0 +1,109 @@
+# As rodadas de referência de cada passo da trilha de RAG, lidas pelo `rag-trilha resumo` (T017 do R3), que grava
+# docs/dados/trilha-rag.json para o site. A hipótese e o veredito vêm do RESULTS.md de cada passo; o do R3 sai no
+# fechamento (T020 e T021) e é conferido lá contra este arquivo.
+# papel: "ponto de partida" (a configuração de que o passo partiu), "escolhido" (o que segue para o passo seguinte) ou
+# "comparada" (as outras medidas no passo).
+passos:
+  - id: R0
+    titulo: Conjunto de avaliação e ponto de partida
+    pergunta: >-
+      Como medir, de forma repetível e comparável entre rodadas, se uma configuração de RAG acha os dispositivos do CTB
+      que importam para cada pergunta? E quanto a configuração mais simples consegue?
+    results: specs/014-rag-conjunto-avaliacao/RESULTS.md
+    escolha: BGE-M3 denso, um trecho por dispositivo, busca exata (o ponto de partida)
+    hipotese: []
+    rodadas:
+      - {rodada: 2026-12-23-194434-r0-ponto-de-partida, papel: ponto de partida}
+
+  - id: R1
+    titulo: Embeddings
+    pergunta: Quanto o modelo de embedding muda o recall dos essenciais, com tudo o mais igual ao R0?
+    results: specs/015-rag-embeddings/RESULTS.md
+    escolha: Gemini Embedding 2
+    hipotese:
+      - item: O comercial ganha pouco do BGE-M3
+        numero: Gemini +0,280 [+0,198, +0,364], 30 a 0; Voyage +0,264
+        veredito: não se confirmou
+      - item: O caso concreto só melhora no R5
+        numero: caso concreto 0,205 → 0,551 (Gemini) e 0,577 (Voyage)
+        veredito: não se confirmou
+      - item: Melhor modelo com recall@30 entre 0,49 e 0,53
+        numero: Gemini 0,753
+        veredito: não se confirmou, muito acima da faixa
+      - item: Nenhum modelo passa de 0,60
+        numero: OpenAI 0,607, Voyage 0,737, Gemini 0,753
+        veredito: não se confirmou, três passaram
+      - item: Caso concreto abaixo de 0,25
+        numero: 0,551 e 0,577 nos melhores; 0,256 no Arctic
+        veredito: não se confirmou
+      - item: O ganho maior fica na paráfrase e nas várias normas
+        numero: caso concreto +0,346, paráfrase +0,297, várias normas +0,300, vários saltos +0,275, literal +0,150
+        veredito: em parte, o caso concreto ganha mais
+      - item: Teto teórico de 0,781, com as sanções como estão (6 de 39)
+        numero: Gemini 0,753 com 12 de 39 sanções
+        veredito: a premissa mudou, o teto é mais alto
+      - item: Arctic ganha um pouco do BGE-M3
+        numero: +0,083 [+0,028, +0,143], 13 a 2
+        veredito: confirmou-se, com mais folga
+      - item: O desempate pela ordem faz as sanções subirem
+        numero: sanções 6/39 antes e depois
+        veredito: não se confirmou
+    rodadas:
+      - {rodada: 2026-12-24-020830-r1-bge-m3, papel: ponto de partida}
+      - {rodada: 2026-12-24-021832-r1-e5-large, papel: comparada}
+      - {rodada: 2026-12-24-022248-r1-arctic-l-v2, papel: comparada}
+      - {rodada: 2026-12-24-025225-r1-openai-3-large, papel: comparada}
+      - {rodada: 2026-12-24-025231-r1-voyage-4-large, papel: comparada}
+      - {rodada: 2026-12-24-025228-r1-gemini-2, papel: escolhido}
+
+  - id: R2
+    titulo: Divisão do texto
+    pergunta: Quanto a divisão do texto em trechos muda o recall, com o mesmo embedding e o contexto igualado?
+    results: specs/016-rag-divisao/RESULTS.md
+    escolha: pequeno→grande (busca por dispositivo, entrega o artigo)
+    hipotese:
+      - item: O artigo inteiro ganha do dispositivo nas sanções e no caso concreto
+        numero: sanções nos 30 12/39 → 39/39; caso concreto com 4.000 caracteres 0,692 → 0,872
+        veredito: confirmou-se
+      - item: O artigo inteiro perde nas literais, porque o vetor de um artigo grande fica diluído
+        numero: literal com 4.000 caracteres 0,800 → 1,000
+        veredito: não se confirmou
+      - item: Com o mesmo volume de contexto, o artigo empata ou perde um pouco no total
+        numero: 0,797 → 0,945, +0,148 [+0,066, +0,230], 20 a 5, p = 0,004
+        veredito: não se confirmou, ganha
+      - item: O tamanho fixo fica abaixo do dispositivo, porque corta o inciso e mistura artigos
+        numero: tamanho fixo 0,931 contra dispositivo 0,797, p = 0,007
+        veredito: não se confirmou no recall; a estrutura importa para a citação
+      - item: A divisão recupera menos da metade do caminho de 0,753 ao teto de 0,860
+        numero: 78% com 2.000 caracteres, 179% com 4.000
+        veredito: não se confirmou
+    rodadas:
+      - {rodada: 2026-12-24-142403-r1-gemini-2, papel: ponto de partida}
+      - {rodada: 2026-12-24-142404-r2-artigo, papel: comparada}
+      - {rodada: 2026-12-24-142406-r2-tamanho-fixo, papel: comparada}
+      - {rodada: 2026-12-24-143219-r2-semantica, papel: comparada}
+      - {rodada: 2026-12-24-143222-r2-pequeno-grande, papel: escolhido}
+
+  - id: R3
+    titulo: Busca densa, esparsa e híbrida
+    pergunta: A busca por palavras (BM25), sozinha ou fundida à densa pela RRF, acha mais essenciais com 2.000 caracteres?
+    results: specs/017-rag-busca-hibrida/RESULTS.md
+    escolha: null
+    hipotese:
+      - item: A esparsa sozinha perde da densa no total, sobretudo na paráfrase e no caso concreto, e empata nas literais
+        numero: com 2.000 caracteres, 0,754 → 0,483 (artigo) e 0,399 (dispositivo), p < 0,001; literal 1,000 → 0,900
+        veredito: confirmou-se
+      - item: A híbrida com RRF ganha pouco da densa, passando do acaso com 2.000 caracteres e não com 4.000
+        numero: 0,754 → 0,633, 2 a 9, p = 0,065; com 4.000, 0,939 → 0,781, 2 a 13, p = 0,007
+        veredito: não se confirmou, a híbrida perde
+      - item: A esparsa sobre o artigo ganha da esparsa sobre o dispositivo
+        numero: com 2.000 caracteres, 0,399 → 0,483, 10 a 3, p = 0,092; com 4.000, 12 a 0, p < 0,001
+        veredito: em parte, só passa do acaso com 4.000
+    rodadas:
+      - {rodada: 2026-12-24-195147-r2-pequeno-grande, papel: ponto de partida}
+      - {rodada: 2026-12-24-201744-r3-esparsa-dispositivo, papel: comparada}
+      - {rodada: 2026-12-24-201745-r3-esparsa-artigo, papel: comparada}
+      - {rodada: 2026-12-25-000741-r3-hibrida, papel: comparada}
+      - {rodada: 2026-12-26-131435-r3-hibrida-outra, papel: comparada}
+      - {rodada: 2026-12-26-131437-r3-hibrida-k10, papel: comparada}
+      - {rodada: 2026-12-26-131438-r3-hibrida-k100, papel: comparada}
