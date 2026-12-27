@@ -13,6 +13,7 @@ Explorar → coletar → entender → experimentar → comparar → decidir.
 | O quê | Onde |
 |---|---|
 | Painel do laboratório (visão geral, linha do tempo, linguagens, APIs, fluxogramas, system design e arquitetura) | [`docs/painel/index.html`](docs/painel/index.html): abra no navegador |
+| Trilha de RAG: cada passo com a hipótese, as rodadas e a escolha | [`docs/painel/trilha-rag.html`](docs/painel/trilha-rag.html), gerada com `rag-trilha pagina` (artefato privado no claude.ai, https://claude.ai/artifact/9zNPKUj3om56ou6qRxiHU8) |
 | Roteiro e próximos experimentos | [`docs/roteiro.md`](docs/roteiro.md) |
 | Arquitetura do produto: checklist e decisões | [`docs/arquitetura-produto.md`](docs/arquitetura-produto.md) |
 | Diagramas (C4, ingestão, leitura e chat) | [`docs/arquitetura-diagramas.md`](docs/arquitetura-diagramas.md) |
