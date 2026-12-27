@@ -90,6 +90,9 @@ from rag_trilha.openrouter import (
     criar_embedding_openrouter,
 )
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
+from rag_trilha.pagina import ENTRADA as PAGINA_ENTRADA
+from rag_trilha.pagina import SAIDA as PAGINA_SAIDA
+from rag_trilha.pagina import gravar_pagina
 from rag_trilha.posicao import formatar_posicoes, posicoes
 from rag_trilha.reranker import ConfigReranker, ErroReranker
 from rag_trilha.reranker.fabrica import criar_reranker
@@ -159,6 +162,9 @@ def _montar_parser() -> argparse.ArgumentParser:
     resumo = sub.add_parser("resumo", help="grava o JSON da trilha para o site, com as rodadas de referência de cada passo")
     resumo.add_argument("--referencias", default=str(REFERENCIAS), help=f"a lista das rodadas de referência (padrão: {REFERENCIAS})")
     resumo.add_argument("--saida", default=str(SAIDA), help=f"onde gravar o JSON (padrão: {SAIDA}, o docs/dados da raiz)")
+    pagina = sub.add_parser("pagina", help="gera a página HTML da trilha a partir do JSON do resumo")
+    pagina.add_argument("--entrada", default=str(PAGINA_ENTRADA), help=f"o JSON do resumo (padrão: {PAGINA_ENTRADA})")
+    pagina.add_argument("--saida", default=str(PAGINA_SAIDA), help=f"onde gravar o HTML (padrão: {PAGINA_SAIDA}, o docs/painel da raiz)")
     rerank = sub.add_parser("reranquear", help="R4: dá e guarda as notas do reranker para os candidatos de cada pergunta")
     rerank.add_argument("configuracao")
     rerank.add_argument("--ate", type=int, help="para depois da N-ésima pergunta (o resto fica para a retomada)")
@@ -796,6 +802,15 @@ def _resumo(_config: Configuracao, args) -> int:
     return 0
 
 
+def _pagina(_config: Configuracao, args) -> int:
+    entrada = Path(args.entrada)
+    if not entrada.is_file():
+        raise ErroComando(f"{entrada} não existe; gere antes com rag-trilha resumo")
+    resumo = gravar_pagina(entrada, Path(args.saida))
+    print(f"página da trilha com {len(resumo['rodadas'])} rodadas de {len(resumo['passos'])} passos gravada em {args.saida}")
+    return 0
+
+
 def _rodada_julgada(nome: str) -> tuple[Path, dict[str, dict]]:
     """A pasta e as linhas de uma rodada completa com respostas julgadas; recusa as de só busca e as incompletas."""
     pasta = _pasta_da_rodada(nome)
@@ -869,6 +884,7 @@ COMANDOS = {
     "comparar": _comparar,
     "tabela": _tabela,
     "resumo": _resumo,
+    "pagina": _pagina,
     "amostra": _amostra,
     "concordancia": _concordancia,
     "orcamento": _orcamento,
