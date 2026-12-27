@@ -57,3 +57,13 @@ def test_comercial_sem_preco_ou_teto(falta):
     bloco = {k: v for k, v in COMERCIAL.items() if k != falta}
     with pytest.raises(ErroReranker, match=falta):
         ConfigReranker.da_configuracao(bloco)
+
+
+def test_arquitetura_colbert_so_na_maquina():
+    c = ConfigReranker.da_configuracao({**LOCAL, "modelo": "BAAI/bge-m3", "arquitetura": "colbert"})
+    assert c.arquitetura == "colbert" and c.como_dict()["arquitetura"] == "colbert"
+    assert ConfigReranker.da_configuracao(LOCAL).arquitetura is None
+    with pytest.raises(ErroReranker, match="arquitetura"):
+        ConfigReranker.da_configuracao({**LOCAL, "arquitetura": "bi_encoder"})
+    with pytest.raises(ErroReranker, match="colbert"):
+        ConfigReranker.da_configuracao({**COMERCIAL, "arquitetura": "colbert"})

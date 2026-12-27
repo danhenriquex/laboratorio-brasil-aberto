@@ -26,8 +26,13 @@ def contar_cortes(tokenizador, pergunta: str, textos: list[str], limite: int) ->
 
 
 def revisao_no_cache(dir_modelos: Path, modelo: str) -> str | None:
-    """A revisão do modelo no cache do Hugging Face: o nome da pasta em `snapshots/` (uma só, a baixada)."""
-    snapshots = dir_modelos / ("models--" + modelo.replace("/", "--")) / "snapshots"
+    """A revisão do modelo no cache do Hugging Face: a de `refs/main`, que é a que o carregamento usa, ou, sem ela,
+    o nome da pasta em `snapshots/` quando há uma só."""
+    pasta = dir_modelos / ("models--" + modelo.replace("/", "--"))
+    main = pasta / "refs" / "main"
+    if main.is_file() and (pasta / "snapshots" / main.read_text(encoding="utf-8").strip()).is_dir():
+        return main.read_text(encoding="utf-8").strip()
+    snapshots = pasta / "snapshots"
     if not snapshots.is_dir():
         return None
     revisoes = sorted(p.name for p in snapshots.iterdir() if p.is_dir())

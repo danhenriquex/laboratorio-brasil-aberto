@@ -19,7 +19,9 @@
         "candidatos": {"type": "integer", "minimum": 1, "maximum": 100},
         "limite_tokens": {"type": "integer", "minimum": 1},
         "threads": {"type": ["integer", "null"]},
-        "carga_do_modelo_s": {"type": ["number", "null"]}
+        "carga_do_modelo_s": {"type": ["number", "null"]},
+        "arquitetura": {"enum": ["colbert"], "description": "o late interaction (T015); ausente no cross-encoder"},
+        "textos_codificados": {"type": "integer", "minimum": 0, "description": "no colbert, quantos textos distintos foram codificados"}
       }
     },
     "versao_corpus": {"type": "string"},

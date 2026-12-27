@@ -223,3 +223,38 @@ Os gêmeos de texto idêntico custaram recall no S1 por desempate no HNSW dos ba
 - **"na CPU, segundos":** **confirmada** (16 s por pergunta, lendo o artigo). **"o comercial abaixo de 500 ms":** **refutada** (p50 de 660 a 880 ms, pelo OpenRouter).
 
 **Gasto do R4:** US$ 0,0664 nas quatro rodadas, mais US$ 0,0001 da verificação da T002; total da trilha US$ 0,32 de US$ 2,00.
+
+## T015 · O *late interaction* (ColBERT), opcional
+
+**A escolha**, com a licença conferida no cartão de cada modelo (API do Hugging Face, 2026-12-27):
+
+| Modelo | Licença | Línguas | Situação |
+|---|---|---|---|
+| `BAAI/bge-m3` (camada `colbert_linear`) | MIT | multilíngue, com português | **escolhido** |
+| `jinaai/jina-colbert-v2` | CC-BY-NC-4.0 | 94 | fora: licença não comercial |
+| `lightonai/GTE-ModernColBERT-v1` | Apache-2.0 | inglês | fora: sem português |
+| `antoinelouis/colbert-xm` | MIT | 81, sem exemplos treinados nelas | fora: treinado só em inglês (MS MARCO) |
+
+O BGE-M3 é o mesmo modelo do R1, que dá também um vetor por token pela camada `colbert_linear`. Nenhum dos quatro tem base Qwen.
+
+**Como foi medido:** a codificação é a do `BGEM3FlagModel` (o último estado oculto sem o primeiro token, pela `colbert_linear`, normalizado). A nota é o MaxSim: a média, sobre os tokens da pergunta, do melhor casamento com algum token do artigo. O limite é de 8.192 tokens (do cartão), e nenhum artigo foi cortado. Revisão `5617a9f61b028005a4858fdac845db406aefb181`, 4 threads, carga do modelo em 6 s. Rodou em duas partes, com pausa no meio.
+
+**O tempo:** cada artigo é codificado uma vez só e guardado (218 distintos nos 30 das 69 perguntas). A pergunta que traz artigos novos leva até 28 s (p95); a que só reaproveita artigos já vistos, cerca de 0,1 s. No total, 7,3 min, contra cerca de 20 min do cross-encoder lendo o artigo. Num produto, os artigos seriam codificados na carga, e só a pergunta ficaria para a hora da busca.
+
+**A rodada** (`2026-12-27-164458-r4-colbert-artigo`), 59 perguntas:
+
+| Medida | densa | ColBERT, artigo | bge cross-encoder, artigo |
+|---|---|---|---|
+| recall com 2.000 caracteres | **0,754** | 0,661 | 0,792 |
+| recall com 4.000 caracteres | **0,939** | 0,822 | 0,965 |
+| MRR | **0,936** | 0,844 | 0,887 |
+| nDCG@10 | **0,564** | 0,522 | 0,558 |
+
+**Por tipo, com 2.000 caracteres:** literal 1,000 → 0,900; paráfrase 0,802 → 0,760; várias normas 0,583 → 0,667; **caso concreto 0,641 → 0,282**; vários saltos 0,750 → 0,750.
+
+**A comparação pareada:**
+- **ColBERT contra a densa:** com 2.000, ganhou 5, perdeu 9, p = 0,424, −0,093 [−0,198; +0,006]; com 4.000, 3 a 10, p = 0,092, −0,117 [−0,212; −0,034]. Perde, sem passar do acaso no teste do sinal.
+- **ColBERT contra o bge cross-encoder:** com 2.000, 4 a 15, p = 0,019; com 4.000, 1 a 13, p = 0,002. **Perde além do acaso.**
+- **Os gêmeos:** par-07, cc-10 e vs-03 com o essencial em 1º, como na densa; o 2º essencial do cc-10 só sobe de 15 para 13.
+
+**O que se vê:** o ColBERT não fica entre a densa e o cross-encoder: fica **abaixo da densa**. A perda está quase toda no caso concreto (0,641 → 0,282). O MaxSim premia o artigo que repete as palavras da pergunta, token a token. No caso concreto, a pergunta descreve uma situação com palavras do dia a dia e o artigo usa a linguagem da lei. O vetor único do Gemini (R1) e o cross-encoder, que lê pergunta e artigo juntos, aproximam os dois; o casamento por token não aproxima. Nas várias normas, em que a pergunta cita os termos da lei, o ColBERT ganha um pouco (0,583 → 0,667).
