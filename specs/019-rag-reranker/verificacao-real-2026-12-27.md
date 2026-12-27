@@ -258,3 +258,29 @@ O BGE-M3 é o mesmo modelo do R1, que dá também um vetor por token pela camada
 - **Os gêmeos:** par-07, cc-10 e vs-03 com o essencial em 1º, como na densa; o 2º essencial do cc-10 só sobe de 15 para 13.
 
 **O que se vê:** o ColBERT não fica entre a densa e o cross-encoder: fica **abaixo da densa**. A perda está quase toda no caso concreto (0,641 → 0,282). O MaxSim premia o artigo que repete as palavras da pergunta, token a token. No caso concreto, a pergunta descreve uma situação com palavras do dia a dia e o artigo usa a linguagem da lei. O vetor único do Gemini (R1) e o cross-encoder, que lê pergunta e artigo juntos, aproximam os dois; o casamento por token não aproxima. Nas várias normas, em que a pergunta cita os termos da lei, o ColBERT ganha um pouco (0,583 → 0,667).
+
+## T014 · A Voyage com 50 candidatos, opcional
+
+O reranker de maior recall com 2.000 caracteres entre as seis rodadas foi a Voyage lendo o artigo (0,842). A `r4-voyage-artigo-50` é a mesma configuração com 50 candidatos em vez de 30. A estimativa (69 perguntas, 3.450 pares, ≈ 1,03 milhão de tokens, US$ 0,051 no pior caso) foi aprovada por quem estuda antes da chamada.
+
+**As notas:** 3.450 pares, nenhum cortado, nenhuma falha; US$ 0,0447 (provedor), ou US$ 0,65 por mil perguntas; latência p50 1.019 ms, p95 1.489 ms.
+
+**A rodada** (`2026-12-27-174445-r4-voyage-artigo-50`), 59 perguntas:
+
+| Medida | densa | Voyage, 30 | Voyage, 50 |
+|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | **0,842** | 0,831 |
+| recall com 4.000 caracteres | 0,939 | **0,982** | 0,977 |
+| MRR | 0,936 | **0,983** | 0,978 |
+| nDCG@10 | 0,564 | **0,609** | 0,607 |
+| por pergunta, p50 | — | 884 ms | 1.019 ms |
+| por mil perguntas | — | US$ 0,40 | US$ 0,65 |
+
+**A comparação pareada:**
+- **50 contra 30:** ganhou 0, perdeu 1, empatou 58, com 2.000 e com 4.000 caracteres. Não melhora.
+- **50 contra a densa:** 9 a 1, p = 0,021, +0,076 [+0,017; +0,144]. Ainda passa do acaso, mas menos que com 30 (9 a 0, p = 0,004).
+- **Os gêmeos:** iguais aos de 30.
+
+**A pergunta que perdeu:** na par-10, o `art253-1`, que estava na 46ª posição da densa, foi para o 1º lugar, e o essencial saiu dos 2.000 caracteres (recall 0,667 → 0). É o risco previsto: com o recall@30 já em 1,000, os 20 candidatos a mais não trazem nenhum essencial novo, só mais artigos para o reranker pôr na frente por engano.
+
+**O que se vê:** com esta busca, 30 candidatos bastam. Passar de 30 para 50 custa 63% a mais por pergunta e não ganha nada. Vale reabrir se a busca mudar e o recall@30 deixar de ser 1,000.
