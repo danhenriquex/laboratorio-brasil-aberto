@@ -91,7 +91,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Independent Test**: as rodadas `r4-bge-*` comparadas com a densa pelo `comparar`, por tipo e pergunta a pergunta.
 
-- [ ] T006 [P] [US1] Escrever os testes do adaptador do `CrossEncoder`, falhando, em `P/tests/unit/test_cross_encoder.py`: os pares enviados, o corte contado com um tokenizador falso, as threads, e nenhum import de `sentence_transformers` fora do carregamento.
+- [x] T006 [P] [US1] Escrever os testes do adaptador do `CrossEncoder`, falhando, em `P/tests/unit/test_cross_encoder.py`: os pares enviados, o corte contado com um tokenizador falso, as threads, e nenhum import de `sentence_transformers` fora do carregamento.
 - [ ] T007 [US1] Implementar `P/src/rag_trilha/reranker/cross_encoder.py` e ligá-lo ao `reranquear`: carrega o modelo de `P/dados/modelos/` com 4 threads, mede a carga à parte, dá as notas em lotes de 8, mostra o progresso e grava a cada pergunta.
 - [ ] T008 [US1] Medir o aberto: as notas de `r4-bge-artigo` e de `r4-bge-dispositivo` (em partes com `--ate` se a projeção da T002 passar de 15 minutos), as duas rodadas com `--so-busca` e a comparação de cada uma com a densa. Registrar na verificação real: recall com 2.000 e 4.000, MRR e nDCG@10 por tipo, teste do sinal e bootstrap, latência p50 e p95, cortes e o tempo total.
 
