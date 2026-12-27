@@ -163,6 +163,7 @@ def medir_juncao(banco, vetores: Mapping[str, np.ndarray], *, aquecimento: int, 
         por_pergunta.append({
             "pergunta": pid,
             "iguais_aos_vizinhos": [l["id"] for l in linhas] == vizinhos,
+            "mesmo_conjunto": {l["id"] for l in linhas} == set(vizinhos),  # a junção reordena pela nota; o índice, nem sempre
             "fontes_distintas": len(fontes),
             "fonte": {"norma": norma, "versao": versao, "copiada_em": copiada_em},
         })

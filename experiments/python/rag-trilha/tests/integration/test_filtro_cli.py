@@ -78,7 +78,7 @@ def test_a_carga_registra_os_metadados_enviados(indexado):  # noqa: F811
     assert len(com_lei) == 25
 
 
-def test_a_latencia_no_banco_entra_quando_o_banco_informa(indexado):  # noqa: F811
+def test_a_latencia_no_banco_entra_quando_o_banco_informa(indexado, capsys):  # noqa: F811
     estado = {}
     _carregado(indexado, estado)
     assert main(["rodar", "banco", "--so-busca"], fabrica_banco=fabrica(estado)) == 0
@@ -87,6 +87,7 @@ def test_a_latencia_no_banco_entra_quando_o_banco_informa(indexado):  # noqa: F8
     assert main(["indexar", "banco-2"], fabrica_banco=fabrica(estado)) == 0
     assert main(["rodar", "banco-2", "--so-busca"], fabrica_banco=fabrica(estado, latencia_no_banco=1.5)) == 0
     assert _rodada(indexado, "banco-2")[0]["latencia_no_banco_ms"] == {"p50": 1.5, "p95": 1.5}
+    assert "latência dentro do banco: p50 1.5 ms" in capsys.readouterr().out
 
 
 def test_a_juncao_no_banco_que_junta(indexado, capsys):  # noqa: F811
@@ -96,7 +97,7 @@ def test_a_juncao_no_banco_que_junta(indexado, capsys):  # noqa: F811
     assert "junção numa consulta: sim" in capsys.readouterr().out
     juncao = json.loads((indexado / "bancos" / "filtros" / "banco--juncao.json").read_text(encoding="utf-8"))
     assert juncao["juncao"] is True and juncao["consulta"] == "falso: vizinhos JOIN fonte"
-    assert all(p["iguais_aos_vizinhos"] and p["fonte"]["versao"] for p in juncao["por_pergunta"])
+    assert all(p["iguais_aos_vizinhos"] and p["mesmo_conjunto"] and p["fonte"]["versao"] for p in juncao["por_pergunta"])
     assert set(juncao["latencia_ms"]) == {"com_fonte", "sem_fonte"}
 
 

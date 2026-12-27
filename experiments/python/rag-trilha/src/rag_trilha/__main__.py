@@ -420,8 +420,10 @@ def _juncao(config: Configuracao, args) -> int:
     latencia = medida["latencia_ms"]
     if medida["juncao"]:
         iguais = sum(p["iguais_aos_vizinhos"] for p in medida["por_pergunta"])
+        conjunto = sum(p["mesmo_conjunto"] for p in medida["por_pergunta"])
         print(
-            f"junção numa consulta: sim; vizinhos iguais aos da busca sozinha em {iguais} de {len(medida['por_pergunta'])}; "
+            f"junção numa consulta: sim; os mesmos vizinhos da busca sozinha em {conjunto} de {len(medida['por_pergunta'])}, "
+            f"na mesma ordem em {iguais}; "
             f"latência p50 {_virgula(latencia['com_fonte']['p50'], 1)} ms com a fonte, {_virgula(latencia['sem_fonte']['p50'], 1)} ms sem"
         )
     else:
@@ -547,6 +549,9 @@ def _rodar(config: Configuracao, args) -> int:
         )
         print(f"vizinhos devolvidos: menor {devolvidos['menor']}, mediana {devolvidos['mediana']}")
     latencia = rodada["latencia_busca_ms"]
+    if "latencia_no_banco_ms" in rodada:
+        no_banco = rodada["latencia_no_banco_ms"]
+        print(f"latência dentro do banco: p50 {no_banco['p50']:.1f} ms, p95 {no_banco['p95']:.1f} ms")
     for nome, rotulo in (("sancoes", "sanções nos 30"), ("outros", "demais essenciais nos 30")):
         if nome in total:
             conta = total[nome]

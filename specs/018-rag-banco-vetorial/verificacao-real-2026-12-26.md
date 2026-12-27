@@ -285,3 +285,51 @@ Rodadas `2026-12-27-022515` e `-022517-s1-chroma-hnsw`, sobre a mesma carga e co
 - **A pergunta para a US3:** o que fazer com os 371 dispositivos de texto repetido. As opções são desempatar no cliente, pela nota arredondada e pela ordem, pedindo um pouco mais que 100; ou guardar um vetor por texto distinto, com a lista de dispositivos.
 
 **Desligado:** `down -v`, o diretório `dados/bancos/chroma` apagado e o `docker ps` vazio.
+
+## T015 · Carga, latência, filtro e junção (US2)
+
+As três configurações HNSW foram recarregadas com `indexar --refazer`, agora com as `alteracoes` (as leis lidas das anotações do corpus) e, no pgvector, com a tabela `fonte`. Um banco por vez: carga, `rodar --so-busca`, `filtro` (os dois filtros) e `juncao`, e depois `down -v`. Custo zero.
+
+**Os filtros**, escolhidos pela contagem sobre os 1.910 dispositivos antes de medir:
+- **amplo:** `lei-14071` (Lei nº 14.071/2020), que alterou 120 dispositivos;
+- **seletivo:** `lei-13614` (Lei nº 13.614/2018), que alterou 15. É a contagem mais perto de 1% (19,1); empatou com a Lei nº 9.602/1998 e ficou a mais recente.
+
+**A carga e a latência** (a exata em NumPy leva 1,5 ms):
+
+| medida | pgvector HNSW (`halfvec`) | Qdrant HNSW | ChromaDB HNSW |
+|---|---|---|---|
+| carga / índice | 2,9 s / 1,8 s | 4,1 s / 1,5 s | 2,5 s / — |
+| espaço | 39,9 MB | 69,4 MB | 26,5 MB |
+| memória em repouso | 165 MB | 452 MB | 140 MB |
+| latência no cliente, p50 / p95 | 6,0 / 7,3 ms | 5,7 / 7,7 ms | 7,2 / 9,1 ms |
+| latência dentro do banco, p50 / p95 | 3,2 / 3,8 ms (`EXPLAIN ANALYZE`) | 2,1 / 2,5 ms (`time`) | não informa |
+| vizinhos em comum, 30 / 100 | 0,988 / 0,979 | 0,998 / 1,000 | 0,997 / 0,989 |
+| recall com 2.000 / 4.000 caracteres | 0,743 / 0,928 | 0,754 / 0,939 | 0,743 / 0,928 |
+
+- **O cliente custa metade:** dentro do banco, a consulta leva de 2 a 3 ms; o resto dos 6 ms é a ida e a volta pela rede local e a conversão no cliente. Os três ficam de 4 a 5 vezes acima da exata em NumPy, que roda no processo.
+- **O grafo muda a cada montagem:** o Qdrant deu agora 0,754 (0,743 na T011) e o ChromaDB 0,743 (0,709 na T012). A diferença está, de novo, em qual gêmeo idêntico cada montagem devolve.
+- **A memória em repouso varia entre leituras:** pgvector 165 MB, contra 78 MB na T010.
+
+**O filtro** (os 30 vizinhos dentro do filtro, contra a exata em NumPy no mesmo subconjunto, com a tolerância de empate):
+
+| banco | variante | amplo: vieram (menor) · em comum · p50 | seletivo: vieram (menor) · em comum · p50 |
+|---|---|---|---|
+| pgvector | `strict_order` (o padrão da 1.0) | 30,0 (30) · 0,989 · 6,5 ms | 14,97 de 15 (14) · 0,998 · 9,3 ms |
+| pgvector | `off` | **4,0 (0)** · 0,134 · 3,5 ms | **0,06 (0)** · 0,004 · 3,5 ms |
+| Qdrant | padrão, com índice de payload | 30,0 (30) · 1,000 · 4,2 ms | 15,0 (15) · 1,000 · 4,0 ms |
+| ChromaDB | `where` numa chave booleana | 30,0 (30) · 1,000 · 13,6 ms | 15,0 (15) · 1,000 · 13,5 ms |
+
+Todos devolveram só dispositivos com a lei.
+- **pgvector sem a varredura iterativa:** o HNSW acha os `ef_search` (40) mais próximos e só depois aplica o `WHERE`. Com 120 de 1.910 dispositivos, sobram 4 em média; com 15, quase nenhum. A varredura iterativa (`strict_order`, padrão desde a 1.0) resolve, ao preço de mais tempo quanto mais seletivo o filtro (9,3 ms no seletivo). Mesmo com ela, o par-08 recebeu 14 dos 15 dispositivos da 13.614: um deles não foi alcançado pelo grafo.
+- **Qdrant:** o mais rápido e exato nos dois filtros. O índice de payload deixa o Qdrant planejar a busca filtrada: varrer os candidatos ou seguir o grafo com as ligações extras do filtro. A resposta não diz qual dos dois caminhos ele tomou.
+- **ChromaDB:** exato nos dois, mas a consulta filtrada leva o dobro da sem filtro (13,5 contra 7,2 ms). As leis viraram uma chave booleana por lei (`altera_<lei>`), porque os metadados não guardam lista: o que o research R7 deixou "a conferir" funciona.
+
+**A junção (FR-011):**
+- **pgvector:** uma consulta SQL devolve os vizinhos com a norma, a versão do corpus e a data da cópia. Os vizinhos ficam numa subconsulta, para o HNSW continuar no plano (conferido pelo `EXPLAIN`). Nas 69 perguntas, os 30 vizinhos são os mesmos da busca sozinha. Em 63 também na mesma ordem; nas outras 6, a ordem do índice troca vizinhos cuja nota difere em até 2e-5, e a junção reordena pela nota. Latência p50 de 4,3 ms com a fonte e 4,2 ms sem: a junção não custa nada.
+- **Qdrant e ChromaDB:** não juntam. A fonte pede uma segunda consulta ao Postgres do produto, pelos ids dos vizinhos, ou a cópia dela no payload de cada vetor, que precisa ser refeita a cada versão nova do corpus.
+
+**O que isso mostra para o S1:**
+- **O filtro é onde os bancos mais diferem.** No pgvector, a varredura iterativa tem de estar ligada; desligada, o filtro seletivo não devolve nada e não avisa. No Qdrant e no ChromaDB, o filtro acerta sem ajuste.
+- **A junção é a vantagem própria do pgvector:** a procedência (Constituição II) vem na mesma consulta, sem custo medível.
+
+**Desligados:** cada banco com `down -v`, o diretório `dados/bancos/<banco>` apagado, e o `docker ps` vazio depois de cada um.

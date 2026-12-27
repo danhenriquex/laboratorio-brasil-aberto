@@ -161,7 +161,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - a junção do pgvector em `P/tests/unit/test_pgvector_sql.py`: a busca com a tabela `fonte` (versão do corpus e data da cópia) numa consulta só;
   - a latência no banco: o `Execution Time` do `EXPLAIN (ANALYZE)` e o `time` do Qdrant, lidos de respostas gravadas.
 - [x] T014 [US2] Implementar o comando `filtro`, a latência no banco onde ele informa e a junção no pgvector (`P/src/rag_trilha/banco/*.py`, `P/src/rag_trilha/__main__.py`). No pgvector, o filtro roda com e sem `hnsw.iterative_scan`. Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T015 [US2] **Carga, latência, filtro e junção** (verificação real, sem custo), um banco por vez:
+- [x] T015 [US2] **Carga, latência, filtro e junção** (verificação real, sem custo), um banco por vez:
   - a carga de cada configuração com HNSW: tempo, espaço e memória em repouso;
   - a latência do cliente e do banco, ao lado dos 1,5 ms da busca exata em NumPy;
   - os dois filtros em cada banco;

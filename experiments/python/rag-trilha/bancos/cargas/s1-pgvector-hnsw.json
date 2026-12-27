@@ -25,10 +25,15 @@
     "no_banco": 1910,
     "no_grafo": null
   },
-  "tempo_carga_s": 2.622,
-  "tempo_indice_s": 1.864,
+  "tempo_carga_s": 2.923,
+  "tempo_indice_s": 1.805,
   "espaco_bytes": 39944192,
   "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
-  "memoria_repouso_mb": 77.7,
-  "data": "2026-12-27T02:19:09.281563+00:00"
+  "metadados": [
+    "artigo",
+    "ordem",
+    "alteracoes"
+  ],
+  "memoria_repouso_mb": 165.0,
+  "data": "2026-12-27T02:38:03.162545+00:00"
 }
