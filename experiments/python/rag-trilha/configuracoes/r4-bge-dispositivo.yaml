@@ -1,0 +1,26 @@
+nome: r4-bge-dispositivo
+# R4: os 30 primeiros artigos da densa (o pequeno→grande do r2-pequeno-grande) reordenados por BAAI/bge-reranker-v2-m3, lendo o dispositivo (research R2 a R4)
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca: densa_exata
+k_contexto: 10
+reranker:
+  modelo: BAAI/bge-reranker-v2-m3
+  fornecedor: local
+  leitura: dispositivo
+  candidatos: 30
+  # limite recomendado no cartão do modelo (ajustado com 1.024 tokens), conferido em 2026-12-27
+  limite_tokens: 1024

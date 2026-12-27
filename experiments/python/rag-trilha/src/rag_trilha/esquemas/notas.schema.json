@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "notas.schema.json",
+  "title": "Notas de um reranker (R4)",
+  "type": "object",
+  "required": ["configuracao", "reranker", "versao_corpus", "versao_conjunto", "estado", "data", "perguntas", "custo"],
+  "additionalProperties": false,
+  "properties": {
+    "configuracao": {"type": "string", "minLength": 1},
+    "reranker": {
+      "type": "object",
+      "required": ["modelo", "fornecedor", "versao", "leitura", "candidatos", "limite_tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo": {"type": "string", "minLength": 1},
+        "fornecedor": {"enum": ["local", "openrouter", "falso"]},
+        "versao": {"type": ["string", "null"]},
+        "leitura": {"enum": ["artigo", "dispositivo"]},
+        "candidatos": {"type": "integer", "minimum": 1, "maximum": 100},
+        "limite_tokens": {"type": "integer", "minimum": 1},
+        "threads": {"type": ["integer", "null"]},
+        "carga_do_modelo_s": {"type": ["number", "null"]}
+      }
+    },
+    "versao_corpus": {"type": "string"},
+    "versao_conjunto": {"type": ["string", "integer"]},
+    "estado": {"enum": ["completa", "incompleta"]},
+    "data": {"type": "string"},
+    "perguntas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pergunta", "candidatos", "pares", "latencia_ms", "custo_usd"],
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {"type": "string"},
+          "candidatos": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "pares": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "artigo", "nota", "cortado"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"type": "string"},
+                "artigo": {"type": "string"},
+                "nota": {"type": "number"},
+                "cortado": {"type": "boolean"}
+              }
+            }
+          },
+          "latencia_ms": {"type": "number", "minimum": 0},
+          "custo_usd": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "custo": {
+      "type": "object",
+      "required": ["usd", "fonte"],
+      "additionalProperties": false,
+      "properties": {
+        "usd": {"type": "number", "minimum": 0},
+        "fonte": {"enum": ["provedor", "estimado", "nenhum"]}
+      }
+    }
+  }
+}

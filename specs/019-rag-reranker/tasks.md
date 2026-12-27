@@ -49,11 +49,11 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Purpose**: as configurações, os contratos e a verificação real antes de escrever os adaptadores.
 
-- [ ] T001 Criar as configurações e os contratos:
+- [x] T001 Criar as configurações e os contratos:
   - `P/configuracoes/r4-bge-artigo.yaml`, `r4-bge-dispositivo.yaml`, `r4-cohere-artigo.yaml`, `r4-cohere-dispositivo.yaml`, `r4-voyage-artigo.yaml` e `r4-voyage-dispositivo.yaml`: a configuração do `r2-pequeno-grande` mais o bloco `reranker` do `S/data-model.md`, com o preço e o limite conferidos em 2026-12-27 (research R3 e R4) e o teto de US$ 0,10 por configuração comercial;
   - a pasta `P/notas/`;
   - o `S/contracts/notas.schema.json` copiado em `P/src/rag_trilha/esquemas/`;
-  - o bloco opcional `reranker` e o campo opcional `ordem_densa` no `R0/contracts/rodada.schema.json` e na cópia do pacote.
+  - o bloco opcional `reranker` no `R0/contracts/rodada.schema.json` (o pacote não tem cópia dele: os testes leem o da spec 014; a `ordem_densa` fica nas linhas do `perguntas.jsonl`, que não têm esquema).
 - [ ] T002 **Verificação real** (research R3 e R4), registrada em `S/verificacao-real-<data>.md`, com a fonte de cada número:
   - **aberto, sem custo:**
     - baixar o `BAAI/bge-reranker-v2-m3` para `P/dados/modelos/` e anotar a revisão;

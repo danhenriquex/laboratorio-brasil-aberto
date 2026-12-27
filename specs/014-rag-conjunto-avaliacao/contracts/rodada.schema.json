@@ -58,6 +58,34 @@
       "description": "S1: o tempo que o banco informa por consulta (EXPLAIN ANALYZE no pgvector, o campo time no Qdrant); ausente quando o banco não informa",
       "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
     },
+    "reranker": {
+      "type": "object",
+      "description": "R4 (specs/019-rag-reranker): o reranker que reordenou os primeiros artigos da densa, a partir das notas guardadas; ausente nas rodadas sem reranker",
+      "required": ["modelo", "fornecedor", "leitura", "candidatos", "notas"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo": { "type": "string" },
+        "fornecedor": { "enum": ["local", "openrouter", "falso"] },
+        "versao": { "type": ["string", "null"], "description": "a revisão do modelo aberto ou o modelo que o provedor devolveu" },
+        "leitura": { "enum": ["artigo", "dispositivo"] },
+        "candidatos": { "type": "integer", "minimum": 1 },
+        "limite_tokens": { "type": "integer", "minimum": 1 },
+        "notas": {
+          "type": "object", "required": ["arquivo", "sha256"], "additionalProperties": false,
+          "properties": { "arquivo": { "type": "string" }, "sha256": { "type": "string" } }
+        },
+        "pares_por_pergunta": {
+          "type": "object", "additionalProperties": false,
+          "properties": { "media": { "type": "number" }, "menor": { "type": "integer" }, "maior": { "type": "integer" } }
+        },
+        "cortados": { "type": "integer", "minimum": 0, "description": "quantos textos passaram do limite do modelo" },
+        "latencia_ms": {
+          "type": "object", "description": "o tempo do reranker por pergunta, com o modelo já carregado",
+          "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+        },
+        "custo_mil_perguntas_usd": { "type": ["number", "null"] }
+      }
+    },
     "custo": {
       "type": "object",
       "required": ["usd", "fonte"],
