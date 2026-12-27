@@ -221,7 +221,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - o banco escolhido, com o motivo.
 
   Depois, atualizar o veredito do S1 no `P/referencias.yaml` e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T024 Atualizar:
+- [x] T024 Atualizar:
   - `docs/trilha-rag.md`: o S1 feito, os números, a hipótese conferida, o banco escolhido e a discussão do R4 aberta (FR-017);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;

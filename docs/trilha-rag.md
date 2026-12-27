@@ -363,7 +363,43 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 - **dimensões:** o índice HNSW do pgvector não aceita as 3.072 dimensões no tipo `vector` (limite a conferir), e o `halfvec` (meia precisão) resolve, sem perda de recall que passe de 0,005;
 - **para o produto:** o pgvector ganha, porque já está no Postgres (ADR 0012), põe o filtro por vigência e a junção com o resto dos dados na mesma consulta SQL e não liga peça nova. O Qdrant e o ChromaDB não trazem, nesta escala, nada que pague uma peça a mais.
 
-**Situação:** spec em `specs/018-rag-banco-vetorial`.
+**Situação:** feito em 2026-12-27, na spec [`018-rag-banco-vetorial`](../specs/018-rag-banco-vetorial/spec.md) ([RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)).
+
+**Resultado.** Os mesmos 1.910 vetores do R1 nos três bancos, cada um num contêiner local, um por vez. A régua é a busca exata em NumPy (o *ground truth* do índice aproximado, não uma opção para o produto). "Em comum" é a fração dos 30 e dos 100 primeiros vizinhos que o banco devolve iguais aos da exata:
+
+| Banco e índice | recall com 2.000 caracteres | recall com 4.000 | em comum 30 / 100 | busca p50 no cliente | dentro do banco | espaço |
+|---|---|---|---|---|---|---|
+| exata em NumPy (régua) | 0,754 | 0,939 | — | 1,5 ms | — | 24,2 MB |
+| pgvector exato (`vector` ou `halfvec`) | 0,754 | 0,939 | 1,000 / 1,000 | 25,6 a 34,4 ms | — | 26,8 MB |
+| pgvector HNSW `halfvec`, `ef_search` 40 | 0,743 | 0,928 | 0,988 / 0,979 | 6,5 ms | 3,2 ms | 40,0 MB |
+| **pgvector HNSW `halfvec`, `ef_search` 100** | **0,754** | **0,939** | **0,999 / 0,991** | **6,3 ms** | **3,3 ms** | **39,9 MB** |
+| Qdrant exato (é também o padrão, nesse tamanho) | 0,754 | 0,939 | 1,000 / 1,000 | 6,6 ms | — | 66,1 MB |
+| Qdrant HNSW forçado | 0,743 a 0,754 | 0,928 a 0,939 | 0,997 / 0,999 | 5,8 ms | 2,1 ms | 69,4 MB |
+| ChromaDB HNSW | 0,709 a 0,743 | 0,911 a 0,928 | 0,998 / 0,993 | 7,1 ms | não informa | 26,5 MB |
+
+- **A perda de recall vem do dado, não do índice.** 371 dos 1.910 dispositivos têm um gêmeo de texto idêntico (as sanções iguais). O HNSW devolve outro gêmeo, de outro artigo, no lugar do essencial; o grafo muda a cada montagem, e com ele o gêmeo escolhido. Nenhum essencial saiu dos 30 pela aproximação.
+- **O filtro** (pela lei que alterou o dispositivo, no lugar da vigência que o corpus não tem): o Qdrant e o ChromaDB acertam sem ajuste. O pgvector acerta com a varredura iterativa (padrão da 1.0). Sem ela, devolve 4 de 30 no filtro amplo e 0 de 15 no seletivo, sem erro.
+- **A junção com a fonte** (norma, versão e data da cópia) cabe numa consulta só no pgvector, sem custo medível (4,3 ms contra 4,2 ms). Nos outros, pede uma segunda consulta ao Postgres.
+- **A memória em repouso:** pgvector 62 a 165 MB (dentro do Postgres que já existe), Qdrant 452 a 495 MB, ChromaDB 140 a 155 MB.
+- **Com mais vetores** (aleatórios, só tempo): com 20.000, o HNSW do Qdrant leva 14,5 ms contra cerca de 17 ms da exata em NumPy; com 50.000, o Qdrant e o ChromaDB levam 21 ms contra 50 ms. O índice do pgvector com 20.000 levou 298 s para montar, porque o grafo não coube no `maintenance_work_mem` padrão.
+- **Custo:** nenhum. O orçamento segue em US$ 0,26 de US$ 2,00.
+
+**A hipótese, conferida:**
+- **"O HNSW padrão acha 99% dos mesmos 30 vizinhos, e o recall fica a menos de 0,01 de 0,754; se algum perder mais, é o ChromaDB":** em parte. O pgvector ficou em 0,988, e todos passaram de 0,01 de perda em alguma montagem; o ChromaDB perdeu mais no recall (0,709), mas não nos vizinhos.
+- **"Nenhum banco fica mais rápido que a exata em NumPy":** confirmou-se. De 5,7 a 7,2 ms no cliente, de 2,1 a 3,3 ms dentro do banco.
+- **"O HNSW do pgvector não aceita 3.072 dimensões em `vector`, e o `halfvec` resolve":** confirmou-se. O limite é 2.000 em `vector` e 4.000 em `halfvec`, sem perda.
+- **"O pgvector ganha para o produto":** confirmou-se, com dois ajustes: `ef_search` 100 e a varredura iterativa ligada.
+
+**O que o S1 ensinou:**
+- **O padrão mente.** O planejador do Postgres ignora o HNSW com poucas linhas, e o Qdrant não monta o grafo abaixo do `indexing_threshold`: nos dois, a rodada "HNSW" no padrão é a busca exata. Conferir o plano e o estado da coleção vem antes de medir.
+- **O filtro depois do índice perde em silêncio.** Um HNSW que acha os candidatos e só depois filtra devolve menos do que se pediu, sem erro.
+- **Sem a régua, a perda não tem dono.** Comparar os vizinhos com a busca exata, pergunta a pergunta, mostrou que a queda de recall era o desempate entre textos idênticos.
+- **Peça dedicada se paga com escala.** O Qdrant foi o melhor banco isolado, mas só passa a exata perto de 20 mil vetores, e custa meio gigabyte sempre ligado.
+
+**Banco escolhido para os passos seguintes e para o produto: o pgvector** (HNSW em `halfvec`, `ef_search` 100, varredura iterativa ligada), atrás de uma porta do produto, por escolha de quem estuda em 2026-12-27.
+- **Motivo:** volta à régua sem custo de tempo, põe o filtro e a procedência na mesma consulta SQL e não liga peça nova.
+- **Gatilho para revisitar:** o corpus passar de cerca de 100 mil vetores; o p95 dentro do banco passar de 50 ms com os parâmetros ajustados; o filtro por vigência trazer menos de 99% dos vizinhos da exata no subconjunto; ou o índice não caber na janela da carga. O Qdrant é o primeiro candidato.
+- **No produto:** registrado na revisão de 2026-12-27 da ADR 0010 do produto.
 
 ## R4, reranker
 
@@ -371,7 +407,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 - o *cross-encoder* lê o par inteiro de uma vez;
 - o *late interaction* (ColBERT) compara token a token e fica entre os dois em custo.
 
-**O que muda:** sem reranker, com cross-encoder e com *late interaction*, sobre os 30 primeiros. **Fixo:** o melhor do R1 ao R3.
+**O que muda:** sem reranker, com cross-encoder e com *late interaction*, sobre os 30 primeiros. **Fixo:** o melhor do R1 ao R3 e o banco do S1: o Gemini Embedding 2, o pequeno→grande e a busca densa no pgvector.
 
 **Como medir:** nDCG e MRR (o reranker mexe na ordem, não no que foi achado) e a latência que ele acrescenta.
 
@@ -558,6 +594,22 @@ Resposta de quem estuda (2026-12-26): "vamos de recomendado".
 3. O pgvector, com `halfvec` para as 3.072 dimensões, ganha para o produto: sem peça nova e com o filtro por vigência em SQL.
 
 A hipótese ficou na seção do S1, acima.
+
+**S1, fechada em 2026-12-27.** Dos quatro itens da hipótese, três se confirmaram (nenhum banco ganha da exata em NumPy; o `halfvec` resolve as 3.072 dimensões; o pgvector ganha para o produto, com dois ajustes) e um em parte (o HNSW padrão perde um pouco mais que o previsto, pelo desempate entre textos idênticos). O banco escolhido foi o pgvector. A conclusão está na seção do S1, acima.
+
+**R4, reranker, aberta em 2026-12-27.** O ponto de partida é a densa no pgvector (HNSW, `ef_search` 100), com o pequeno→grande. O recall@30 já é 1,000: todo essencial está nos 30 candidatos. O que falta é a ordem. Com 2.000 caracteres entregues, o recall é 0,754; com 4.000, 0,939. No total, o MRR é 0,936 e o nDCG@10 é 0,565:
+
+| | literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|---|
+| MRR | 1,000 | 0,969 | 0,861 | 0,856 | 1,000 |
+| nDCG@10 | 0,630 | 0,613 | 0,499 | 0,450 | 0,641 |
+
+Um reranker não traz nada novo para os 30; ele só pode subir os essenciais que estão no meio da lista, e isso aparece no recall com 2.000 caracteres e no nDCG@10. O S1 deixa uma pergunta para cá: os 371 dispositivos de texto idêntico têm a mesma nota em qualquer reranker que leia só o trecho, mas não se ele ler o artigo entregue.
+
+Perguntas para a hipótese de quem estuda:
+1. Um reranker sobre os 30 primeiros sobe o recall com 2.000 caracteres (0,754)? Quanto, e em quais tipos? O caso concreto e as várias normas têm o nDCG@10 mais baixo.
+2. O reranker deve ler o dispositivo (o trecho achado) ou o artigo (o trecho entregue)? O dispositivo é curto e barato; o artigo desempata os gêmeos e dá o contexto da sanção.
+3. Um reranker aberto, rodando na máquina, chega perto de um comercial por API? E a latência que ele acrescenta (30 pares por pergunta) cabe perto dos ≈ 630 ms do embedding?
 
 ## Como retomar
 

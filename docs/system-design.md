@@ -132,6 +132,13 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Parâmetro escolhido no conjunto de teste é número otimista:** o k da RRF mudou o recall com 4.000 caracteres de 0,781 para 0,871. Sem um conjunto de validação separado, o k ficou no valor da literatura (60).
 
   No produto, a busca fica densa, sem índice de palavras. O `tsvector` do Postgres continua disponível para uma busca por código ou número exato, se um caso real pedir. [RESULTS](../specs/017-rag-busca-hibrida/RESULTS.md)
+- **S1 da trilha de RAG (2026-12-27):** os mesmos 1.910 vetores no pgvector, no Qdrant e no ChromaDB, contra a busca exata em NumPy como régua:
+  - **Índice aproximado se mede contra a força bruta:** a régua não vai para produção, mas é ela que diz o que o índice perde. Comparando os vizinhos pergunta a pergunta, a queda de recall (0,754 → 0,743) era o desempate entre 371 dispositivos de texto idêntico, e não a aproximação.
+  - **Confira o padrão antes de medir:** o planejador do Postgres ignorava o HNSW com poucas linhas, e o Qdrant não montava o grafo abaixo do `indexing_threshold`. Nos dois, "HNSW no padrão" era busca exata. O `EXPLAIN` e o estado da coleção vêm antes do número.
+  - **Filtrar depois do índice perde em silêncio:** sem a varredura iterativa, o HNSW do pgvector devolveu 4 de 30 vizinhos num filtro amplo e 0 de 15 num seletivo, sem erro. É a diferença entre pré-filtragem e pós-filtragem.
+  - **Peça dedicada se paga com escala:** o Qdrant foi o melhor banco isolado, mas só passa a exata em memória perto de 20 mil vetores e fica com meio gigabyte sempre ligado. O pgvector entra no Postgres que já existe e põe o filtro e a procedência na mesma transação.
+
+  No produto, o pgvector fica atrás de uma porta, com um gatilho escrito para rever o banco (corpus acima de cerca de 100 mil vetores, p95 acima de 50 ms, filtro perdendo vizinhos ou índice fora da janela da carga), registrado na revisão da ADR 0010 do produto. [RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 
