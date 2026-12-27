@@ -105,7 +105,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Independent Test**: as rodadas `r4-cohere-*` e `r4-voyage-*` comparadas com a densa e com as do aberto; o `posicao` nas três perguntas dos gêmeos.
 
-- [ ] T009 [P] [US2] Escrever os testes, falhando:
+- [x] T009 [P] [US2] Escrever os testes, falhando:
   - `P/tests/unit/test_reranker_openrouter.py`, com `respx`: o corpo enviado, a ordem pelo `index`, o custo pelo `usage` (e a estimativa quando ele não vem), a nova tentativa com espera nos erros 429 e 5xx, a mensagem sem a chave;
   - `P/tests/integration/test_reranquear_cli.py`: o `--estimar` sem chamar, a recusa acima do teto e do que resta no orçamento, o lançamento no `orcamento.json`, as notas incompletas depois de um erro;
   - `P/tests/unit/test_posicao.py`: a posição do primeiro essencial antes e depois.
