@@ -96,7 +96,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - `P/tests/integration/test_transformar_cli.py`: o `--estimar` sem chamar, a recusa acima do teto e do que resta no orçamento, o lançamento no `orcamento.json` (transformação e embedding), as transformações incompletas depois de um erro, o `--vetorizar`.
 - [x] T007 [US1] Implementar o modelo real no `transformar` (pelo `ModeloLiteLLM` do R0), a vetorização com o embedding do R1, a estimativa, o teto e o lançamento no orçamento, como em `S/contracts/cli.md`.
 - [x] T008 [US1] **Parada para aprovar o gasto das transformações:** rodar `transformar --estimar` nas três técnicas e mostrar ao usuário a estimativa de cada uma (transformação e embedding), o total e o que resta no orçamento. Seguir só com a aprovação.
-- [ ] T009 [US1] Medir: as transformações das três técnicas, as três rodadas sem reranker com `--so-busca` e a comparação de cada uma com a densa. Registrar na verificação real: recall com 2.000 e 4.000, recall@30, MRR e nDCG@10 por tipo, teste do sinal e bootstrap, quedas para a original, latência p50 e p95 e custo de cada técnica.
+- [x] T009 [US1] Medir: as transformações das três técnicas, as três rodadas sem reranker com `--so-busca` e a comparação de cada uma com a densa. Registrar na verificação real: recall com 2.000 e 4.000, recall@30, MRR e nDCG@10 por tipo, teste do sinal e bootstrap, quedas para a original, latência p50 e p95 e custo de cada técnica.
 
 **Checkpoint**: o MVP do R5 está medido: o efeito isolado de cada técnica.
 
