@@ -124,8 +124,14 @@ def reranquear(
         inicio = cronometro()
         try:
             avaliacao = reranker.avaliar(pergunta.texto, [p.texto for p in lista])
-        except BaseException:
+        except ErroReranker as erro:
             _gravar(caminho, notas)  # o que já foi feito fica, incompleto e retomável
+            raise ErroReranker(
+                f"o rerank falhou na pergunta {pergunta.id} ({posicao} de {len(perguntas)}): {erro}; as notas ficam incompletas",
+                erro.saida,
+            ) from None
+        except BaseException:
+            _gravar(caminho, notas)
             raise
         latencia = (cronometro() - inicio) * 1000
         if len(avaliacao.notas) != len(lista):

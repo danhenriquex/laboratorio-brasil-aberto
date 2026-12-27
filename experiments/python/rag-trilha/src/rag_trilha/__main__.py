@@ -90,10 +90,13 @@ from rag_trilha.openrouter import (
     criar_embedding_openrouter,
 )
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
+from rag_trilha.posicao import formatar_posicoes, posicoes
 from rag_trilha.reranker import ConfigReranker, ErroReranker
 from rag_trilha.reranker.fabrica import criar_reranker
 from rag_trilha.reranker.leitura import candidatos
-from rag_trilha.reranker.notas import reranquear
+from rag_trilha.reranker.leitura import pares as pares_da_leitura
+from rag_trilha.reranker.notas import caminho_das_notas, ler_notas, reranquear
+from rag_trilha.reranker.openrouter import estimar
 from rag_trilha.resumo import (
     REFERENCIAS,
     SAIDA,
@@ -160,6 +163,10 @@ def _montar_parser() -> argparse.ArgumentParser:
     rerank.add_argument("configuracao")
     rerank.add_argument("--ate", type=int, help="para depois da N-ésima pergunta (o resto fica para a retomada)")
     rerank.add_argument("--refazer", action="store_true", help="refaz notas já completas ou de outra versão")
+    rerank.add_argument("--estimar", action="store_true", help="só mostra quantos pares e quanto custaria, sem chamar o modelo")
+    posicao = sub.add_parser("posicao", help="R4: em que posição ficou cada essencial, antes e depois do reranker")
+    posicao.add_argument("rodadas", nargs="+")
+    posicao.add_argument("--perguntas", required=True, help="ids separados por vírgula, como par-07,cc-10,vs-03")
     comparar = sub.add_parser("comparar", help="compara duas rodadas pergunta a pergunta")
     comparar.add_argument("rodada_a")
     comparar.add_argument("rodada_b")
@@ -662,20 +669,65 @@ def _reranquear(config: Configuracao, args) -> int:
     densa = _Densa(configuracao, corpus, divisao, config.dir_dados, perguntas)
     texto_do_artigo = {t.id: t.texto for t in Divisao("artigo").dividir(corpus)}
     texto_do_dispositivo = {i: t.texto for i, t in densa.trechos.items()}
-    reranker = args.fabrica_reranker(config_reranker, config)
-    notas = reranquear(
-        nome=nome,
-        config_reranker=config_reranker,
-        reranker=reranker,
-        perguntas=perguntas,
-        candidatos_da_pergunta=lambda p: candidatos(densa.ordenar(densa.entrada(p)), config_reranker.candidatos),
-        texto_do_artigo=texto_do_artigo,
-        texto_do_dispositivo=texto_do_dispositivo,
-        versao_corpus=corpus.versao,
-        versao_conjunto=conjunto.versao,
-        ate=args.ate,
-        refazer=args.refazer,
-    )
+    def candidatos_da_pergunta(pergunta):
+        return candidatos(densa.ordenar(densa.entrada(pergunta)), config_reranker.candidatos)
+
+    # o que falta: as perguntas sem nota (até a N-ésima, com --ate) e o que as notas já custaram
+    feitas, ja_gasto = set(), 0.0
+    caminho = caminho_das_notas(nome)
+    if caminho.is_file() and not args.refazer:
+        guardadas = ler_notas(caminho)
+        feitas = {p["pergunta"] for p in guardadas["perguntas"]}
+        ja_gasto = guardadas["custo"]["usd"]
+    faltam = [p for p in perguntas[: args.ate] if p.id not in feitas]
+    n_pares = tokens = 0
+    estimativa = 0.0
+    for pergunta in faltam:
+        artigos, achados = candidatos_da_pergunta(pergunta)
+        lista = pares_da_leitura(config_reranker.leitura, artigos, achados, texto_do_artigo, texto_do_dispositivo)
+        n_pares += len(lista)
+        if config_reranker.fornecedor == "openrouter":
+            t, usd = estimar(pergunta.texto, [p.texto for p in lista], config_reranker.preco_por_milhao)
+            tokens, estimativa = tokens + t, estimativa + usd
+    orcamento = Orcamento.carregar()
+    restam = orcamento.teto_total_usd - orcamento.gasto_usd
+    if config_reranker.fornecedor == "openrouter":
+        print(
+            f"{len(faltam)} perguntas, {n_pares} pares, ≈ {tokens:_} tokens; ".replace("_", ".")
+            + f"estimativa {reais(estimativa)} (teto da configuração {reais(config_reranker.teto_usd)}; restam {reais(restam)} no orçamento)"
+        )
+        if not args.estimar and (ja_gasto + estimativa > config_reranker.teto_usd + 1e-12 or estimativa > restam + 1e-12):
+            raise ErroReranker(
+                f"a estimativa ({reais(estimativa)}) passa do teto da configuração ({reais(config_reranker.teto_usd - ja_gasto)} "
+                f"livres) ou do que resta no orçamento ({reais(restam)}); nada foi chamado"
+            )
+    else:
+        print(f"{len(faltam)} perguntas, {n_pares} pares; na máquina, sem custo")
+    if args.estimar:
+        return 0
+    if config_reranker.fornecedor == "openrouter":
+        reranker = args.fabrica_reranker(config_reranker, config, orcamento=orcamento, ja_gasto=ja_gasto)
+    else:
+        reranker = args.fabrica_reranker(config_reranker, config)
+    try:
+        notas = reranquear(
+            nome=nome,
+            config_reranker=config_reranker,
+            reranker=reranker,
+            perguntas=perguntas,
+            candidatos_da_pergunta=candidatos_da_pergunta,
+            texto_do_artigo=texto_do_artigo,
+            texto_do_dispositivo=texto_do_dispositivo,
+            versao_corpus=corpus.versao,
+            versao_conjunto=conjunto.versao,
+            ate=args.ate,
+            refazer=args.refazer,
+        )
+    except (ErroReranker, ErroOrcamento) as erro:
+        if _lancar_gasto(orcamento, nome, reranker):
+            erro.args = (f"{erro}; o gasto até aqui foi lançado",)
+        raise
+    _lancar_gasto(orcamento, nome, reranker)
     feitas = notas["perguntas"]
     if feitas:
         pares = sum(len(p["pares"]) for p in feitas)
@@ -688,6 +740,32 @@ def _reranquear(config: Configuracao, args) -> int:
             f"notas de {nome} ({notas['estado']}): {len(feitas)} de {len(perguntas)} perguntas, {pares} pares, cortados {cortados}; "
             f"latência p50 {p50:.0f} ms, p95 {p95:.0f} ms; custo US$ {custo['usd']:.4f} ({custo['fonte']})"
         )
+    return 0
+
+
+def _lancar_gasto(orcamento: Orcamento, nome: str, reranker) -> bool:
+    """Lança no orçamento o que o comercial gastou nesta execução; o aberto não tem `gasto`."""
+    gasto = getattr(reranker, "gasto", None)
+    if gasto is None or gasto.fonte == "nenhum":
+        return False
+    orcamento.lancar(f"reranquear:{nome}:{datetime.now(UTC).isoformat(timespec='seconds')}", gasto)
+    return True
+
+
+def _posicao(_config: Configuracao, args) -> int:
+    ids = [i.strip() for i in args.perguntas.split(",") if i.strip()]
+    linhas_por_rodada = {}
+    for nome in args.rodadas:
+        pasta = _pasta_da_rodada(nome)
+        if not (pasta / "perguntas.jsonl").is_file():
+            raise ErroComando(f"rodada {nome} não encontrada")
+        linhas_por_rodada[pasta.name] = ler_linhas(pasta)
+    for pergunta in ids:
+        for rodada, linhas in linhas_por_rodada.items():
+            if pergunta not in linhas:
+                raise ErroComando(f"a pergunta {pergunta} não está na rodada {rodada}")
+            for texto in formatar_posicoes(pergunta, rodada, posicoes(linhas[pergunta])):
+                print(texto)
     return 0
 
 
@@ -787,6 +865,7 @@ COMANDOS = {
     "juncao": _juncao,
     "sintetico": _sintetico,
     "reranquear": _reranquear,
+    "posicao": _posicao,
     "comparar": _comparar,
     "tabela": _tabela,
     "resumo": _resumo,
