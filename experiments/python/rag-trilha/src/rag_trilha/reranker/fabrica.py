@@ -6,7 +6,11 @@ from rag_trilha.config import Configuracao
 from rag_trilha.reranker import ConfigReranker, ErroReranker, Reranker
 
 
-def criar_reranker(config_reranker: ConfigReranker, _config: Configuracao) -> Reranker:
+def criar_reranker(config_reranker: ConfigReranker, config: Configuracao) -> Reranker:
+    if config_reranker.fornecedor == "local":
+        from rag_trilha.reranker.cross_encoder import RerankerCrossEncoder
+
+        return RerankerCrossEncoder(config_reranker.modelo, config.dir_dados / "modelos", limite_tokens=config_reranker.limite_tokens)
     if config_reranker.fornecedor == "falso":
         from rag_trilha.reranker.falso import RerankerFalso
 

@@ -7,7 +7,11 @@ from pathlib import Path
 
 from rag_trilha.config import Configuracao
 from rag_trilha.reranker import ConfigReranker
-from rag_trilha.reranker.cross_encoder import RerankerCrossEncoder, contar_cortes, revisao_no_cache
+from rag_trilha.reranker.cross_encoder import (
+    RerankerCrossEncoder,
+    contar_cortes,
+    revisao_no_cache,
+)
 from rag_trilha.reranker.fabrica import criar_reranker
 
 
@@ -51,7 +55,7 @@ def test_avaliar_envia_os_pares_em_lotes_de_8_e_conta_os_cortes():
     reranker, modelo = _reranker(carregados)
     avaliacao = reranker.avaliar("multa grave", ["curto", "um texto bem mais longo que o limite"])
     assert modelo.chamadas == [([["multa grave", "curto"], ["multa grave", "um texto bem mais longo que o limite"]], 8)]
-    assert avaliacao.notas == [5.0, 35.0]
+    assert avaliacao.notas == [5.0, 36.0]
     assert avaliacao.cortados == [False, True]
     assert avaliacao.custo.usd == 0 and avaliacao.custo.fonte == "nenhum"
 

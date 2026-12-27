@@ -147,6 +147,9 @@ def reranquear(
         }
         if reranker.versao is not None:
             notas["reranker"]["versao"] = reranker.versao
+        extras = getattr(reranker, "extras", None)  # o modelo aberto registra as threads e a carga
+        if extras is not None:
+            notas["reranker"].update({k: v for k, v in extras().items() if v is not None})
         _gravar(caminho, notas)
         progresso(f"  {pergunta.id}: {len(lista)} pares em {latencia / 1000:.1f} s ({len(notas['perguntas'])} de {len(perguntas)})")
     if len(notas["perguntas"]) == len(perguntas):
