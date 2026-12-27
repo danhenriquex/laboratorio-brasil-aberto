@@ -108,3 +108,17 @@ As notas do `bge-reranker-v2-m3` (revisão `953dc6f`), em CPU com 4 threads, gua
 - **Lendo o artigo, o ganho fica onde a hipótese previa:** várias normas (+0,217) e caso concreto (+0,128). A paráfrase perde (−0,130), e a literal não muda.
 - **O MRR cai enquanto o recall sobe.** O MRR conta só a posição do primeiro essencial; o recall com 2.000 caracteres pede todos os essenciais em pouco texto. O reranker junta mais essenciais no topo nas perguntas que têm vários, mas às vezes põe em primeiro um artigo sem marcação ou marcado como "não se aplica" (cc-07 e cc-09 trazem o "não se aplica" em primeiro). Nas 14 perguntas em que o MRR mudou, 4 subiram e 10 desceram.
 - **O tempo:** de 5 a 39 vezes o embedding da pergunta (≈ 630 ms), na CPU desta máquina.
+
+## T011 · A estimativa dos comerciais, aprovada
+
+`reranquear <configuração> --estimar`, sem chamar o provedor, com 3 caracteres por token e a pergunta contada em cada par (o pior caso):
+
+| Configuração | Perguntas | Pares | Tokens | Estimativa |
+|---|---|---|---|---|
+| r4-cohere-artigo | 69 | 2.070 | 638.063 | US$ 0,032 |
+| r4-cohere-dispositivo | 69 | 3.249 | 203.853 | US$ 0,010 |
+| r4-voyage-artigo | 69 | 2.070 | 638.063 | US$ 0,032 |
+| r4-voyage-dispositivo | 69 | 3.249 | 203.853 | US$ 0,010 |
+| **Total** | | | ≈ 1,68 milhão | **≈ US$ 0,084** |
+
+O teto é de US$ 0,10 por configuração, e restavam US$ 1,74 no orçamento da trilha. Quem estuda aprovou as quatro rodadas em 2026-12-27.
