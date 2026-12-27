@@ -70,7 +70,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Purpose**: a rodada reordena os 30 a partir de notas guardadas, com a mesma entrega e as mesmas métricas do R3, e a rodada sem reranker reproduz o ponto de partida. Bloqueia todas as histórias.
 
-- [ ] T003 [P] Escrever os testes da fundação, falhando:
+- [x] T003 [P] Escrever os testes da fundação, falhando:
   - `P/tests/unit/test_leitura.py`: os pares de cada leitura (o artigo; os dispositivos achados até o 30º artigo); a nota do artigo pelo máximo; a ordem estável, com o empate na ordem da densa; a cauda do 31º em diante intacta;
   - `P/tests/unit/test_notas.py`: gravar, retomar de uma pergunta, validar pelo esquema, recusar notas de outra versão do corpus ou do conjunto;
   - `P/tests/unit/test_reranker_config.py`: o bloco `reranker` (campos, recusa de modelo Qwen, `openrouter` sem preço ou teto);
