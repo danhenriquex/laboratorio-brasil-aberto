@@ -8,12 +8,16 @@ No S1, a densa pode vir de um banco de vetores (bloco `banco`): a rodada confere
 configuração, descarta 5 consultas de aquecimento, mede a latência vista pelo cliente e compara os vizinhos do banco com
 os da busca exata em NumPy, pergunta a pergunta.
 
+No R4, um bloco `reranker` reordena os primeiros artigos da densa pelas notas guardadas em `notas/` (o comando
+`reranquear` as calcula antes). A rodada não chama o reranker: só lê as notas, e por isso se repete sem custo.
+
 Sem `--so-busca`, cada pergunta passa também pelo redator e pelo juiz. Antes de cada chamada, o teto da rodada é
 conferido com o pior caso da chamada; o custo gasto, completa ou incompleta, é lançado no orçamento.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from collections.abc import Callable
@@ -57,6 +61,14 @@ from rag_trilha.metricas import (
 )
 from rag_trilha.modelos import ErroModelo, Modelo
 from rag_trilha.orcamento import NENHUM, Orcamento, TetoAtingido, TetoDaRodada
+from rag_trilha.reranker import ConfigReranker, ErroReranker
+from rag_trilha.reranker.leitura import notas_dos_artigos, reordenar
+from rag_trilha.reranker.notas import (
+    DIR_NOTAS,
+    caminho_das_notas,
+    conferir_notas,
+    ler_notas,
+)
 from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
 
 DIR_CONFIGURACOES = Path("configuracoes")
@@ -203,6 +215,7 @@ def rodar(
     cronometro: Callable[[], float] = time.perf_counter,
     fabrica_banco: Callable | None = None,
     dir_cargas: Path = DIR_CARGAS,
+    dir_notas: Path = DIR_NOTAS,
 ) -> Path:
     so_busca = redator is None
     perguntas = conjunto.aprovadas()
@@ -219,6 +232,7 @@ def rodar(
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
     if busca.tipo == "hibrida" and divisao.entrega != "artigo":
         raise ErroRodada("a híbrida funde artigos: a densa precisa de entrega: artigo")
+    reordenador = _Reordenador.da_configuracao(configuracao, divisao, conjunto, corpus, perguntas, dir_notas)
     if busca.banco is not None:
         if fabrica_banco is None:
             raise ErroRodada("a busca pelo banco precisa da fábrica do banco")
@@ -236,13 +250,13 @@ def rodar(
             orcamento.verificar(estimar_rodada(len(perguntas), configuracao, redator, juiz))
             teto = TetoDaRodada(configuracao["teto_por_rodada_usd"])
         return _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_busca, teto, redator, juiz, orcamento,
-                          dir_rodadas, agora, cronometro)
+                          dir_rodadas, agora, cronometro, reordenador)
     finally:
         buscador.fechar()
 
 
 def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_busca, teto, redator, juiz, orcamento,
-               dir_rodadas, agora, cronometro) -> Path:
+               dir_rodadas, agora, cronometro, reordenador=None) -> Path:
     trechos = buscador.trechos
     if divisao.entrega == "artigo":
         # busca no pequeno, entrega o grande: o índice é o por dispositivo, e a rodada entrega o artigo de cada achado
@@ -264,6 +278,7 @@ def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_
             **({"entrega": divisao.entrega} if divisao.entrega else {}),
         },
         **buscador.extras_da_rodada(),
+        **({"reranker": reordenador.resumo()} if reordenador else {}),
     }
     _gravar_json(pasta / "rodada.json", rodada)
     k_contexto = int(configuracao.get("k_contexto", 10))
@@ -280,6 +295,10 @@ def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_
                 da_pergunta = buscador.da_pergunta(entrada, ordem_inteira)
                 if divisao.entrega == "artigo":
                     ordem_inteira = artigos_na_ordem(ordem_inteira)
+                do_reranker = {}
+                if reordenador:
+                    do_reranker = {"ordem_densa": [a.id for a in ordem_inteira[: reordenador.n]]}
+                    ordem_inteira = reordenador.aplicar(pergunta.id, ordem_inteira)
                 achados = ordem_inteira[:K_BUSCA]
                 devolvidos = [a.id for a in achados]
                 # R2: as métricas contam os dispositivos cobertos pelos trechos; por dispositivo, é a conta do R0
@@ -303,6 +322,7 @@ def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_
                     "essenciais_nos_30": essenciais_nos_30,
                     "latencia_ms": round(latencias[-1], 3),
                     **da_pergunta,
+                    **do_reranker,
                 }
                 if pergunta.essenciais:
                     linha.update(_contexto(ordem_inteira, trechos, pergunta.essenciais))
@@ -567,6 +587,61 @@ class _DensaBanco(_Buscador):
 
     def fechar(self) -> None:
         self.banco.fechar()
+
+
+class _Reordenador:
+    """Os primeiros artigos da densa reordenados pelas notas guardadas do reranker (R4)."""
+
+    def __init__(self, config: ConfigReranker, notas: dict, caminho: Path) -> None:
+        self.config = config
+        self.n = config.candidatos
+        self.notas = notas
+        self.caminho = caminho
+        self._por_pergunta = {p["pergunta"]: p for p in notas["perguntas"]}
+
+    @classmethod
+    def da_configuracao(cls, configuracao, divisao, conjunto, corpus, perguntas, dir_notas) -> _Reordenador | None:
+        nome = configuracao["nome"]
+        try:
+            config = ConfigReranker.da_configuracao(configuracao.get("reranker"))
+            if config is None:
+                return None
+            if divisao.entrega != "artigo":
+                raise ErroReranker("o reranker reordena artigos: a configuração precisa de entrega: artigo")
+            caminho = caminho_das_notas(nome, dir_notas)
+            notas = ler_notas(caminho)
+            conferir_notas(notas, nome=nome, versao_corpus=corpus.versao, versao_conjunto=conjunto.versao,
+                           ids=[p.id for p in perguntas])
+        except ErroReranker as erro:
+            raise ErroRodada(str(erro)) from None
+        return cls(config, notas, caminho)
+
+    def aplicar(self, pergunta: str, ordem: list[Achado]) -> list[Achado]:
+        da_pergunta = self._por_pergunta[pergunta]
+        if da_pergunta["candidatos"] != [a.id for a in ordem[: self.n]]:
+            raise ErroRodada(f"as notas de {self.notas['configuracao']} têm outros candidatos na pergunta {pergunta}; "
+                             f"rode reranquear {self.notas['configuracao']} --refazer")
+        notas = notas_dos_artigos((p["id"], p["artigo"], p["nota"]) for p in da_pergunta["pares"])
+        return reordenar(ordem, notas, self.n)
+
+    def resumo(self) -> dict:
+        perguntas = self.notas["perguntas"]
+        pares = [len(p["pares"]) for p in perguntas]
+        custo = self.notas["custo"]["usd"]
+        conteudo = self.caminho.read_bytes()
+        return {
+            "modelo": self.config.modelo,
+            "fornecedor": self.config.fornecedor,
+            "versao": self.notas["reranker"].get("versao"),
+            "leitura": self.config.leitura,
+            "candidatos": self.n,
+            "limite_tokens": self.config.limite_tokens,
+            "notas": {"arquivo": f"{self.caminho.parent.name}/{self.caminho.name}", "sha256": hashlib.sha256(conteudo).hexdigest()},
+            "pares_por_pergunta": {"media": round(sum(pares) / len(pares), 2), "menor": min(pares), "maior": max(pares)},
+            "cortados": sum(par["cortado"] for p in perguntas for par in p["pares"]),
+            "latencia_ms": _percentis([p["latencia_ms"] for p in perguntas]),
+            "custo_mil_perguntas_usd": round(custo / len(perguntas) * 1000, 6),
+        }
 
 
 def _contexto(ordem_inteira, trechos, essenciais) -> dict:

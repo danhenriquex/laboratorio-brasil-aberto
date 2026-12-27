@@ -90,6 +90,10 @@ from rag_trilha.openrouter import (
     criar_embedding_openrouter,
 )
 from rag_trilha.orcamento import ErroOrcamento, Orcamento, reais
+from rag_trilha.reranker import ConfigReranker, ErroReranker
+from rag_trilha.reranker.fabrica import criar_reranker
+from rag_trilha.reranker.leitura import candidatos
+from rag_trilha.reranker.notas import reranquear
 from rag_trilha.resumo import (
     REFERENCIAS,
     SAIDA,
@@ -101,6 +105,7 @@ from rag_trilha.resumo import (
 from rag_trilha.rodada import (
     AQUECIMENTO,
     ErroRodada,
+    _Densa,
     conferir_so_busca,
     configuracao_de_resposta,
     ler_configuracao,
@@ -151,6 +156,10 @@ def _montar_parser() -> argparse.ArgumentParser:
     resumo = sub.add_parser("resumo", help="grava o JSON da trilha para o site, com as rodadas de referência de cada passo")
     resumo.add_argument("--referencias", default=str(REFERENCIAS), help=f"a lista das rodadas de referência (padrão: {REFERENCIAS})")
     resumo.add_argument("--saida", default=str(SAIDA), help=f"onde gravar o JSON (padrão: {SAIDA}, o docs/dados da raiz)")
+    rerank = sub.add_parser("reranquear", help="R4: dá e guarda as notas do reranker para os candidatos de cada pergunta")
+    rerank.add_argument("configuracao")
+    rerank.add_argument("--ate", type=int, help="para depois da N-ésima pergunta (o resto fica para a retomada)")
+    rerank.add_argument("--refazer", action="store_true", help="refaz notas já completas ou de outra versão")
     comparar = sub.add_parser("comparar", help="compara duas rodadas pergunta a pergunta")
     comparar.add_argument("rodada_a")
     comparar.add_argument("rodada_b")
@@ -613,6 +622,12 @@ def _rodar(config: Configuracao, args) -> int:
             + (" (sem a tolerância de empate: " + "  ".join(f"{n} {_virgula(v)}" for n, v in cru.items()) + ")" if cru else "")
         )
         print(f"vizinhos devolvidos: menor {devolvidos['menor']}, mediana {devolvidos['mediana']}")
+    if "reranker" in rodada:  # R4
+        r = rodada["reranker"]
+        print(
+            f"reranker {r['modelo']} ({r['leitura']}): {r['pares_por_pergunta']['media']:.1f} pares por pergunta, "
+            f"cortados {r['cortados']}; latência p50 {r['latencia_ms']['p50']:.0f} ms, p95 {r['latencia_ms']['p95']:.0f} ms"
+        )
     latencia = rodada["latencia_busca_ms"]
     if "latencia_no_banco_ms" in rodada:
         no_banco = rodada["latencia_no_banco_ms"]
@@ -625,6 +640,54 @@ def _rodar(config: Configuracao, args) -> int:
     print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
     custo = rodada["custo"]
     print(f"custo: US$ {custo['usd']:.4f} ({custo['fonte']})")
+    return 0
+
+
+def _reranquear(config: Configuracao, args) -> int:
+    configuracao = ler_configuracao(args.configuracao)
+    nome = configuracao["nome"]
+    config_reranker = ConfigReranker.da_configuracao(configuracao.get("reranker"))
+    if config_reranker is None:
+        raise ErroReranker(f"a configuração {nome} não tem o bloco reranker")
+    divisao = ler_divisao(configuracao.get("trecho"))
+    if divisao.entrega != "artigo":
+        raise ErroReranker("o reranker reordena artigos: a configuração precisa de entrega: artigo")
+    busca = ler_busca(configuracao.get("busca"))
+    if busca.tipo != "densa" or busca.banco is not None:
+        raise ErroReranker("o reranker do R4 reordena a densa exata em memória (research R1)")
+    conjunto, corpus = _conjunto_conferido(config)
+    perguntas = conjunto.aprovadas()
+    if not perguntas:
+        raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
+    densa = _Densa(configuracao, corpus, divisao, config.dir_dados, perguntas)
+    texto_do_artigo = {t.id: t.texto for t in Divisao("artigo").dividir(corpus)}
+    texto_do_dispositivo = {i: t.texto for i, t in densa.trechos.items()}
+    reranker = args.fabrica_reranker(config_reranker, config)
+    notas = reranquear(
+        nome=nome,
+        config_reranker=config_reranker,
+        reranker=reranker,
+        perguntas=perguntas,
+        candidatos_da_pergunta=lambda p: candidatos(densa.ordenar(densa.entrada(p)), config_reranker.candidatos),
+        texto_do_artigo=texto_do_artigo,
+        texto_do_dispositivo=texto_do_dispositivo,
+        versao_corpus=corpus.versao,
+        versao_conjunto=conjunto.versao,
+        ate=args.ate,
+        refazer=args.refazer,
+    )
+    feitas = notas["perguntas"]
+    if feitas:
+        pares = sum(len(p["pares"]) for p in feitas)
+        cortados = sum(par["cortado"] for p in feitas for par in p["pares"])
+        latencias = sorted(p["latencia_ms"] for p in feitas)
+        p50 = latencias[len(latencias) // 2]
+        p95 = latencias[min(len(latencias) - 1, int(0.95 * len(latencias)))]
+        custo = notas["custo"]
+        print(
+            f"notas de {nome} ({notas['estado']}): {len(feitas)} de {len(perguntas)} perguntas, {pares} pares, cortados {cortados}; "
+            f"latência p50 {p50:.0f} ms, p95 {p95:.0f} ms; custo US$ {custo['usd']:.4f} ({custo['fonte']})"
+        )
     return 0
 
 
@@ -723,6 +786,7 @@ COMANDOS = {
     "filtro": _filtro,
     "juncao": _juncao,
     "sintetico": _sintetico,
+    "reranquear": _reranquear,
     "comparar": _comparar,
     "tabela": _tabela,
     "resumo": _resumo,
@@ -732,19 +796,20 @@ COMANDOS = {
 }
 
 
-def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_modelo=None, fabrica_banco=None) -> int:
+def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_modelo=None, fabrica_banco=None, fabrica_reranker=None) -> int:
     """As fábricas trocam o embedding, os modelos e o banco nos testes; o padrão são os reais."""
     args = _montar_parser().parse_args(argv)
     args.fabrica_embedding = fabrica_embedding or criar_embedding
     args.fabrica_modelo = fabrica_modelo or criar_modelo
     args.fabrica_banco = fabrica_banco or criar_banco
+    args.fabrica_reranker = fabrica_reranker or criar_reranker
     comando = COMANDOS.get(args.comando)
     if comando is None:
         print(f"rag-trilha {args.comando}: ainda não implementado", file=sys.stderr)
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia, ErroReranker) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

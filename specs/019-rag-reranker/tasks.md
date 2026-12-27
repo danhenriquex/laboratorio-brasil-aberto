@@ -75,7 +75,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - `P/tests/unit/test_notas.py`: gravar, retomar de uma pergunta, validar pelo esquema, recusar notas de outra versão do corpus ou do conjunto;
   - `P/tests/unit/test_reranker_config.py`: o bloco `reranker` (campos, recusa de modelo Qwen, `openrouter` sem preço ou teto);
   - `P/tests/integration/test_rodada_reranker.py`: com o reranker falso, o recall@30 igual ao da densa, a entrega na ordem nova, o bloco `reranker` e a `ordem_densa` na rodada.
-- [ ] T004 Implementar a fundação:
+- [x] T004 Implementar a fundação:
   - `P/src/rag_trilha/reranker/__init__.py` (o `Protocol` `Reranker`, a configuração e o `ErroReranker`), `leitura.py`, `falso.py` e `notas.py`;
   - o comando `reranquear` com o fornecedor falso, `--ate`, `--refazer` e a retomada, em `P/src/rag_trilha/__main__.py`;
   - a rodada com reranker em `P/src/rag_trilha/rodada.py`: lê as notas, reordena os 30 e registra o bloco `reranker` e a `ordem_densa`; recusa notas incompletas.
