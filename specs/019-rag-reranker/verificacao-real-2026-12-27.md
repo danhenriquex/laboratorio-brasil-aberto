@@ -166,3 +166,60 @@ Os tokens cobrados ficaram em 71% e 73% da estimativa: a regra de 3 caracteres p
 - **A Cohere sobe o recall sem derrubar o MRR.** O bge subia o recall e derrubava o MRR (0,887), por pôr em primeiro um artigo "não se aplica". A Cohere sobe os dois (MRR 0,936 → 0,977), e o nDCG@10 vai de 0,564 a 0,603.
 - **Ler o artigo, de novo, ganha de ler o dispositivo**, agora num modelo bem mais forte: a falta de contexto do dispositivo sozinho não é defeito do bge.
 - **O tempo:** cerca de 0,8 s por pergunta pela API, contra 16 s do bge na CPU desta máquina.
+
+## T013 · A Voyage, os gêmeos, a latência e o custo
+
+**As notas** (`notas/r4-voyage-artigo.json` e `notas/r4-voyage-dispositivo.json`), sem falha nem nova tentativa:
+
+| | artigo | dispositivo |
+|---|---|---|
+| pares | 2.070 | 3.249 |
+| cortados | 0 | 0 |
+| custo (provedor) | US$ 0,0278 | US$ 0,0086 |
+| custo por mil perguntas | US$ 0,40 | US$ 0,12 |
+| latência por pergunta, p50 / p95 | 884 / 1.159 ms | 658 / 898 ms |
+
+**As rodadas** (`2026-12-27-161157-r4-voyage-artigo` e `2026-12-27-161157-r4-voyage-dispositivo`), 59 perguntas. As seis do R4 lado a lado:
+
+| Medida | densa | bge, artigo | bge, disp. | Cohere, artigo | Cohere, disp. | Voyage, artigo | Voyage, disp. |
+|---|---|---|---|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | 0,792 | 0,573 | 0,823 | 0,751 | **0,842** | 0,742 |
+| recall com 4.000 caracteres | 0,939 | 0,965 | 0,787 | 0,959 | 0,886 | **0,982** | 0,931 |
+| MRR | 0,936 | 0,887 | 0,688 | 0,977 | 0,864 | **0,983** | 0,882 |
+| nDCG@10 | 0,564 | 0,558 | 0,476 | 0,603 | 0,547 | **0,609** | 0,558 |
+| por pergunta, p50 | — | 16,3 s | 3,2 s | 0,81 s | 0,73 s | 0,88 s | 0,66 s |
+| por mil perguntas | — | US$ 0 | US$ 0 | US$ 0,33 | US$ 0,11 | US$ 0,40 | US$ 0,12 |
+
+**Por tipo, com 2.000 caracteres (lendo o artigo):**
+
+| | literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|---|
+| densa | 1,000 | 0,802 | 0,583 | 0,641 | 0,750 |
+| bge | 1,000 | 0,672 | 0,800 | 0,769 | 0,800 |
+| Cohere | 1,000 | 0,797 | 0,817 | 0,744 | 0,800 |
+| Voyage | 1,000 | **0,823** | **0,817** | **0,795** | 0,800 |
+
+**A comparação pareada, com 2.000 caracteres:**
+- **Voyage lendo o artigo contra a densa:** ganhou 9, perdeu 0, empatou 50; p = 0,004; +0,088 [+0,034; +0,150]. **Passa do acaso, com folga.** Com 4.000: 5 a 1, p = 0,219, +0,042 [+0,003; +0,093].
+- **Voyage lendo o dispositivo contra a densa:** 8 a 5, p = 0,581, −0,013. Empata.
+- **Voyage contra bge (artigo):** 5 a 2, p = 0,453, +0,049 [+0,000; +0,109]. **Voyage contra Cohere (artigo):** 3 a 2, p = 1,000, +0,018 [−0,018; +0,061]. Nenhuma das duas passa do acaso.
+
+**Os gêmeos (FR-010), pelo `posicao`:**
+
+| Pergunta | Essencial | densa | as seis do R4 |
+|---|---|---|---|
+| par-07 | art162 | 1 | 1 em todas |
+| cc-10 | art252 | 1 | 1 em todas |
+| cc-10 | art259 | 15 | **2 em todas** |
+| vs-03 | art252 | 1 | 1 em todas |
+
+Os gêmeos de texto idêntico custaram recall no S1 por desempate no HNSW dos bancos. Na densa exata, que é a base do R4, eles já vêm em primeiro, e os seis rerankers os mantêm ali, nas duas leituras. A pergunta "o artigo desempata os gêmeos?" não se decide aqui: não havia empate para desfazer. O que muda é o segundo essencial do cc-10, que sobe da 15ª para a 2ª posição com qualquer reranker.
+
+**A hipótese de quem estuda, conferida:**
+- **"sobe pouco, +0,02 a +0,05, e não passa do acaso":** vale para o aberto (+0,038, p = 0,146). **Refutada para os comerciais:** a Cohere sobe +0,069 (p = 0,039) e a Voyage +0,088 (p = 0,004). O ganho fica, como previsto, nas várias normas e no caso concreto, e as literais não mudam.
+- **"o artigo ganha do dispositivo":** **confirmada** nos três modelos. Lendo o dispositivo, nenhum ganha da densa, e o bge perde além do acaso com 4.000.
+- **"o artigo é cortado onde passar do limite":** o bge cortou 19 de 2.070 artigos (1.024 tokens); os comerciais, nenhum (32 mil tokens).
+- **"o aberto fica a menos de 0,02 do comercial":** **refutada.** O bge fica 0,031 abaixo da Cohere e 0,050 abaixo da Voyage, e derruba o MRR que os comerciais sobem. Pergunta a pergunta, a diferença ainda não passa do acaso (Voyage contra bge, p = 0,453).
+- **"na CPU, segundos":** **confirmada** (16 s por pergunta, lendo o artigo). **"o comercial abaixo de 500 ms":** **refutada** (p50 de 660 a 880 ms, pelo OpenRouter).
+
+**Gasto do R4:** US$ 0,0664 nas quatro rodadas, mais US$ 0,0001 da verificação da T002; total da trilha US$ 0,32 de US$ 2,00.

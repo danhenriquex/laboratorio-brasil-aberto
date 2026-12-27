@@ -1,6 +1,6 @@
 {
   "teto_total_usd": 2.0,
-  "gasto_usd": 0.287712,
+  "gasto_usd": 0.324069,
   "lancamentos": [
     {
       "rodada": "2026-12-23-193646-r0-ponto-de-partida",
@@ -97,6 +97,20 @@
       "rodada": "reranquear:r4-cohere-dispositivo:2026-12-27T16:09:23+00:00",
       "custo_usd": 0.007405049999999998,
       "tokens_entrada": 148101,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r4-voyage-artigo:2026-12-27T16:11:04+00:00",
+      "custo_usd": 0.027753850000000007,
+      "tokens_entrada": 555077,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r4-voyage-dispositivo:2026-12-27T16:11:51+00:00",
+      "custo_usd": 0.008603000000000003,
+      "tokens_entrada": 172060,
       "tokens_saida": 0,
       "fonte": "provedor"
     }
