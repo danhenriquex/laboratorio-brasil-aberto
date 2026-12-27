@@ -80,7 +80,7 @@ def test_rodar_com_a_transformacao(r5, capsys, nome):
     assert _main("rodar", nome, "--so-busca") == 0
     assert "transformação" in capsys.readouterr().out
 
-    base, linhas_base = _rodada(r5, "base")
+    _, linhas_base = _rodada(r5, "base")
     rodada, linhas = _rodada(r5, nome)
     Draft202012Validator(ESQUEMA_RODADA).validate(rodada)
     bloco = rodada["transformacao"]

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from rag_trilha.transformacao import ConfigTransformacao, ErroTransformacao, conferir_configuracao
+from rag_trilha.transformacao import (
+    ConfigTransformacao,
+    ErroTransformacao,
+    conferir_configuracao,
+)
 
 BLOCO = {"tecnica": "reescrita", "prompt": "r5-v1", "modelo": "google/gemini-3.5-flash-lite", "versoes": 1}
 MULTIPLAS = {**BLOCO, "tecnica": "multiplas", "versoes": 3, "k_rrf": 60}

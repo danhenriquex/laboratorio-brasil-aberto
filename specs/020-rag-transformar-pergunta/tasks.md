@@ -74,7 +74,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - `P/tests/unit/test_transformacoes.py`: gravar, retomar de uma pergunta, validar pelo esquema, recusar outra versão do corpus ou do conjunto, conferir o `sha256` dos vetores, a queda para a original;
   - `P/tests/unit/test_fusao.py`: a `rrf_varias` de N listas, igual à `rrf` com duas, com o empate pela ordem no corpus;
   - `P/tests/integration/test_rodada_transformada.py`: com o modelo e o embedding falsos, a busca com o vetor transformado, as múltiplas pela RRF com a original, o bloco `transformacao` na rodada, a recusa sem as transformações.
-- [ ] T004 Implementar a fundação:
+- [x] T004 Implementar a fundação:
   - `P/src/rag_trilha/transformacao/__init__.py`, `prompts.py`, `falso.py` e `guardadas.py`;
   - a `rrf_varias` em `P/src/rag_trilha/fusao.py`;
   - o comando `transformar` com o modelo falso, `--ate`, `--refazer`, `--vetorizar` e a retomada, em `P/src/rag_trilha/__main__.py`;

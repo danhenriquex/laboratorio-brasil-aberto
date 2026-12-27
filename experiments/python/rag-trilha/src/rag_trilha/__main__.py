@@ -118,6 +118,15 @@ from rag_trilha.rodada import (
     rodar,
 )
 from rag_trilha.tabela import ErroTabela, montar_tabela
+from rag_trilha.transformacao import ErroTransformacao, conferir_configuracao
+from rag_trilha.transformacao.guardadas import (
+    caminho_das_transformacoes,
+    existentes,
+    faltam,
+    percentis_do_tempo,
+    vetorizar,
+)
+from rag_trilha.transformacao.guardadas import gerar as gerar_transformacoes
 
 ARQUIVO_CONJUNTO = Path("conjunto") / "perguntas.yaml"
 ARQUIVO_REVISAO = Path("conjunto") / "revisao.md"
@@ -162,6 +171,11 @@ def _montar_parser() -> argparse.ArgumentParser:
     resumo = sub.add_parser("resumo", help="grava o JSON da trilha para o site, com as rodadas de referência de cada passo")
     resumo.add_argument("--referencias", default=str(REFERENCIAS), help=f"a lista das rodadas de referência (padrão: {REFERENCIAS})")
     resumo.add_argument("--saida", default=str(SAIDA), help=f"onde gravar o JSON (padrão: {SAIDA}, o docs/dados da raiz)")
+    transformar = sub.add_parser("transformar", help="R5: transforma as perguntas uma vez e guarda os textos e os vetores")
+    transformar.add_argument("configuracao")
+    transformar.add_argument("--ate", type=int, help="para depois da N-ésima pergunta (o resto fica para a retomada)")
+    transformar.add_argument("--refazer", action="store_true", help="refaz transformações já feitas ou de outra versão")
+    transformar.add_argument("--vetorizar", action="store_true", help="refaz só os vetores, a partir dos textos guardados")
     pagina = sub.add_parser("pagina", help="gera a página HTML da trilha a partir do JSON do resumo")
     pagina.add_argument("--entrada", default=str(PAGINA_ENTRADA), help=f"o JSON do resumo (padrão: {PAGINA_ENTRADA})")
     pagina.add_argument("--saida", default=str(PAGINA_SAIDA), help=f"onde gravar o HTML (padrão: {PAGINA_SAIDA}, o docs/painel da raiz)")
@@ -641,6 +655,12 @@ def _rodar(config: Configuracao, args) -> int:
             f"reranker {r['modelo']} ({r['leitura']}): {r['pares_por_pergunta']['media']:.1f} pares por pergunta, "
             f"cortados {r['cortados']}; latência p50 {r['latencia_ms']['p50']:.0f} ms, p95 {r['latencia_ms']['p95']:.0f} ms"
         )
+    if "transformacao" in rodada:  # R5
+        t = rodada["transformacao"]
+        print(
+            f"transformação {t['tecnica']} ({t['prompt']}, {t['modelo'].split('/')[-1]}): {t['caiu_na_original']} na original; "
+            f"latência p50 {t['latencia_ms']['p50']:.0f} ms; {reais(t['custo_mil_perguntas_usd']['total'])} por mil perguntas"
+        )
     latencia = rodada["latencia_busca_ms"]
     if "latencia_no_banco_ms" in rodada:
         no_banco = rodada["latencia_no_banco_ms"]
@@ -653,6 +673,55 @@ def _rodar(config: Configuracao, args) -> int:
     print(f"latência da busca: p50 {latencia['p50']:.1f} ms, p95 {latencia['p95']:.1f} ms")
     custo = rodada["custo"]
     print(f"custo: US$ {custo['usd']:.4f} ({custo['fonte']})")
+    return 0
+
+
+def _transformar(config: Configuracao, args) -> int:
+    """R5: transforma as perguntas com essenciais uma vez, com retomada, e vetoriza os textos (research R3)."""
+    configuracao = ler_configuracao(args.configuracao)
+    transformacao = conferir_configuracao(configuracao)
+    if transformacao is None:
+        raise ErroComando(f"a configuração {configuracao['nome']} não tem o bloco transformacao")
+    conjunto, corpus = _conjunto_conferido(config)
+    perguntas = [p for p in conjunto.aprovadas() if p.essenciais]
+    nome = transformacao.nome
+    caminho = caminho_das_transformacoes(nome)
+    versoes = {"versao_corpus": corpus.versao, "versao_conjunto": conjunto.versao}
+    dados = None if args.refazer else existentes(transformacao, caminho, **versoes)
+    if dados is not None and dados["estado"] == "completa" and not args.vetorizar:
+        print(f"as transformações {nome} já estão completas; use --refazer para refazer")
+        return 0
+    if args.vetorizar:
+        if dados is None or faltam(dados, perguntas):
+            raise ErroComando(f"as transformações {nome} ainda não têm todas as perguntas; rode transformar {configuracao['nome']}")
+    else:
+        feitas = len(perguntas) - len(faltam(dados, perguntas)) if dados else 0
+        if feitas:
+            print(f"retomando {nome} da pergunta {feitas + 1} de {len(perguntas)}")
+        modelo = args.fabrica_modelo(transformacao.definicao(), config)
+
+        def progredir(posicao: int, total: int, id_: str) -> None:
+            print(f"  {posicao}/{total} {id_}", flush=True)
+
+        dados = gerar_transformacoes(transformacao, perguntas, modelo, caminho=caminho, refazer=args.refazer, ate=args.ate,
+                      ao_progredir=progredir, **versoes)
+        if faltam(dados, perguntas):
+            print(f"transformações {nome}: {len(dados['perguntas'])} de {len(perguntas)} perguntas; o resto fica para a retomada")
+            return 0
+    modelo_embedding = configuracao["embedding"]["modelo"]
+    formato = Formato.da_configuracao(configuracao["embedding"].get("formato"))
+    if configuracao["embedding"].get("fornecedor", "local") == "openrouter":
+        embedding = criar_embedding_openrouter(configuracao, config, Orcamento.carregar())
+    else:
+        embedding = args.fabrica_embedding(modelo_embedding, config.dir_dados)
+    dados = vetorizar(dados, caminho=caminho, embedding=embedding, formato=formato, modelo_embedding=modelo_embedding,
+                      dir_dados=config.dir_dados)
+    tempo = percentis_do_tempo(dados)
+    caiu = sum(p["caiu_na_original"] for p in dados["perguntas"])
+    print(
+        f"transformações {nome}: {len(dados['perguntas'])} perguntas, {caiu} na original; latência p50 {tempo['p50']:.0f} ms, "
+        f"p95 {tempo['p95']:.0f} ms; custo {reais(dados['custo']['usd'])} ({dados['custo']['fonte']}); vetores gravados"
+    )
     return 0
 
 
@@ -880,6 +949,7 @@ COMANDOS = {
     "juncao": _juncao,
     "sintetico": _sintetico,
     "reranquear": _reranquear,
+    "transformar": _transformar,
     "posicao": _posicao,
     "comparar": _comparar,
     "tabela": _tabela,
@@ -904,7 +974,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia, ErroReranker) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia, ErroReranker, ErroTransformacao) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

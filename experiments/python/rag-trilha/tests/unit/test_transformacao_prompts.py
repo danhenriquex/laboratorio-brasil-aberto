@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from rag_trilha.transformacao.prompts import PROMPTS, ErroFormato, ler_resposta, limpar, mensagens
+from rag_trilha.transformacao.prompts import (
+    PROMPTS,
+    ErroFormato,
+    ler_resposta,
+    limpar,
+    mensagens,
+)
 
 PERGUNTA = "Posso usar o celular enquanto dirijo?"
 

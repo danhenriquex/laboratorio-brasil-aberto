@@ -54,7 +54,7 @@ def test_gera_uma_por_pergunta_e_grava_no_esquema(tmp_path):
 
 def test_retoma_de_onde_parou(tmp_path):
     modelo = ModeloFalso()
-    _, caminho, dados = _gerar(tmp_path, modelo=modelo, ate=2)
+    _, _, dados = _gerar(tmp_path, modelo=modelo, ate=2)
     assert len(dados["perguntas"]) == 2 and len(modelo.chamadas) == 2
     _, _, dados = _gerar(tmp_path, modelo=modelo)
     assert [p["pergunta"] for p in dados["perguntas"]] == IDS and len(modelo.chamadas) == 3  # só a que faltava
