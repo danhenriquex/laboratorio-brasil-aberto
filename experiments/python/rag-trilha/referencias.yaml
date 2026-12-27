@@ -135,3 +135,37 @@ passos:
       - {rodada: 2026-12-27-022349-s1-qdrant-hnsw, papel: comparada}
       - {rodada: 2026-12-27-024604-s1-qdrant-hnsw-ef100, papel: comparada}
       - {rodada: 2026-12-27-022515-s1-chroma-hnsw, papel: comparada}
+  - id: R4
+    titulo: Reranker (cross-encoder aberto e comerciais, e ColBERT)
+    pergunta: Reordenar os 30 primeiros artigos da densa com um reranker sobe o recall com pouco texto entregue, e qual reranker, lendo o quê?
+    results: specs/019-rag-reranker/RESULTS.md
+    escolha: Voyage (mongodb/rerank-3) lendo o artigo, sobre os 30 primeiros; a Cohere (rerank-5-pro) como segunda opção, e o bge-reranker-v2-m3 para rodar na máquina
+    hipotese:
+      - item: Sobe pouco, de +0,02 a +0,05 no recall com 2.000 caracteres (0,754), e com 59 perguntas o ganho não passa do acaso
+        numero: lendo o artigo, bge 0,792 (+0,038, p = 0,146), Cohere 0,823 (+0,069, p = 0,039) e Voyage 0,842 (+0,088, 9 a 0, p = 0,004)
+        veredito: vale para o aberto; refutada para os comerciais, que passam do acaso
+      - item: O ganho fica no caso concreto e nas várias normas; as literais não mudam e podem piorar
+        numero: com a Voyage, caso concreto 0,641 → 0,795 e várias normas 0,583 → 0,817; literais 1,000 nos três
+        veredito: confirmou-se, sem piora nas literais
+      - item: O artigo entregue ganha do dispositivo achado, porque desempata os textos idênticos e leva o contexto da sanção
+        numero: lendo o dispositivo, bge 0,573, Cohere 0,751 e Voyage 0,742, nenhum acima da densa; os gêmeos (par-07, cc-10 e vs-03) já vinham em 1º na densa exata, sem empate para desfazer
+        veredito: confirmou-se o artigo; o desempate dos gêmeos não se decide aqui
+      - item: O artigo é cortado onde passar do limite do modelo
+        numero: o bge (1.024 tokens) cortou 19 de 2.070 artigos; os comerciais (32 mil tokens), nenhum
+        veredito: confirmou-se, só no aberto
+      - item: O aberto fica a menos de 0,02 do comercial
+        numero: bge 0,792 contra Cohere 0,823 e Voyage 0,842, e MRR 0,887 contra 0,977 e 0,983; pergunta a pergunta, Voyage contra bge dá p = 0,453
+        veredito: refutada
+      - item: Na CPU, o aberto acrescenta segundos; o comercial fica abaixo de 500 ms
+        numero: bge 16,3 s por pergunta; Cohere 812 ms e Voyage 884 ms (p50), pelo OpenRouter
+        veredito: em parte, os segundos do aberto confirmaram-se e os 500 ms do comercial não
+    rodadas:
+      - {rodada: 2026-12-27-124707-r2-pequeno-grande, papel: ponto de partida}
+      - {rodada: 2026-12-27-142757-r4-bge-artigo, papel: comparada}
+      - {rodada: 2026-12-27-142757-r4-bge-dispositivo, papel: comparada}
+      - {rodada: 2026-12-27-160923-r4-cohere-artigo, papel: comparada}
+      - {rodada: 2026-12-27-160924-r4-cohere-dispositivo, papel: comparada}
+      - {rodada: 2026-12-27-161157-r4-voyage-artigo, papel: escolhido}
+      - {rodada: 2026-12-27-161157-r4-voyage-dispositivo, papel: comparada}
+      - {rodada: 2026-12-27-164458-r4-colbert-artigo, papel: comparada}
+      - {rodada: 2026-12-27-174445-r4-voyage-artigo-50, papel: comparada}

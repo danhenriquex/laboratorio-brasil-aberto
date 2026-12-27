@@ -112,7 +112,9 @@
           "busca_p50_ms",
           "custo_indice_usd",
           "vizinhos_em_comum",
-          "no_banco_p50_ms"
+          "no_banco_p50_ms",
+          "reranker_p50_ms",
+          "reranker_mil_perguntas_usd"
         ],
         "properties": {
           "id": {
@@ -139,7 +141,8 @@
               "divisao",
               "entrega",
               "busca",
-              "banco"
+              "banco",
+              "reranker"
             ],
             "properties": {
               "nome": {
@@ -226,6 +229,49 @@
                     "description": "os efetivos, lidos do banco na carga"
                   }
                 }
+              },
+              "reranker": {
+                "description": "R4: o reranker que reordenou os candidatos da densa; null nas rodadas sem reranker",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "modelo",
+                  "fornecedor",
+                  "arquitetura",
+                  "leitura",
+                  "candidatos"
+                ],
+                "properties": {
+                  "modelo": {
+                    "type": "string"
+                  },
+                  "fornecedor": {
+                    "enum": [
+                      "local",
+                      "openrouter",
+                      "falso"
+                    ]
+                  },
+                  "arquitetura": {
+                    "enum": [
+                      "cross_encoder",
+                      "colbert"
+                    ]
+                  },
+                  "leitura": {
+                    "enum": [
+                      "artigo",
+                      "dispositivo"
+                    ]
+                  },
+                  "candidatos": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
               }
             }
           },
@@ -268,6 +314,20 @@
           },
           "no_banco_p50_ms": {
             "description": "S1: o tempo que o banco informa por consulta (EXPLAIN ANALYZE, time do Qdrant); null quando não informa",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reranker_p50_ms": {
+            "description": "R4: o tempo do reranker por pergunta, da medição das notas; null sem reranker",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reranker_mil_perguntas_usd": {
+            "description": "R4: o custo do reranker por mil perguntas (zero no aberto, na máquina); null sem reranker",
             "type": [
               "number",
               "null"

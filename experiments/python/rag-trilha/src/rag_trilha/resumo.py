@@ -35,6 +35,11 @@ def _numero(valor: float | None) -> float | None:
     return None if valor is None else round(valor, CASAS)
 
 
+def _dolares(valor: float | None) -> float | None:
+    """O custo com as casas do orçamento (6), que as 4 das medidas arredondariam."""
+    return None if valor is None else round(valor, 6)
+
+
 def _medidas(metricas: dict) -> dict:
     orcamento = metricas.get("orcamento") or {}
     sancoes = metricas.get("sancoes")
@@ -60,6 +65,20 @@ def _configuracao(rodada: dict) -> dict:
         "entrega": indice.get("entrega") or trecho.get("entrega"),
         "busca": {"tipo": indice.get("busca", "densa"), "esparsa": esparsa, "k_rrf": indice.get("k_rrf")},
         "banco": _banco(indice.get("banco")),
+        "reranker": _reranker(rodada.get("reranker")),
+    }
+
+
+def _reranker(reranker: dict | None) -> dict | None:
+    """R4: o reranker que reordenou os candidatos; nulo nas rodadas sem ele."""
+    if not reranker:
+        return None
+    return {
+        "modelo": reranker["modelo"],
+        "fornecedor": reranker["fornecedor"],
+        "arquitetura": reranker.get("arquitetura", "cross_encoder"),
+        "leitura": reranker["leitura"],
+        "candidatos": reranker["candidatos"],
     }
 
 
@@ -99,6 +118,8 @@ def _rodada(nome: str, passo: str, papel: str, dir_rodadas: Path, dir_indices: P
         "custo_indice_usd": _custo_do_indice(config, Path(dir_indices)),
         "vizinhos_em_comum": {n: _numero(v) for n, v in em_comum.items()} if (em_comum := indice.get("vizinhos_em_comum")) else None,
         "no_banco_p50_ms": _numero((rodada.get("latencia_no_banco_ms") or {}).get("p50")),
+        "reranker_p50_ms": _numero((rodada.get("reranker") or {}).get("latencia_ms", {}).get("p50")),
+        "reranker_mil_perguntas_usd": _dolares((rodada.get("reranker") or {}).get("custo_mil_perguntas_usd")),
     }
 
 

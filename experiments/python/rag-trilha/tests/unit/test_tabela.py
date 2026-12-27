@@ -283,3 +283,56 @@ def test_o_cabecalho_traz_as_colunas_do_s1(medidas):
     cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
     for rotulo in ("banco", "vizinhos em comum (30 / 100)", "busca no banco p50"):
         assert rotulo in cabecalho
+
+
+# --- R4: o reranker, a leitura, o MRR e a latência dele (T016 do R4) -----------------------------------------------
+
+
+def _rodada_r4(pasta, nome, reranker):
+    destino = _rodada_r2(pasta, nome, "dispositivo", entrega="artigo")
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    rodada["metricas"]["total"]["mrr"] = 0.98321
+    rodada["reranker"] = reranker
+    (destino / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    return destino
+
+
+VOYAGE = {"modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "versao": "rerank-3", "leitura": "artigo", "candidatos": 30,
+          "limite_tokens": 32000, "notas": {"arquivo": "notas/r4-voyage-artigo.json", "sha256": "0" * 64},
+          "pares_por_pergunta": {"media": 30, "menor": 30, "maior": 30}, "cortados": 0,
+          "latencia_ms": {"p50": 883.9, "p95": 1159.1}, "custo_mil_perguntas_usd": 0.40223}
+
+
+def test_a_linha_traz_o_reranker_a_leitura_e_o_tempo_dele(medidas, tmp_path):
+    _, indices = medidas
+    linha = linha_da_rodada(_rodada_r4(tmp_path / "r4", "r4-voyage", VOYAGE), dir_indices=indices)
+    assert linha["reranker"] == "mongodb/rerank-3, 30 candidatos"
+    assert linha["leitura"] == "artigo"
+    assert linha["mrr"] == "0,983"
+    assert linha["reranker_p50"] == "884 ms"
+    assert linha["reranker_mil"] == "US$ 0,40223"
+
+
+def test_o_reranker_aberto_e_o_colbert(medidas, tmp_path):
+    _, indices = medidas
+    bge = {**VOYAGE, "modelo": "BAAI/bge-reranker-v2-m3", "fornecedor": "local", "latencia_ms": {"p50": 16280.6, "p95": 24721.5},
+           "custo_mil_perguntas_usd": 0.0}
+    colbert = {**bge, "modelo": "BAAI/bge-m3", "arquitetura": "colbert", "leitura": "artigo", "latencia_ms": {"p50": 1056.0, "p95": 27852.0}}
+    linha_bge = linha_da_rodada(_rodada_r4(tmp_path / "r4", "r4-bge", bge), dir_indices=indices)
+    linha_colbert = linha_da_rodada(_rodada_r4(tmp_path / "r4", "r4-colbert", colbert), dir_indices=indices)
+    assert linha_bge["reranker_p50"] == "16,3 s" and linha_bge["reranker_mil"] == "nenhum"
+    assert linha_colbert["reranker"] == "BAAI/bge-m3 (colbert), 30 candidatos"
+
+
+def test_rodada_sem_reranker_tem_traco(medidas):
+    pastas, indices = medidas
+    linha = linha_da_rodada(pastas[1], dir_indices=indices)
+    assert linha["reranker"] == "—" and linha["leitura"] == "—"
+    assert linha["reranker_p50"] == "—" and linha["reranker_mil"] == "—"
+
+
+def test_o_cabecalho_traz_as_colunas_do_r4(medidas):
+    pastas, indices = medidas
+    cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
+    for rotulo in ("reranker", "leitura", "MRR", "reranker p50", "reranker por mil perguntas"):
+        assert rotulo in cabecalho

@@ -4,6 +4,8 @@ Lê só os arquivos gravados: o `rodada.json` de cada rodada e o índice da divi
 dispositivo e `indices/<modelo>--<divisão>.json` nas outras (R2); a esparsa, `indices/esparso--<nome>.json` (R3).
 Nenhum modelo, nenhum vetor. No S1, a rodada pelo banco mostra o banco, os vizinhos em comum com a exata e o tempo
 dentro do banco, e o tamanho do índice passa a ser o espaço no banco, lido da carga (`bancos/cargas/<configuração>.json`).
+No R4, a rodada com reranker mostra o modelo e os candidatos, a leitura, o tempo e o custo dele, lidos do bloco
+`reranker` da rodada.
 """
 
 from __future__ import annotations
@@ -24,12 +26,15 @@ COLUNAS = (
     ("divisao", "divisão"),
     ("busca", "busca"),
     ("banco", "banco"),
+    ("reranker", "reranker"),
+    ("leitura", "leitura"),
     ("recall_30", "recall@30"),
     ("literal", "literal"),
     ("parafrase", "paráfrase"),
     ("varias_normas", "várias normas"),
     ("caso_concreto", "caso concreto"),
     ("varios_saltos", "vários saltos"),
+    ("mrr", "MRR"),
     ("ndcg_10", "nDCG@10"),
     ("sancoes", "sanções nos 30"),
     ("recall_2000", "recall com 2.000 caracteres"),
@@ -46,6 +51,8 @@ COLUNAS = (
     ("no_banco_p50", "busca no banco p50"),
     ("custo", "custo de indexar"),
     ("mil_perguntas", "por mil perguntas"),
+    ("reranker_p50", "reranker p50"),
+    ("reranker_mil", "reranker por mil perguntas"),
 )
 
 
@@ -110,6 +117,21 @@ def _em_comum(em_comum: dict | None) -> str:
     return VAZIO if not em_comum else f"{_decimal(em_comum.get('30'))} / {_decimal(em_comum.get('100'))}"
 
 
+def _reranker(reranker: dict | None) -> dict:
+    """As colunas do R4; traço nas rodadas sem reranker."""
+    if not reranker:
+        return {"reranker": VAZIO, "leitura": VAZIO, "reranker_p50": VAZIO, "reranker_mil": VAZIO}
+    nome = reranker["modelo"] + (f" ({reranker['arquitetura']})" if reranker.get("arquitetura") else "")
+    p50_ms = reranker["latencia_ms"]["p50"]
+    custo = reranker.get("custo_mil_perguntas_usd")
+    return {
+        "reranker": f"{nome}, {reranker['candidatos']} candidatos",
+        "leitura": reranker["leitura"],
+        "reranker_p50": f"{p50_ms:.0f} ms" if p50_ms < 1000 else f"{_decimal(p50_ms / 1000, 1)} s",
+        "reranker_mil": VAZIO if custo is None else ("nenhum" if custo == 0 else _dolares(custo)),
+    }
+
+
 def _espaco_da_carga(dir_cargas: Path, nome: str) -> int | None:
     """O espaço no banco, da carga atual da configuração; a carga é refeita a cada indexar, e o espaço quase não muda."""
     caminho = Path(dir_cargas) / f"{nome}.json"
@@ -150,6 +172,7 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES, dir_cargas:
         "em_comum": _em_comum(da_rodada.get("vizinhos_em_comum")),
         "recall_30": _decimal(total.get("recall_30")),
         **{tipo: _decimal((por_tipo.get(tipo) or {}).get("recall_30")) for tipo in TIPOS},
+        "mrr": _decimal(total.get("mrr")),
         "ndcg_10": _decimal(total.get("ndcg_10")),
         "sancoes": f"{sancoes['nos_30']}/{sancoes['essenciais']}" if sancoes else VAZIO,
         "recall_2000": _decimal(orcamento.get("2000")),
@@ -165,6 +188,7 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES, dir_cargas:
         "busca_p50": VAZIO if busca_ms is None else f"{_decimal(busca_ms, 1)} ms",
         "no_banco_p50": VAZIO if no_banco_ms is None else f"{_decimal(no_banco_ms, 1)} ms",
         "mil_perguntas": VAZIO if indice.get("custo_mil_perguntas_usd") is None else _dolares(indice["custo_mil_perguntas_usd"]),
+        **_reranker(rodada.get("reranker")),
     }
     return linha
 
