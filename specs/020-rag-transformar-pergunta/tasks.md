@@ -108,7 +108,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Independent Test**: as rodadas `r5-*-original` e `r5-*-transformada` comparadas com o `r4-voyage-artigo`.
 
-- [ ] T010 [P] [US2] Escrever os testes, falhando, em `P/tests/integration/test_reranquear_transformada.py` e `P/tests/unit/test_notas.py`:
+- [x] T010 [P] [US2] Escrever os testes, falhando, em `P/tests/integration/test_reranquear_transformada.py` e `P/tests/unit/test_notas.py`:
   - os candidatos tirados da busca transformada;
   - o reranker lendo a original ou o texto transformado;
   - o reaproveitamento das notas do R4 (só com o mesmo reranker e versão), contado na estimativa e nas notas;

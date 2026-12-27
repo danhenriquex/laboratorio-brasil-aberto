@@ -99,7 +99,13 @@ from rag_trilha.reranker import ConfigReranker, ErroReranker
 from rag_trilha.reranker.fabrica import criar_reranker
 from rag_trilha.reranker.leitura import candidatos
 from rag_trilha.reranker.leitura import pares as pares_da_leitura
-from rag_trilha.reranker.notas import caminho_das_notas, ler_notas, reranquear
+from rag_trilha.reranker.notas import (
+    Leitura,
+    caminho_das_notas,
+    carregar_reaproveitadas,
+    ler_notas,
+    reranquear,
+)
 from rag_trilha.reranker.openrouter import estimar
 from rag_trilha.resumo import (
     REFERENCIAS,
@@ -113,6 +119,7 @@ from rag_trilha.rodada import (
     AQUECIMENTO,
     ErroRodada,
     _Densa,
+    _DensaTransformada,
     conferir_so_busca,
     configuracao_de_resposta,
     ler_configuracao,
@@ -121,6 +128,7 @@ from rag_trilha.rodada import (
 from rag_trilha.tabela import ErroTabela, montar_tabela
 from rag_trilha.transformacao import ErroTransformacao, conferir_configuracao
 from rag_trilha.transformacao.guardadas import (
+    DIR_TRANSFORMACOES,
     caminho_das_transformacoes,
     estimar_transformacoes,
     existentes,
@@ -798,8 +806,30 @@ def _reranquear(config: Configuracao, args) -> int:
     densa = _Densa(configuracao, corpus, divisao, config.dir_dados, perguntas)
     texto_do_artigo = {t.id: t.texto for t in Divisao("artigo").dividir(corpus)}
     texto_do_dispositivo = {i: t.texto for i, t in densa.trechos.items()}
+    # R5: os candidatos vêm da busca transformada, e o reranker lê a original ou o texto transformado
+    config_t = conferir_configuracao(configuracao)
+    buscador, transformados, nome_t = densa, {}, None
+    if config_t is not None:
+        buscador = _DensaTransformada.da_configuracao(densa, config_t, nome, conjunto, corpus, perguntas, config.dir_dados,
+                                                     DIR_TRANSFORMACOES, None)
+        nome_t = config_t.nome
+        transformados = {p["pergunta"]: p["textos"] for p in buscador.dados["perguntas"] if not p["caiu_na_original"]}
+
     def candidatos_da_pergunta(pergunta):
-        return candidatos(densa.ordenar(densa.entrada(pergunta)), config_reranker.candidatos)
+        return candidatos(buscador.ordenar(buscador.entrada(pergunta)), config_reranker.candidatos)
+
+    def leituras_da_pergunta(pergunta) -> list[Leitura]:
+        textos = transformados.get(pergunta.id) if config_reranker.pergunta == "transformada" else None
+        if not textos:
+            return [Leitura(pergunta.texto)]
+        if config_t.tecnica == "multiplas":
+            return [Leitura(pergunta.texto, versao=0)] + [Leitura(t, versao=i, original=False) for i, t in enumerate(textos, 1)]
+        return [Leitura(textos[0], original=False)]
+
+    reaproveitadas = None
+    if config_reranker.reaproveitar:
+        reaproveitadas = carregar_reaproveitadas(config_reranker.reaproveitar, config_reranker=config_reranker,
+                                                 versao_corpus=corpus.versao, versao_conjunto=conjunto.versao)
 
     # o que falta: as perguntas sem nota (até a N-ésima, com --ate) e o que as notas já custaram
     feitas, ja_gasto = set(), 0.0
@@ -809,20 +839,27 @@ def _reranquear(config: Configuracao, args) -> int:
         feitas = {p["pergunta"] for p in guardadas["perguntas"]}
         ja_gasto = guardadas["custo"]["usd"]
     faltam = [p for p in perguntas[: args.ate] if p.id not in feitas]
-    n_pares = tokens = 0
+    n_pares = n_reaproveitados = tokens = 0
     estimativa = 0.0
     for pergunta in faltam:
         artigos, achados = candidatos_da_pergunta(pergunta)
-        lista = pares_da_leitura(config_reranker.leitura, artigos, achados, texto_do_artigo, texto_do_dispositivo)
-        n_pares += len(lista)
-        if config_reranker.fornecedor == "openrouter":
-            t, usd = estimar(pergunta.texto, [p.texto for p in lista], config_reranker.preco_por_milhao)
-            tokens, estimativa = tokens + t, estimativa + usd
+        guardada = reaproveitadas["perguntas"].get(pergunta.id) if reaproveitadas else None
+        for leitura in leituras_da_pergunta(pergunta):
+            lista = pares_da_leitura(config_reranker.leitura, artigos, achados, texto_do_artigo, texto_do_dispositivo)
+            novos = [p for p in lista if not (leitura.original and guardada and p.id in guardada.notas)]
+            n_pares += len(lista)
+            n_reaproveitados += len(lista) - len(novos)
+            if novos and config_reranker.fornecedor == "openrouter":
+                t, usd = estimar(leitura.texto, [p.texto for p in novos], config_reranker.preco_por_milhao)
+                tokens, estimativa = tokens + t, estimativa + usd
     orcamento = Orcamento.carregar()
     restam = orcamento.teto_total_usd - orcamento.gasto_usd
+    texto_pares = f"{n_pares} pares"
+    if reaproveitadas:
+        texto_pares += f", {n_reaproveitados} reaproveitados de {config_reranker.reaproveitar}, {n_pares - n_reaproveitados} novos"
     if config_reranker.fornecedor == "openrouter":
         print(
-            f"{len(faltam)} perguntas, {n_pares} pares, ≈ {tokens:_} tokens; ".replace("_", ".")
+            f"{len(faltam)} perguntas, {texto_pares}, ≈ {tokens:_} tokens; ".replace("_", ".")
             + f"estimativa {reais(estimativa)} (teto da configuração {reais(config_reranker.teto_usd)}; restam {reais(restam)} no orçamento)"
         )
         if not args.estimar and (ja_gasto + estimativa > config_reranker.teto_usd + 1e-12 or estimativa > restam + 1e-12):
@@ -831,7 +868,7 @@ def _reranquear(config: Configuracao, args) -> int:
                 f"livres) ou do que resta no orçamento ({reais(restam)}); nada foi chamado"
             )
     else:
-        print(f"{len(faltam)} perguntas, {n_pares} pares; na máquina, sem custo")
+        print(f"{len(faltam)} perguntas, {texto_pares}; na máquina, sem custo")
     if args.estimar:
         return 0
     if config_reranker.fornecedor == "openrouter":
@@ -851,6 +888,10 @@ def _reranquear(config: Configuracao, args) -> int:
             versao_conjunto=conjunto.versao,
             ate=args.ate,
             refazer=args.refazer,
+            leituras_da_pergunta=leituras_da_pergunta,
+            reaproveitadas=reaproveitadas,
+            pergunta_lida=config_reranker.pergunta if (config_t is not None or reaproveitadas) else None,
+            transformacao=nome_t,
         )
     except (ErroReranker, ErroOrcamento) as erro:
         if _lancar_gasto(orcamento, nome, reranker):
@@ -860,6 +901,9 @@ def _reranquear(config: Configuracao, args) -> int:
     feitas = notas["perguntas"]
     if feitas:
         pares = sum(len(p["pares"]) for p in feitas)
+        reaproveitados = sum(bool(par.get("reaproveitado")) for p in feitas for par in p["pares"])
+        if reaproveitados:
+            pares = f"{pares} ({reaproveitados} reaproveitados de {config_reranker.reaproveitar})"
         cortados = sum(par["cortado"] for p in feitas for par in p["pares"])
         latencias = sorted(p["latencia_ms"] for p in feitas)
         p50 = latencias[len(latencias) // 2]

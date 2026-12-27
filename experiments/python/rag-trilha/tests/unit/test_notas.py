@@ -144,7 +144,7 @@ class Gravador(RerankerFalso):
         self.lidas.append((pergunta, list(textos)))
         base = super().avaliar(pergunta, textos)
         usd = self.usd_por_par * len(textos)
-        return Avaliacao(base.notas, base.cortados, Custo(usd, "provedor") if usd else base.custo)
+        return Avaliacao(base.notas, base.cortados, Custo(usd, 0, 0, "provedor") if usd else base.custo)
 
 
 def _r4(tmp_path, **extra):
