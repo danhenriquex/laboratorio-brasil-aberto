@@ -247,3 +247,41 @@ Cada configuração rodou duas vezes sobre a mesma carga, com medidas iguais nas
 - **As listas de artigos mudam em 48 a 51 perguntas** contra a exata do pgvector, mesmo no exato do Qdrant. É sempre o desempate entre gêmeos, porque o Qdrant não desempata pela ordem.
 - **Memória em repouso:** 470 a 495 MB, contra 62 a 78 MB do pgvector.
 - **Desligado:** `down -v`, o diretório `dados/bancos/qdrant` apagado e o `docker ps` vazio.
+
+## T012 · ChromaDB (HNSW padrão em cosseno)
+
+Rodadas `2026-12-27-022515` e `-022517-s1-chroma-hnsw`, sobre a mesma carga e com medidas iguais nas duas (SC-003). Sem busca exata própria, a referência é a densa em NumPy: a do R3 e a exata do pgvector, que dão o mesmo.
+
+**A carga:**
+- servidor "1.0.0", imagem 1.5.9;
+- parâmetros efetivos lidos da coleção: `ef_construction` 100, `ef_search` 100, `max_neighbors` 16, `resize_factor` 1,2 e `sync_threshold` 1000;
+- confirmada por `count()` = 1.910, porque o 1.x não expõe o estado do HNSW;
+- espaço de 26,5 MB, em blocos ocupados;
+- memória em repouso de 155 MB.
+
+**As medidas:**
+
+| medida | exata (pgvector `vector`) | ChromaDB HNSW |
+|---|---|---|
+| vizinhos em comum, 30 / 100 (crus) | 1,000 / 1,000 | **0,998 / 0,993** (0,988 / 0,970) |
+| vizinhos devolvidos | 100 | 100 em todas |
+| recall com 2.000 caracteres | 0,754 | **0,709** (ganhou 0, perdeu 3, p = 0,250; −0,045 [−0,102; +0,000]) |
+| recall com 4.000 caracteres | 0,939 | **0,911** (perdeu 2, p = 0,500) |
+| recall@30 | 1,000 | 0,966 (perdeu 2, p = 0,500) |
+| sanções / demais essenciais nos 30 | 39/39 / 112/112 | 39/39 / 108/112 |
+| latência p50 / p95 | 25,6 / 26,6 ms | 7,1 / 8,8 ms |
+
+**De onde vêm as perdas:**
+- **As notas:** as do ChromaDB (1 − distância) diferem das do NumPy em até 2,5e-6. Nas 69 listas não há inversão de ordem maior que 1e-6.
+- **As três perguntas que perderam recall com 2.000 caracteres** são par-07 (1,0 → 0), cc-10 (0,667 → 0) e vs-03 (1,0 → 0). Todas têm **vizinhos em comum de 1,000 nos 30**. É de novo o desempate entre gêmeos idênticos: o ChromaDB devolve outro dispositivo de texto igual, de outro artigo, no lugar do essencial. A aproximação do HNSW não tirou nenhum essencial dos 30.
+- **A perda real da aproximação** é pequena e fica nos 100: 0,993, com o vs-03 em 0,97 nos 100.
+
+**O que isso mostra para o S1:**
+- **Em três bancos, a mesma causa.** O recall da trilha cai por qual gêmeo idêntico cada banco devolve, e não pelo índice aproximado:
+  - cc-10 no pgvector HNSW e no Qdrant HNSW;
+  - cc-10, par-07 e vs-03 no ChromaDB.
+
+  O NumPy e a exata do pgvector desempatam pela ordem do dispositivo e por acaso acertam esses três casos.
+- **A pergunta para a US3:** o que fazer com os 371 dispositivos de texto repetido. As opções são desempatar no cliente, pela nota arredondada e pela ordem, pedindo um pouco mais que 100; ou guardar um vetor por texto distinto, com a lista de dispositivos.
+
+**Desligado:** `down -v`, o diretório `dados/bancos/chroma` apagado e o `docker ps` vazio.

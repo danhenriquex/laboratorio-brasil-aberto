@@ -136,7 +136,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - rodar duas vezes cada uma: `s1-qdrant-exato`, `s1-qdrant-padrao` e `s1-qdrant-hnsw`;
   - registrar o `indexed_vectors_count` de cada carga: se o padrão montou o grafo ou buscou de forma exata;
   - comparar com a densa do R3; desligar o banco e registrar.
-- [ ] T012 [US1] **ChromaDB** (verificação real, sem custo):
+- [x] T012 [US1] **ChromaDB** (verificação real, sem custo):
   - rodar duas vezes a `s1-chroma-hnsw`;
   - comparar com a densa do R3, que é a referência dele se não houver busca exata;
   - desligar o banco e registrar.
