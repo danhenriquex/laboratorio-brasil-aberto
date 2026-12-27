@@ -207,7 +207,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 - [x] T022 [P] Conferir:
   - **SC-007:** `uv run pytest` com a rede bloqueada, sem nenhum cliente de banco importado;
   - **SC-008:** nenhum contêiner nem volume do experimento ligado (`docker ps -a`, `docker volume ls`).
-- [ ] T023 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T023 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
   - os achados do "padrão": o `ef_search` do pgvector e o grafo do Qdrant;

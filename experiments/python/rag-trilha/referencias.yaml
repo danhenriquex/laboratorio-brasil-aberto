@@ -122,7 +122,7 @@ passos:
         numero: o HNSW em vector vai até 2.000 dimensões; a exata em halfvec dá 0,754 e 0,939, iguais à vector
         veredito: confirmou-se
       - item: Para o produto, o pgvector ganha, porque já está no Postgres, faz o filtro e a junção em SQL e não liga peça nova
-        numero: com ef_search 100, o pgvector volta a 0,754 e 0,939 sem custo de tempo; filtro certo só com a varredura iterativa (sem ela, 4 de 30 e 0 de 15); junção com a fonte sem custo medível. O Qdrant só passa a exata em NumPy perto de 20 mil vetores, com 450 MB de memória sempre ligados
+        numero: com ef_search 100, o pgvector volta a 0,754 e 0,939 sem custo de tempo; filtro certo só com a varredura iterativa (sem ela, 4 de 30 e 0 de 15); junção com a fonte sem custo medível. O Qdrant só passa a exata em NumPy perto de 20 mil vetores, com 452 a 495 MB de memória sempre ligados
         veredito: confirmou-se, com dois ajustes no pgvector
     rodadas:
       - {rodada: 2026-12-24-195147-r2-pequeno-grande, papel: ponto de partida}
