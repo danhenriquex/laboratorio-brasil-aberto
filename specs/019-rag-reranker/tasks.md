@@ -145,7 +145,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 - [x] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as notas já existem), e corrigir o que divergir.
 - [x] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede e sem modelo real; nenhum processo do experimento rodando; o `orcamento.json` com o R4 abaixo de US$ 0,50 (SC-004). Registrar na verificação real.
-- [ ] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
   - as duas leituras e os gêmeos;
