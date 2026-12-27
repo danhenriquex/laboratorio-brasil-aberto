@@ -203,11 +203,11 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 ## Phase 7: Fechamento
 
-- [ ] T021 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
-- [ ] T022 [P] Conferir:
+- [x] T021 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
+- [x] T022 [P] Conferir:
   - **SC-007:** `uv run pytest` com a rede bloqueada, sem nenhum cliente de banco importado;
   - **SC-008:** nenhum contêiner nem volume do experimento ligado (`docker ps -a`, `docker volume ls`).
-- [ ] T023 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T023 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
   - os achados do "padrão": o `ef_search` do pgvector e o grafo do Qdrant;
@@ -221,14 +221,14 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - o banco escolhido, com o motivo.
 
   Depois, atualizar o veredito do S1 no `P/referencias.yaml` e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T024 Atualizar:
+- [x] T024 Atualizar:
   - `docs/trilha-rag.md`: o S1 feito, os números, a hipótese conferida, o banco escolhido e a discussão do R4 aberta (FR-017);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T025 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T025 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
@@ -271,3 +271,7 @@ Issues criadas em 2026-12-26, no projeto 6, com as labels `agentic` e `S1`. Cada
 | Opcionais (mais candidatos e o sintético) | #557 | T016 #558, T017 #559 |
 | US3 (hipótese conferida e o que operar) | #560 | T018 #561, T019 #562, T020 #563 |
 | Fechamento | #564 | T021 #565, T022 #566, T023 #567, T024 #568, T025 #569 |
+
+## Phase 8: Convergence
+
+- [x] T026 Trazer para o `S/RESULTS.md`, por banco, o tempo de carga e o de montar o índice com os 1.910 vetores, ao lado do espaço e da memória em repouso, per FR-009 (partial)

@@ -43,7 +43,7 @@ Depois, com os serviços estabelecidos: ingestão agendada, MCP, RAG e chatbot.
 - **R7, gate de abstenção:** "não encontrei" quando a resposta não está nos documentos.
 - **R8, RAG agêntico:** o agente decide se busca, quantas vezes e com que consulta.
 - **R9, GraphRAG:** leis que citam e alteram leis, para perguntas de vários saltos.
-- **S1 e S2, armazenamento (anotado em 2026-12-23):** onde guardar os vetores (pgvector, ChromaDB e Qdrant, logo depois do R3) e o grafo (Neo4j contra Postgres, junto do R9). O banco não muda a qualidade com busca exata; muda o recall do índice aproximado, o que cabe numa consulta e o custo de operar.
+- **S1 e S2, armazenamento (anotado em 2026-12-23):** onde guardar os vetores (pgvector, ChromaDB e Qdrant, logo depois do R3) e o grafo (Neo4j contra Postgres, junto do R9). O banco não muda a qualidade com busca exata; muda o recall do índice aproximado, o que cabe numa consulta e o custo de operar. S1 feito em 2026-12-27 ([RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)): os três bancos reproduzem a busca exata (0,754 com 2.000 caracteres), e o HNSW perde pouco, só no desempate entre textos idênticos. O pgvector ficou para o produto (HNSW em `halfvec`, `ef_search` 100, varredura iterativa ligada), porque põe filtro e procedência na mesma consulta e não liga peça nova; o Qdrant, o melhor banco isolado, fica como primeiro candidato se o corpus passar de cerca de 100 mil vetores.
 
 A trilha é explicada, discutida e registrada em [`trilha-rag.md`](trilha-rag.md).
 

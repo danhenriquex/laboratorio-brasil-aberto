@@ -157,7 +157,10 @@ busca:
   docker compose -f bancos/compose.yaml --profile qdrant up -d --wait     # 127.0.0.1:6333
   docker compose -f bancos/compose.yaml --profile chroma up -d --wait     # 127.0.0.1:8000
   docker compose -f bancos/compose.yaml --profile <banco> down -v         # sempre, no fim
+  rm -rf dados/bancos/<banco>                                             # o down -v não apaga a pasta montada
   ```
+
+  O `--wait` espera o banco ficar saudável antes de voltar; sem ele, o `indexar` logo em seguida pode pegar o banco subindo. O volume é uma pasta do projeto, e não um volume do Docker: o `down -v` desliga o contêiner, mas a pasta com os dados (e a carga) fica até ser apagada.
 
 - **Recusas da configuração:**
   - banco, índice ou precisão desconhecidos, e parâmetro que o banco não tem;

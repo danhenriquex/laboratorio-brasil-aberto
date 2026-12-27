@@ -387,3 +387,8 @@ Todas as medidas devolveram os 100 vizinhos pedidos.
 **Ficaram de fora:** o pgvector com 50.000 (exato e HNSW) e o Qdrant exato com 50.000. A medida do Qdrant exato foi interrompida durante a montagem do grafo, porque a máquina esquentou. Só o índice do pgvector levaria uns 15 minutos de CPU cheia. A tendência já aparece com os outros.
 
 **Desligados:** `down -v` em cada banco, os diretórios `dados/bancos/<banco>` apagados e o `docker ps` vazio.
+
+## T022 · Sem rede, sem cliente e nada ligado (SC-007 e SC-008), em 2026-12-27
+
+- **SC-007:** `uv run pytest` deu 534 testes passando, sem falha de sessão. O `conftest.py` bloqueia a rede externa e só deixa conexões com `127.0.0.1`. Ele também falha a sessão se `psycopg`, `qdrant_client` ou `chromadb` forem importados (além de `litellm`, `sentence_transformers` e `torch`). Nenhum teste sobe contêiner: os bancos entram pelo banco falso em NumPy.
+- **SC-008:** com o Docker ligado só para conferir, o `docker ps -a`, o `docker volume ls` e o `docker network ls` não mostraram nada do experimento (`rag-trilha-s1`), e `dados/bancos/` está vazia. O que aparece é do ambiente local do produto (contêineres `brasil-aberto-*` parados e os volumes deles, de 2026-12-20 ou antes), fora do S1 e não mexido. O Docker foi desligado de novo depois da conferência.

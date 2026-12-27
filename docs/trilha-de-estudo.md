@@ -92,8 +92,8 @@ Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`t
 | R1 | Embeddings abertos e comerciais | feito em 2026-12-24 ([RESULTS](../specs/015-rag-embeddings/RESULTS.md)): recall@30 de 0,474 a 0,753; Gemini Embedding 2 escolhido |
 | R2 | Divisão do texto | feito em 2026-12-24 ([RESULTS](../specs/016-rag-divisao/RESULTS.md)): com 4.000 caracteres, recall de 0,797 (dispositivo) a 0,945 (artigo); pequeno→grande escolhido |
 | R3 | Busca densa, esparsa e híbrida (RRF) | feito em 2026-12-26 ([RESULTS](../specs/017-rag-busca-hibrida/RESULTS.md)): com 2.000 caracteres, densa 0,754, esparsa 0,483 e híbrida 0,633; a densa escolhida |
-| S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | próximo: hipótese em discussão |
-| R4 | Reranker | pendente |
+| S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | feito em 2026-12-27 ([RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)): com busca exata, os três reproduzem 0,754; o HNSW perde só no desempate entre textos idênticos; o pgvector escolhido (`halfvec`, `ef_search` 100) |
+| R4 | Reranker | próximo: hipótese em discussão |
 | R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | pendente |
 | R6 | Contexto no trecho (pai e filho, *contextual retrieval*) | pendente |
 | R7 | Gate de abstenção | pendente |
