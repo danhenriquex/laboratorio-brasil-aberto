@@ -17,7 +17,7 @@ transformacao:
   versoes: 1                    # 3 nas múltiplas; 1 nas outras
   inclui_hyde: false            # opcional: o HyDE como uma das versões das múltiplas
   max_tokens: 300
-  raciocinio: {enabled: false}
+  raciocinio: {effort: minimal}   # o provedor não deixa desligar (T002)
   preco: {entrada_por_milhao: 0.30, saida_por_milhao: 2.50}
   teto_usd: 0.05
   k_rrf: 60                     # só nas múltiplas

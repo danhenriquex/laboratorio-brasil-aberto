@@ -1,0 +1,39 @@
+# Verificação real do R5 (2026-12-27)
+
+Na máquina do R0 (Apple M1, 8 GB), em `experiments/python/rag-trilha`, pelo `ModeloLiteLLM` do R0 (LiteLLM, rota `openrouter/`), com a chave do `.env` da raiz do laboratório.
+
+## T002 · O modelo e os prompts `r5-v1`
+
+Três chamadas aprovadas por quem estuda, uma por técnica, na pergunta `par-01` ("Posso usar o celular enquanto dirijo se estiver só segurando o aparelho?"), com temperatura 0 e `max_tokens` 300. Os prompts são os do research R2, sem mudança.
+
+### O raciocínio não desliga
+
+- **A primeira tentativa,** com `reasoning: {enabled: false}`, foi recusada pelo OpenRouter antes de rodar: `Reasoning is mandatory for this endpoint and cannot be disabled` (erro 400). Nada foi cobrado; o `orcamento.json` não mudou.
+- **Com `reasoning: {effort: minimal}`,** o caminho que o research R1 previa, as três chamadas vieram com **0 token de raciocínio** (`completion_tokens_details.reasoning_tokens`). As nove configurações do R5 passam a usar `effort: minimal`.
+
+### As respostas
+
+| Técnica | Tokens (entrada / saída) | Custo (provedor) | Tempo |
+|---|---|---|---|
+| reescrita | 81 / 22 | US$ 0,0000793 | 3.418 ms |
+| múltiplas consultas | 97 / 33 | US$ 0,0001116 | 1.466 ms |
+| HyDE | 84 / 93 | US$ 0,0002577 | 1.504 ms |
+
+- **O modelo devolvido** foi `google/gemini-3.5-flash-lite`, servido pelo Google. O `usage.cost` veio nas três chamadas (fonte `provedor`).
+- **A reescrita** veio em uma linha: "É permitido conduzir veículo utilizando telefone celular apenas no suporte ou manuseá-lo enquanto estiver na direção?". Ela troca "dirijo" por "conduzir veículo" e "segurando" por "manuseá-lo", que são os termos do art. 252.
+- **As múltiplas consultas** vieram em três linhas, sem numeração, como o prompt pede:
+  - "Usar o celular ao volante infração CTB";
+  - "Dirigir manuseando telefone celular";
+  - "Condutor que segura o aparelho celular enquanto dirige comete infração".
+
+  As versões vêm como termos de busca, e não como perguntas. O prompt não pede pergunta, então isso está no formato.
+- **O HyDE** respeitou a proibição de inventar números: escreveu "**Art. [X]**", com o número em aberto, um *caput* e um parágrafo único, sem valor de multa. Mas veio com marcação de Markdown (`**`, `*`).
+
+### Decisões que saem daqui
+
+- **O raciocínio fica em `effort: minimal`** nas nove configurações. Com ele, a saída não gasta token de raciocínio, e o tempo é o de uma chamada curta.
+- **A marcação de Markdown é retirada no código, e não no prompt.** A leitura da resposta tira os marcadores (`*`, `_`, `#` e crases) antes de guardar o texto, nas três técnicas. É uma limpeza determinística, que não muda o que o modelo foi instruído a fazer, e os prompts continuam `r5-v1`. O texto original de cada resposta não é guardado, só o limpo, e a regra vai para o `RESULTS.md`.
+- **O tempo da primeira chamada** (3,4 s) foi o dobro das outras duas (1,5 s), provavelmente a conexão fria. A rodada mede todas as 59 chamadas e registra o p50 e o p95.
+- **A estimativa do research R6 era pessimista na entrada:** os prompts reais têm de 81 a 97 tokens, e não 300. Com os números desta verificação, as transformações das três técnicas custam cerca de US$ 0,026 nas 59 perguntas (reescrita ≈ US$ 0,005, múltiplas ≈ US$ 0,007, HyDE ≈ US$ 0,015), e não US$ 0,054. Por mil perguntas: reescrita ≈ US$ 0,08, múltiplas ≈ US$ 0,11, HyDE ≈ US$ 0,26. A estimativa do comando (T007) continua pessimista, contando o `max_tokens` inteiro na saída.
+
+**Gasto da T002:** US$ 0,000449, lançado no `orcamento.json` como `2026-12-27-verificacao-r5-<técnica>`. O orçamento da trilha está em US$ 0,3692 de US$ 2,00.

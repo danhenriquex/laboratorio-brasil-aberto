@@ -25,7 +25,7 @@ transformacao:
   inclui_hyde: false
   k_rrf: 60                     # o do R3; não é ajustado no conjunto
   max_tokens: 300
-  raciocinio: {enabled: false}  # conferido na T002
+  raciocinio: {effort: minimal}  # o provedor não deixa desligar (T002); com minimal, 0 token de raciocínio
   # preço do catálogo do OpenRouter (/api/v1/models), conferido em 2026-12-27
   preco: {entrada_por_milhao: 0.30, saida_por_milhao: 2.50}
   teto_usd: 0.05

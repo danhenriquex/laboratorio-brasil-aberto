@@ -6,7 +6,7 @@ Decisões do plano, cada uma com o motivo e as alternativas. Preços conferidos 
 
 - **Decisão:** `google/gemini-3.5-flash-lite`, pelo OpenRouter, com temperatura 0 e sem raciocínio (`reasoning: {enabled: false}`). Preço: US$ 0,30 por milhão de tokens de entrada e US$ 2,50 de saída.
 - **Motivo:** já está no laboratório como juiz, com o adaptador do LiteLLM pronto (`modelos.py`), e é rápido. Sem raciocínio, a chamada fica curta e o tempo medido é o que o chat teria. A tarefa (reformular uma frase) não pede raciocínio.
-- **Conferir na T003:** se o provedor aceita desligar o raciocínio. Se ele forçar o raciocínio, usar `effort: minimal` e registrar a troca no `RESULTS.md`, porque os tokens de raciocínio entram no custo e no tempo.
+- **Conferido na T002:** o provedor não deixa desligar o raciocínio (erro 400). Com `effort: minimal`, as três chamadas vieram com 0 token de raciocínio, e as configurações usam esse valor ([verificação real](verificacao-real-2026-12-27.md)).
 - **Alternativas:**
   - `deepseek/deepseek-v4.1-flash-1214`, o redator do R0: hoje a US$ 0,15/0,60 (subiu de 0,02/0,10 desde o R0). Mais barato na saída, mas mais lento nas medições do R0. Fica como o segundo modelo opcional (FR-007).
   - `google/gemini-3.5-flash` (US$ 1,50/9,00): seis vezes mais caro, sem motivo para uma reformulação curta.
@@ -19,6 +19,7 @@ Os prompts ficam no código, com versão, como os do redator e do juiz (`prompt.
 - **Reescrita:** "Reescreva a pergunta abaixo com os termos que o Código de Trânsito Brasileiro (Lei nº 9.503/1997) usaria para tratar do assunto, sem responder e sem acrescentar fatos. Devolva só a pergunta reescrita, em uma linha." Saída esperada: ≈ 40 tokens.
 - **Múltiplas consultas:** "Escreva três formulações diferentes da pergunta abaixo, para buscar no Código de Trânsito Brasileiro (Lei nº 9.503/1997): uma com os termos da lei, uma mais curta, só com o núcleo do assunto, e uma que nomeie a conduta ou a infração em jogo. Sem responder. Uma por linha, sem numeração." Saída: três linhas, ≈ 90 tokens. A busca usa as três e a original (R4).
 - **HyDE:** "Escreva um trecho curto, no estilo de um artigo do Código de Trânsito Brasileiro (Lei nº 9.503/1997), que trataria do que a pergunta abaixo pede. Não invente número de artigo, de inciso nem valor de multa. No máximo 80 palavras." Saída: ≈ 130 tokens.
+- **Marcação:** a leitura da resposta retira os marcadores de Markdown (`*`, `_`, `#` e crases), que o HyDE usou na T002. É limpeza no código; o prompt não muda.
 - **Formato:** nas múltiplas consultas, a resposta é dividida por linha, sem linhas vazias. Se não vierem três, a chamada é refeita uma vez; se falhar de novo, a pergunta usa só a original, e o arquivo conta a queda (edge case da spec).
 - **`max_tokens`:** 300 nas três, folga para a saída esperada sem raciocínio.
 

@@ -1,6 +1,6 @@
 {
   "teto_total_usd": 2.0,
-  "gasto_usd": 0.368781,
+  "gasto_usd": 0.36923,
   "lancamentos": [
     {
       "rodada": "2026-12-23-193646-r0-ponto-de-partida",
@@ -119,6 +119,27 @@
       "custo_usd": 0.04471204999999999,
       "tokens_entrada": 894241,
       "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-reescrita",
+      "custo_usd": 7.93e-05,
+      "tokens_entrada": 81,
+      "tokens_saida": 22,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-multiplas",
+      "custo_usd": 0.0001116,
+      "tokens_entrada": 97,
+      "tokens_saida": 33,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-hyde",
+      "custo_usd": 0.0002577,
+      "tokens_entrada": 84,
+      "tokens_saida": 93,
       "fonte": "provedor"
     }
   ]

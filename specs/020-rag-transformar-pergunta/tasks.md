@@ -55,7 +55,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - a pasta `P/transformacoes/`;
   - o `S/contracts/transformacoes.schema.json` copiado em `P/src/rag_trilha/esquemas/`;
   - o bloco opcional `transformacao` e o campo `reranker.pergunta` no `R0/contracts/rodada.schema.json`; `pergunta`, `versao` e `reaproveitado` no `R4/contracts/notas.schema.json` e na cópia do pacote.
-- [ ] T002 **Verificação real** (research R1 e R2), registrada em `S/verificacao-real-<data>.md`, com a fonte de cada número. **Com aprovação antes** (três chamadas, menos de US$ 0,01): uma pergunta do conjunto por técnica, com os prompts `r5-v1`, anotando:
+- [x] T002 **Verificação real** (research R1 e R2), registrada em `S/verificacao-real-<data>.md`, com a fonte de cada número. **Com aprovação antes** (três chamadas, menos de US$ 0,01): uma pergunta do conjunto por técnica, com os prompts `r5-v1`, anotando:
   - se o provedor aceita desligar o raciocínio, e os tokens de raciocínio se vierem;
   - o formato da resposta (uma linha na reescrita, três nas múltiplas, o trecho do HyDE);
   - se vem o `usage` com o custo, o modelo devolvido e a latência.
