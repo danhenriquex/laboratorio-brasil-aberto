@@ -72,7 +72,7 @@ def test_o_gasto_vai_para_o_orcamento(r5, capsys):
     assert lancamento["custo_usd"] == pytest.approx(0.004) and lancamento["fonte"] == "provedor"
     dados = json.loads((r5 / ARQUIVO).read_text(encoding="utf-8"))
     assert dados["custo"] == {"usd": pytest.approx(0.004), "fonte": "provedor"}
-    assert "custo US$ 0,0040 (provedor)" in capsys.readouterr().out
+    assert "custo US$ 0,004 (provedor)" in capsys.readouterr().out
 
 
 def test_erro_do_provedor_deixa_incompleta_e_lanca_o_gasto(r5, capsys):

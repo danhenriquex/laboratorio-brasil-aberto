@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import time
 from collections.abc import Callable
@@ -23,7 +24,8 @@ import numpy as np
 from jsonschema import Draft202012Validator
 
 from rag_trilha.indice import nome_da_pasta
-from rag_trilha.orcamento import NENHUM, Custo
+from rag_trilha.modelos import ErroModelo, Preco
+from rag_trilha.orcamento import NENHUM, Custo, TetoAtingido
 from rag_trilha.transformacao import ConfigTransformacao, ErroTransformacao
 from rag_trilha.transformacao.prompts import ErroFormato, ler_resposta, mensagens
 
@@ -111,7 +113,7 @@ def _uma_chamada(modelo, tecnica: str, config: ConfigTransformacao, texto: str, 
 
 def transformar_pergunta(config: ConfigTransformacao, modelo, pergunta, ao_gastar=None) -> tuple[dict, str | None, Custo]:
     """A entrada de uma pergunta no arquivo; nas múltiplas com o HyDE, duas chamadas, e os quatro textos juntos."""
-    chamadas = [(config.tecnica, config.versoes)] + ([("hyde", 1)] if config.inclui_hyde else [])
+    chamadas = _chamadas(config)
     textos, custo, tempo_ms, versao, caiu = [], NENHUM, 0.0, None, False
     for tecnica, versoes in chamadas:
         lidos, gasto, ms, devolvido = _uma_chamada(modelo, tecnica, config, pergunta.texto, versoes, ao_gastar)
@@ -152,7 +154,12 @@ def gerar(
     for posicao, pergunta in enumerate(perguntas[:ate] if ate else perguntas, start=1):
         if pergunta.id in feitas:
             continue
-        entrada, versao, custo = transformar_pergunta(config, modelo, pergunta, ao_gastar)
+        try:
+            entrada, versao, custo = transformar_pergunta(config, modelo, pergunta, ao_gastar)
+        except (ErroModelo, TetoAtingido) as erro:
+            _gravar(caminho, dados)
+            raise ErroTransformacao(f"a transformação falhou na pergunta {pergunta.id} ({posicao} de {len(perguntas)}): {erro}; "
+                                    "as transformações ficam incompletas", saida=3) from None
         dados["perguntas"].append(entrada)
         dados["versao_modelo"] = versao or dados["versao_modelo"]
         _custo_total(dados, custo)
@@ -166,6 +173,25 @@ def gerar(
     dados["perguntas"].sort(key=lambda p: ordem.get(p["pergunta"], len(ordem)))
     _gravar(caminho, dados)
     return dados
+
+
+def _chamadas(config: ConfigTransformacao) -> list[tuple[str, int]]:
+    return [(config.tecnica, config.versoes)] + ([("hyde", 1)] if config.inclui_hyde else [])
+
+
+def estimar_transformacoes(config: ConfigTransformacao, perguntas: list, *, preco_embedding_por_milhao: float = 0.0
+                           ) -> tuple[int, float, float]:
+    """O pior caso das perguntas: cerca de 3 caracteres por token na entrada e o `max_tokens` inteiro na saída, e cada
+    texto gerado vetorizado com até `max_tokens` tokens. Devolve os tokens do modelo e os dólares do modelo e do embedding."""
+    preco = Preco(**config.preco) if config.preco else Preco(0.0, 0.0)
+    entrada = saida = textos = 0
+    for pergunta in perguntas:
+        for tecnica, versoes in _chamadas(config):
+            entrada += math.ceil(len(mensagens(tecnica, config.prompt, pergunta.texto)[0]["content"]) / 3)
+            saida += config.max_tokens
+            textos += versoes
+    embedding = textos * config.max_tokens * preco_embedding_por_milhao / 1e6
+    return entrada + saida, preco.custo(entrada, saida), embedding
 
 
 def faltam(dados: dict, perguntas: list) -> list[str]:
@@ -240,6 +266,17 @@ def percentis_do_tempo(dados: dict) -> dict:
 
 
 __all__ = [
-    "DIR_TRANSFORMACOES", "ESQUEMA_TRANSFORMACOES", "caminho_das_transformacoes", "conferir_transformacoes", "existentes",
-    "faltam", "gerar", "ler_transformacoes", "percentis_do_tempo", "transformar_pergunta", "vetores_por_pergunta", "vetorizar",
+    "DIR_TRANSFORMACOES",
+    "ESQUEMA_TRANSFORMACOES",
+    "caminho_das_transformacoes",
+    "conferir_transformacoes",
+    "estimar_transformacoes",
+    "existentes",
+    "faltam",
+    "gerar",
+    "ler_transformacoes",
+    "percentis_do_tempo",
+    "transformar_pergunta",
+    "vetores_por_pergunta",
+    "vetorizar",
 ]

@@ -48,6 +48,7 @@ class RespostaModelo:
     texto: str
     custo: Custo
     truncada: bool = False  # o provedor parou no max_tokens (finish_reason "length")
+    modelo: str | None = None  # o modelo que o provedor devolveu, quando vem
 
 
 class Modelo(Protocol):
@@ -133,7 +134,9 @@ class ModeloLiteLLM:
             raise ErroModelo(
                 f"{self.nome}: resposta vazia (fim: {fim}, {saida} de {max_tokens} tokens de saída)", custo=custo
             )
-        return RespostaModelo(texto=str(texto), custo=custo, truncada=fim == "length")
+        devolvido = _campo(resposta, "model")
+        return RespostaModelo(texto=str(texto), custo=custo, truncada=fim == "length",
+                              modelo=str(devolvido) if devolvido else None)
 
 
 def criar_modelo(definicao: dict, configuracao: Configuracao, chamar: Callable[..., Any] | None = None) -> ModeloLiteLLM:
