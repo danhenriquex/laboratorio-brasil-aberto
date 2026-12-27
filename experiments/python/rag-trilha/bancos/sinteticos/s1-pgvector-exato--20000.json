@@ -1,0 +1,49 @@
+{
+  "configuracao": "s1-pgvector-exato",
+  "n": 20000,
+  "dimensao": 3072,
+  "semente": 18,
+  "consultas": 50,
+  "vizinhos": 100,
+  "carga": {
+    "banco": {
+      "nome": "pgvector",
+      "versao": "18.7",
+      "extensao": "1.0.0",
+      "imagem": "pgvector/pgvector:1.0.0-pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+      "cliente": "psycopg 3.3.11"
+    },
+    "indice": {
+      "tipo": "exato",
+      "precisao": "vector",
+      "distancia": "cosseno",
+      "parametros": {}
+    },
+    "vetores": {
+      "enviados": 20000,
+      "no_banco": 20000,
+      "no_grafo": null
+    },
+    "tempo_carga_s": 29.027,
+    "tempo_indice_s": 0.045,
+    "espaco_bytes": 279109632,
+    "memoria_repouso_mb": 168.4
+  },
+  "latencia_cliente_ms": {
+    "p50": 387.204,
+    "p95": 494.494
+  },
+  "latencia_no_banco_ms": {
+    "p50": 377.018,
+    "p95": 525.428
+  },
+  "latencia_numpy_ms": {
+    "p50": 16.447,
+    "p95": 28.738
+  },
+  "vizinhos_devolvidos": {
+    "menor": 100,
+    "mediana": 100
+  },
+  "data": "2026-12-27T02:51:37.748919+00:00"
+}

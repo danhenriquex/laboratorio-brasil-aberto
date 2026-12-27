@@ -178,8 +178,8 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Purpose**: mais candidatos no HNSW e a tendência com mais vetores. Saem primeiro se o timebox apertar.
 
-- [ ] T016 Criar `s1-pgvector-hnsw-ef100.yaml`, `s1-qdrant-hnsw-ef100.yaml` e, se o `ef_search` padrão do ChromaDB for menor que 100, `s1-chroma-hnsw-ef100.yaml`. Rodar cada uma duas vezes, comparar com a do padrão e com a densa do R3, e registrar em `S/verificacao-real-<data>.md` quanto recall voltou e quanto tempo custou.
-- [ ] T017 O corpus sintético (research R10): o comando `sintetico <configuração> --n 20000`, com testes de geração (semente fixa, norma 1, a dimensão) e de registro, com o banco falso. Medir, em cada banco, a carga, o índice, o espaço, a memória e a latência com busca exata e com HNSW. Tentar 50.000 só se couber na memória. Registrar.
+- [x] T016 Criar `s1-pgvector-hnsw-ef100.yaml`, `s1-qdrant-hnsw-ef100.yaml` e, se o `ef_search` padrão do ChromaDB for menor que 100, `s1-chroma-hnsw-ef100.yaml`. Rodar cada uma duas vezes, comparar com a do padrão e com a densa do R3, e registrar em `S/verificacao-real-<data>.md` quanto recall voltou e quanto tempo custou.
+- [x] T017 O corpus sintético (research R10): o comando `sintetico <configuração> --n 20000`, com testes de geração (semente fixa, norma 1, a dimensão) e de registro, com o banco falso. Medir, em cada banco, a carga, o índice, o espaço, a memória e a latência com busca exata e com HNSW. Tentar 50.000 só se couber na memória. Registrar.
 
 **Checkpoint**: parar para o usuário aprovar o PR das opcionais.
 

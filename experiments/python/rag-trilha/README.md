@@ -183,6 +183,7 @@ busca:
   - no HNSW do pgvector, mede com a varredura iterativa (`strict_order`) e sem ela (`off`), cada uma como uma variante;
   - grava `bancos/filtros/<configuração>--<lei>.json` com o texto da consulta em cada banco; recusa a carga feita antes do filtro (sem `alteracoes`): `rode indexar <configuração> --refazer`.
 - **`juncao <configuração>`** (US2): no pgvector, os vizinhos com a fonte numa consulta SQL só (os vizinhos numa subconsulta, para o índice continuar no plano), conferidos contra a busca sozinha, com a latência das duas; nos outros, grava o que seria preciso fazer fora do banco. O registro vai para `bancos/filtros/<configuração>--juncao.json`.
+- **`sintetico <configuração> --n 20000`** (opcional, research R10): o mesmo banco e o mesmo índice da configuração com vetores aleatórios (normal padrão, norma 1, semente 18) no lugar do CTB. Mede a carga, o índice, o espaço, a memória em repouso e a latência de 50 perguntas aleatórias no cliente, dentro do banco e na busca exata em NumPy no mesmo tamanho; não mede recall. Grava `bancos/sinteticos/<configuração>--<n>.json`. A carga fica no banco com o nome `<configuração>--sintetico-<n>`, e a rodada do conjunto recusa até um `indexar --refazer`.
 - **Nos testes**, os bancos entram por uma fábrica (`main(..., fabrica_banco=...)`) e o teste usa um banco falso em NumPy (`tests/banco_falso.py`). A trava do `conftest.py` falha a sessão se `psycopg`, `qdrant_client` ou `chromadb` forem importados.
 
 ## Variáveis

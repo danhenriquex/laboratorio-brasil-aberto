@@ -333,3 +333,57 @@ Todos devolveram só dispositivos com a lei.
 - **A junção é a vantagem própria do pgvector:** a procedência (Constituição II) vem na mesma consulta, sem custo medível.
 
 **Desligados:** cada banco com `down -v`, o diretório `dados/bancos/<banco>` apagado, e o `docker ps` vazio depois de cada um.
+
+## T016 · Opcional: o HNSW com 100 candidatos
+
+Cada configuração rodou duas vezes. Para separar o efeito do número de candidatos do acaso da montagem do grafo, o padrão foi montado de novo no mesmo contêiner e também rodou duas vezes. O ChromaDB ficou de fora, como a tarefa prevê: o `ef_search` padrão dele já é 100.
+
+| configuração | vizinhos em comum, 30 / 100 | recall com 2.000 / 4.000 | no banco, p50 | no cliente, p50 / p95 |
+|---|---|---|---|---|
+| exata em NumPy (densa do R3) | 1 / 1 | 0,754 / 0,939 | — | 1,5 ms |
+| pgvector HNSW, `ef_search` 40 (padrão) | 0,992 / 0,987 | 0,743 / 0,928 | 3,2 ms | 5,9 / 7,1–7,5 ms |
+| pgvector HNSW, `ef_search` 100 | **0,999 / 0,991** | **0,754 / 0,939** | 3,3 ms | 6,0–6,3 / 7,1–9,7 ms |
+| Qdrant HNSW, `hnsw_ef` padrão | 0,998 / 1,000 | 0,754 / 0,939 | 2,1 ms | 5,7–5,8 / 7,2–7,8 ms |
+| Qdrant HNSW, `hnsw_ef` 100 | 0,998 / 1,000 | 0,754 / 0,939 | 2,1 ms | 5,7–5,8 / 6,8–7,4 ms |
+
+As duas rodadas de cada configuração deram o mesmo recall e os mesmos vizinhos em comum. A latência variou no máximo 0,3 ms no p50.
+
+- **pgvector:** com 100 candidatos, o recall volta ao da exata. A diferença é uma pergunta só: a cc-10 ganha o essencial (caso concreto 0,590 → 0,641 com 2.000 caracteres; p = 1,0). É o desempate entre gêmeos idênticos da T010. Com mais candidatos, o gêmeo que a exata escolhe entra na lista. O tempo dentro do banco sobe 0,1 ms, menos que a variação entre rodadas.
+- **O grafo do pgvector também muda entre montagens:** os vizinhos em comum do padrão foram 0,988 / 0,979 na T010 e na T015, e agora 0,992 / 0,987. O recall da trilha ficou em 0,743 nas três montagens.
+- **Qdrant:** nenhuma diferença. A explicação provável, não conferida no código, é que o Qdrant busca com um feixe de pelo menos `limit` candidatos. Com `limit` 100, o padrão já vale 100.
+
+**O que isso mostra para o S1:** no pgvector, o `ef_search` 100 devolve a régua sem custo medível de tempo, e é o ajuste a levar para o produto se ele usar o HNSW. No Qdrant e no ChromaDB, o padrão já basta.
+
+**Desligados:** `down -v` em cada banco, os diretórios `dados/bancos/<banco>` apagados e o `docker ps` vazio.
+
+## T017 · Opcional: o corpus sintético (research R10)
+
+Os vetores foram gerados pelo comando `sintetico <configuração> --n <n>`: normal padrão, norma 1, 3.072 dimensões, semente 18. Cada medida usou 50 perguntas aleatórias de outra sequência da mesma semente, depois de 5 consultas de aquecimento. Ao lado, a busca exata em NumPy no mesmo tamanho, ordenando tudo como a densa do R3 (1,5 ms com 1.910 vetores). O recall não é medido. Custo zero. A máquina tem 8 GB, e o Docker usa 4 GB.
+
+| banco e índice | n | carga + índice | espaço | memória em repouso | cliente, p50 / p95 | dentro do banco, p50 | NumPy exata, p50 |
+|---|---|---|---|---|---|---|---|
+| pgvector exato (`vector`) | 20.000 | 29 s + 0 s | 279 MB | 168 MB | 387 / 494 ms | 377 ms | 16,4 ms |
+| pgvector HNSW (`halfvec`) | 20.000 | 30 s + **298 s** | 443 MB | 177 MB | 34,8 / 44,8 ms | 16,9 ms | 17,4 ms |
+| Qdrant exato (`exact`) | 20.000 | 36 s + 47 s | 329 MB | 411 MB | 39,8 / 42,7 ms | 33,6 ms | 17,3 ms |
+| Qdrant HNSW | 20.000 | 56 s + 47 s | 355 MB | 429 MB | **14,5 / 17,4 ms** | **8,3 ms** | 17,5 ms |
+| ChromaDB HNSW | 20.000 | 125 s | 272 MB | 343 MB | 18,5 / 23,3 ms | não informa | 17,2 ms |
+| Qdrant HNSW | 50.000 | 133 s + 82 s | 718 MB | 450 MB | **20,7 / 39,7 ms** | 9,8 ms | 49,6 ms |
+| ChromaDB HNSW | 50.000 | 432 s | 922 MB | 1.017 MB | **20,8 / 31,4 ms** | não informa | 51,9 ms |
+
+Todas as medidas devolveram os 100 vizinhos pedidos.
+
+- **Onde o índice aproximado passa a valer:**
+  - **Com 1.910 vetores**, nenhum banco chega perto da exata em NumPy no processo (1,5 ms contra 6 a 7 ms no cliente).
+  - **Com 20.000**, o HNSW do Qdrant já é mais rápido que ela: 14,5 contra 17,5 ms. O do ChromaDB empata.
+  - **Com 50.000**, o HNSW do Qdrant e o do ChromaDB levam um terço do tempo da exata (cerca de 21 ms contra 50 ms). O tempo deles quase não cresce, e o da exata cresce na proporção dos vetores.
+- **A busca exata dentro do banco é a pior escolha:**
+  - **pgvector em `vector`:** 387 ms com 20.000, 23 vezes a exata em NumPy;
+  - **Qdrant:** 40 ms.
+- **O índice do pgvector é o mais caro de montar:** 298 s com 20.000 vetores, contra 47 s no Qdrant. O Postgres avisou `hnsw graph no longer fits into maintenance_work_mem after 9752 tuples`. Com o padrão de 64 MB, metade do grafo foi montada fora da memória. O aviso fica nos `parametros.avisos` da carga. No produto, o `maintenance_work_mem` teria de subir durante a montagem; o efeito disso não foi medido. Dentro do banco, a busca dele (16,9 ms) empata com a exata em NumPy. No cliente, ela leva o dobro (34,8 ms): é a conversão de 100 vetores de texto pela rede.
+- **O Qdrant passa a montar o grafo sozinho:** com 20.000 vetores, até a configuração exata, que usa os padrões, montou o grafo (20.000 vetores no grafo). Com 1.910, os segmentos ficavam abaixo do `indexing_threshold` padrão de 10.000 KB, e ele não montava. A busca exata segue exata, porque a consulta pede `exact`.
+- **O ChromaDB monta o índice durante a carga:** 432 s para 50.000 vetores, e 1 GB de memória em repouso.
+- **Correção no caminho:** o prazo de 30 s por comando, que a sessão do pgvector aplica, derrubava o `CREATE INDEX` do sintético. Agora ele fica desligado durante a carga e volta para as consultas.
+
+**Ficaram de fora:** o pgvector com 50.000 (exato e HNSW) e o Qdrant exato com 50.000. A medida do Qdrant exato foi interrompida durante a montagem do grafo, porque a máquina esquentou. Só o índice do pgvector levaria uns 15 minutos de CPU cheia. A tendência já aparece com os outros.
+
+**Desligados:** `down -v` em cada banco, os diretórios `dados/bancos/<banco>` apagados e o `docker ps` vazio.

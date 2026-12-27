@@ -1,0 +1,57 @@
+{
+  "configuracao": "s1-qdrant-hnsw",
+  "n": 50000,
+  "dimensao": 3072,
+  "semente": 18,
+  "consultas": 50,
+  "vizinhos": 100,
+  "carga": {
+    "banco": {
+      "nome": "qdrant",
+      "versao": "1.21.0",
+      "extensao": null,
+      "imagem": "qdrant/qdrant:v1.21.0@sha256:2cbc4543e574deb7df55e41eea0acfe577765ed5c3eebd850e9b6000466aeb23",
+      "cliente": "qdrant-client 1.21.0"
+    },
+    "indice": {
+      "tipo": "hnsw",
+      "precisao": "float32",
+      "distancia": "cosseno",
+      "parametros": {
+        "m": 16,
+        "ef_construct": 100,
+        "full_scan_threshold": 10,
+        "indexing_threshold": 1,
+        "default_segment_number": 0,
+        "segmentos": 4,
+        "busca": {}
+      }
+    },
+    "vetores": {
+      "enviados": 50000,
+      "no_banco": 50000,
+      "no_grafo": 50000
+    },
+    "tempo_carga_s": 133.292,
+    "tempo_indice_s": 82.196,
+    "espaco_bytes": 717553664,
+    "memoria_repouso_mb": 449.8
+  },
+  "latencia_cliente_ms": {
+    "p50": 20.665,
+    "p95": 39.7
+  },
+  "latencia_no_banco_ms": {
+    "p50": 9.832,
+    "p95": 17.679
+  },
+  "latencia_numpy_ms": {
+    "p50": 49.567,
+    "p95": 116.615
+  },
+  "vizinhos_devolvidos": {
+    "menor": 100,
+    "mediana": 100
+  },
+  "data": "2026-12-27T03:17:40.305485+00:00"
+}

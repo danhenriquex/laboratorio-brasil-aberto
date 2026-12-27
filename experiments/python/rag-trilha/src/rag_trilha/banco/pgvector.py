@@ -183,6 +183,22 @@ class Pgvector:
         return self._um(f"SELECT configuracao FROM {TABELA_CARGA} LIMIT 1")
 
     def carregar(self, ids, matriz, metadados, *, configuracao: str, fonte: dict | None = None) -> dict:
+        # o prazo de 30 s é das consultas; a carga do sintético (T017) passa dele no COPY e no CREATE INDEX
+        self._executar("SET statement_timeout = 0")
+        avisos: list[str] = []
+
+        def guardar(aviso) -> None:
+            if not aviso.message_primary.endswith("skipping"):  # o DROP IF EXISTS de uma tabela que não havia
+                avisos.append(aviso.message_primary)
+
+        self.conexao.add_notice_handler(guardar)
+        try:
+            return self._carregar(ids, matriz, metadados, configuracao=configuracao, fonte=fonte, avisos=avisos)
+        finally:
+            self.conexao.remove_notice_handler(guardar)
+            self._executar(f"SET statement_timeout = '{PRAZO_CONSULTA}'")
+
+    def _carregar(self, ids, matriz, metadados, *, configuracao: str, fonte: dict | None, avisos: list[str]) -> dict:
         matriz = np.asarray(matriz, dtype=np.float32)
         self.dimensao = matriz.shape[1]
         self._executar(f"DROP TABLE IF EXISTS {TABELA_CARGA}, {TABELA}, {TABELA_FONTE}")
@@ -218,7 +234,7 @@ class Pgvector:
                 "tipo": self.config.indice,
                 "precisao": self.config.precisao,
                 "distancia": "cosseno",
-                "parametros": self._parametros_efetivos(matriz[0]),
+                "parametros": {**self._parametros_efetivos(matriz[0]), **({"avisos": list(avisos)} if avisos else {})},
             },
             "vetores": {"enviados": len(ids), "no_banco": self._um(f"SELECT count(*) FROM {TABELA}"), "no_grafo": None},
             "tempo_carga_s": round(tempo_carga, 3),

@@ -13,6 +13,7 @@ Os comandos rodam em `experiments/python/rag-trilha`. Os bancos sobem com `docke
 | consulta com filtro | `filtro s1-pgvector-hnsw [--lei <lei>]` | `filtro <lei> (N dispositivos, amplo\|seletivo\|escolhida) [variante]: vieram em média X de E, todos com o atributo: sim; vizinhos em comum: Y; latência p50 Z ms` (E: os esperados, até 30) | 0 |
 | carga feita antes do filtro | `filtro s1-qdrant-hnsw` | `a carga de s1-qdrant-hnsw não tem as alteracoes; rode indexar s1-qdrant-hnsw --refazer` | 2 |
 | junção | `juncao s1-pgvector-hnsw` | `junção numa consulta: sim; os mesmos vizinhos da busca sozinha em N de N, na mesma ordem em M; latência p50 X ms com a fonte, Y ms sem` (nos outros: `junção numa consulta: não; …`) | 0 |
+| corpus sintético (opcional) | `sintetico s1-qdrant-hnsw --n 20000` | `sintético de 20000 vetores em 3072 dimensões no qdrant (hnsw): carga X s, índice Y s; espaço Z MB; memória em repouso W MB` e `latência no cliente: p50 … ms, p95 … ms; dentro do banco: p50 … ms; busca exata em NumPy: p50 … ms; vizinhos devolvidos: menor N` | 0 |
 | banco desconhecido ou parâmetro que o banco não tem | qualquer | `banco desconhecido: X` / `o banco qdrant não conhece o parâmetro ef_search` | 2 |
 | `halfvec` fora do pgvector, ou `hnsw` em `vector` no pgvector | `indexar` | `o hnsw do pgvector só indexa 3072 dimensões em halfvec` | 2 |
 
