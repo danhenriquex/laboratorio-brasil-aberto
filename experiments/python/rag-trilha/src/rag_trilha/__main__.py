@@ -680,6 +680,11 @@ def _rodar(config: Configuracao, args) -> int:
     return 0
 
 
+def _usd4(valor: float) -> str:
+    """Estimativa com 4 casas, para não arredondar para o teto (US$ 0,0496 não vira US$ 0,05)."""
+    return f"US$ {valor:.4f}".replace(".", ",")
+
+
 def _transformar(config: Configuracao, args) -> int:
     """R5: transforma as perguntas com essenciais uma vez, com retomada, e vetoriza os textos (research R3 e R6).
 
@@ -719,7 +724,7 @@ def _transformar(config: Configuracao, args) -> int:
     alvo = len(perguntas) if args.vetorizar else len(pendentes)
     print(
         f"{alvo} perguntas, técnica {transformacao.tecnica}, ≈ {tokens:_} tokens; ".replace("_", ".")
-        + f"estimativa {reais(estimativa)} (transformação {reais(usd_modelo)}, embedding {reais(usd_embedding)}; "
+        + f"estimativa {_usd4(estimativa)} (transformação {_usd4(usd_modelo)}, embedding {_usd4(usd_embedding)}; "
         + f"teto da configuração {reais(teto) if teto is not None else 'sem teto'}; restam {reais(restam)} no orçamento)"
     )
     if args.estimar:

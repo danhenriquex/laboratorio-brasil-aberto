@@ -48,3 +48,17 @@ As duas referências rodaram de novo com o código da fundação (o bloco `trans
 | `2026-12-27-192715-r4-voyage-artigo` | 1,000 | **0,842** | **0,982** | **0,983** | **0,609** |
 
 Os oito números batem até a terceira casa com o ponto de partida da spec (SC-002). A Voyage registra 30 pares por pergunta, nenhum cortado, e a latência guardada do R4 (p50 884 ms, p95 1.159 ms). Estas duas rodadas são as referências do R5.
+
+## T008: transformações das três técnicas (2026-12-27)
+
+Aprovado pelo usuário depois do `--estimar`. A estimativa pessimista de múltiplas (US$ 0,0571, com 3 versões vetorizadas) passava do teto de US$ 0,05; o teto de `r5-multiplas.yaml` subiu para US$ 0,08, com aprovação. É só a trava de gasto, não um parâmetro da medição. A linha da estimativa passou a mostrar 4 casas, para não arredondar para o teto.
+
+| Técnica | Estimativa (pior caso) | Gasto real (modelo + vetores) | Na original | Latência p50 / p95 |
+|---|---|---|---|---|
+| reescrita | US$ 0,0496 | US$ 0,0071 + US$ 0,0004 | 0 | 1523 / 2125 ms |
+| múltiplas | US$ 0,0571 | US$ 0,0102 + US$ 0,0006 | 0 | 1480 / 1798 ms |
+| HyDE | US$ 0,0497 | US$ 0,0165 + US$ 0,0011 | 0 | 1673 / 1932 ms |
+
+Total de US$ 0,0359 nas 59 perguntas, lançado no `orcamento.json`. Nenhuma pergunta caiu na original.
+
+**O que se vê nos textos, antes de medir:** o modelo põe número de artigo da memória dele em 17 reescritas, em 18 perguntas de múltiplas e em 6 de HyDE (que pedia `[X]` e às vezes escreve `[Sem Número]`). Nas amostras conferidas o número está certo (art. 305 para a fuga do local, art. 176 para a omissão de socorro). Ganho que venha disso depende de o modelo conhecer a lei; no CTB ele conhece, numa norma menos citada talvez não. Fica para a análise da T009 e do fechamento, sem mexer no prompt.

@@ -1,0 +1,792 @@
+{
+ "tecnica": "hyde",
+ "prompt": "r5-v1",
+ "modelo": "google/gemini-3.5-flash-lite",
+ "versoes": 1,
+ "inclui_hyde": false,
+ "versao_modelo": "google/gemini-3.5-flash-lite",
+ "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+ "versao_conjunto": 1,
+ "estado": "completa",
+ "data": "2026-12-27T19:42:22.109986+00:00",
+ "perguntas": [
+  {
+   "pergunta": "lit-01",
+   "textos": [
+    "Art. [Sem Número] Afastar-se o condutor do veículo do local do acidente, fugindo à responsabilidade penal ou civil que lhe possa ser atribuída, com o fim de se soterrar a ocorrência, evadir-se da responsabilidade ou ocultar sua identidade. Parágrafo único. Incorre na mesma pena quem, após o sinistro, deixa de prestar imediato socorro à vítima, quando possível fazê-lo sem risco pessoal, ou de adotar providências para salvaguardá-la."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 86,
+    "saida": 116
+   },
+   "custo_usd": 0.0003158,
+   "tempo_ms": 3288.046
+  },
+  {
+   "pergunta": "lit-02",
+   "textos": [
+    "Art. [Pendente] Deixar o condutor envolvido em acidente de trânsito com vítima de prestar ou providenciar socorro à vítima, podendo fazê-lo, de adotar providências para evitar perigo ao trânsito, de preservar o local para perícia, ou de identificar-se ao policial: Infração – gravíssima; Penalidade – multa (multiplicada por cinco) e suspensão do direito de dirigir; Medida administrativa – recolhimento do documento de habilitação e retenção do veículo."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 89,
+    "saida": 117
+   },
+   "custo_usd": 0.0003192,
+   "tempo_ms": 1537.612
+  },
+  {
+   "pergunta": "lit-03",
+   "textos": [
+    "Art. [...] A alteração da capacidade psicomotora decorrente da influência de álcool será constatada por, pelo menos, um dos seguintes meios: I – teste de alcoolemia; II – exames clínicos que atestem sinais de alteração; III – vídeo, testemunhas ou outros meios de prova em direito admitidos, que demonstrem a forma na condução do veículo; ou IV – perícia. Parágrafo único. Os exames, testes ou perícias poderão ser exigidos pela autoridade de trânsito ou seus agentes."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 101,
+    "saida": 124
+   },
+   "custo_usd": 0.0003403,
+   "tempo_ms": 1857.708
+  },
+  {
+   "pergunta": "lit-04",
+   "textos": [
+    "Art. [...] Quando o veículo for obrigado a permanecer imobilizado em faixa de trânsito em virtude de pane, acidente ou queda de carga, o condutor deverá imediatamente providenciar a sinalização de advertência regulamentar, por meio do acionamento do pisca-alerta e da colocação do triângulo de segurança ou dispositivo equivalente, à distância apropriada, de forma a acautelar os demais utentes da via e evitar novos eventos danosos."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 94,
+    "saida": 98
+   },
+   "custo_usd": 0.0002732,
+   "tempo_ms": 1703.027
+  },
+  {
+   "pergunta": "lit-05",
+   "textos": [
+    "Art. [...] O uso do pisca-alerta deverá ser acionado nas seguintes situações: I – em imobilizações ou em situações de emergência; II – quando a sinalização de regulamentação da via assim o determinar; ou III – em circunstâncias em que o veículo represente perigo iminente ou grave risco à segurança do trânsito, exigindo máxima atenção dos demais condutores."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 92,
+    "saida": 90
+   },
+   "custo_usd": 0.0002526,
+   "tempo_ms": 1495.151
+  },
+  {
+   "pergunta": "lit-06",
+   "textos": [
+    "Art. [...] Ao condutor de veículo, nos casos de envolvimento em sinistro de trânsito que resulte em vítima, não se imporá a prisão em flagrante nem se exigirá fiança, desde que preste pronto e integral socorro à pessoa injured, não fugindo do local do fato para eximir-se de responsabilidade penal ou civil que lhe possa ser atribuída."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 91,
+    "saida": 83
+   },
+   "custo_usd": 0.0002348,
+   "tempo_ms": 1634.808
+  },
+  {
+   "pergunta": "lit-07",
+   "textos": [
+    "Art. [...] Aplica-se a pena de reclusão de 2 (dois) a 5 (cinco) anos, além de suspensão ou proibição de se obter a permissão ou a habilitação para dirigir veículo automotor, ao condutor que pratica homicídio culposo na direção de veículo automotor sob a influência de álcool ou de outra substância psicoativa que determine dependência."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 89,
+    "saida": 87
+   },
+   "custo_usd": 0.0002442,
+   "tempo_ms": 1480.79
+  },
+  {
+   "pergunta": "lit-08",
+   "textos": [
+    "Art. [X] Onde não houver sinalização regulamentadora, a velocidade máxima nas vias urbanas do tipo local será de trinta quilômetros por hora."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 38
+   },
+   "custo_usd": 0.0001241,
+   "tempo_ms": 1402.288
+  },
+  {
+   "pergunta": "lit-09",
+   "textos": [
+    "Art. [...] A prática de infração de natureza gravíssima, conforme classificada no art. 258 deste Código, acarretará ao condutor infrator a atribuição de 7 (sete) pontos no prontuário, a serem computados para os fins de controle do sistema de pontuação integrado estabelecido no art. 261, independentemente da aplicação das penalidades pecuniárias e medidas administrativas cabíveis."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 91,
+    "saida": 93
+   },
+   "custo_usd": 0.0002598,
+   "tempo_ms": 1720.79
+  },
+  {
+   "pergunta": "lit-10",
+   "textos": [
+    "Art. [X] Nos crimes de trânsito de lesão corporal culposa ou de homicídio culposo, a pena privativa de liberdade poderá ser substituída por pena restritiva de direitos, desde que o agente não seja reincidente em crime dessa natureza, não tenha se evadido do local do acidente, não tenha tentado fugir à responsabilidade penal e o juiz, fundamentadamente, ateste a adequação da medida, consideradas as circunstâncias do caso concreto."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 96,
+    "saida": 105
+   },
+   "custo_usd": 0.0002913,
+   "tempo_ms": 1644.889
+  },
+  {
+   "pergunta": "par-01",
+   "textos": [
+    "Art. [...] É proibido ao motorista manusear, segurar ou utilizar telefone celular, smartphone ou qualquer outro equipamento de comunicação enquanto o veículo estiver em movimento, ainda que imobilizado temporariamente por semáforo, retenção ou congestionamento. Parágrafo único. A simples ação de manter o aparelho em contato com as mãos, independentemente de estar ou não em uso ativo de chamada ou mensagem, caracteriza infração de trânsito."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 96
+   },
+   "custo_usd": 0.0002652,
+   "tempo_ms": 1689.011
+  },
+  {
+   "pergunta": "par-02",
+   "textos": [
+    "Art. [...] É obrigatório o uso do cinto de segurança para todos os ocupantes do veículo, inclusive para os passageiros transportados no banco traseiro, em vias de todo o território nacional. Parágrafo único. A obrigatoriedade aplica-se a veículos de qualquer espécie, ressalvados os casos específicos regulamentados pelo Conselho Nacional de Trânsito – CONTRAN."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 80,
+    "saida": 84
+   },
+   "custo_usd": 0.000234,
+   "tempo_ms": 1575.692
+  },
+  {
+   "pergunta": "par-03",
+   "textos": [
+    "Art. [X] As crianças com idade inferior a dez anos que não tenham atingido 1,45 m de altura devem ser transportadas nos bancos traseiros do veículo, em dispositivo de retenção adequado para cada idade, peso e altura, exceto nas hipóteses regulamentadas pelo CONTRAN. Parágrafo único. O transporte de criança no banco dianteiro será permitido excepcionalmente quando o veículo for fabricado com apenas duas portas ou quando a capacidade do banco traseiro já estiver esgotada."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 81,
+    "saida": 109
+   },
+   "custo_usd": 0.0002968,
+   "tempo_ms": 1738.211
+  },
+  {
+   "pergunta": "par-04",
+   "textos": [
+    "Art. [X] Conduzir motocicleta, motoneta ou ciclomotor sem o uso do capacete de segurança com viseira ou óculos protetores e vestuário de acordo com as normas e especificações do CONTRAN: Infração – gravíssima; Penalidade – multa; Medida administrativa – retenção do veículo até a regularização e recolhimento do documento de habilitação. Parágrafo único. A infração prevista neste artigo incidirá diretamente na suspensão imediata do direito de dirigir."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 82,
+    "saida": 126
+   },
+   "custo_usd": 0.0003396,
+   "tempo_ms": 1717.003
+  },
+  {
+   "pergunta": "par-05",
+   "textos": [
+    "Art. [X] Transitar em velocidade superior à máxima permitida para o local,, quando a referida velocidade for superior à máxima em mais de 20% (vinte por cento) até 50% (cinquenta por cento): Infração – grave; Penalidade – multa."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 87,
+    "saida": 68
+   },
+   "custo_usd": 0.0001961,
+   "tempo_ms": 1449.117
+  },
+  {
+   "pergunta": "par-06",
+   "textos": [
+    "Art. X. A recusa do condutor em se submeter a teste, exame clínico, perícia ou outro procedimento que permita certificar influência de álcool ou outra substância psicoativa, conforme o art. 165, ensejará as mesmas penalidades e medidas administrativas estabelecidas para a direção sob a influência dessas substâncias, independentemente do direito constitucional à não alto-incriminação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 85,
+    "saida": 85
+   },
+   "custo_usd": 0.000238,
+   "tempo_ms": 1575.701
+  },
+  {
+   "pergunta": "par-07",
+   "textos": [
+    "Art. [...] Conduzir veículo com a Carteira Nacional de Habilitação (CNH) vencida há mais de trinta dias constitui infração de trânsito. Parágrafo único. O condutor cujo prazo de validade da CNH esteja vencido por período inferior ou igual a trinta dias poderá realizar a direção de veículos automotores sem incorrer na penalidade prevista no caput, ressalvada a obrigatoriedade de renovação tempestiva do documento."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 85,
+    "saida": 105
+   },
+   "custo_usd": 0.000288,
+   "tempo_ms": 1665.881
+  },
+  {
+   "pergunta": "par-08",
+   "textos": [
+    "Art. [X] A habilitação para dirigir será suspensa, independentemente de outras penalidades previstas neste Código, quando o motorista acumular, no período de 12 (doze) meses, a seguinte contagem de pontos: I - 20 (vinte) pontos, caso conste 2 (duas) ou mais infrações gravíssimas na sua pontuação; II - 30 (trinta) pontos, caso conste 1 (uma) infração gravíssima; III - 40 (quarenta) pontos, caso não conste nenhuma infração gravíssima."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 83,
+    "saida": 135
+   },
+   "custo_usd": 0.0003624,
+   "tempo_ms": 1562.413
+  },
+  {
+   "pergunta": "par-09",
+   "textos": [
+    "Art. [X] Conduzir veículo automotor, ou entregar a sua direção a pessoa não habilitada, com cassação ou suspensão do direito de dirigir, gerando perigo de dano: Parágrafo único. Incorre nas mesmas penas o proprietário ou detentor da posse do veículo que o emprestar, ceder ou entregar, a qualquer título, a pessoa que não possua Carteira Nacional de Habilitação ou Permissão para Dirigir, independentemente da ocorrência de resultado lesivo."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 111
+   },
+   "custo_usd": 0.0003027,
+   "tempo_ms": 2203.141
+  },
+  {
+   "pergunta": "par-10",
+   "textos": [
+    "Art. [X] Participar, na via, de corrida, disputa ou competição automobilística não autorizada pela autoridade competente, gerando situação de risco à segurança pública ou privada: Pena – Detenção, suspensão da permissão ou habilitação para dirigir veículo automotor e apreensão do veículo, sem prejuízo das sanções administrativas cabíveis, consistentes em multa multiplicada por fator agravante e recolhimento imediato do documento de habilitação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 80,
+    "saida": 101
+   },
+   "custo_usd": 0.0002765,
+   "tempo_ms": 1664.513
+  },
+  {
+   "pergunta": "vn-01",
+   "textos": [
+    "Art. [...] Constitui crime de trânsito, punido na forma da lei, deixar o condutor do veículo, na ocasião de acidente, de prestar imediato socorro à vítima, ou, não podendo fazê-lo diretamente por justa causa, deixar de solicitar auxílio da autoridade pública. Parágrafo único. Incide nas mesmas penas o condutor que, fugindo do local do acidente, deixa de prestar socorro para evitar sua responsabilidade penal ou civil."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 103
+   },
+   "custo_usd": 0.0002827,
+   "tempo_ms": 1596.215
+  },
+  {
+   "pergunta": "vn-02",
+   "textos": [
+    "Dirigir sob a influência de álcool constitui infração gravíssima. A constatação da conduta, por teste, exame clínico, perícia ou outros sinais, implicará retenção do veículo até a apresentação de condutor habilitado, recolhimento do documento de habilitação e aplicação de penalidade pecuniária agravada. O motorista também estará sujeito à suspensão do direito de dirigir e, quando constatado índice superior ao limite legal, à responsabilização criminal nos termos da legislação específica."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 83,
+    "saida": 104
+   },
+   "custo_usd": 0.0002849,
+   "tempo_ms": 1780.834
+  },
+  {
+   "pergunta": "vn-03",
+   "textos": [
+    "Art. [X] Disputar corrida, promover ou participar, na via, de competição, exibição ou demonstração de perícia em manobra de veículo automotor, não autorizada pela autoridade competente: Parágrafo único. Incorre nas mesmas penas quem, por meio de qualquer forma de publicação, anúncio ou convocação, incita, promove ou convida para a realização das condutas descritas no caput, bem como o organizador do evento."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 92,
+    "saida": 101
+   },
+   "custo_usd": 0.0002801,
+   "tempo_ms": 1759.336
+  },
+  {
+   "pergunta": "vn-04",
+   "textos": [
+    "Art. [X] A Carteira Nacional de Habilitação será cassada: I - quando, sendo o condutor suspenso, vier a dirigir veículo; II - no caso de reincidência, no prazo de doze meses, das infrações específicas previstas neste Código; III - quando o condutor for condenado judicialmente por delito de trânsito. Parágrafo único. Decorridos dois anos da cassação da CNH, o infrator poderá requerer sua reabilitação, submetendo-se a todos os exames necessários à habilitação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 86,
+    "saida": 126
+   },
+   "custo_usd": 0.0003408,
+   "tempo_ms": 1811.813
+  },
+  {
+   "pergunta": "vn-05",
+   "textos": [
+    "Art. [...] Nas rodovias não sinalizadas, as velocidades máximas serão de: I – cento e dez quilômetros por hora para automóveis, camionetas e motocicletas; II – noventa quilômetros por hora para ônibus e micro-ônibus; III – setenta quilômetros por hora para os demais veículos. Parágrafo único. O órgão ou entidade com circunscrição sobre a via poderá estabelecer velocidades inferiores mediante sinalização regulamentada."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 87,
+    "saida": 104
+   },
+   "custo_usd": 0.0002861,
+   "tempo_ms": 1704.114
+  },
+  {
+   "pergunta": "vn-06",
+   "textos": [
+    "Art. [XX] O condutor envolvido em sinistro com vítima deverá, obrigatoriamente, adotar de imediato as seguintes providências no local: I – parar o veículo prontamente, mantendo-o sinalizado; II – prestar ou providenciar socorro à vítima; III – preservar o local para o trabalho da perícia técnica; IV – adotar providências para remover o veículo do local, quando determinado pela autoridade policial; V – identificar-se aos policiais e prestar as informações necessárias."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 85,
+    "saida": 114
+   },
+   "custo_usd": 0.0003105,
+   "tempo_ms": 1856.234
+  },
+  {
+   "pergunta": "vn-07",
+   "textos": [
+    "Art. [...] A pena decorrente de crime de trânsito é sempre agravada se o agente cometeu a infração: I - sem habilitação para dirigir veículo automotor; II - em desacordo com as exigências de segurança do veículo; III - com dano potencial para duas ou mais pessoas ou com grande risco de grave dano patrimonial; IV - conduzindo veículo de transporte de passageiros."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 91
+   },
+   "custo_usd": 0.0002527,
+   "tempo_ms": 1630.951
+  },
+  {
+   "pergunta": "vn-08",
+   "textos": [
+    "Art. [...] Dirigir veículo automotor sem possuir Permissão para Dirigir, Carteira Nacional de Habilitação ou Autorização para Conduzir Ciclomotor, ou ainda com o documento cassado ou com suspensão do direito de dirigir, gerando perigo de dano: Parágrafo único. Aplica-se em dobro a penalidade pecuniária quando o infrator for proprietário do veículo ou quando a conduta resultar em risco direto à segurança de pedestres ou demais usuários da via pública."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 86,
+    "saida": 112
+   },
+   "custo_usd": 0.0003058,
+   "tempo_ms": 1688.241
+  },
+  {
+   "pergunta": "vn-09",
+   "textos": [
+    "Art. [X] O transporte de crianças em veículos automotores obedecerá rigorosamente às normas de segurança estabelecidas pelo CONTRAN, devendo ser observados: I - no transporte em automóveis, o uso obrigatório do dispositivo de retenção adequado à idade, peso e altura, além do cinto de segurança no banco traseiro; II - no transporte em motocicletas, motonetas e ciclomotores, a idade mínima exigida por lei e o uso de capacete certificado."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 107
+   },
+   "custo_usd": 0.0002927,
+   "tempo_ms": 1629.743
+  },
+  {
+   "pergunta": "vn-10",
+   "textos": [
+    "Art. [X] A constatação de embriaguez ao volante ou a recusa à realização do teste, exame clínico, perícia ou outro procedimento que permita certificar o uso de álcool ou substância entorpecente acarretarão, cumulativamente, as seguintes medidas administrativas: I – retenção do veículo, até a apresentação de condutor habilitado; e II – recolhimento do documento de habilitação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 92,
+    "saida": 93
+   },
+   "custo_usd": 0.0002601,
+   "tempo_ms": 1711.774
+  },
+  {
+   "pergunta": "cc-01",
+   "textos": [
+    "Art. [X] O avanço do sinal vermelho do semáforo constitui infração de trânsito em qualquer horário, inclusive durante o período noturno, independentemente do fluxo de veículos na via. Parágrafo único. Excetuam-se do disposto no caput os locais e horários expressamente regulamentados pela autoridade de trânsito com circunscrição sobre a via, mediante sinalização específica que autorize a conversão à direita ou o seguimento com o semáforo vermelho."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 86,
+    "saida": 112
+   },
+   "custo_usd": 0.0003058,
+   "tempo_ms": 1683.489
+  },
+  {
+   "pergunta": "cc-02",
+   "textos": [
+    "Art. [X] A recusa do condutor em submeter-se a teste, exame clínico, perícia ou outro procedimento que permita certificar influência de álcool ou outra substância psicoativa, incorrerá nas mesmas penalidades e medidas administrativas estabelecidas para a direção sob sua influência, implicando a suspensão do direito de dirigir e o recolhimento do documento de habilitação, independentemente do direito de ampla defesa e do contraditório em processo administrativo regular."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 89,
+    "saida": 100
+   },
+   "custo_usd": 0.0002767,
+   "tempo_ms": 1623.151
+  },
+  {
+   "pergunta": "cc-03",
+   "textos": [
+    "Art. [X] O estacionamento de veículos sobre calçadas, passeios, ciclovias ou divisores de pista constitui infração de trânsito de natureza grave, sendo caracterizado e autuado de imediato pelo agente da autoridade de trânsito, independentemente do tempo de permanência do veículo no local. Parágrafo único. A constatação da irregularidade gera a lavratura do auto de infração e a consequente aplicação da penalidade de multa ao proprietário do veículo."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 92,
+    "saida": 112
+   },
+   "custo_usd": 0.0003076,
+   "tempo_ms": 1805.762
+  },
+  {
+   "pergunta": "cc-04",
+   "textos": [
+    "Art. [X] O motorista que alcançar o limite de vinte e cinco pontos no período de doze meses, tendo cometido uma infração gravíssima, terá o direito de dirigir suspenso. Parágrafo único. A contagem do limite de pontos e a aplicação da penalidade de suspensão do direito de dirigir observarão a proporção de infrações de natureza gravíssima registradas no prontuário do condutor, conforme regulamentação do Conselho Nacional de Trânsito (CONTRAN)."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 100,
+    "saida": 110
+   },
+   "custo_usd": 0.000305,
+   "tempo_ms": 1600.538
+  },
+  {
+   "pergunta": "cc-05",
+   "textos": [
+    "Art. [X] As crianças com menos de dez anos de idade que não tenham atingido um metro e quarenta e cinco centímetros de altura devem ser transportadas nos bancos traseiros do veículo, utilizando o dispositivo de retenção adequado à sua idade, peso e altura, salvo exceções regulamentadas pelo CONTRAN. Parágrafo único. O descumprimento do disposto neste artigo sujeita o condutor às penalidades e medidas administrativas previstas neste Código."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 95,
+    "saida": 99
+   },
+   "custo_usd": 0.000276,
+   "tempo_ms": 1672.887
+  },
+  {
+   "pergunta": "cc-06",
+   "textos": [
+    "Art. Conduzir veículo com a Carteira Nacional de Habilitação vencida há mais de trinta dias constitui infração de trânsito. Parágrafo único. A medida administrativa aplicável para a conduta descrita no caput consiste na retenção do veículo até a apresentação de condutor habilitado, além do recolhimento do documento de habilitação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 86,
+    "saida": 82
+   },
+   "custo_usd": 0.0002308,
+   "tempo_ms": 2184.431
+  },
+  {
+   "pergunta": "cc-07",
+   "textos": [
+    "Art. [X] O condutor do veículo que, de forma culposa, atropelar ciclista, causando-lhe lesão corporal, não será preso em flagrante nem se Ihe exigirá fiança, desde que preste imediata e integral socorro à vítima, permanecendo no local para o pronto atendimento ou acompanhando-o ao estabelecimento de saúde. Parágrafo único. A isenção de prisão em flagrante descrita no caput não exclui a responsabilização civil e criminal posterior pelo delito de trânsito."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 120
+   },
+   "custo_usd": 0.0003297,
+   "tempo_ms": 1880.203
+  },
+  {
+   "pergunta": "cc-08",
+   "textos": [
+    "Art. [X] O condutor flagrado dirigindo veículo com a Carteira Nacional de Habilitação suspensa terá instaurado o processo administrativo de cassação do documento de habilitação. Parágrafo único. A cassação da habilitação acarretará a proibição do direito de dirigir pelo prazo de dois anos, ao término do qual o condutor deverá se submeter a todos os exames necessários à reabilitação, na forma estabelecida pelo Conselho Nacional de Trânsito – CONTRAN."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 89,
+    "saida": 108
+   },
+   "custo_usd": 0.0002967,
+   "tempo_ms": 1670.421
+  },
+  {
+   "pergunta": "cc-09",
+   "textos": [
+    "Art. [X] O condutor envolvido em acidente de trânsito sem vítimas, que perturbará ou interromperá a fluidez do trânsito ao deixar de remover imediatamente os veículos do local quando houver concordância dos envolvidos quanto à materialidade do dano, incorrerá em infração de trânsito. Parágrafo único. Não haverá infração se o veículo estiver impossibilitado de locomoção ou houver necessidade de realização de perícia técnica, devendo o condutor sinalizar o local adequadamente."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 106,
+    "saida": 116
+   },
+   "custo_usd": 0.0003218,
+   "tempo_ms": 1627.281
+  },
+  {
+   "pergunta": "cc-10",
+   "textos": [
+    "Art. [...] Considera-se em circulação e em pleno uso o veículo imobilizado por luz vermelha do semáforo ou por retenção momentânea do trânsito. Parágrafo único. A conduta de segurar ou manusear telefone celular nestas condições configura infração de trânsito, aplicando-se a penalidade e a respectiva contagem de pontos na Carteira Nacional de Habilitação da mesma forma que em movimento."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 100,
+    "saida": 100
+   },
+   "custo_usd": 0.00028,
+   "tempo_ms": 1803.576
+  },
+  {
+   "pergunta": "vs-01",
+   "textos": [
+    "Art. X. A redação atual do art. 305 do Código de Trânsito Brasileiro foi conferida pela Lei nº 13.281/2016. O dispositivo tipifica como crime a conduta de afastar-se o motorista do veículo do local do acidente, com o fim de fugir à responsabilidade penal ou civil que lhe possa ser atribuída, independentemente de haver culpa exclusiva da vítima ou concorrência de fatores."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 93,
+    "saida": 100
+   },
+   "custo_usd": 0.0002779,
+   "tempo_ms": 1607.311
+  },
+  {
+   "pergunta": "vs-02",
+   "textos": [
+    "Art. [X] O homicídio culposo cometido na direção de veículo automotor sob a influência de álcool ou de outra substância psicoativa que determine dependência passa a ser punido com pena de reclusão, nos termos da alteração promovida pela Lei nº 13.546, de 20 de dezembro de 2017, com vigência estabelecida a partir de 19 de abril de 2018."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 98,
+    "saida": 100
+   },
+   "custo_usd": 0.0002794,
+   "tempo_ms": 1475.429
+  },
+  {
+   "pergunta": "vs-03",
+   "textos": [
+    "Art. X. Conduzir veículo segurando ou manuseando telefone celular constitui infração de trânsito de natureza gravíssima, punida com multa e aplicação de pontos no registro nacional de habilitação. Parágrafo único. Considera-se consumada a infração no momento em que o condutor estiver com o aparelho em contato com as mãos, independentemente da ocorrência de simultaneidade com outra conduta ou da efetiva utilização em chamadas ou mensagens."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 84,
+    "saida": 101
+   },
+   "custo_usd": 0.0002777,
+   "tempo_ms": 1552.445
+  },
+  {
+   "pergunta": "vs-04",
+   "textos": [
+    "Art. [X] A contagem do limite de pontos acumulados para fins de suspensão do direito de dirigir, prevista no art. 261 deste Código, passa a observar o limite de 40 (quarenta) pontos, caso não haja infração gravíssima; de 30 (trinta) pontos, em caso de uma infração gravíssima; ou de 20 (vinte) pontos, quando houver duas ou mais infrações gravíssimas no período de 12 (doze) meses, conforme alteração estabelecida pela Lei nº 14.071/2020."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 102,
+    "saida": 137
+   },
+   "custo_usd": 0.0003731,
+   "tempo_ms": 1701.083
+  },
+  {
+   "pergunta": "vs-05",
+   "textos": [
+    "As hipóteses que agravam a pena compreendem praticar a conduta sob a influência de álcool ou outra substância psicoativa; não prestar socorro à vítima, quando possível fazê-lo sem risco pessoal; fugir para evitar a responsabilidade penal ou civil; ou, ainda, praticar o ato em faixa de pedestres ou calçada."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 73
+   },
+   "custo_usd": 0.000214,
+   "tempo_ms": 1777.731
+  },
+  {
+   "pergunta": "vs-06",
+   "textos": [
+    "Art. [...] A recusa do condutor em se submeter a qualquer dos procedimentos de teste, exame clínico, perícia ou outro que permita certificar influência de álcool ou outra substância psicoativa, conforme o § 3º do art. 277, sujeita o infrator às penalidades e medidas administrativas estabelecidas no art. 165-A deste Código, consistindo em multa agravada por dez vezes e suspensão do direito de dirigir por doze meses, além do recolhimento da CNH e retenção do veículo."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 118
+   },
+   "custo_usd": 0.0003247,
+   "tempo_ms": 1889.151
+  },
+  {
+   "pergunta": "vs-07",
+   "textos": [
+    "Art. [X] O prazo a que se refere o parágrafo único do art. 307 é o fixado no § 1º do art. 293 desta Lei, correspondente ao período de suspensão ou de proibição de se obter a permissão ou a habilitação para dirigir veículo automotor, impu-sto judicialmente, devendo o condenado entregar a respectiva CNH ou PPD no prazo estabelecido pelo juiz após o trânsito em julgado."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 107,
+    "saida": 106
+   },
+   "custo_usd": 0.0002971,
+   "tempo_ms": 1565.305
+  },
+  {
+   "pergunta": "vs-08",
+   "textos": [
+    "Constitui infração de trânsito dirigir veículo com a Carteira Nacional de Habilitação suspensa, conforme previsto no Código de Trânsito Brasileiro. Parágrafo único. A conduta sujeita o infrator às penalidades de multa, aplicada em dobro, e apreensão do veículo, além de acarretar a cassação do documento de habilitação e a instauração do respectivo processo administrativo nos termos da legislação vigente."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 118,
+    "saida": 92
+   },
+   "custo_usd": 0.0002654,
+   "tempo_ms": 1674.515
+  },
+  {
+   "pergunta": "vs-09",
+   "textos": [
+    "Art. [Proibido inventar] O uso do cinto de segurança é obrigatório para o condutor e todos os passageiros em todas as vias do território nacional, devendo ser utilizado corretamente e de forma a garantir a eficácia do equipamento de proteção, conforme regulamentação específica do CONTRAN, ressalvadas as exceções regulamentadas para casos específicos."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 103,
+    "saida": 79
+   },
+   "custo_usd": 0.0002284,
+   "tempo_ms": 1657.08
+  },
+  {
+   "pergunta": "vs-10",
+   "textos": [
+    "Art. [X]º A reabilitação do condutor cuja CNH tenha sido cassada por decisão judicial fica condicionada à prévia comprovação de cumprimento da pena, ao transcurso do prazo legal e à aprovação em todos os exames necessários ao processo de habilitação, nos termos fixados pelo CONTRAN, observados os procedimentos de avaliação psicológica e de aptidão física e mental exigidos para a primeira emissão do documento."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 112,
+    "saida": 90
+   },
+   "custo_usd": 0.0002586,
+   "tempo_ms": 1760.254
+  },
+  {
+   "pergunta": "ir-embora-sem-vitima",
+   "textos": [
+    "Art. X. O condutor envolvido em acidente de trânsito sem vítimas deverá, obrigatoriamente, adotar medidas para remover o veículo do local, caso haja impedimento da circulação, e permanecer na cena para prestar as informações necessárias à identificação e ao registro da ocorrência, sendo vedada a evasão do local com o propósito de eximir-se de responsabilidades civis ou criminais."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 91,
+    "saida": 87
+   },
+   "custo_usd": 0.0002448,
+   "tempo_ms": 1703.908
+  },
+  {
+   "pergunta": "ir-embora-com-vitima",
+   "textos": [
+    "Art. [X] O condutor do veículo envolvido em acidente com vítima deverá permanecer obrigatoriamente no local do sinistro, prestando ou solicitando imediato socorro à pessoa ferida. Parágrafo único. A fuga do local do acidente, com o propósito de se eximir da responsabilidade penal ou civil que lhe possa ser atribuída, constitui infração grave, ressalvada a hipótese de iminente risco à integridade física do condutor."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 92,
+    "saida": 106
+   },
+   "custo_usd": 0.0002926,
+   "tempo_ms": 1659.419
+  },
+  {
+   "pergunta": "ir-embora-com-bebida",
+   "textos": [
+    "Art. X. O condutor envolvido em acidente de trânsito sem vítimas, sob a influência de álcool ou qualquer outra substância psychoativa que determine dependência, fica proibido de afastar-se do local do sinistro para fugir à realização do teste de alcoolemia, perícia ou demais procedimentos de constatação de sua capacidade psicomotora, ressalvada a necessidade de atendimento médico de emergência."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 96,
+    "saida": 91
+   },
+   "custo_usd": 0.0002563,
+   "tempo_ms": 1597.943
+  },
+  {
+   "pergunta": "velocidade-10",
+   "textos": [
+    "Art. [...] O excesso de velocidade em vias públicas, quando a velocidade apurada for superior à máxima permitida em até vinte por cento, constitui infração de trânsito. Parágrafo único. A constatação da conduta prevista no caput, devidamente registrada por equipamento eletrônico de medição, sujeita o infrator às penalidades e medidas administrativas estabelecidas nesta Lei para infrações de natureza média."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 90
+   },
+   "custo_usd": 0.0002541,
+   "tempo_ms": 1679.521
+  },
+  {
+   "pergunta": "velocidade-30",
+   "textos": [
+    "Art. [...] Transitar com o veículo em velocidade superior à máxima permitida para o local, estabelecida por sinalização, em rodovias, vias de trânsito rápido, vias the art or arteriais e demais vias, quando a velocidade exceder a máxima em mais de 20% até 50%: Infração – média; Penalidade – multa."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 85
+   },
+   "custo_usd": 0.0002416,
+   "tempo_ms": 1528.636
+  },
+  {
+   "pergunta": "velocidade-60",
+   "textos": [
+    "Art. [...] Transitar com o veículo em velocidade superior à máxima permitida para o local, estabelecida de sinalização ou por regulamentação, quando a velocidade apurada exceder em mais de cinquenta por cento a máxima permitida: Infração – gravíssima; Penalidade – multa (três vezes) e suspensão do direito de dirigir; Medida administrativa – recolhimento do documento de habilitação."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 98
+   },
+   "custo_usd": 0.0002741,
+   "tempo_ms": 1659.206
+  },
+  {
+   "pergunta": "crime-culposo-ferido",
+   "textos": [
+    "Art. [Remetido ao Código Penal]. A ocorrência de lesão corporal culposa na condução de veículo automotor, causada por negligência, imprudência ou imperícia do motorista, configura crime de trânsito. Parágrafo único. As penas e os procedimentos aplicáveis a esta conduta delituosa subordinam-se às disposições gerais da legislação penal, observadas as qualificadoras específicas decorrentes do uso de veículo automotor, da omissão de socorro ou da influência de substância alcoólica."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 95,
+    "saida": 117
+   },
+   "custo_usd": 0.000321,
+   "tempo_ms": 1752.764
+  },
+  {
+   "pergunta": "crime-culposo-morte",
+   "textos": [
+    "Art. [X] Praticar homicídio culposo na condução de veículo automotor: Pena - Detenção, suspensão ou proibição de se obter a permissão ou a habilitação para dirigir veículo automotor. Parágrafo único. As penas são aumentadas de um terço à metade se o agente cometer o crime sem observar regra técnica de profissão, artifício ou ofício, ou se deixar de prestar socorro quando possível fazê-lo."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 93,
+    "saida": 102
+   },
+   "custo_usd": 0.0002829,
+   "tempo_ms": 1619.399
+  },
+  {
+   "pergunta": "crime-culposo-morte-bebida",
+   "textos": [
+    "Art. [Pendente] O motorista que, sob a influência de álcool, causar homicídio culposo na direção de veículo automotor: Pena – Reclusão, suspensão ou proibição de se obter a permissão ou a habilitação para dirigir veículo automotor. Parágrafo único. A pena é agravada se o condutor deixar de prestar socorro, não tentar minimizar o dano à vítima ou fugir para evitar prisão em flagrante."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 98,
+    "saida": 106
+   },
+   "custo_usd": 0.0002944,
+   "tempo_ms": 1904.032
+  }
+ ],
+ "custo": {
+  "usd": 0.0165392,
+  "fonte": "provedor"
+ },
+ "vetores": {
+  "modelo": "google/gemini-embedding-2",
+  "dimensao": 3072,
+  "arquivo": "vetores/google--gemini-embedding-2/transformacoes/hyde-r5-v1-gemini-3.5-flash-lite.npz",
+  "sha256": "167df8f5653bad3342295b009ff392b3131d78fcda3b43e632823b609c36e48c",
+  "custo_usd": 0.0011006
+ }
+}
