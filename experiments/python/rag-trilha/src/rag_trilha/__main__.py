@@ -30,6 +30,15 @@ from rag_trilha.banco.filtro import (
     medir_juncao,
 )
 from rag_trilha.banco.medidas import TOLERANCIA_EMPATE
+from rag_trilha.banco.sintetico import (
+    CONSULTAS,
+    DIMENSAO,
+    SEMENTE,
+    gerar,
+    medir_latencias,
+    perguntas_sinteticas,
+    rotulo_da_carga,
+)
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
 from rag_trilha.concordancia import (
@@ -130,6 +139,12 @@ def _montar_parser() -> argparse.ArgumentParser:
     filtro.add_argument("--lei", help="uma lei só (ex.: lei-14071); sem ela, roda o filtro amplo e o seletivo")
     juncao = sub.add_parser("juncao", help="S1: a busca junta à fonte numa consulta só, ou o que seria preciso fora do banco")
     juncao.add_argument("configuracao")
+    sintetico = sub.add_parser("sintetico", help="S1: carga e latência de um corpus de vetores aleatórios, só para tempo e espaço")
+    sintetico.add_argument("configuracao")
+    sintetico.add_argument("--n", type=int, required=True, help="quantos vetores (ex.: 20000)")
+    sintetico.add_argument("--dimensao", type=int, default=DIMENSAO)
+    sintetico.add_argument("--semente", type=int, default=SEMENTE)
+    sintetico.add_argument("--consultas", type=int, default=CONSULTAS)
     tabela = sub.add_parser("tabela", help="tabela lado a lado das rodadas, com as medidas e o custo de cada índice")
     tabela.add_argument("rodadas", nargs="+")
     tabela.add_argument("--saida", help="grava o markdown neste arquivo em vez de mostrar")
@@ -431,6 +446,56 @@ def _juncao(config: Configuracao, args) -> int:
     return 0
 
 
+DIR_SINTETICOS = Path("bancos") / "sinteticos"
+
+
+def _sintetico(_config: Configuracao, args) -> int:
+    """R10: o mesmo banco e o mesmo índice da configuração, com vetores aleatórios no lugar do CTB; sem recall."""
+    configuracao = ler_configuracao(args.configuracao)
+    nome, banco_cfg = configuracao["nome"], ler_busca(configuracao.get("busca")).banco
+    if banco_cfg is None:
+        raise ErroComando(f"a configuração {nome} não usa banco; o sintético é do S1")
+    ids, matriz = gerar(args.n, args.dimensao, args.semente)
+    perguntas = perguntas_sinteticas(args.consultas, args.dimensao, args.semente)
+    metadados = [{"artigo": "sintetico", "ordem": i, "alteracoes": []} for i in range(args.n)]
+    banco = args.fabrica_banco(banco_cfg)
+    banco.conectar()
+    try:
+        carga = banco.carregar(ids, matriz, metadados, configuracao=rotulo_da_carga(nome, args.n))
+        carga["memoria_repouso_mb"] = banco.memoria_repouso_mb()
+        latencias = medir_latencias(banco, ids, matriz, perguntas, vizinhos=banco_cfg.vizinhos, aquecimento=AQUECIMENTO,
+                                    cronometro=time.perf_counter)
+    finally:
+        banco.fechar()
+    registro = {
+        "configuracao": nome,
+        "n": args.n,
+        "dimensao": args.dimensao,
+        "semente": args.semente,
+        "consultas": args.consultas,
+        "vizinhos": banco_cfg.vizinhos,
+        "carga": carga,
+        **latencias,
+        "data": datetime.now(UTC).isoformat(),
+    }
+    DIR_SINTETICOS.mkdir(parents=True, exist_ok=True)
+    (DIR_SINTETICOS / f"{nome}--{args.n}.json").write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    memoria = carga["memoria_repouso_mb"]
+    cliente, no_banco, numpy = latencias["latencia_cliente_ms"], latencias["latencia_no_banco_ms"], latencias["latencia_numpy_ms"]
+    print(
+        f"sintético de {args.n} vetores em {args.dimensao} dimensões no {banco_cfg.nome} ({banco_cfg.indice}): "
+        f"carga {_virgula(carga['tempo_carga_s'], 1)} s, índice {_virgula(carga['tempo_indice_s'], 1)} s; "
+        f"espaço {_virgula(carga['espaco_bytes'] / 1e6, 1)} MB; memória em repouso {'—' if memoria is None else _virgula(memoria, 0) + ' MB'}"
+    )
+    print(
+        f"latência no cliente: p50 {_virgula(cliente['p50'], 1)} ms, p95 {_virgula(cliente['p95'], 1)} ms; "
+        + ("dentro do banco: não informa; " if no_banco is None else f"dentro do banco: p50 {_virgula(no_banco['p50'], 1)} ms; ")
+        + f"busca exata em NumPy: p50 {_virgula(numpy['p50'], 1)} ms; "
+        f"vizinhos devolvidos: menor {latencias['vizinhos_devolvidos']['menor']}"
+    )
+    return 0
+
+
 def _indexar(config: Configuracao, args) -> int:
     configuracao = ler_configuracao(args.configuracao)
     busca = ler_busca(configuracao.get("busca"))
@@ -657,6 +722,7 @@ COMANDOS = {
     "rodar": _rodar,
     "filtro": _filtro,
     "juncao": _juncao,
+    "sintetico": _sintetico,
     "comparar": _comparar,
     "tabela": _tabela,
     "resumo": _resumo,

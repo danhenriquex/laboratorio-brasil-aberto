@@ -1,0 +1,53 @@
+{
+  "configuracao": "s1-chroma-hnsw",
+  "n": 20000,
+  "dimensao": 3072,
+  "semente": 18,
+  "consultas": 50,
+  "vizinhos": 100,
+  "carga": {
+    "banco": {
+      "nome": "chroma",
+      "versao": "1.0.0",
+      "extensao": null,
+      "imagem": "chromadb/chroma:1.5.9@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6",
+      "cliente": "chromadb-client 1.5.9"
+    },
+    "indice": {
+      "tipo": "hnsw",
+      "precisao": "float32",
+      "distancia": "cosseno",
+      "parametros": {
+        "ef_construction": 100,
+        "ef_search": 100,
+        "max_neighbors": 16,
+        "resize_factor": 1.2,
+        "sync_threshold": 1000,
+        "confirmacao_indice": "count() igual ao enviado; o ChromaDB 1.x não expõe o estado do HNSW"
+      }
+    },
+    "vetores": {
+      "enviados": 20000,
+      "no_banco": 20000,
+      "no_grafo": null
+    },
+    "tempo_carga_s": 124.682,
+    "tempo_indice_s": 0.023,
+    "espaco_bytes": 271982592,
+    "memoria_repouso_mb": 342.8
+  },
+  "latencia_cliente_ms": {
+    "p50": 18.501,
+    "p95": 23.314
+  },
+  "latencia_no_banco_ms": null,
+  "latencia_numpy_ms": {
+    "p50": 17.199,
+    "p95": 40.437
+  },
+  "vizinhos_devolvidos": {
+    "menor": 100,
+    "mediana": 100
+  },
+  "data": "2026-12-27T03:05:39.754877+00:00"
+}

@@ -1,0 +1,59 @@
+{
+  "configuracao": "s1-pgvector-hnsw",
+  "n": 20000,
+  "dimensao": 3072,
+  "semente": 18,
+  "consultas": 50,
+  "vizinhos": 100,
+  "carga": {
+    "banco": {
+      "nome": "pgvector",
+      "versao": "18.7",
+      "extensao": "1.0.0",
+      "imagem": "pgvector/pgvector:1.0.0-pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+      "cliente": "psycopg 3.3.11"
+    },
+    "indice": {
+      "tipo": "hnsw",
+      "precisao": "halfvec",
+      "distancia": "cosseno",
+      "parametros": {
+        "m": 16,
+        "ef_construction": 64,
+        "ef_search": 40,
+        "iterative_scan": "strict_order",
+        "forca_indice": true,
+        "plano": "->  Index Scan using trechos_hnsw on trechos",
+        "avisos": [
+          "hnsw graph no longer fits into maintenance_work_mem after 9752 tuples"
+        ]
+      }
+    },
+    "vetores": {
+      "enviados": 20000,
+      "no_banco": 20000,
+      "no_grafo": null
+    },
+    "tempo_carga_s": 30.23,
+    "tempo_indice_s": 297.482,
+    "espaco_bytes": 442974208,
+    "memoria_repouso_mb": 176.9
+  },
+  "latencia_cliente_ms": {
+    "p50": 34.783,
+    "p95": 44.813
+  },
+  "latencia_no_banco_ms": {
+    "p50": 16.907,
+    "p95": 21.898
+  },
+  "latencia_numpy_ms": {
+    "p50": 17.425,
+    "p95": 34.419
+  },
+  "vizinhos_devolvidos": {
+    "menor": 100,
+    "mediana": 100
+  },
+  "data": "2026-12-27T02:58:55.291644+00:00"
+}
