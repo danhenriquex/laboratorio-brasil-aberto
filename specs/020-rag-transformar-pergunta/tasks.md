@@ -79,7 +79,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - a `rrf_varias` em `P/src/rag_trilha/fusao.py`;
   - o comando `transformar` com o modelo falso, `--ate`, `--refazer`, `--vetorizar` e a retomada, em `P/src/rag_trilha/__main__.py`;
   - a rodada com transformação em `P/src/rag_trilha/rodada.py`: lê as transformações e os vetores, busca com o vetor transformado (ou funde as N buscas) e registra o bloco `transformacao`.
-- [ ] T005 Provar a régua: `rodar r2-pequeno-grande --so-busca` e `rodar r4-voyage-artigo --so-busca` com o código novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,564, e 0,842, 0,982, MRR 0,983 e nDCG@10 0,609 (SC-002). Registrar na verificação real.
+- [x] T005 Provar a régua: `rodar r2-pequeno-grande --so-busca` e `rodar r4-voyage-artigo --so-busca` com o código novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,564, e 0,842, 0,982, MRR 0,983 e nDCG@10 0,609 (SC-002). Registrar na verificação real.
 
 **Checkpoint**: a rodada com transformação funciona com os falsos, e as duas referências estão reproduzidas.
 

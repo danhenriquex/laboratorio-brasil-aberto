@@ -37,3 +37,14 @@ Três chamadas aprovadas por quem estuda, uma por técnica, na pergunta `par-01`
 - **A estimativa do research R6 era pessimista na entrada:** os prompts reais têm de 81 a 97 tokens, e não 300. Com os números desta verificação, as transformações das três técnicas custam cerca de US$ 0,026 nas 59 perguntas (reescrita ≈ US$ 0,005, múltiplas ≈ US$ 0,007, HyDE ≈ US$ 0,015), e não US$ 0,054. Por mil perguntas: reescrita ≈ US$ 0,08, múltiplas ≈ US$ 0,11, HyDE ≈ US$ 0,26. A estimativa do comando (T007) continua pessimista, contando o `max_tokens` inteiro na saída.
 
 **Gasto da T002:** US$ 0,000449, lançado no `orcamento.json` como `2026-12-27-verificacao-r5-<técnica>`. O orçamento da trilha está em US$ 0,3692 de US$ 2,00.
+
+## T005 · A régua, com o código do R5
+
+As duas referências rodaram de novo com o código da fundação (o bloco `transformacao` e a rodada com o vetor transformado), sem nenhuma chamada paga: a densa lê os vetores guardados do R1, e a Voyage lê as notas guardadas do R4.
+
+| Rodada | recall@30 | 2.000 caracteres | 4.000 caracteres | MRR | nDCG@10 |
+|---|---|---|---|---|---|
+| `2026-12-27-192715-r2-pequeno-grande` | 1,000 | **0,754** | **0,939** | **0,936** | **0,564** |
+| `2026-12-27-192715-r4-voyage-artigo` | 1,000 | **0,842** | **0,982** | **0,983** | **0,609** |
+
+Os oito números batem até a terceira casa com o ponto de partida da spec (SC-002). A Voyage registra 30 pares por pergunta, nenhum cortado, e a latência guardada do R4 (p50 884 ms, p95 1.159 ms). Estas duas rodadas são as referências do R5.
