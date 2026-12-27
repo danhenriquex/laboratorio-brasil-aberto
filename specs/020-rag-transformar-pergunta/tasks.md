@@ -50,7 +50,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Purpose**: as configurações, os contratos e a verificação real antes de escrever a transformação.
 
-- [ ] T001 Criar as configurações e os contratos:
+- [x] T001 Criar as configurações e os contratos:
   - `P/configuracoes/r5-reescrita.yaml`, `r5-multiplas.yaml` e `r5-hyde.yaml` (sem reranker), e as variantes `-original` e `-transformada` de cada uma: a configuração do `r4-voyage-artigo` mais o bloco `transformacao` do `S/data-model.md`, com o preço conferido em 2026-12-27 (research R1) e o teto de US$ 0,05 por técnica;
   - a pasta `P/transformacoes/`;
   - o `S/contracts/transformacoes.schema.json` copiado em `P/src/rag_trilha/esquemas/`;
