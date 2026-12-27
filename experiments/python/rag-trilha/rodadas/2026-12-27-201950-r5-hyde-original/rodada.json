@@ -1,0 +1,351 @@
+{
+  "id": "2026-12-27-201950-r5-hyde-original",
+  "configuracao": {
+    "nome": "r5-hyde-original",
+    "embedding": {
+      "modelo": "google/gemini-embedding-2",
+      "fornecedor": "openrouter",
+      "formato": {
+        "pergunta": "{texto}",
+        "trecho": "{texto}"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.2
+      },
+      "teto_por_indexacao_usd": 0.1,
+      "limite_tokens": 8192
+    },
+    "trecho": {
+      "divisao": "dispositivo",
+      "entrega": "artigo"
+    },
+    "busca": "densa_exata",
+    "k_contexto": 10,
+    "transformacao": {
+      "tecnica": "hyde",
+      "prompt": "r5-v1",
+      "modelo": "google/gemini-3.5-flash-lite",
+      "versoes": 1,
+      "max_tokens": 300,
+      "raciocinio": {
+        "effort": "minimal"
+      },
+      "preco": {
+        "entrada_por_milhao": 0.3,
+        "saida_por_milhao": 2.5
+      },
+      "teto_usd": 0.05
+    },
+    "reranker": {
+      "modelo": "mongodb/rerank-3",
+      "fornecedor": "openrouter",
+      "leitura": "artigo",
+      "candidatos": 30,
+      "pergunta": "original",
+      "reaproveitar": "r4-voyage-artigo",
+      "preco": {
+        "por_milhao": 0.05
+      },
+      "teto_usd": 0.05,
+      "limite_tokens": 32000
+    }
+  },
+  "versao_do_conjunto": 1,
+  "corpus": {
+    "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+    "sha256": "56c01cacd7a6ea46d242b31ba7c672d70efa09339220727f6fe063ff458b1df5"
+  },
+  "data": "2026-12-27T20:19:50.240193+00:00",
+  "estado": "completa",
+  "so_busca": true,
+  "custo": {
+    "usd": 0,
+    "fonte": "nenhum"
+  },
+  "indice": {
+    "busca": "densa",
+    "modelo": "google/gemini-embedding-2",
+    "data": "2026-12-24T02:49:13.229091+00:00",
+    "dimensao": 3072,
+    "latencia_pergunta_ms": {
+      "p50": 628.786,
+      "p95": 803.827
+    },
+    "custo_mil_perguntas_usd": 0.004496,
+    "divisao": "dispositivo",
+    "entrega": "artigo"
+  },
+  "transformacao": {
+    "tecnica": "hyde",
+    "prompt": "r5-v1",
+    "modelo": "google/gemini-3.5-flash-lite",
+    "versao_modelo": "google/gemini-3.5-flash-lite",
+    "versoes": 1,
+    "inclui_hyde": false,
+    "arquivo": "transformacoes/hyde-r5-v1-gemini-3.5-flash-lite.json",
+    "sha256": "e39a3fee5327fa066db8594adeb8087efb3fc7d7b36fcec7be630a0689ce13c3",
+    "caiu_na_original": 0,
+    "latencia_ms": {
+      "p50": 1672.887,
+      "p95": 1932.072
+    },
+    "custo_mil_perguntas_usd": {
+      "transformacao": 0.280325,
+      "embedding": 0.018654,
+      "reranker": 0.434148,
+      "total": 0.733128
+    }
+  },
+  "reranker": {
+    "modelo": "mongodb/rerank-3",
+    "fornecedor": "openrouter",
+    "versao": "rerank-3",
+    "leitura": "artigo",
+    "candidatos": 30,
+    "limite_tokens": 32000,
+    "notas": {
+      "arquivo": "notas/r5-hyde-original.json",
+      "sha256": "357cae7e279b34ce73d94e33bfdb73636fe116e0c4ca9f2a6229da18c5e155de"
+    },
+    "pares_por_pergunta": {
+      "media": 30.0,
+      "menor": 30,
+      "maior": 30
+    },
+    "cortados": 0,
+    "latencia_ms": {
+      "p50": 805.216,
+      "p95": 1015.215
+    },
+    "custo_mil_perguntas_usd": 0.434148,
+    "pergunta": "original",
+    "reaproveitados": 1312
+  },
+  "metricas": {
+    "total": {
+      "perguntas": 59,
+      "recall_5": 0.9759887005649718,
+      "recall_10": 0.9858757062146892,
+      "recall_30": 0.9858757062146892,
+      "mrr": 0.9788135593220338,
+      "ndcg_10": 0.6022205494017228,
+      "sancoes": {
+        "essenciais": 39,
+        "nos_30": 38,
+        "recall_30": 0.9743589743589743
+      },
+      "outros": {
+        "essenciais": 112,
+        "nos_30": 110,
+        "recall_30": 0.9821428571428571
+      },
+      "orcamento": {
+        "2000": 0.8163841807909604,
+        "4000": 0.9632768361581922,
+        "8000": 0.9858757062146892
+      },
+      "trechos_no_orcamento": {
+        "2000": 2.0847457627118646,
+        "4000": 4.338983050847458,
+        "8000": 8.830508474576272
+      },
+      "entregue_30_chars": 27458.93220338983,
+      "citacao_exata": 0.033783783783783786,
+      "dispositivos_por_achado": 10.824324324324325,
+      "achados_em_parte": {
+        "achados": 148,
+        "em_parte": 0
+      }
+    },
+    "por_tipo": {
+      "literal": {
+        "perguntas": 10,
+        "recall_5": 1.0,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 1.0,
+        "ndcg_10": 0.6422827010815831,
+        "orcamento": {
+          "2000": 1.0,
+          "4000": 1.0,
+          "8000": 1.0
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.0,
+          "4000": 4.5,
+          "8000": 8.1
+        },
+        "entregue_30_chars": 23778.7,
+        "citacao_exata": 0.11764705882352941,
+        "dispositivos_por_achado": 7.9411764705882355,
+        "achados_em_parte": {
+          "achados": 17,
+          "em_parte": 0
+        }
+      },
+      "parafrase": {
+        "perguntas": 16,
+        "recall_5": 0.9635416666666666,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 0.953125,
+        "ndcg_10": 0.6283880740515665,
+        "orcamento": {
+          "2000": 0.78125,
+          "4000": 0.9635416666666666,
+          "8000": 1.0
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.4375,
+          "4000": 4.625,
+          "8000": 9.6875
+        },
+        "entregue_30_chars": 28499.625,
+        "citacao_exata": 0.027777777777777776,
+        "dispositivos_por_achado": 8.86111111111111,
+        "achados_em_parte": {
+          "achados": 36,
+          "em_parte": 0
+        }
+      },
+      "varias_normas": {
+        "perguntas": 10,
+        "recall_5": 0.95,
+        "recall_10": 0.95,
+        "recall_30": 0.95,
+        "mrr": 0.95,
+        "ndcg_10": 0.5352036127553701,
+        "orcamento": {
+          "2000": 0.7666666666666667,
+          "4000": 0.95,
+          "8000": 0.95
+        },
+        "trechos_no_orcamento": {
+          "2000": 2.5,
+          "4000": 5.0,
+          "8000": 9.4
+        },
+        "entregue_30_chars": 28049.7,
+        "citacao_exata": 0.0,
+        "dispositivos_por_achado": 9.114285714285714,
+        "achados_em_parte": {
+          "achados": 35,
+          "em_parte": 0
+        }
+      },
+      "caso_concreto": {
+        "perguntas": 13,
+        "recall_5": 0.9743589743589743,
+        "recall_10": 0.9743589743589743,
+        "recall_30": 0.9743589743589743,
+        "mrr": 1.0,
+        "ndcg_10": 0.5348208717602868,
+        "orcamento": {
+          "2000": 0.7692307692307693,
+          "4000": 0.9743589743589743,
+          "8000": 0.9743589743589743
+        },
+        "trechos_no_orcamento": {
+          "2000": 1.6923076923076923,
+          "4000": 4.0,
+          "8000": 8.692307692307692
+        },
+        "entregue_30_chars": 28202.153846153848,
+        "citacao_exata": 0.030303030303030304,
+        "dispositivos_por_achado": 16.757575757575758,
+        "achados_em_parte": {
+          "achados": 33,
+          "em_parte": 0
+        }
+      },
+      "varios_saltos": {
+        "perguntas": 10,
+        "recall_5": 1.0,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 1.0,
+        "ndcg_10": 0.6749268758623315,
+        "orcamento": {
+          "2000": 0.8,
+          "4000": 0.925,
+          "8000": 1.0
+        },
+        "trechos_no_orcamento": {
+          "2000": 1.7,
+          "4000": 3.5,
+          "8000": 7.8
+        },
+        "entregue_30_chars": 27917.1,
+        "citacao_exata": 0.037037037037037035,
+        "dispositivos_por_achado": 10.222222222222221,
+        "achados_em_parte": {
+          "achados": 27,
+          "em_parte": 0
+        }
+      }
+    },
+    "excluidas_da_busca": [
+      {
+        "pergunta": "fora-01",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-02",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-03",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-04",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-05",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-06",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-07",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-08",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-09",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      },
+      {
+        "pergunta": "fora-10",
+        "motivo": "sem essenciais: fica fora das métricas de busca"
+      }
+    ],
+    "grupos": {
+      "ir-embora": {
+        "ir-embora-sem-vitima": true,
+        "ir-embora-com-vitima": true,
+        "ir-embora-com-bebida": true
+      },
+      "velocidade": {
+        "velocidade-10": true,
+        "velocidade-30": true,
+        "velocidade-60": true
+      },
+      "crime-culposo": {
+        "crime-culposo-ferido": true,
+        "crime-culposo-morte": true,
+        "crime-culposo-morte-bebida": true
+      }
+    }
+  },
+  "latencia_busca_ms": {
+    "p50": 1.575,
+    "p95": 1.97
+  }
+}

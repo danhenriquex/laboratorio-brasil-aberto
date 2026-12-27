@@ -115,7 +115,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - nas múltiplas com a pergunta transformada, a nota de cada versão e o máximo na rodada.
 - [x] T011 [US2] Implementar em `P/src/rag_trilha/reranker/notas.py`, `P/src/rag_trilha/rodada.py` e `P/src/rag_trilha/__main__.py`, como em `S/contracts/cli.md`, e o custo por mil perguntas de cada etapa (transformação, embedding e reranker) na rodada.
 - [x] T012 [US2] **Parada para aprovar o gasto do reranker:** rodar `reranquear --estimar` nas seis configurações e mostrar ao usuário os pares novos, os reaproveitados, a estimativa de cada uma, o total e o que resta no orçamento. Seguir só com a aprovação.
-- [ ] T013 [US2] Medir: as notas e as seis rodadas, e a comparação de cada uma com o `r4-voyage-artigo`. Depois, a latência somada (transformação, embedding e reranker) e o custo por mil perguntas de cada técnica, e o `posicao` nas perguntas que mudarem. Registrar na verificação real.
+- [x] T013 [US2] Medir: as notas e as seis rodadas, e a comparação de cada uma com o `r4-voyage-artigo`. Depois, a latência somada (transformação, embedding e reranker) e o custo por mil perguntas de cada técnica, e o `posicao` nas perguntas que mudarem. Registrar na verificação real.
 
 **Checkpoint**: as nove rodadas obrigatórias estão medidas, com o custo lançado no orçamento.
 

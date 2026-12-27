@@ -100,3 +100,58 @@ Transformação de cada técnica (nenhuma caiu na original):
 - O ganho por tipo aparece onde a hipótese esperava (várias normas: +0,117 na reescrita e +0,133 em HyDE), mas é pago com perda em paráfrase, caso concreto ou vários saltos, e com 10 perguntas por tipo não dá para separar do acaso.
 - HyDE é a única que perde essencial nos 30 (recall@30 0,986, duas perguntas, uma sanção).
 - Custo e latência ficam dentro da hipótese: até US$ 0,30 por mil perguntas (HyDE no limite, US$ 0,299) e 1,5 a 1,7 s no p50.
+
+## T012: notas do reranker nas seis configurações (2026-12-27)
+
+Aprovado pelo usuário depois do `reranquear --estimar`. A linha da estimativa passou a mostrar 4 casas, como no `transformar`.
+
+| Configuração | Pares | Reaproveitados do R4 | Estimativa (pior caso) | Gasto real |
+|---|---|---|---|---|
+| reescrita-original | 2070 | 1617 | US$ 0,0074 | US$ 0,0064 |
+| múltiplas-original | 2070 | 1700 | US$ 0,0060 | US$ 0,0053 |
+| HyDE-original | 2070 | 1312 | US$ 0,0135 | US$ 0,0116 |
+| reescrita-transformada | 2070 | 0 | US$ 0,0357 | US$ 0,0308 |
+| múltiplas-transformada | 7380 | 1700 | US$ 0,0847 | US$ 0,0742 |
+| HyDE-transformada | 2070 | 0 | US$ 0,0452 | US$ 0,0384 |
+| **total** | | | **US$ 0,1926** | **US$ 0,1667** |
+
+Nenhum par cortado. Com a T002 e a T008, o R5 gastou ≈ US$ 0,20 de US$ 0,50.
+
+## T013: as seis rodadas com o reranker, contra o `r4-voyage-artigo` (2026-12-27)
+
+Rodadas com `--so-busca`, sem chamada paga (só leem as notas). Referência: `2026-12-27-192715-r4-voyage-artigo`.
+
+| Rodada | Recall 2.000 | Intervalo (B − A) | Sinal | Recall 4.000 | Recall@30 | MRR | nDCG@10 | Sanções |
+|---|---|---|---|---|---|---|---|---|
+| R4, Voyage lendo o artigo (A) | 0,842 | | | 0,982 | 1,000 | 0,983 | 0,609 | 39/39 |
+| `2026-12-27-201948-r5-reescrita-original` | 0,831 | −0,011 [−0,034, +0,000] | 0 × 1 | 0,977 | 1,000 | 0,980 | 0,610 | 39/39 |
+| `2026-12-27-201949-r5-multiplas-original` | 0,842 | +0,000 [+0,000, +0,000] | 0 × 0 | 0,977 | 1,000 | 0,983 | 0,609 | 39/39 |
+| `2026-12-27-201950-r5-hyde-original` | 0,816 | −0,025 [−0,059, +0,000] | 0 × 3, p = 0,250 | 0,963 | 0,986 | 0,979 | 0,602 | 38/39 |
+| `2026-12-27-201950-r5-reescrita-transformada` | 0,852 | +0,010 [−0,020, +0,044] | 2 × 1, p = 1,000 | 0,975 | 1,000 | 0,975 | 0,607 | 39/39 |
+| `2026-12-27-201951-r5-multiplas-transformada` | 0,835 | −0,007 [−0,048, +0,032] | 2 × 3, p = 1,000 | 0,992 | 1,000 | 0,966 | 0,600 | 39/39 |
+| `2026-12-27-201952-r5-hyde-transformada` | 0,818 | −0,024 [−0,071, +0,023] | 2 × 5, p = 0,453 | 0,968 | 0,986 | 0,989 | 0,604 | 38/39 |
+
+Nas seis, as literais ficam em 1,000, como no R4.
+
+**Tempo e custo por pergunta** (p50; o R4 soma 629 ms do embedding da pergunta e 884 ms do reranker, 1513 ms):
+
+| Técnica e leitura | Transformação | Embedding | Reranker | Soma | A mais que o R4 | Por mil perguntas (transformação + embedding + reranker) |
+|---|---|---|---|---|---|---|
+| reescrita, original | 1523 ms | 629 ms | 657 ms* | 2808 ms | +1,3 s | 0,121 + 0,007 + 0,416 = US$ 0,543 |
+| múltiplas, original | 1480 ms | 629 ms | 640 ms* | 2749 ms | +1,2 s | 0,173 + 0,010 + 0,412 = US$ 0,595 |
+| HyDE, original | 1673 ms | 629 ms | 805 ms* | 3107 ms | +1,6 s | 0,280 + 0,019 + 0,434 = US$ 0,733 |
+| reescrita, transformada | 1523 ms | 629 ms | 858 ms | 3009 ms | +1,5 s | 0,121 + 0,007 + 0,446 = US$ 0,574 |
+| múltiplas, transformada | 1480 ms | 629 ms | 3142 ms | 5251 ms | +3,7 s | 0,173 + 0,010 + 1,409 = US$ 1,593 |
+| HyDE, transformada | 1673 ms | 629 ms | 894 ms | 3195 ms | +1,7 s | 0,280 + 0,019 + 0,557 = US$ 0,856 |
+
+\* Com a pergunta original, a chamada nova leva só os pares que faltavam, e por isso sai mais rápida. No produto, o reranker leria os 30 pares numa chamada, como no R4 (≈ 884 ms), e a soma fica ≈ 1,5 s acima do R4. O custo por mil já conta os reaproveitados pelo que custaram no R4. Nas múltiplas com a pergunta transformada, o reranker lê quatro vezes (as três versões e a original, uma a uma), e o custo triplica.
+
+**As perguntas que mudaram no recall com 2.000** (pelo `posicao`): são trocas entre a 1ª e a 5ª posição, que bastam para tirar ou pôr um artigo nos 2.000 caracteres (cerca de três artigos).
+- `vs-08` (0 → 0,75 nas três leituras transformadas): a reescrita escreve "inciso II do art. 162", e a primeira versão das múltiplas, "Art. 162, inciso II, c/c art. 261, § 9º": os dois artigos essenciais, de memória. O ganho vem do que o modelo sabe do CTB, não da busca.
+- `par-10` (0,667 → 0 na reescrita e no HyDE com a original): a busca transformada troca os candidatos, e o art. 308 cai da 2ª para a 3ª posição.
+- `vn-10` e `cc-07` (perdem nas transformadas): o reranker, lendo o texto transformado, põe o segundo essencial atrás de um artigo vizinho.
+
+**Leitura, sem veredito (fica para o fechamento):**
+- Com o reranker lendo a original, a transformação muda pouco o recall: −0,011 na reescrita, 0 nas múltiplas e −0,025 no HyDE, que perde dois essenciais nos 30. A hipótese dizia "menos de 0,01"; a reescrita passa por um fio e o HyDE passa mais.
+- Com o reranker lendo o texto transformado: a reescrita empata (+0,010, dentro de 0,02), como a hipótese previa; o HyDE perde 0,024, dentro da faixa prevista (0,02 a 0,05); as múltiplas ficam em −0,007, e o recall com 4.000 sobe para 0,992.
+- Nenhuma passa de +0,03 nem do acaso. O critério do produto não é atingido, e cada técnica soma de 1,2 a 3,7 s e de US$ 0,14 a US$ 1,19 por mil perguntas ao R4.
