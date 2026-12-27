@@ -65,3 +65,46 @@ Nada invalida o plano.
 **SC-002 cumprido.**
 
 **Correção no caminho:** a spec, o plano, as tarefas, o quickstart e a discussão do R4 no `trilha-rag.md` traziam nDCG@10 de 0,565 e, no caso concreto, 0,450. Esses números são da rodada do pgvector com `ef_search` 100 (S1). O R4 parte da busca exata em memória, que dá 0,564 e 0,445. Os documentos foram corrigidos; o MRR (0,936) é igual nas duas.
+
+## T008 · O reranker aberto, nas duas leituras
+
+As notas do `bge-reranker-v2-m3` (revisão `953dc6f`), em CPU com 4 threads, guardadas em `notas/r4-bge-dispositivo.json` e `notas/r4-bge-artigo.json`. Custo zero.
+
+**Como rodou:**
+- **dispositivo:** uma vez só, 69 perguntas, 3.249 pares; 259 s de reranker (p50 3,2 s e p95 6,8 s por pergunta), e uns 11 minutos de relógio;
+- **artigo:** em três partes (`--ate 23`, `--ate 46` e o resto), com pausas de 3 minutos; 2.070 pares, 19 cortados em 1.024 tokens; p50 16,3 s e p95 24,7 s por pergunta, uns 25 minutos de relógio.
+- **Dois tropeços na execução, sem efeito nas notas:**
+  - na primeira tentativa, um filtro de saída mal montado no zsh quebrou o pipe, e os comandos morreram antes da primeira nota;
+  - na segunda, o Mac entrou em repouso durante uma pausa (o `sleep` não conta o tempo em repouso). As partes do artigo rodaram dentro do `caffeinate -i`.
+- **Memória:** o sistema tinha 5 GB em swap durante a medição, e o processo ficou com 1,1 a 1,3 GB residentes para um modelo de 2,3 GB. Por isso o relógio passou do tempo do reranker, e o artigo ficou mais lento que na verificação (de 18 para 16 a 25 s por pergunta). Nenhum aviso térmico foi registrado pelo macOS.
+
+**As rodadas** (`2026-12-27-142757-r4-bge-artigo` e `2026-12-27-142757-r4-bge-dispositivo`), contra a densa (`2026-12-27-124707-r2-pequeno-grande`), 59 perguntas:
+
+| Medida | densa | bge, artigo | bge, dispositivo |
+|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | **0,792** | 0,573 |
+| recall com 4.000 caracteres | 0,939 | **0,965** | 0,787 |
+| recall com 8.000 caracteres | 0,973 | 0,989 | 0,904 |
+| recall@5 / recall@10 | 0,935 / 0,969 | 0,984 / 0,989 | 0,833 / 0,901 |
+| recall@30 | 1,000 | 1,000 | 1,000 |
+| MRR | 0,936 | 0,887 | 0,688 |
+| nDCG@10 | 0,564 | 0,558 | 0,476 |
+| reranker por pergunta, p50 / p95 | — | 16,3 / 24,7 s | 3,2 / 6,8 s |
+
+**Por tipo, com 2.000 caracteres:**
+
+| | literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|---|
+| densa | 1,000 | 0,802 | 0,583 | 0,641 | 0,750 |
+| bge, artigo | 1,000 | **0,672** | **0,800** | **0,769** | 0,800 |
+| bge, dispositivo | 0,800 | 0,531 | 0,467 | 0,359 | 0,800 |
+
+**A comparação pareada:**
+- **artigo, com 2.000 caracteres:** ganhou 9, perdeu 3, empatou 47; teste do sinal p = 0,146; diferença média +0,038 [−0,041; +0,116]. Com 4.000: 5 a 3, p = 0,727, +0,025 [−0,025; +0,079]. **Não passa do acaso.**
+- **dispositivo, com 2.000 caracteres:** ganhou 6, perdeu 16; p = 0,052; −0,181 [−0,299; −0,071]. Com 4.000: 4 a 13, p = 0,049, −0,153 [−0,260; −0,056]. **Perde, e com 4.000 a perda passa do acaso.**
+
+**O que se vê:**
+- **Ler o artigo ganha de ler o dispositivo, e com folga.** O dispositivo sozinho tira o contexto: a sanção sem o caput, o inciso sem a cabeça do artigo. O reranker passa a ordenar trechos que não dizem do que tratam, e perde em todos os tipos menos vários saltos.
+- **Lendo o artigo, o ganho fica onde a hipótese previa:** várias normas (+0,217) e caso concreto (+0,128). A paráfrase perde (−0,130), e a literal não muda.
+- **O MRR cai enquanto o recall sobe.** O MRR conta só a posição do primeiro essencial; o recall com 2.000 caracteres pede todos os essenciais em pouco texto. O reranker junta mais essenciais no topo nas perguntas que têm vários, mas às vezes põe em primeiro um artigo sem marcação ou marcado como "não se aplica" (cc-07 e cc-09 trazem o "não se aplica" em primeiro). Nas 14 perguntas em que o MRR mudou, 4 subiram e 10 desceram.
+- **O tempo:** de 5 a 39 vezes o embedding da pergunta (≈ 630 ms), na CPU desta máquina.
