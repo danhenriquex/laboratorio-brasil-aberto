@@ -139,6 +139,14 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Peça dedicada se paga com escala:** o Qdrant foi o melhor banco isolado, mas só passa a exata em memória perto de 20 mil vetores e fica com meio gigabyte sempre ligado. O pgvector entra no Postgres que já existe e põe o filtro e a procedência na mesma transação.
 
   No produto, o pgvector fica atrás de uma porta, com um gatilho escrito para rever o banco (corpus acima de cerca de 100 mil vetores, p95 acima de 50 ms, filtro perdendo vizinhos ou índice fora da janela da carga), registrado na revisão da ADR 0010 do produto. [RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)
+- **R4 da trilha de RAG (2026-12-27):** os 30 primeiros artigos da densa reordenados por um reranker, com as notas pagas ou calculadas uma vez e guardadas:
+  - **Busca em duas etapas:** a primeira etapa já trazia todos os essenciais nos 30, e a segunda decidiu o que cabe em 2.000 caracteres (0,754 → 0,842 com a Voyage). Com recall alto na primeira etapa, mais candidatos (50) não ajudaram: só deram ao reranker mais chances de errar.
+  - **Quem lê junto ordena melhor, e custa mais:** o cross-encoder lê a pergunta e o artigo juntos; o ColBERT codifica o artigo uma vez e compara token a token. O ColBERT foi o mais barato e o pior, porque no caso concreto a pergunta e a lei usam palavras diferentes.
+  - **A unidade que o modelo lê importa tanto quanto o modelo:** o dispositivo sem o caput piorou a ordem nos três rerankers; o artigo inteiro melhorou nos três.
+  - **Separar o caro do repetível:** as notas guardadas por pergunta fizeram cada chamada paga acontecer uma vez, com estimativa e teto antes, e retomada depois de falha. As rodadas, a tabela e o resumo só leem o que ficou gravado.
+  - **Degradação graciosa:** um provedor externo no caminho da busca precisa de saída quando cair. Aqui a saída é a ordem da densa, que já é a régua.
+
+  No produto, o reranker comercial entra como uma chamada externa, sem peça ligada, com a Cohere como segunda opção e a ordem da densa quando os dois falharem. É uma revisão da ADR 0010 do produto, a fazer com aprovação. [RESULTS](../specs/019-rag-reranker/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 

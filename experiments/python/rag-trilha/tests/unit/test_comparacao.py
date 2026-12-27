@@ -180,3 +180,14 @@ def test_sem_orcamento_nas_rodadas_o_contexto_igualado_fica_de_fora(rodadas):
     c = comparar(*rodadas)
     assert c.contexto_igualado == {}
     assert "caracteres" not in formatar(c)
+
+
+def test_formatar_mostra_o_mrr_ao_lado_do_ndcg(rodadas):
+    """FR-009 do R4: o MRR ao lado do recall e do nDCG@10, no total e por tipo."""
+    c = comparar(*rodadas)
+    texto = formatar(c)
+    a, b = c.medias["total"]["mrr"]
+    linha_total = next(l for l in texto.splitlines() if l.startswith("  total:"))
+    assert f"MRR {a:.3f} → {b:.3f}; nDCG@10" in linha_total
+    por_tipo = [l for l in texto.splitlines() if l.startswith("  ") and "(ganhou" in l and "nDCG@10" in l]
+    assert len(por_tipo) == len(c.contagem) and all("MRR" in l for l in por_tipo)

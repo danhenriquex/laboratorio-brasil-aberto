@@ -1,6 +1,6 @@
-# rag-trilha — R0 a R3 e S1 da trilha de RAG
+# rag-trilha — R0 a R4 e S1 da trilha de RAG
 
-O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings) e a [016](../../../specs/016-rag-divisao/spec.md) (divisão do texto).
+O conjunto de avaliação e o medidor da [trilha de RAG](../../../docs/trilha-rag.md). As specs são a [014](../../../specs/014-rag-conjunto-avaliacao/spec.md) (conjunto e medidor) a [015](../../../specs/015-rag-embeddings/spec.md) (embeddings) e a [016](../../../specs/016-rag-divisao/spec.md) (divisão do texto), a [017](../../../specs/017-rag-busca-hibrida/spec.md) (busca), a [018](../../../specs/018-rag-banco-vetorial/spec.md) (banco de vetores) e a [019](../../../specs/019-rag-reranker/spec.md) (reranker).
 
 - **O conjunto** (`conjunto/perguntas.yaml`): perguntas sobre o CTB com relevância em três níveis por dispositivo e o comportamento esperado, conferidas contra a versão do corpus do E10 e aprovadas por quem estuda.
 - **O medidor**: roda uma configuração (`configuracoes/*.yaml`) sobre o conjunto, grava a rodada em `rodadas/` e compara rodadas pergunta a pergunta.
@@ -18,9 +18,11 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `aprovar <id>... --por <nome>` | Marca perguntas como conferidas |
 | `indexar <configuracao> [--refazer]` | Vetoriza o corpus e as perguntas com o formato da configuração e grava o índice do modelo, com o estado e as medidas. Um índice completo não é refeito sem `--refazer` |
 | `rodar <configuracao> [--so-busca]` | Roda a busca sobre o índice guardado (sem vetorizar nada) e, sem `--so-busca`, a resposta e o juiz. Recusa índice ausente, incompleto ou de outro formato |
-| `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta, com o teste do sinal, o intervalo por bootstrap e as sanções (a resposta se compara pelo `rodada.json`) |
-| `tabela <rodada>... [--saida arquivo.md]` | Tabela lado a lado: uma linha por rodada com a divisão, o tipo de busca (densa, esparsa com a unidade, híbrida com a unidade da esparsa e o k), a busca por tipo de pergunta, as sanções, o recall com 2.000 e 4.000 caracteres, o texto entregue nos 30, a citação exata, o tamanho médio do trecho e as medidas e o custo do índice da divisão (`indices/<modelo>.json` por dispositivo, `indices/<modelo>--<divisão>.json` nas outras; a entrega por artigo usa o por dispositivo), e o tempo de busca (p50). A esparsa mostra traço no modelo, no custo e na pergunta, e o tempo e o tamanho do índice esparso (`indices/esparso--<nome>.json`); a híbrida mostra as medidas do índice denso. Rodada sem esses campos, como as do R1, mostra traço, e a do R1 e do R2 aparece como densa. No S1, a coluna banco mostra o nome, o índice e a precisão (`memória` na densa em NumPy), e entram os vizinhos em comum com a exata nos 30 e nos 100 e a busca dentro do banco (p50). Na rodada pelo banco, o tamanho do índice é o espaço no banco, lido da carga atual em `bancos/cargas/` |
-| `resumo [--referencias referencias.yaml] [--saida arquivo.json]` | Grava o JSON da trilha para o site (padrão: `docs/dados/trilha-rag.json`, na raiz do repositório), no contrato `specs/017-rag-busca-hibrida/contracts/trilha.schema.json`. Lê de `referencias.yaml` os passos, a hipótese de cada um com o veredito e as rodadas de referência com o papel (ponto de partida, escolhido ou comparada). De cada rodada: a configuração resumida, as medidas no total e por tipo, o tempo de busca (p50) e o custo do índice. No S1, a configuração traz o `banco` (nome, índice, precisão e parâmetros efetivos; `null` na densa em NumPy), e a rodada traz os `vizinhos_em_comum` e o tempo dentro do banco (`no_banco_p50_ms`). Os passos aceitam `R` e `S` no id. Também traz o gasto do `orcamento.json`. Campo que a rodada antiga não mede sai `null`. Não leva texto de pergunta nem data de geração: o JSON só muda quando as rodadas ou as referências mudam. No R0, o tempo de busca inclui vetorizar a pergunta na máquina (cerca de 200 ms); do R1 em diante, as perguntas vêm vetorizadas do `indexar` |
+| `reranquear <configuracao> [--estimar] [--ate N] [--refazer]` | R4: dá a nota do reranker a cada candidato de cada pergunta e grava `notas/<configuração>.json`, a cada pergunta e retomável. Nos comerciais, estima o custo antes e recusa, sem chamar, o que passar do teto ou do orçamento; `--estimar` só estima |
+| `posicao <rodada>... --perguntas a,b` | R4: a posição de cada essencial na rodada e, nas com reranker, na densa |
+| `comparar <a> <b>` | Compara a busca de duas rodadas, pergunta a pergunta (recall, MRR e nDCG@10 por tipo), com o teste do sinal, o intervalo por bootstrap e as sanções (a resposta se compara pelo `rodada.json`) |
+| `tabela <rodada>... [--saida arquivo.md]` | Tabela lado a lado: uma linha por rodada com a divisão, o tipo de busca (densa, esparsa com a unidade, híbrida com a unidade da esparsa e o k), a busca por tipo de pergunta, as sanções, o recall com 2.000 e 4.000 caracteres, o texto entregue nos 30, a citação exata, o tamanho médio do trecho e as medidas e o custo do índice da divisão (`indices/<modelo>.json` por dispositivo, `indices/<modelo>--<divisão>.json` nas outras; a entrega por artigo usa o por dispositivo), e o tempo de busca (p50). A esparsa mostra traço no modelo, no custo e na pergunta, e o tempo e o tamanho do índice esparso (`indices/esparso--<nome>.json`); a híbrida mostra as medidas do índice denso. Rodada sem esses campos, como as do R1, mostra traço, e a do R1 e do R2 aparece como densa. No S1, a coluna banco mostra o nome, o índice e a precisão (`memória` na densa em NumPy), e entram os vizinhos em comum com a exata nos 30 e nos 100 e a busca dentro do banco (p50). Na rodada pelo banco, o tamanho do índice é o espaço no banco, lido da carga atual em `bancos/cargas/`. No R4, entram o reranker (modelo e candidatos), a leitura, o MRR, o tempo do reranker (p50) e o custo dele por mil perguntas |
+| `resumo [--referencias referencias.yaml] [--saida arquivo.json]` | Grava o JSON da trilha para o site (padrão: `docs/dados/trilha-rag.json`, na raiz do repositório), no contrato `specs/017-rag-busca-hibrida/contracts/trilha.schema.json`. Lê de `referencias.yaml` os passos, a hipótese de cada um com o veredito e as rodadas de referência com o papel (ponto de partida, escolhido ou comparada). De cada rodada: a configuração resumida, as medidas no total e por tipo, o tempo de busca (p50) e o custo do índice. No S1, a configuração traz o `banco` (nome, índice, precisão e parâmetros efetivos; `null` na densa em NumPy), e a rodada traz os `vizinhos_em_comum` e o tempo dentro do banco (`no_banco_p50_ms`). No R4, a configuração traz o `reranker` (modelo, fornecedor, arquitetura, leitura e candidatos; `null` sem reranker), e a rodada traz `reranker_p50_ms` e `reranker_mil_perguntas_usd`. Os passos aceitam `R` e `S` no id. Também traz o gasto do `orcamento.json`. Campo que a rodada antiga não mede sai `null`. Não leva texto de pergunta nem data de geração: o JSON só muda quando as rodadas ou as referências mudam. No R0, o tempo de busca inclui vetorizar a pergunta na máquina (cerca de 200 ms); do R1 em diante, as perguntas vêm vetorizadas do `indexar` |
 | `amostra <rodada>` / `concordancia <rodada>` | Amostra para quem estuda e o acordo com o juiz |
 | `orcamento` | Gasto acumulado, teto e lançamentos |
 
@@ -47,6 +49,11 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r3-hibrida` | R3: RRF (k = 60) da densa do pequeno→grande com a esparsa no artigo |
 | `r3-hibrida-outra` | R3, opcional: a híbrida com a esparsa no dispositivo |
 | `r3-hibrida-k10` e `r3-hibrida-k100` | R3, opcional: a híbrida com k = 10 e k = 100, para ver o efeito do k |
+| `r4-bge-artigo` e `r4-bge-dispositivo` | R4: o pequeno→grande com os 30 primeiros reordenados pelo `bge-reranker-v2-m3`, na máquina, lendo o artigo ou o dispositivo |
+| `r4-cohere-artigo` e `r4-cohere-dispositivo` | R4: o mesmo com o `cohere/rerank-5-pro` pelo OpenRouter (US$ 0,05 por milhão de tokens) |
+| `r4-voyage-artigo` e `r4-voyage-dispositivo` | R4: o mesmo com o `mongodb/rerank-3` (Voyage) pelo OpenRouter; o artigo é o escolhido |
+| `r4-colbert-artigo` | R4, opcional: o ColBERT do `BAAI/bge-m3` (late interaction), na máquina |
+| `r4-voyage-artigo-50` | R4, opcional: a Voyage lendo o artigo sobre os 50 primeiros |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -189,13 +196,24 @@ busca:
 - **`sintetico <configuração> --n 20000`** (opcional, research R10): o mesmo banco e o mesmo índice da configuração com vetores aleatórios (normal padrão, norma 1, semente 18) no lugar do CTB. Mede a carga, o índice, o espaço, a memória em repouso e a latência de 50 perguntas aleatórias no cliente, dentro do banco e na busca exata em NumPy no mesmo tamanho; não mede recall. Grava `bancos/sinteticos/<configuração>--<n>.json`. A carga fica no banco com o nome `<configuração>--sintetico-<n>`, e a rodada do conjunto recusa até um `indexar --refazer`.
 - **Nos testes**, os bancos entram por uma fábrica (`main(..., fabrica_banco=...)`) e o teste usa um banco falso em NumPy (`tests/banco_falso.py`). A trava do `conftest.py` falha a sessão se `psycopg`, `qdrant_client` ou `chromadb` forem importados.
 
+## O reranker (R4)
+
+O bloco `reranker` da configuração ([data-model](../../../specs/019-rag-reranker/data-model.md)) diz o modelo, o fornecedor (`local` ou `openrouter`), a arquitetura (`colbert`; sem a chave, cross-encoder), a leitura (`artigo` ou `dispositivo`), os candidatos e o limite de tokens; os comerciais pedem também o preço por milhão e o teto. Modelos Qwen são recusados.
+
+- **`reranquear`** dá as notas uma vez só e grava `notas/<configuração>.json`, no contrato [`notas.schema.json`](../../../specs/019-rag-reranker/contracts/notas.schema.json):
+  - os candidatos são os primeiros artigos da densa exata, na ordem do pequeno→grande. Lendo o dispositivo, cada dispositivo achado é um par, e o artigo fica com a nota do melhor deles;
+  - grava a cada pergunta; um erro ou um `--ate` deixa as notas `incompletas`, e o próximo `reranquear` retoma de onde parou;
+  - nos comerciais, estima pelo pior caso (3 caracteres por token, com a pergunta contada em cada par), recusa o que passar do teto da configuração ou do que resta no orçamento, tenta de novo 3 vezes nos 429 e 5xx e lança o gasto no `orcamento.json`.
+- **`rodar --so-busca`** com reranker lê só as notas guardadas, sem chamar o modelo, e reordena os candidatos de forma estável (empate mantém a ordem da densa); do 31º em diante, a ordem é a da densa. Recusa notas incompletas ou de outra versão do corpus ou do conjunto. A rodada traz o bloco `reranker` e, em cada linha, a `ordem_densa`.
+- **Os adaptadores** importam `torch`, `sentence_transformers` e `transformers` só ao carregar, com 4 threads e lotes de 8. O ColBERT codifica cada artigo uma vez só. Nos testes, o reranker entra por uma fábrica (`main(..., fabrica_reranker=...)`), e o OpenRouter é simulado com `respx`.
+
 ## Variáveis
 
 Lidas do ambiente e do `.env` da raiz do laboratório.
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `OPENROUTER_API_KEY` | — | Só para `rodar` sem `--so-busca` |
+| `OPENROUTER_API_KEY` | — | Para `rodar` sem `--so-busca`, `indexar` comercial e `reranquear` comercial |
 | `RAG_TRILHA_DIR_DADOS` | `dados` | Cópia do corpus, vetores e modelo (fora do Git) |
 | `RAG_TRILHA_DIR_E10` | `../normas-transito/dados` | Onde procurar a cópia do corpus do E10 |
 | `RAG_TRILHA_PRAZO_MODELO_S` | `60` | Prazo de cada chamada a modelo |

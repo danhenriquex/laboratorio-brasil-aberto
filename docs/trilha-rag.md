@@ -418,7 +418,45 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Medida principal:** o recall com 2.000 caracteres entregues, como no R3, com o MRR e o nDCG@10 ao lado.
 
-**Situação:** spec em `specs/019-rag-reranker`.
+**Situação:** feito em 2026-12-27, na spec [`019-rag-reranker`](../specs/019-rag-reranker/spec.md) ([RESULTS](../specs/019-rag-reranker/RESULTS.md)).
+
+**Resultado.** Os 30 primeiros artigos da densa do pequeno→grande, reordenados por cada reranker a partir de notas guardadas, com 59 perguntas:
+
+| | densa | bge, artigo | Cohere, artigo | **Voyage, artigo** | Voyage, dispositivo | ColBERT, artigo |
+|---|---|---|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | 0,792 | 0,823 | **0,842** | 0,742 | 0,661 |
+| recall com 4.000 caracteres | 0,939 | 0,965 | 0,959 | **0,982** | 0,931 | 0,822 |
+| MRR | 0,936 | 0,887 | 0,977 | **0,983** | 0,882 | 0,844 |
+| contra a densa, com 2.000 | — | 9 a 3, p = 0,146 | 10 a 2, p = 0,039 | **9 a 0, p = 0,004** | 8 a 5, p = 0,581 | 5 a 9, p = 0,424 |
+| por pergunta | — | 16 s | 0,8 s | 0,9 s | 0,7 s | 0,1 a 28 s |
+| por mil perguntas | — | US$ 0 | US$ 0,33 | US$ 0,40 | US$ 0,12 | US$ 0 |
+
+- **Os comerciais lendo o artigo passam do acaso;** o aberto, não. Entre os três, a diferença não passa do acaso (Voyage contra Cohere, p = 1,000; contra o bge, p = 0,453).
+- **Ler o dispositivo sozinho nunca ganha da densa.** Sem o caput, o trecho não diz de que conduta trata.
+- **O ganho fica nas várias normas (0,583 → 0,817) e no caso concreto (0,641 → 0,795),** com a Voyage. As literais ficam em 1,000.
+- **O ColBERT fica abaixo da densa:** a comparação token a token perde no caso concreto (0,282), em que a pergunta não usa as palavras da lei.
+- **Com 50 candidatos, a Voyage não melhora** (0,831): o recall@30 já é 1,000, e os 20 a mais só trazem artigos para pôr na frente por engano.
+- **Os gêmeos** (par-07, cc-10 e vs-03) já vinham em 1º na densa exata. O segundo essencial do cc-10 sobe da 15ª para a 2ª posição com qualquer cross-encoder.
+- **Custo:** US$ 0,1111 no R4. O orçamento segue em US$ 0,37 de US$ 2,00.
+
+**A hipótese, conferida:**
+- **"Sobe pouco e não passa do acaso":** vale para o aberto (+0,038); refutada para os comerciais (Cohere +0,069, Voyage +0,088).
+- **"O ganho fica no caso concreto e nas várias normas":** confirmou-se, sem piora nas literais.
+- **"O artigo ganha do dispositivo":** confirmou-se nos três modelos. O desempate dos gêmeos não se decide aqui, porque eles não empatavam na densa exata.
+- **"O artigo é cortado no limite do modelo":** só no aberto (19 de 2.070 artigos, com 1.024 tokens).
+- **"O aberto fica a menos de 0,02 do comercial":** refutada (0,792 contra 0,823 e 0,842, e o MRR cai no aberto).
+- **"Segundos na CPU; comercial abaixo de 500 ms":** em parte. O aberto leva 16 s; o comercial, cerca de 0,8 s pelo OpenRouter.
+
+**O que o R4 ensinou:**
+- **O reranker precisa de contexto para ler.** A mesma lei, em pedaços sem o caput, piora a ordem até de um modelo forte.
+- **Recall alto na primeira etapa muda o que vale ajustar.** Com todos os essenciais nos 30, mais candidatos só aumentam o erro; o ganho está na ordem.
+- **Quanto mais a pergunta e o texto se leem juntos, melhor a ordem e maior o custo.** O ColBERT é barato porque codifica o artigo uma vez, e perde exatamente onde a pergunta e a lei usam palavras diferentes.
+- **Notas guardadas separam o caro do repetível.** Cada reranker foi pago uma vez, e todas as comparações, a tabela e o resumo saíram delas.
+
+**Reranker escolhido para os passos seguintes: a Voyage (`mongodb/rerank-3`) lendo o artigo, sobre os 30 primeiros,** por escolha de quem estuda em 2026-12-27.
+- **Motivo:** maior recall e maior MRR, e a única que ganhou da densa sem perder nenhuma pergunta, por US$ 0,40 por mil perguntas.
+- **Segunda opção:** a Cohere (`rerank-5-pro`), que empata dentro do acaso. Para rodar na máquina, o bge, que pede GPU para ter tempo de produto.
+- **Gatilho para revisitar:** a busca mudar e o recall@30 deixar de ser 1,000; o conjunto crescer a ponto de separar os rerankers; ou o tempo do reranker passar a pesar na resposta do chat.
 
 ## R5, transformar a pergunta
 
@@ -427,7 +465,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 - **múltiplas consultas:** várias versões da pergunta, com os resultados fundidos;
 - **HyDE:** o modelo escreve uma resposta hipotética e busca pelo vetor dela, que fica mais perto dos trechos da lei do que a pergunta.
 
-**O que muda:** a pergunta original, a reescrita, as múltiplas consultas e o HyDE. **Fixo:** o melhor do R1 ao R4.
+**O que muda:** a pergunta original, a reescrita, as múltiplas consultas e o HyDE. **Fixo:** o melhor do R1 ao R4: o Gemini Embedding 2, o pequeno→grande, a busca densa e a Voyage lendo o artigo sobre os 30 primeiros.
 
 **Como medir:** as métricas de busca por tipo de pergunta (o ganho esperado é nas paráfrases leigas) e o custo e a latência da chamada a mais ao modelo.
 
@@ -622,6 +660,21 @@ Resposta de quem estuda (2026-12-27): "vamos de recomendado".
 3. O aberto fica a menos de 0,02 do comercial, mas leva segundos na CPU; o comercial fica abaixo de 500 ms.
 
 A hipótese ficou na seção do R4, acima.
+
+**R4, fechada em 2026-12-27.** Dos seis itens da hipótese, dois se confirmaram (o ganho no caso concreto e nas várias normas; o artigo ganha do dispositivo), um se confirmou só no aberto (o corte no limite do modelo), dois em parte ("não passa do acaso" vale só para o aberto; os segundos na CPU sim, os 500 ms do comercial não) e um foi refutado (o aberto a menos de 0,02 do comercial). O reranker escolhido foi a Voyage lendo o artigo. A conclusão está na seção do R4, acima.
+
+**R5, transformar a pergunta, aberta em 2026-12-27.** O ponto de partida passa a ser a densa com a Voyage lendo o artigo. O recall@30 já é 1,000, então a transformação não tem essencial novo para trazer aos 30; ela só pode mudar a ordem da densa e o que o reranker lê. Com 2.000 caracteres entregues, o recall é 0,842; com 4.000, 0,982. O MRR é 0,983 e o nDCG@10 é 0,609. O que sobra está nestes tipos:
+
+| | literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|---|
+| recall com 2.000 caracteres | 1,000 | 0,823 | 0,817 | 0,795 | 0,800 |
+
+Cada técnica acrescenta uma chamada a um modelo de linguagem por pergunta, antes da busca: custo e tempo que o R4 não tinha.
+
+Perguntas para a hipótese de quem estuda:
+1. Transformar a pergunta ainda sobe o recall com 2.000 caracteres (0,842), agora que o reranker já reordena? Em quais tipos? A paráfrase e o caso concreto são os que a transformação deveria ajudar, e o reranker já subiu os dois.
+2. Qual das três técnicas ganha aqui: a reescrita, as múltiplas consultas ou o HyDE (a resposta hipotética, escrita com as palavras da lei)? E o reranker deve ler a pergunta original da pessoa ou a transformada?
+3. A chamada a mais (custo e alguns segundos por pergunta) cabe no chat? A partir de quanto ganho ela se paga?
 
 ## Como retomar
 

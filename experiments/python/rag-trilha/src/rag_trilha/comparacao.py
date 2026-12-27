@@ -176,7 +176,8 @@ def formatar(c: Comparacao) -> str:
             a, b = medias[criterio]
             partes.append(f"{rotulo} {_num(a)} → {_num(b)} (ganhou {n['ganhou']}, perdeu {n['perdeu']}, empatou {n['empatou']})")
         a, b = medias["ndcg_10"]
-        linhas.append(f"  {chave}: " + "; ".join(partes) + f"; nDCG@10 {_num(a)} → {_num(b)}")
+        mrr_a, mrr_b = medias["mrr"]
+        linhas.append(f"  {chave}: " + "; ".join(partes) + f"; MRR {_num(mrr_a)} → {_num(mrr_b)}; nDCG@10 {_num(a)} → {_num(b)}")
     if c.teste_sinal:
         t = c.teste_sinal
         veredito = "passa do acaso" if t["passa_do_acaso"] else "não passa do acaso"

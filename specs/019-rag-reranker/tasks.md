@@ -143,9 +143,9 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Purpose**: o quickstart conferido, nada ligado, o resultado escrito e a trilha atualizada.
 
-- [ ] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as notas já existem), e corrigir o que divergir.
-- [ ] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede e sem modelo real; nenhum processo do experimento rodando; o `orcamento.json` com o R4 abaixo de US$ 0,50 (SC-004). Registrar na verificação real.
-- [ ] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as notas já existem), e corrigir o que divergir.
+- [x] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede e sem modelo real; nenhum processo do experimento rodando; o `orcamento.json` com o R4 abaixo de US$ 0,50 (SC-004). Registrar na verificação real.
+- [x] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
   - as duas leituras e os gêmeos;
@@ -155,14 +155,14 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - a escolha para os passos seguintes (com reranker ou sem), com o motivo.
 
   Depois, atualizar o veredito no `P/referencias.yaml` se mudar e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T022 Atualizar:
+- [x] T022 Atualizar:
   - `docs/trilha-rag.md`: o R4 feito, os números, a hipótese conferida, a escolha e a discussão do R5 aberta (FR-016);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
@@ -205,3 +205,7 @@ Issues criadas em 2026-12-27, no projeto 6, com as labels `agentic` e `R4`. Cada
 | Opcionais (50 candidatos e ColBERT) | #590 | T014 #591, T015 #592 |
 | US3 (hipótese conferida e o que vai para o produto) | #593 | T016 #594, T017 #595, T018 #596 |
 | Fechamento | #597 | T019 #598, T020 #599, T021 #600, T022 #601, T023 #602 |
+
+## Phase 8: Convergence
+
+- [x] T024 Pôr o MRR no `comparar` (`P/src/rag_trilha/comparacao.py`), no total e por tipo, ao lado do recall e do nDCG@10, com teste per FR-009 (partial)
