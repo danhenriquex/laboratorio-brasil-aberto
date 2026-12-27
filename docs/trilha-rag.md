@@ -411,9 +411,14 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** nDCG e MRR (o reranker mexe na ordem, não no que foi achado) e a latência que ele acrescenta.
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda** (2026-12-27, antes da medição):
+- **quanto sobe:** pouco, de +0,02 a +0,05 no recall com 2.000 caracteres (0,754), concentrado no caso concreto e nas várias normas; as literais não mudam e podem piorar. Com 59 perguntas, o ganho não passa do acaso;
+- **o que ele lê:** o artigo entregue ganha do dispositivo achado, porque desempata os textos idênticos e leva o contexto da sanção; o artigo é cortado onde passar do limite do modelo;
+- **aberto ou comercial:** o aberto fica a menos de 0,02 do comercial; na CPU, acrescenta mais tempo que o embedding (segundos), e o comercial fica abaixo de 500 ms.
 
-**Situação:** pendente.
+**Medida principal:** o recall com 2.000 caracteres entregues, como no R3, com o MRR e o nDCG@10 ao lado.
+
+**Situação:** spec em `specs/019-rag-reranker`.
 
 ## R5, transformar a pergunta
 
@@ -610,6 +615,13 @@ Perguntas para a hipótese de quem estuda:
 1. Um reranker sobre os 30 primeiros sobe o recall com 2.000 caracteres (0,754)? Quanto, e em quais tipos? O caso concreto e as várias normas têm o nDCG@10 mais baixo.
 2. O reranker deve ler o dispositivo (o trecho achado) ou o artigo (o trecho entregue)? O dispositivo é curto e barato; o artigo desempata os gêmeos e dá o contexto da sanção.
 3. Um reranker aberto, rodando na máquina, chega perto de um comercial por API? E a latência que ele acrescenta (30 pares por pergunta) cabe perto dos ≈ 630 ms do embedding?
+
+Resposta de quem estuda (2026-12-27): "vamos de recomendado".
+1. Sobe pouco (+0,02 a +0,05 com 2.000 caracteres), no caso concreto e nas várias normas, sem passar do acaso com 59 perguntas.
+2. O artigo ganha do dispositivo, cortado no limite do modelo.
+3. O aberto fica a menos de 0,02 do comercial, mas leva segundos na CPU; o comercial fica abaixo de 500 ms.
+
+A hipótese ficou na seção do R4, acima.
 
 ## Como retomar
 
