@@ -203,7 +203,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 ## Phase 7: Fechamento
 
-- [ ] T021 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
+- [x] T021 [P] Percorrer o [quickstart.md](quickstart.md) e corrigir o que divergir em `P/README.md` ou no quickstart.
 - [ ] T022 [P] Conferir:
   - **SC-007:** `uv run pytest` com a rede bloqueada, sem nenhum cliente de banco importado;
   - **SC-008:** nenhum contêiner nem volume do experimento ligado (`docker ps -a`, `docker volume ls`).
