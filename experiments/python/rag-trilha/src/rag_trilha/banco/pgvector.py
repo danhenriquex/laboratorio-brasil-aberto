@@ -6,6 +6,9 @@
 - **O HNSW:** fica sobre `(embedding::halfvec(3072)) halfvec_cosine_ops`, porque o HNSW em `vector` vai até 2.000
   dimensões. A consulta ordena só pela distância, com o mesmo cast, porque uma segunda chave no `ORDER BY` tira o
   índice do plano.
+- **O índice forçado (T010):** com 1.910 linhas, o planejador prefere a varredura sequencial e ignora o HNSW. Por decisão
+  de quem estuda, a sessão do `hnsw` desliga a varredura sequencial (`enable_seqscan = off`), e o adaptador confere pelo
+  `EXPLAIN`, na carga e na primeira consulta, que o plano passa pelo índice; se não passar, recusa.
 
 O SQL sai de funções puras, testadas sem banco. O `psycopg` só é importado ao conectar.
 """
@@ -61,11 +64,22 @@ def sql_consulta(config: ConfigBanco, dimensao: int) -> str:
 
 
 def sql_ajustes(config: ConfigBanco) -> list[str]:
-    """Os SET da sessão: o prazo de cada consulta e, só quando a configuração pede, o `hnsw.ef_search`."""
+    """Os SET da sessão: o prazo de cada consulta; no hnsw, o índice forçado; e o `hnsw.ef_search` só quando pedido."""
     ajustes = [f"SET statement_timeout = '{PRAZO_CONSULTA}'"]
+    if config.indice == "hnsw":
+        ajustes.append("SET enable_seqscan = off")  # T010: sem isso, com 1.910 linhas, o plano nem usa o índice
     if "ef_search" in config.parametros:
         ajustes.append(f"SET hnsw.ef_search = {int(config.parametros['ef_search'])}")
     return ajustes
+
+
+def sql_plano(config: ConfigBanco, dimensao: int) -> str:
+    return "EXPLAIN (COSTS OFF) " + sql_consulta(config, dimensao)
+
+
+def usa_o_indice(plano: list[str]) -> bool:
+    """Se o plano da consulta passa pelo índice HNSW (e não por uma varredura sequencial)."""
+    return any(f"Index Scan using {INDICE}" in linha for linha in plano)
 
 
 def literal_vetor(vetor: np.ndarray) -> str:
@@ -85,6 +99,7 @@ class Pgvector:
         self.nome = "pgvector"
         self.conexao = None
         self.dimensao: int | None = None
+        self.plano_conferido = config.indice != "hnsw"
 
     def conectar(self) -> None:
         import psycopg
@@ -142,7 +157,7 @@ class Pgvector:
                 "tipo": self.config.indice,
                 "precisao": self.config.precisao,
                 "distancia": "cosseno",
-                "parametros": self._parametros_efetivos(),
+                "parametros": self._parametros_efetivos(matriz[0]),
             },
             "vetores": {"enviados": len(ids), "no_banco": self._um(f"SELECT count(*) FROM {TABELA}"), "no_grafo": None},
             "tempo_carga_s": round(tempo_carga, 3),
@@ -150,7 +165,14 @@ class Pgvector:
             "espaco_bytes": self._um(f"SELECT pg_total_relation_size('{TABELA}')"),
         }
 
-    def _parametros_efetivos(self) -> dict:
+    def _conferir_plano(self, vetor) -> str:
+        plano = [linha[0] for linha in self._executar(sql_plano(self.config, self.dimensao), {"vetor": literal_vetor(vetor), "k": 100})]
+        if not usa_o_indice(plano):
+            raise ErroBanco(f"a consulta do pgvector não usa o índice {INDICE}: {plano[0].strip()}")
+        self.plano_conferido = True
+        return next(linha.strip() for linha in plano if INDICE in linha)
+
+    def _parametros_efetivos(self, vetor) -> dict:
         if self.config.indice != "hnsw":
             return {}
         self._executar("CREATE EXTENSION IF NOT EXISTS pageinspect")
@@ -160,11 +182,15 @@ class Pgvector:
             "ef_construction": meta["ef_construction"],
             "ef_search": int(self._um("SHOW hnsw.ef_search")),
             "iterative_scan": self._um("SHOW hnsw.iterative_scan"),
+            "forca_indice": self._um("SHOW enable_seqscan") == "off",
+            "plano": self._conferir_plano(vetor),
         }
 
     def vizinhos(self, vetor, k: int) -> list[Achado]:
         if self.dimensao is None:
             self.dimensao = len(vetor)
+        if not self.plano_conferido:
+            self._conferir_plano(vetor)
         linhas = self._executar(sql_consulta(self.config, self.dimensao), {"vetor": literal_vetor(vetor), "k": k}).fetchall()
         return [Achado(i, float(score)) for i, score in linhas]
 

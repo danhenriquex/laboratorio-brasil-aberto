@@ -127,7 +127,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - a configuração `s1-chroma-hnsw.yaml`.
 
   Rode a suíte inteira.
-- [ ] T010 [US1] **pgvector, aproximado** (verificação real, sem custo):
+- [x] T010 [US1] **pgvector, aproximado** (verificação real, sem custo):
   - rodar duas vezes cada uma: `s1-pgvector-exato-halfvec` e `s1-pgvector-hnsw` (SC-003);
   - `comparar` cada uma com a exata em `vector` e com a densa do R3;
   - registrar quantos vizinhos o HNSW padrão devolveu (o achado possível do `ef_search` 40) e quantos artigos a entrega encheu;

@@ -141,3 +141,69 @@ Nenhum padrão invalida o plano: os três bancos devolvem 100 vizinhos. Três aj
 - **Latência vista pelo cliente:** p50 25,6 ms e p95 26,6 ms, contra 1,5 ms da exata em NumPy no R3. É a primeira leitura; a US2 mede com calma.
 - **Memória em repouso:** 150 MB na primeira carga e 62 MB na segunda, com o banco recém-ligado nas duas. A leitura única do `docker stats` varia; fica para a US2 decidir como medir, com mais de uma leitura.
 - **Desligado:** `down -v`, o diretório `dados/bancos/pgvector` apagado e o `docker ps` vazio.
+
+## T010 · pgvector aproximado: `halfvec` e HNSW
+
+Cada configuração rodou duas vezes, com medidas iguais nas duas (SC-003). As comparações abaixo são contra a exata em `vector` (`2026-12-27-021219-s1-pgvector-exato`) e contra a densa do R3; as duas referências dão o mesmo resultado.
+
+### Exata em `halfvec` (`2026-12-27-021657` e `-021700-s1-pgvector-exato-halfvec`)
+
+- **Recall:** 0,754 e 0,939, com 59 empates (p = 1,000) e 39/39 sanções. **A troca para 16 bits não custou nada** neste conjunto.
+- **Vizinhos em comum:** 1,000 e 1,000. Os crus ficam iguais aos da exata em `vector`: 0,998 e 0,997.
+- **Ficha:**
+  - espaço igual (26,8 MB), porque a tabela guarda `vector`; o cast para `halfvec` é feito na consulta;
+  - latência p50 de 34 ms, contra 25,6 ms em `vector`, porque o cast custa em cada linha varrida.
+
+### Achado: com 1.910 linhas, o planejador não usa o HNSW
+
+- **O que aconteceu:** a primeira rodada da `s1-pgvector-hnsw` (`2026-12-27-021720` e `-021724`) deu vizinhos em comum de 1,000, com os crus em 0,910 e 0,970, e latência p50 de 34 ms, a mesma da varredura. O `EXPLAIN (ANALYZE)` mostrou `Limit → Sort (top-N heapsort) → Seq Scan on trechos`: o planejador achou a varredura mais barata e ignorou o índice. Essas duas rodadas mediram uma busca exata sem o desempate pela ordem.
+- **O 0,910 cru:** as 68 trocas nos 30 são todas de vetores **idênticos**. São 1.573 vetores distintos em 1.910, e 371 dispositivos estão em grupos de texto repetido, como as sanções iguais. Sem o desempate, o banco pega outro gêmeo, e a tolerância de empate conta isso, com razão, como não perda.
+- **A decisão de quem estuda (2026-12-26):**
+  - a `s1-pgvector-hnsw` força o índice com `SET enable_seqscan = off` na sessão;
+  - o adaptador confere pelo `EXPLAIN`, na carga e na primeira consulta, que o plano passa pelo `trechos_hnsw`, e recusa se não passar;
+  - a carga registra `forca_indice` e o plano visto;
+  - as duas rodadas de antes ficam como o registro do achado, e se distinguem das novas por não terem `forca_indice` na carga.
+- **Para o estudo:** como no Qdrant, "padrão" não quer dizer "aproximado". Num banco pequeno, o pgvector padrão busca de forma exata.
+
+### HNSW forçado (`2026-12-27-021909` e `-021911-s1-pgvector-hnsw`)
+
+**A carga:**
+- o plano é `Index Scan using trechos_hnsw on trechos`;
+- os parâmetros são `m` 16, `ef_construction` 64, `ef_search` 40 e `iterative_scan` `strict_order`;
+- o índice é montado em 1,9 s;
+- o espaço sobe para 39,9 MB: são 13,1 MB de índice sobre os 26,8 MB da tabela.
+
+**As medidas:**
+
+| medida | exata em `vector` | HNSW forçado |
+|---|---|---|
+| vizinhos em comum, 30 / 100 | 1,000 / 1,000 | **0,988 / 0,979** (crus 0,889 / 0,939) |
+| vizinhos devolvidos | 100 | 100 em todas as perguntas |
+| recall com 2.000 caracteres | 0,754 | **0,743** |
+| recall com 4.000 caracteres | 0,939 | **0,928** |
+| sanções / demais essenciais nos 30 | 39/39 / 112/112 | 39/39 / 110/112 |
+| latência p50 / p95 | 25,6 / 26,6 ms (varredura) | **6,5 / 7,9 ms** |
+| artigos entregues | 30 em todas | 30 em todas |
+
+- **O pareado contra a exata:** ganhou 0, perdeu 1 e empatou 58 (p = 1,000), com intervalo de −0,011 [−0,034; +0,000].
+- **A única pergunta que perdeu é a cc-10** (1,000 → 0,333). **Não foi a aproximação, foi o desempate:**
+  - os vizinhos em comum dela dão 1,000 com tolerância e 0,600 crus;
+  - o HNSW trouxe um gêmeo idêntico, de outro artigo, do dispositivo essencial do art. 252;
+  - a exata só entregava o art. 252 porque o desempate pela ordem escolheu aquele gêmeo.
+- **Onde estão as perdas reais** (vizinhos em comum menores que 1 com tolerância):
+  - em 10 das 69 perguntas;
+  - concentradas nas **fora do escopo** (média 0,933 nos 30; pior fora-06, com 0,700), que não têm essenciais e não entram no recall;
+  - nas demais, a média fica entre 0,993 e 1,000.
+- **As listas de artigos mudaram em 60 perguntas** (até 13 artigos trocados em par-02), quase sempre entre artigos cujas sanções têm texto idêntico.
+
+### A hipótese, parte do pgvector
+
+- **"Perde quase nada: ≥ 99% dos 30 iguais e recall com 2.000 a até 0,01 de 0,754": refutada por pouco.**
+  - Os vizinhos em comum ficam em 98,8%. O recall cai 0,011, por uma pergunta, e essa queda vem do empate, não da aproximação.
+  - As perdas da aproximação ficam nas perguntas fora do escopo, onde as notas são mais planas.
+- **"`halfvec` perde ≤ 0,005": confirmada.** Não perdeu nada.
+- **"Nenhum banco é mais rápido que a exata em NumPy (1,5 ms)": confirmada até aqui.**
+  - O HNSW leva 6,5 ms e a varredura do pgvector 25 a 34 ms.
+  - O índice ganha da varredura dentro do banco, mas ainda perde do NumPy em memória.
+
+**Desligado:** `down -v`, o diretório `dados/bancos/pgvector` apagado e o `docker ps` vazio.

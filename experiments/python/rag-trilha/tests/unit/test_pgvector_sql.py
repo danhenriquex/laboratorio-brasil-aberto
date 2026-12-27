@@ -17,6 +17,8 @@ from rag_trilha.banco.pgvector import (
     sql_consulta,
     sql_criar_indice,
     sql_criar_tabela,
+    sql_plano,
+    usa_o_indice,
 )
 from tests.conftest import PROJETO
 
@@ -60,10 +62,19 @@ def test_a_consulta_pelo_indice_usa_o_mesmo_cast_e_so_a_distancia():
     assert ", ordem" not in sql  # a segunda chave tiraria o índice do plano
 
 
-def test_o_ef_search_so_entra_quando_a_configuracao_pede():
-    assert sql_ajustes(HNSW) == ["SET statement_timeout = '30s'"]
-    assert sql_ajustes(HNSW_EF100) == ["SET statement_timeout = '30s'", "SET hnsw.ef_search = 100"]
+def test_o_hnsw_forca_o_indice_e_o_ef_search_so_entra_quando_pedido():
+    # T010: com 1.910 linhas o planejador prefere a varredura sequencial; no hnsw a sessão a desliga
+    assert sql_ajustes(HNSW) == ["SET statement_timeout = '30s'", "SET enable_seqscan = off"]
+    assert sql_ajustes(HNSW_EF100) == ["SET statement_timeout = '30s'", "SET enable_seqscan = off", "SET hnsw.ef_search = 100"]
     assert sql_ajustes(EXATO) == ["SET statement_timeout = '30s'"]
+    assert sql_ajustes(EXATO_HALFVEC) == ["SET statement_timeout = '30s'"]
+
+
+def test_o_plano_confere_se_o_indice_entrou():
+    assert sql_plano(HNSW, 3072) == "EXPLAIN (COSTS OFF) " + sql_consulta(HNSW, 3072)
+    # o plano visto na T010, sem o índice forçado
+    assert not usa_o_indice(["Limit", "  ->  Sort", "        Sort Key: ...", "        ->  Seq Scan on trechos"])
+    assert usa_o_indice(["Limit", "  ->  Index Scan using trechos_hnsw on trechos", "        Order By: ..."])
 
 
 def test_o_literal_do_vetor_volta_igual_em_float32():
