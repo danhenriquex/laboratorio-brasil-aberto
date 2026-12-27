@@ -91,7 +91,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Independent Test**: as rodadas `r5-reescrita`, `r5-multiplas` e `r5-hyde` comparadas com a densa pelo `comparar`, por tipo e pergunta a pergunta.
 
-- [ ] T006 [P] [US1] Escrever os testes, falhando:
+- [x] T006 [P] [US1] Escrever os testes, falhando:
   - `P/tests/unit/test_transformacao_modelo.py`, com a função de chamada do LiteLLM substituída: a temperatura 0, o raciocínio desligado, o `max_tokens`, o custo pelo `usage` (e a estimativa sem ele), a nova tentativa com espera, o formato refeito uma vez, a mensagem sem a chave;
   - `P/tests/integration/test_transformar_cli.py`: o `--estimar` sem chamar, a recusa acima do teto e do que resta no orçamento, o lançamento no `orcamento.json` (transformação e embedding), as transformações incompletas depois de um erro, o `--vetorizar`.
 - [ ] T007 [US1] Implementar o modelo real no `transformar` (pelo `ModeloLiteLLM` do R0), a vetorização com o embedding do R1, a estimativa, o teto e o lançamento no orçamento, como em `S/contracts/cli.md`.
