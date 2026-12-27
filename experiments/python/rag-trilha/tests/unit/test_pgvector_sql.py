@@ -104,3 +104,45 @@ def test_criar_o_adaptador_nao_importa_o_psycopg():
     assert banco.nome == "pgvector" and banco.config == HNSW
     assert "psycopg" not in sys.modules
     assert isinstance(HNSW, ConfigBanco)
+
+
+# --- US2 do S1: o filtro, a junção e o tempo dentro do banco (T013) -----------------------------------------------
+
+
+def test_a_consulta_filtrada_usa_o_array_das_leis():
+    from rag_trilha.banco.pgvector import sql_consulta_filtrada
+
+    sql = sql_consulta_filtrada(HNSW, 3072)
+    assert "WHERE alteracoes @> ARRAY[%(lei)s]::text[]" in sql
+    assert sql.endswith("ORDER BY embedding::halfvec(3072) <=> %(vetor)s::halfvec(3072) LIMIT %(k)s")
+    assert "WHERE alteracoes @> ARRAY[%(lei)s]::text[] ORDER BY embedding <=> %(vetor)s::vector(3072), ordem" in sql_consulta_filtrada(EXATO, 3072)
+
+
+def test_o_filtro_do_hnsw_roda_com_e_sem_a_varredura_iterativa():
+    from rag_trilha.banco.pgvector import sql_variante, variantes_do_filtro
+
+    assert variantes_do_filtro(HNSW) == ["strict_order", "off"]
+    assert variantes_do_filtro(EXATO) == ["padrao"]
+    assert sql_variante("off") == "SET hnsw.iterative_scan = off"
+    assert sql_variante("padrao") is None
+
+
+def test_a_tabela_aponta_a_fonte_e_a_juncao_e_uma_consulta_so():
+    from rag_trilha.banco.pgvector import sql_consulta_com_fonte, sql_criar_fonte
+
+    assert "fonte_id integer NOT NULL DEFAULT 1" in sql_criar_tabela(3072)
+    assert sql_criar_fonte() == (
+        "CREATE TABLE fonte (id integer PRIMARY KEY, norma text NOT NULL, versao text NOT NULL, copiada_em timestamptz NOT NULL)"
+    )
+    sql = sql_consulta_com_fonte(HNSW, 3072)
+    # os vizinhos numa subconsulta, para o índice continuar no plano, e a fonte juntada por fora
+    assert sql.startswith("SELECT v.id, v.score, f.norma, f.versao, f.copiada_em FROM (" + sql_consulta(HNSW, 3072).replace("SELECT id,", "SELECT id, fonte_id,"))
+    assert ") v JOIN fonte f ON f.id = v.fonte_id ORDER BY v.score DESC" in sql
+
+
+def test_o_tempo_dentro_do_banco_vem_do_execution_time():
+    from rag_trilha.banco.pgvector import tempo_do_explain
+
+    plano = ["Limit (actual time=0.5..6.1 rows=100.00 loops=1)", "Planning Time: 0.821 ms", "Execution Time: 65.967 ms"]
+    assert tempo_do_explain(plano) == 65.967
+    assert tempo_do_explain(["Limit"]) is None

@@ -151,7 +151,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Independent Test**: a carga de cada banco com tempo, espaço e memória em repouso; a latência do cliente e, quando houver, a do banco; o filtro amplo e o seletivo; a junção no pgvector.
 
-- [ ] T013 [P] [US2] Testes:
+- [x] T013 [P] [US2] Testes:
   - `P/tests/unit/test_filtro.py`:
     - a escolha das leis pela contagem no corpus: a ampla e a seletiva, com cerca de 1% dos dispositivos;
     - a exata em NumPy sobre o subconjunto;

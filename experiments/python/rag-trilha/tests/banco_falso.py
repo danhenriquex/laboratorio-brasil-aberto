@@ -16,12 +16,19 @@ PARAMETROS_PADRAO = {"pgvector": {"ef_search": 40, "m": 16, "ef_construction": 6
 
 
 class BancoFalso:
-    def __init__(self, config: ConfigBanco, estado: dict, *, ligado: bool = True, perder: frozenset[str] = frozenset()) -> None:
+    def __init__(
+        self, config: ConfigBanco, estado: dict, *, ligado: bool = True, perder: frozenset[str] = frozenset(),
+        vazar: bool = False, variantes: list[str] | None = None, latencia_no_banco: float | None = None, junta: bool = False,
+    ) -> None:
         self.config = config
         self.nome = config.nome
         self.estado = estado
         self.ligado = ligado
         self.perder = perder  # artigos cujos dispositivos o banco não devolve
+        self.vazar = vazar  # o filtro devolve também quem não tem a lei
+        self.variantes = variantes or ["padrao"]
+        self.latencia = latencia_no_banco
+        self.junta = junta
         self.consultas = 0
 
     def conectar(self) -> None:
@@ -58,6 +65,32 @@ class BancoFalso:
         indice = self.estado[self.nome]["indice"]
         achados = buscar(indice, vetor, k=len(indice.ids))
         return [a for a in achados if artigo_de(a.id) not in self.perder][:k]
+
+    # --- US2: o filtro, a junção e o tempo dentro do banco ---
+
+    def variantes_do_filtro(self) -> list[str]:
+        return self.variantes
+
+    def consulta_filtrada(self, lei: str) -> str:
+        return f"falso: alteracoes contém {lei}"
+
+    def vizinhos_filtrados(self, vetor: np.ndarray, k: int, lei: str, variante: str = "padrao"):
+        carga = self.estado[self.nome]
+        com_lei = {i for i, m in zip(carga["indice"].ids, carga["metadados"], strict=True) if lei in m["alteracoes"]}
+        achados = buscar(carga["indice"], vetor, k=len(carga["indice"].ids))
+        return [a for a in achados if self.vazar or a.id in com_lei][:k]
+
+    def latencia_no_banco(self, vetor: np.ndarray, k: int) -> float | None:
+        return self.latencia
+
+    def consulta_com_fonte(self) -> str | None:
+        return "falso: vizinhos JOIN fonte" if self.junta else None
+
+    def vizinhos_com_fonte(self, vetor: np.ndarray, k: int) -> list[dict] | None:
+        if not self.junta:
+            return None
+        return [{"id": a.id, "score": a.score, "norma": "CTB", "versao": "falsa", "copiada_em": "2026-12-26T00:00:00+00:00"}
+                for a in self.vizinhos(vetor, k)]
 
     def memoria_repouso_mb(self) -> float | None:
         return None
