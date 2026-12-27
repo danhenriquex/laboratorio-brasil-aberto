@@ -109,7 +109,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - `P/tests/unit/test_reranker_openrouter.py`, com `respx`: o corpo enviado, a ordem pelo `index`, o custo pelo `usage` (e a estimativa quando ele não vem), a nova tentativa com espera nos erros 429 e 5xx, a mensagem sem a chave;
   - `P/tests/integration/test_reranquear_cli.py`: o `--estimar` sem chamar, a recusa acima do teto e do que resta no orçamento, o lançamento no `orcamento.json`, as notas incompletas depois de um erro;
   - `P/tests/unit/test_posicao.py`: a posição do primeiro essencial antes e depois.
-- [ ] T010 [US2] Implementar `P/src/rag_trilha/reranker/openrouter.py`, a estimativa e o teto no `reranquear`, e o comando `posicao`, como em `S/contracts/cli.md`.
+- [x] T010 [US2] Implementar `P/src/rag_trilha/reranker/openrouter.py`, a estimativa e o teto no `reranquear`, e o comando `posicao`, como em `S/contracts/cli.md`.
 - [ ] T011 [US2] **Parada para aprovar o gasto:** rodar `reranquear --estimar` nas quatro configurações comerciais e mostrar ao usuário a estimativa de cada uma, o total e o que resta no orçamento. Seguir só com a aprovação.
 - [ ] T012 [US2] Medir a Cohere: as notas e as rodadas de `r4-cohere-artigo` e `r4-cohere-dispositivo`, e a comparação com a densa e com o aberto. Registrar na verificação real, com o custo de cada uma.
 - [ ] T013 [US2] Medir a Voyage: as notas e as rodadas de `r4-voyage-artigo` e `r4-voyage-dispositivo`, e a comparação. Depois, o `posicao` de todas as rodadas do R4 em par-07, cc-10 e vs-03 (FR-010), a latência e o custo por mil perguntas de cada reranker. Registrar na verificação real.

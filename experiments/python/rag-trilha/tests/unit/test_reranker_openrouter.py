@@ -148,7 +148,7 @@ def test_a_mensagem_de_erro_nao_leva_a_chave():
     with pytest.raises(ErroReranker) as erro:
         _reranker().avaliar("a pergunta", TEXTOS)
     assert CHAVE not in str(erro.value) and "***" in str(erro.value)
-    assert erro.value.__cause__ is None and erro.value.__suppress_context__
+    assert erro.value.__cause__ is None and erro.value.__context__ is None
 
 
 @respx.mock
