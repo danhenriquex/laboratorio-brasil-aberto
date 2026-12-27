@@ -284,3 +284,9 @@ O reranker de maior recall com 2.000 caracteres entre as seis rodadas foi a Voya
 **A pergunta que perdeu:** na par-10, o `art253-1`, que estava na 46ª posição da densa, foi para o 1º lugar, e o essencial saiu dos 2.000 caracteres (recall 0,667 → 0). É o risco previsto: com o recall@30 já em 1,000, os 20 candidatos a mais não trazem nenhum essencial novo, só mais artigos para o reranker pôr na frente por engano.
 
 **O que se vê:** com esta busca, 30 candidatos bastam. Passar de 30 para 50 custa 63% a mais por pergunta e não ganha nada. Vale reabrir se a busca mudar e o recall@30 deixar de ser 1,000.
+
+## T020 · Nada ligado, sem rede nos testes, e o gasto
+
+- **SC-007:** a suíte inteira passa (628 testes) com a rede externa bloqueada pelo `conftest.py`, e a trava falha a sessão se `torch`, `sentence_transformers`, `litellm` ou os clientes dos bancos forem importados. O OpenRouter é simulado com `respx`, e o cross-encoder e o ColBERT entram com carregadores falsos.
+- **SC-008:** nenhum processo do `rag-trilha` rodando, e o Docker nem está ligado, então nenhum contêiner do experimento. O R4 não subiu nenhum banco: a densa é a exata em NumPy, e o modelo aberto sai da memória quando o comando termina.
+- **SC-004:** sete lançamentos do R4 no `orcamento.json`, somando **US$ 0,1111** (as duas chamadas da T002, as quatro rodadas comerciais e a Voyage com 50 candidatos), abaixo de US$ 0,50. A trilha está em US$ 0,368781 de US$ 2,00.
