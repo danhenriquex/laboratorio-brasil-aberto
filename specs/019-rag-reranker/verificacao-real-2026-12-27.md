@@ -122,3 +122,47 @@ As notas do `bge-reranker-v2-m3` (revisão `953dc6f`), em CPU com 4 threads, gua
 | **Total** | | | ≈ 1,68 milhão | **≈ US$ 0,084** |
 
 O teto é de US$ 0,10 por configuração, e restavam US$ 1,74 no orçamento da trilha. Quem estuda aprovou as quatro rodadas em 2026-12-27.
+
+## T012 · A Cohere, nas duas leituras
+
+**As notas** (`notas/r4-cohere-artigo.json` e `notas/r4-cohere-dispositivo.json`), pelo rerank do OpenRouter, uma chamada por pergunta, sem nenhuma falha nem nova tentativa. O provedor devolveu o modelo `rerank-v5.0-pro`.
+
+| | artigo | dispositivo |
+|---|---|---|
+| pares | 2.070 (30 por pergunta) | 3.249 (47,1 por pergunta) |
+| cortados | 0 | 0 |
+| tokens cobrados | 451.357 | 148.101 |
+| custo (provedor) | US$ 0,0226 | US$ 0,0074 |
+| estimativa da T011 | US$ 0,032 | US$ 0,010 |
+| custo por mil perguntas | US$ 0,33 | US$ 0,11 |
+| latência por pergunta, p50 / p95 | 812 / 918 ms | 731 / 832 ms |
+
+Os tokens cobrados ficaram em 71% e 73% da estimativa: a regra de 3 caracteres por token é pessimista, como se esperava.
+
+**As rodadas** (`2026-12-27-160923-r4-cohere-artigo` e `2026-12-27-160924-r4-cohere-dispositivo`), contra a densa e o bge, 59 perguntas:
+
+| Medida | densa | bge, artigo | Cohere, artigo | Cohere, dispositivo |
+|---|---|---|---|---|
+| recall com 2.000 caracteres | 0,754 | 0,792 | **0,823** | 0,751 |
+| recall com 4.000 caracteres | 0,939 | **0,965** | 0,959 | 0,886 |
+| recall com 8.000 caracteres | 0,973 | 0,989 | 0,989 | 0,945 |
+| MRR | 0,936 | 0,887 | **0,977** | 0,864 |
+| nDCG@10 | 0,564 | 0,558 | **0,603** | 0,547 |
+
+**Por tipo, com 2.000 caracteres:**
+
+| | literal | paráfrase | várias normas | caso concreto | vários saltos |
+|---|---|---|---|---|---|
+| densa | 1,000 | 0,802 | 0,583 | 0,641 | 0,750 |
+| Cohere, artigo | 1,000 | 0,797 | **0,817** | **0,744** | 0,800 |
+| Cohere, dispositivo | 1,000 | 0,781 | 0,550 | 0,641 | 0,800 |
+
+**A comparação pareada:**
+- **Cohere lendo o artigo contra a densa, com 2.000 caracteres:** ganhou 10, perdeu 2, empatou 47; p = 0,039; +0,069 [+0,003; +0,138]. **Passa do acaso**, por pouco. Com 4.000: 5 a 2, p = 0,453, +0,020 [−0,042; +0,079].
+- **Cohere lendo o dispositivo contra a densa:** com 2.000, 6 a 5, p = 1,000, −0,003; com 4.000, 5 a 7, p = 0,774, −0,054. Empata com 2.000 e tende a perder com 4.000, sem passar do acaso.
+- **Cohere contra bge, os dois lendo o artigo:** com 2.000, 4 a 2, p = 0,688, +0,031 [−0,020; +0,090]; com 4.000, 1 a 1. **Não passa do acaso.** A diferença está na paráfrase (0,672 → 0,797), onde o bge perdia da densa.
+
+**O que se vê:**
+- **A Cohere sobe o recall sem derrubar o MRR.** O bge subia o recall e derrubava o MRR (0,887), por pôr em primeiro um artigo "não se aplica". A Cohere sobe os dois (MRR 0,936 → 0,977), e o nDCG@10 vai de 0,564 a 0,603.
+- **Ler o artigo, de novo, ganha de ler o dispositivo**, agora num modelo bem mais forte: a falta de contexto do dispositivo sozinho não é defeito do bge.
+- **O tempo:** cerca de 0,8 s por pergunta pela API, contra 16 s do bge na CPU desta máquina.
