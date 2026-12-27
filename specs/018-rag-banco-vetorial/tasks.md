@@ -195,7 +195,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - `P/tests/unit/test_tabela.py`: as colunas banco (nome, índice, precisão) e vizinhos em comum nos 30 e nos 100; a densa em NumPy mostra "memória"; o tamanho do índice vem da carga do banco;
   - `P/tests/unit/test_resumo.py`: a configuração resumida ganha o banco (nulo nas rodadas antigas), e o JSON valida contra o `trilha.schema.json` revisado.
 - [x] T019 [US3] Implementar as colunas em `P/src/rag_trilha/tabela.py`, o banco no `P/src/rag_trilha/resumo.py` e no `R3/contracts/trilha.schema.json` (e na cópia do pacote). Atualizar `P/README.md`. Rode a suíte inteira.
-- [ ] T020 [US3] O bloco do S1 em `P/referencias.yaml`, com a hipótese e as rodadas de referência, e o `docs/dados/trilha-rag.json` gerado de novo. Gerar `S/tabela.md` com as rodadas de todos os bancos, cada uma contra a densa do R3.
+- [x] T020 [US3] O bloco do S1 em `P/referencias.yaml`, com a hipótese e as rodadas de referência, e o `docs/dados/trilha-rag.json` gerado de novo. Gerar `S/tabela.md` com as rodadas de todos os bancos, cada uma contra a densa do R3.
 
 **Checkpoint**: US3 completa. Parar para o usuário aprovar o PR da US3.
 
