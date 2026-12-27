@@ -469,9 +469,16 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** as métricas de busca por tipo de pergunta (o ganho esperado é nas paráfrases leigas) e o custo e a latência da chamada a mais ao modelo.
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda** (2026-12-27, antes da medição):
+- **com o reranker lendo a pergunta original:** a transformação não muda o resultado; o recall com 2.000 caracteres fica a menos de 0,01 de 0,842 em qualquer técnica, porque os 30 candidatos quase não mudam e a nota de cada um não depende da ordem em que chegaram;
+- **com o reranker lendo a pergunta transformada:** a reescrita empata (a menos de 0,02 de 0,842, sem passar do acaso) e o HyDE perde de 0,02 a 0,05, porque a resposta inventada leva o reranker, com convicção, ao artigo que o modelo imaginou; as literais (1,000) não sobem e podem cair;
+- **sem reranker:** a transformação ajuda a densa; as múltiplas consultas sobem de +0,03 a +0,06 sobre 0,754 e passam do acaso, com o ganho na paráfrase e no caso concreto; o HyDE vem em segundo, e a reescrita sozinha ganha pouco;
+- **custo e tempo:** a chamada a mais custa menos de US$ 0,30 por mil perguntas e acrescenta de 1 a 2 s por pergunta (p50), mais que a busca e o rerank juntos (≈ 0,9 s);
+- **critério para o produto:** só vale se passar de +0,03 sobre a configuração de hoje e do acaso. Se o ganho aparecer só sem reranker, a transformação vira reforço do modo degradado (quando o reranker cai), não do caminho normal.
 
-**Situação:** pendente.
+**Medida principal:** o recall com 2.000 caracteres entregues, como no R3 e no R4, com o MRR e o nDCG@10 ao lado.
+
+**Situação:** em andamento, na spec [`020-rag-transformar-pergunta`](../specs/020-rag-transformar-pergunta/spec.md).
 
 ## R6, contexto no trecho
 
@@ -671,10 +678,7 @@ A hipótese ficou na seção do R4, acima.
 
 Cada técnica acrescenta uma chamada a um modelo de linguagem por pergunta, antes da busca: custo e tempo que o R4 não tinha.
 
-Perguntas para a hipótese de quem estuda:
-1. Transformar a pergunta ainda sobe o recall com 2.000 caracteres (0,842), agora que o reranker já reordena? Em quais tipos? A paráfrase e o caso concreto são os que a transformação deveria ajudar, e o reranker já subiu os dois.
-2. Qual das três técnicas ganha aqui: a reescrita, as múltiplas consultas ou o HyDE (a resposta hipotética, escrita com as palavras da lei)? E o reranker deve ler a pergunta original da pessoa ou a transformada?
-3. A chamada a mais (custo e alguns segundos por pergunta) cabe no chat? A partir de quanto ganho ela se paga?
+A hipótese ficou na seção do R5, acima.
 
 ## Como retomar
 

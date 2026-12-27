@@ -21,13 +21,15 @@
         "threads": {"type": ["integer", "null"]},
         "carga_do_modelo_s": {"type": ["number", "null"]},
         "arquitetura": {"enum": ["colbert"], "description": "o late interaction (T015); ausente no cross-encoder"},
-        "textos_codificados": {"type": "integer", "minimum": 0, "description": "no colbert, quantos textos distintos foram codificados"}
+        "textos_codificados": {"type": "integer", "minimum": 0, "description": "no colbert, quantos textos distintos foram codificados"},
+        "pergunta": {"enum": ["original", "transformada"], "description": "R5: o que o reranker lê no lugar da pergunta; ausente no R4 (a original)"}
       }
     },
     "versao_corpus": {"type": "string"},
     "versao_conjunto": {"type": ["string", "integer"]},
     "estado": {"enum": ["completa", "incompleta"]},
     "data": {"type": "string"},
+    "transformacao": {"type": ["string", "null"], "description": "R5: o arquivo de transformações de onde vêm os candidatos ou o texto lido; ausente no R4"},
     "perguntas": {
       "type": "array",
       "items": {
@@ -48,7 +50,9 @@
                 "id": {"type": "string"},
                 "artigo": {"type": "string"},
                 "nota": {"type": "number"},
-                "cortado": {"type": "boolean"}
+                "cortado": {"type": "boolean"},
+                "versao": {"type": "integer", "minimum": 0, "description": "R5, múltiplas consultas com a pergunta transformada: a versão lida (0 é a original)"},
+                "reaproveitado": {"type": "boolean", "description": "R5: a nota veio das notas reaproveitadas, sem chamada"}
               }
             }
           },

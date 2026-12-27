@@ -84,7 +84,42 @@
           "type": "object", "description": "o tempo do reranker por pergunta, com o modelo já carregado",
           "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
         },
-        "custo_mil_perguntas_usd": { "type": ["number", "null"] }
+        "custo_mil_perguntas_usd": { "type": ["number", "null"] },
+        "pergunta": { "enum": ["original", "transformada"], "description": "R5: o que o reranker leu no lugar da pergunta; ausente no R4 (a original)" },
+        "reaproveitados": { "type": "integer", "minimum": 0, "description": "R5: pares cuja nota veio de notas reaproveitadas, sem chamada" },
+        "regra_versoes": { "type": "string", "description": "R5, múltiplas consultas com a pergunta transformada: como a nota das versões vira a do artigo" }
+      }
+    },
+    "transformacao": {
+      "type": "object",
+      "description": "R5 (specs/020-rag-transformar-pergunta): a transformação da pergunta lida das transformações guardadas; ausente nas rodadas sem transformação",
+      "required": ["tecnica", "prompt", "modelo", "versoes", "arquivo", "sha256", "caiu_na_original", "latencia_ms", "custo_mil_perguntas_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "tecnica": { "enum": ["reescrita", "multiplas", "hyde"] },
+        "prompt": { "type": "string" },
+        "modelo": { "type": "string" },
+        "versao_modelo": { "type": ["string", "null"] },
+        "versoes": { "type": "integer", "minimum": 1 },
+        "inclui_hyde": { "type": "boolean" },
+        "arquivo": { "type": "string" },
+        "sha256": { "type": "string" },
+        "caiu_na_original": { "type": "integer", "minimum": 0 },
+        "regra_multiplas": { "type": "string", "description": "nas múltiplas: como as buscas são fundidas" },
+        "latencia_ms": {
+          "type": "object", "description": "o tempo da chamada de transformação por pergunta",
+          "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+        },
+        "custo_mil_perguntas_usd": {
+          "type": "object", "additionalProperties": false,
+          "required": ["transformacao", "embedding", "reranker", "total"],
+          "properties": {
+            "transformacao": { "type": "number", "minimum": 0 },
+            "embedding": { "type": "number", "minimum": 0 },
+            "reranker": { "type": ["number", "null"] },
+            "total": { "type": "number", "minimum": 0 }
+          }
+        }
       }
     },
     "custo": {

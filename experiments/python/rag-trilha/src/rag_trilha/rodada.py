@@ -11,6 +11,10 @@ os da busca exata em NumPy, pergunta a pergunta.
 No R4, um bloco `reranker` reordena os primeiros artigos da densa pelas notas guardadas em `notas/` (o comando
 `reranquear` as calcula antes). A rodada não chama o reranker: só lê as notas, e por isso se repete sem custo.
 
+No R5, um bloco `transformacao` troca o vetor da pergunta pelo do texto transformado, lido das transformações guardadas
+em `transformacoes/` (o comando `transformar` as gera antes); nas múltiplas consultas, as buscas da original e das
+versões são fundidas pela RRF. As perguntas sem essenciais não são transformadas e buscam com a original.
+
 Sem `--so-busca`, cada pergunta passa também pelo redator e pelo juiz. Antes de cada chamada, o teto da rodada é
 conferido com o pior caso da chamada; o custo gasto, completa ou incompleta, é lançado no orçamento.
 """
@@ -45,7 +49,7 @@ from rag_trilha.esparsa import (
     carregar_indice_esparso,
     tem_termo,
 )
-from rag_trilha.fusao import artigos_na_ordem, rrf
+from rag_trilha.fusao import artigos_na_ordem, rrf, rrf_varias
 from rag_trilha.indice import ErroIndice, carregar_indice
 from rag_trilha.juiz import ler_julgamento, montar_instrucoes_juiz
 from rag_trilha.metricas import (
@@ -70,6 +74,19 @@ from rag_trilha.reranker.notas import (
     ler_notas,
 )
 from rag_trilha.resposta import conferir_resposta, conferir_versao, montar_instrucoes
+from rag_trilha.transformacao import (
+    ConfigTransformacao,
+    ErroTransformacao,
+    conferir_configuracao,
+)
+from rag_trilha.transformacao.guardadas import (
+    DIR_TRANSFORMACOES,
+    caminho_das_transformacoes,
+    conferir_transformacoes,
+    ler_transformacoes,
+    percentis_do_tempo,
+    vetores_por_pergunta,
+)
 
 DIR_CONFIGURACOES = Path("configuracoes")
 DIR_RODADAS = Path("rodadas")
@@ -99,7 +116,8 @@ def ler_configuracao(nome: str, pasta: Path = DIR_CONFIGURACOES) -> dict:
         raise ErroRodada(f"{caminho}: falta embedding.modelo")
     try:
         ler_divisao(dados.get("trecho"))
-    except ErroDivisao as erro:
+        conferir_configuracao(dados)
+    except (ErroDivisao, ErroTransformacao) as erro:
         raise ErroRodada(f"{caminho}: {erro}") from None
     return dados
 
@@ -216,6 +234,7 @@ def rodar(
     fabrica_banco: Callable | None = None,
     dir_cargas: Path = DIR_CARGAS,
     dir_notas: Path = DIR_NOTAS,
+    dir_transformacoes: Path = DIR_TRANSFORMACOES,
 ) -> Path:
     so_busca = redator is None
     perguntas = conjunto.aprovadas()
@@ -243,6 +262,17 @@ def rodar(
         buscador = _Hibrida(configuracao, corpus, divisao, busca, dir_dados, perguntas)
     else:
         buscador = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
+    try:
+        config_t = conferir_configuracao(configuracao)
+    except ErroTransformacao as erro:
+        raise ErroRodada(f"a configuração {configuracao['nome']}: {erro}") from None
+    if config_t is not None:
+        if busca.tipo != "densa" or busca.banco is not None:
+            raise ErroRodada("a transformação do R5 só vale na densa exata")
+        if not so_busca:
+            raise ErroRodada("a transformação do R5 só roda com --so-busca")
+        buscador = _DensaTransformada.da_configuracao(buscador, config_t, configuracao["nome"], conjunto, corpus, perguntas,
+                                                     dir_dados, dir_transformacoes, reordenador)
     try:
         teto = None
         if not so_busca:
@@ -436,6 +466,82 @@ class _Densa(_Buscador):
 
     def extras_da_rodada(self) -> dict:
         return {}
+
+
+class _DensaTransformada(_Buscador):
+    """A densa com o vetor do texto transformado no lugar do da pergunta; nas múltiplas, a RRF da original e das versões (R5)."""
+
+    def __init__(self, densa: _Densa, config: ConfigTransformacao, dados: dict, vetores: dict, caminho: Path, ordem: dict,
+                 custo_reranker: float | None) -> None:
+        self.densa = densa
+        self.config = config
+        self.dados = dados
+        self.vetores = vetores
+        self.caminho = caminho
+        self.ordem = ordem
+        self.custo_reranker = custo_reranker
+        self.trechos = densa.trechos
+
+    @classmethod
+    def da_configuracao(cls, densa, config, nome, conjunto, corpus, perguntas, dir_dados, dir_transformacoes, reordenador):
+        caminho = caminho_das_transformacoes(config.nome, dir_transformacoes)
+        try:
+            if not caminho.is_file():
+                raise ErroTransformacao(f"as transformações {config.nome} não existem; rode transformar {nome}")
+            dados = ler_transformacoes(caminho)
+            conferir_transformacoes(dados, nome=config.nome, versao_corpus=corpus.versao, versao_conjunto=conjunto.versao,
+                                    ids=[p.id for p in perguntas if p.essenciais])
+            vetores = vetores_por_pergunta(dados, dir_dados)
+        except ErroTransformacao as erro:
+            raise ErroRodada(str(erro)) from None
+        ordem = {t.id: t.ordem for t in Divisao("artigo").dividir(corpus)}
+        custo_reranker = reordenador.resumo()["custo_mil_perguntas_usd"] if reordenador else None
+        return cls(densa, config, dados, vetores, caminho, ordem, custo_reranker)
+
+    def entrada(self, pergunta):
+        original = self.densa.entrada(pergunta)
+        transformados = self.vetores.get(pergunta.id) or []
+        if self.config.tecnica == "multiplas":
+            return [original, *transformados]
+        return [transformados[0]] if transformados else [original]
+
+    def ordenar(self, vetores) -> list[Achado]:
+        if len(vetores) == 1:
+            return self.densa.ordenar(vetores[0])
+        listas = [artigos_na_ordem(self.densa.ordenar(v)) for v in vetores]
+        return rrf_varias(listas, k=self.config.k_rrf, ordem=self.ordem)
+
+    def indice_da_rodada(self) -> dict:
+        return self.densa.indice_da_rodada()
+
+    def extras_da_rodada(self) -> dict:
+        perguntas = self.dados["perguntas"]
+        n = len(perguntas) or 1
+        transformacao = self.dados["custo"]["usd"] / n * 1000
+        embedding = self.dados["vetores"]["custo_usd"] / n * 1000
+        total = transformacao + embedding + (self.custo_reranker or 0.0)
+        bloco = {
+            "tecnica": self.config.tecnica,
+            "prompt": self.config.prompt,
+            "modelo": self.config.modelo,
+            "versao_modelo": self.dados.get("versao_modelo"),
+            "versoes": self.config.versoes,
+            "inclui_hyde": self.config.inclui_hyde,
+            "arquivo": f"{self.caminho.parent.name}/{self.caminho.name}",
+            "sha256": hashlib.sha256(self.caminho.read_bytes()).hexdigest(),
+            "caiu_na_original": sum(p["caiu_na_original"] for p in perguntas),
+            "latencia_ms": percentis_do_tempo(self.dados),
+            "custo_mil_perguntas_usd": {
+                "transformacao": round(transformacao, 6),
+                "embedding": round(embedding, 6),
+                "reranker": self.custo_reranker,
+                "total": round(total, 6),
+            },
+        }
+        if self.config.tecnica == "multiplas":
+            hyde = " e do HyDE" if self.config.inclui_hyde else ""
+            bloco["regra_multiplas"] = f"RRF k = {self.config.k_rrf} da original e das {self.config.versoes} versões{hyde}"
+        return {"transformacao": bloco}
 
 
 class _Esparsa(_Buscador):

@@ -1,11 +1,11 @@
-"""A fusão pela posição (RRF) sobre os artigos entregues (T010 do R3; research R4)."""
+"""A fusão pela posição (RRF) sobre os artigos entregues (T010 do R3; research R4) e a de N listas (R5)."""
 
 from __future__ import annotations
 
 import pytest
 
 from rag_trilha.busca import Achado
-from rag_trilha.fusao import artigos_na_ordem, rrf
+from rag_trilha.fusao import artigos_na_ordem, rrf, rrf_varias
 
 ORDEM = {f"art{i}": i - 1 for i in range(1, 9)}
 
@@ -53,3 +53,25 @@ def test_sem_palavra_do_corpus_so_a_densa_decide():
     densa = _lista(("art3", 0.9), ("art1", 0.8), ("art2", 0.7))
     esparsa = _lista(("art1", 0.0), ("art2", 0.0), ("art3", 0.0))
     assert [a.id for a in rrf(densa, esparsa, k=60, ordem=ORDEM)] == ["art3", "art1", "art2"]
+
+
+def test_rrf_varias_com_duas_listas_e_a_rrf_do_r3():
+    densa = _lista(("art1", 0.9), ("art2", 0.8), ("art3", 0.7))
+    esparsa = _lista(("art3", 2.0), ("art4", 1.0))
+    assert rrf_varias([densa, esparsa], k=60, ordem=ORDEM) == rrf(densa, esparsa, k=60, ordem=ORDEM)
+
+
+def test_rrf_varias_soma_nas_listas_em_que_o_artigo_aparece():
+    fundida = rrf_varias([_lista(("art1", 1), ("art2", 1)), _lista(("art2", 1), ("art1", 1)), _lista(("art2", 1), ("art3", 1))],
+                         k=60, ordem=ORDEM)
+    assert [a.id for a in fundida] == ["art2", "art1", "art3"]
+    assert fundida[0].score == pytest.approx(1 / 62 + 1 / 61 + 1 / 61)
+
+
+def test_rrf_varias_empate_pela_ordem_no_corpus():
+    assert [a.id for a in rrf_varias([_lista(("art4", 1)), _lista(("art3", 1))], k=60, ordem=ORDEM)] == ["art3", "art4"]
+
+
+def test_rrf_varias_com_uma_lista_so_mantem_a_ordem():
+    lista = _lista(("art3", 0.9), ("art1", 0.8), ("art2", 0.7))
+    assert [a.id for a in rrf_varias([lista], k=60, ordem=ORDEM)] == ["art3", "art1", "art2"]

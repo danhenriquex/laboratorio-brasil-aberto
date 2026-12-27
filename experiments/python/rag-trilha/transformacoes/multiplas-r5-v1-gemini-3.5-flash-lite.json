@@ -1,0 +1,910 @@
+{
+ "tecnica": "multiplas",
+ "prompt": "r5-v1",
+ "modelo": "google/gemini-3.5-flash-lite",
+ "versoes": 3,
+ "inclui_hyde": false,
+ "versao_modelo": "google/gemini-3.5-flash-lite",
+ "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+ "versao_conjunto": 1,
+ "estado": "completa",
+ "data": "2026-12-27T19:40:36.681028+00:00",
+ "perguntas": [
+  {
+   "pergunta": "lit-01",
+   "textos": [
+    "Qual a pena para o condutor que, afastando-se do local do acidente, foge para não se submeter à responsabilidade penal ou civil?",
+    "O que diz o art. 305 do CTB sobre fugir do local do acidente?",
+    "Qual é a tipificação do crime de fuga do local do acidente no Código de Trânsito Brasileiro?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 76
+   },
+   "custo_usd": 0.0002197,
+   "tempo_ms": 3246.285
+  },
+  {
+   "pergunta": "lit-02",
+   "textos": [
+    "Deixar o motorista o veículo do acidente vítima socorrer omitindo-se",
+    "Omissão de socorro no trânsito",
+    "Deixar o condutor envolvido em acidente com vítima de prestar socorro"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 102,
+    "saida": 44
+   },
+   "custo_usd": 0.0001406,
+   "tempo_ms": 1672.817
+  },
+  {
+   "pergunta": "lit-03",
+   "textos": [
+    "Como se constata a alteração da capacidade psicomotora do condutor sob a influência de álcool nos termos do art. 306, § 1º, do CTB?",
+    "Constatação de embriaguez ao volante",
+    "Quais são os meios de prova da capacidade psicomotora alterada por álcool?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 114,
+    "saida": 69
+   },
+   "custo_usd": 0.0002067,
+   "tempo_ms": 1373.209
+  },
+  {
+   "pergunta": "lit-04",
+   "textos": [
+    "O que o art. 46 do Código de Trânsito Brasileiro exige quando a imobilização de veículo ocorrer em via terrestre em situação de emergência?",
+    "sinalização de emergência em caso de veículo imobilizado na via",
+    "obrigação de uso do pisca-alerta e do triângulo na imobilização por emergência"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 107,
+    "saida": 72
+   },
+   "custo_usd": 0.0002121,
+   "tempo_ms": 1488.263
+  },
+  {
+   "pergunta": "lit-05",
+   "textos": [
+    "Em que situações o inciso V do art. 40 da Lei nº 9.503/1997 determina o uso da luz de advertência?",
+    "Quando usar o pisca-alerta?",
+    "Uso obrigatório do pisca-alerta em imobilizações ou situações de emergência"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 65
+   },
+   "custo_usd": 0.000194,
+   "tempo_ms": 1533.01
+  },
+  {
+   "pergunta": "lit-06",
+   "textos": [
+    "Art. 301 da Lei nº 9.503/1997 prisão em flagrante e fiança",
+    "Prisão e fiança no CTB",
+    "O crime de trânsito impede a prisão em flagrante e a concessão de fiança?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 104,
+    "saida": 57
+   },
+   "custo_usd": 0.0001737,
+   "tempo_ms": 1768.689
+  },
+  {
+   "pergunta": "lit-07",
+   "textos": [
+    "Qual é a pena prevista no § 3º do art. 302 da Lei nº 9.503/1997",
+    "Pena do art. 302, § 3º, do CTB",
+    "Pena para homicídio culposo na direção de veículo automotor sob influência de álcool ou substância psicoativa"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 102,
+    "saida": 75
+   },
+   "custo_usd": 0.0002181,
+   "tempo_ms": 1501.041
+  },
+  {
+   "pergunta": "lit-08",
+   "textos": [
+    "Segundo o § 1º do art. 61 da Lei nº 9.503/1997, qual a velocidade máxima permitida para via local não sinalizada?",
+    "Velocidade máxima via local não sinalizada",
+    "Qual a velocidade máxima em via local sem sinalização?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 110,
+    "saida": 62
+   },
+   "custo_usd": 0.000188,
+   "tempo_ms": 1537.236
+  },
+  {
+   "pergunta": "lit-09",
+   "textos": [
+    "Qual a contagem de pontos no prontuário, conforme o art. 259 da Lei nº 9.503/1997, para a infração de natureza gravíssima?",
+    "Pontos infração gravíssima art 259 CTB",
+    "Quantos pontos gera a infração gravíssima?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 104,
+    "saida": 71
+   },
+   "custo_usd": 0.0002087,
+   "tempo_ms": 1629.415
+  },
+  {
+   "pergunta": "lit-10",
+   "textos": [
+    "Art. 312-A do CTB substituição da pena privativa de liberdade restritiva de direitos",
+    "Substituição de pena em crime de trânsito",
+    "Pena restritiva de direitos no homicídio culposo e lesão corporal no trânsito"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 109,
+    "saida": 58
+   },
+   "custo_usd": 0.0001777,
+   "tempo_ms": 1380.361
+  },
+  {
+   "pergunta": "par-01",
+   "textos": [
+    "Usar telefone celular ao dirigir segurando o aparelho é infração de trânsito",
+    "Dirigir manuseando celular",
+    "Utilizar-se de telefone celular ao dirigir"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 35
+   },
+   "custo_usd": 0.0001166,
+   "tempo_ms": 1427.026
+  },
+  {
+   "pergunta": "par-02",
+   "textos": [
+    "O uso do cinto de segurança é obrigatório para os passageiros do banco traseiro dos veículos?",
+    "Cinto de segurança no banco traseiro é obrigatório?",
+    "Deixar de usar cinto de segurança no banco traseiro"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 93,
+    "saida": 47
+   },
+   "custo_usd": 0.0001454,
+   "tempo_ms": 1583.12
+  },
+  {
+   "pergunta": "par-03",
+   "textos": [
+    "Transporte de crianças com idade inferior a dez anos que não tenham atingido 1,45m de altura no banco dianteiro do veículo",
+    "Criança no banco da frente",
+    "Transporte irregular de crianças no banco dianteiro"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 94,
+    "saida": 47
+   },
+   "custo_usd": 0.0001457,
+   "tempo_ms": 1493.625
+  },
+  {
+   "pergunta": "par-04",
+   "textos": [
+    "Conduzir motocicleta sem usar capacete de segurança acarreta a suspensão do direito de dirigir prevista no Código de Trânsito Brasileiro?",
+    "Andar de moto sem capacete suspende a CNH?",
+    "Infração por falta de capacete suspende a carteira?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 95,
+    "saida": 57
+   },
+   "custo_usd": 0.000171,
+   "tempo_ms": 1466.281
+  },
+  {
+   "pergunta": "par-05",
+   "textos": [
+    "Qual a gravidade da infração por transitar em velocidade superior à máxima permitida em mais de 20% até 50%?",
+    "Excesso de velocidade acima de 30%",
+    "Infração por transitar em velocidade superior à máxima permitida em mais de 20% até 50%"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 100,
+    "saida": 66
+   },
+   "custo_usd": 0.000195,
+   "tempo_ms": 1427.384
+  },
+  {
+   "pergunta": "par-06",
+   "textos": [
+    "Qual a penalidade para o condutor que recusar a realização do teste de alcoolemia previsto no art. 165-A da Lei nº 9.503/1997?",
+    "Recusa ao bafômetro punição CTB",
+    "Quais as consequências legais da infração de recusa ao teste do bafômetro?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 98,
+    "saida": 77
+   },
+   "custo_usd": 0.0002219,
+   "tempo_ms": 1518.907
+  },
+  {
+   "pergunta": "par-07",
+   "textos": [
+    "Dirigir com validade da CNH vencida há mais de trinta dias constitui infração",
+    "CNH vencida",
+    "Dirigir com CNH vencida"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 98,
+    "saida": 35
+   },
+   "custo_usd": 0.0001169,
+   "tempo_ms": 1285.458
+  },
+  {
+   "pergunta": "par-08",
+   "textos": [
+    "Qual o limite de pontos no prontuário para a suspensão do direito de dirigir conforme a pontuação prevista na lei?",
+    "Quantos pontos suspendem a CNH?",
+    "Ultrapassar o limite máximo de pontos permitidos para infrações cometidas no período de doze meses gera suspensão da CNH?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 96,
+    "saida": 64
+   },
+   "custo_usd": 0.0001888,
+   "tempo_ms": 1684.356
+  },
+  {
+   "pergunta": "par-09",
+   "textos": [
+    "Permitir que pessoa sem CNH conduza veículo automotor constitui crime de trânsito previsto no Código de Trânsito Brasileiro?",
+    "Emprestar carro sem CNH é crime?",
+    "Entrega de veículo a pessoa não habilitada"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 50
+   },
+   "custo_usd": 0.0001541,
+   "tempo_ms": 1528.738
+  },
+  {
+   "pergunta": "par-10",
+   "textos": [
+    "Participar de corrida, disputa ou competição automobilística não autorizada em via pública constitui crime de trânsito ou infração administrativa",
+    "Disputa de racha crime ou infração",
+    "Participação em racha em via pública"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 93,
+    "saida": 47
+   },
+   "custo_usd": 0.0001454,
+   "tempo_ms": 1468.919
+  },
+  {
+   "pergunta": "vn-01",
+   "textos": [
+    "Quais os crimes previstos no Código de Trânsito Brasileiro relativos a deixar de prestar socorro à vítima de acidente?",
+    "Omissão de socorro no trânsito",
+    "Crime de fuga do local do acidente com omissão de socorro"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 51
+   },
+   "custo_usd": 0.0001566,
+   "tempo_ms": 2011.965
+  },
+  {
+   "pergunta": "vn-02",
+   "textos": [
+    "Quais as consequências previstas no Código de Trânsito Brasileiro para quem for conduzindo veículo automotor sob a influência de álcool",
+    "Dirigir sob a influência de álcool",
+    "Embriaguez ao volante"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 96,
+    "saida": 43
+   },
+   "custo_usd": 0.0001363,
+   "tempo_ms": 1531.752
+  },
+  {
+   "pergunta": "vn-03",
+   "textos": [
+    "Quais as infrações previstas no CTB para quem participa de corrida, disputa ou exibição de manobra de veículo, competição não autorizada?",
+    "Disputa de corrida em via pública",
+    "Quais as penalidades por racha?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 49
+   },
+   "custo_usd": 0.000154,
+   "tempo_ms": 1793.103
+  },
+  {
+   "pergunta": "vn-04",
+   "textos": [
+    "Em quais hipóteses ocorre a cassação do documento de habilitação conforme o Código de Trânsito Brasileiro",
+    "Casos de cassação da CNH",
+    "Quando o motorista tem a CNH cassada"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 41
+   },
+   "custo_usd": 0.0001322,
+   "tempo_ms": 1455.278
+  },
+  {
+   "pergunta": "vn-05",
+   "textos": [
+    "Qual é a velocidade máxima permitida nas rodovias sem sinalização de regulamentação de velocidade, conforme o disposto no Código de Trânsito Brasileiro?",
+    "Velocidade máxima em rodovia sem sinalização",
+    "Transitar em velocidade superior à máxima permitida em rodovia sem sinalização"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 100,
+    "saida": 59
+   },
+   "custo_usd": 0.0001775,
+   "tempo_ms": 1839.11
+  },
+  {
+   "pergunta": "vn-06",
+   "textos": [
+    "Quais as providências que o condutor envolvido em acidente com vítima deve adotar no local do sinistro?",
+    "O que fazer em caso de acidente com vítima?",
+    "Oftorcer socorro e deixar de prestar socorro no local do acidente com vítima"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 98,
+    "saida": 55
+   },
+   "custo_usd": 0.0001669,
+   "tempo_ms": 1454.796
+  },
+  {
+   "pergunta": "vn-07",
+   "textos": [
+    "Quais são as circunstâncias que, sempre, agravam as penas dos crimes de trânsito previstos na Lei 9.503/1997?",
+    "Circunstâncias agravantes em crimes de trânsito",
+    "Quais as agravantes de crimes de trânsito?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 61
+   },
+   "custo_usd": 0.0001816,
+   "tempo_ms": 1423.384
+  },
+  {
+   "pergunta": "vn-08",
+   "textos": [
+    "O que o Código de Trânsito Brasileiro comina a quem conduz veículo automotor sem possuir Permissão para Dirigir ou Carteira Nacional de Habilitação?",
+    "Dirigir sem CNH",
+    "Conduzir veículo sem habilitação"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 50
+   },
+   "custo_usd": 0.0001547,
+   "tempo_ms": 1351.797
+  },
+  {
+   "pergunta": "vn-09",
+   "textos": [
+    "Quais as regras do CTB para o transporte de menores de dez anos em automóveis e de menores de dez anos em motocicletas, motonetas e ciclomotores?",
+    "Regras do CTB para transporte de crianças em carros e motos.",
+    "Infração por transportar criança em desacordo com as normas de segurança do CTB."
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 70
+   },
+   "custo_usd": 0.0002041,
+   "tempo_ms": 1480.332
+  },
+  {
+   "pergunta": "vn-10",
+   "textos": [
+    "Quais as medidas administrativas previstas no Código de Trânsito Brasileiro para condutor sob a influência de álcool ou que recusar submetimento a teste, exame clínico, perícia ou outro procedimento que permita certificar influência?",
+    "Medidas administrativas álcool recusa bafômetro CTB",
+    "Quais são as penalidades e medidas administrativas para embriaguez ao volante e recusa ao teste do bafômetro?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 88
+   },
+   "custo_usd": 0.0002515,
+   "tempo_ms": 1712.711
+  },
+  {
+   "pergunta": "cc-01",
+   "textos": [
+    "Transpor o sinal vermelho do semáforo avanço de sinal infração CTB",
+    "Avançar sinal vermelho",
+    "Avanço de sinal vermelho madrugada rua vazia multa"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 35
+   },
+   "custo_usd": 0.0001172,
+   "tempo_ms": 1460.237
+  },
+  {
+   "pergunta": "cc-02",
+   "textos": [
+    "Recusa ao teste de alcoolemia suspensão do direito de dirigir CTB",
+    "Recusa bafômetro perde carteira",
+    "Infração por recusa ao etilômetro penalidade cassação suspensão CNH"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 102,
+    "saida": 46
+   },
+   "custo_usd": 0.0001456,
+   "tempo_ms": 1434.584
+  },
+  {
+   "pergunta": "cc-03",
+   "textos": [
+    "Estacionar veículo na calçada constitui infração de trânsito prevista no Código de Trânsito Brasileiro e qual é a penalidade aplicada",
+    "Estacionar na calçada",
+    "Estacionamento em calçada gera multa"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 46
+   },
+   "custo_usd": 0.0001465,
+   "tempo_ms": 1371.292
+  },
+  {
+   "pergunta": "cc-04",
+   "textos": [
+    "Suspensão do direito de dirigir por atingir 20, 30 ou 40 pontos no período de 12 meses",
+    "Pontuação para suspensão da CNH",
+    "Ultrapassar limite de pontos com infração gravíssima"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 113,
+    "saida": 51
+   },
+   "custo_usd": 0.0001614,
+   "tempo_ms": 1424.21
+  },
+  {
+   "pergunta": "cc-05",
+   "textos": [
+    "Criança de oito anos no banco dianteiro constitui infração de trânsito segundo o Código de Trânsito Brasileiro?",
+    "Idade mínima banco dianteiro",
+    "Transportar criança em desacordo com as normas de segurança do CTB"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 108,
+    "saida": 49
+   },
+   "custo_usd": 0.0001549,
+   "tempo_ms": 1255.502
+  },
+  {
+   "pergunta": "cc-06",
+   "textos": [
+    "Dirigir com a CNH vencida há mais de trinta dias gera multa?",
+    "CNH vencida",
+    "Dirigir com validade da CNH vencida há mais de 30 dias"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 99,
+    "saida": 42
+   },
+   "custo_usd": 0.0001347,
+   "tempo_ms": 1321.752
+  },
+  {
+   "pergunta": "cc-07",
+   "textos": [
+    "Deixar de prestar socorro a vítima de acidente de trânsito afasta a prisão em flagrante no homicídio culposo",
+    "Omissão de socorro no trânsito gera prisão?",
+    "Prisão por lesão corporal culposa com fuga do local do acidente"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 112,
+    "saida": 57
+   },
+   "custo_usd": 0.0001761,
+   "tempo_ms": 1472.585
+  },
+  {
+   "pergunta": "cc-08",
+   "textos": [
+    "Dirigir com a CNH suspensa gera cassação da habilitação segundo o CTB",
+    "Cassação da CNH por dirigir com a suspensa",
+    "Dirigir com CNH suspensa cassação"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 102,
+    "saida": 42
+   },
+   "custo_usd": 0.0001356,
+   "tempo_ms": 1517.189
+  },
+  {
+   "pergunta": "cc-09",
+   "textos": [
+    "Deixar o veículo no local do acidente sem vítima obstrui o trânsito multa CTB",
+    "Acidente sem vítima obstrução trânsito multa",
+    "Deixar veículo na pista em acidente sem vítima é infração"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 119,
+    "saida": 43
+   },
+   "custo_usd": 0.0001432,
+   "tempo_ms": 1527.654
+  },
+  {
+   "pergunta": "cc-10",
+   "textos": [
+    "Infração por manusear celular com veículo imobilizado por sinal luminoso contagem de pontos CTB",
+    "Celular no semáforo pontos",
+    "Dirigir segurando telefone celular parada semáforo infração pontos"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 113,
+    "saida": 44
+   },
+   "custo_usd": 0.0001439,
+   "tempo_ms": 1494.6
+  },
+  {
+   "pergunta": "vs-01",
+   "textos": [
+    "Qual lei alterou a redação do art. 305 do Código de Trânsito Brasileiro e qual o teor atual do dispositivo?",
+    "Artigo 305 do CTB",
+    "Evasão do local do acidente"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 106,
+    "saida": 47
+   },
+   "custo_usd": 0.0001493,
+   "tempo_ms": 1476.912
+  },
+  {
+   "pergunta": "vs-02",
+   "textos": [
+    "homicídio culposo na direção de veículo automotor sob a influência de álcool reclusão lei alteração",
+    "homicídio culposo álcool direção reclusão lei",
+    "Lei 13.546 homicídio culposo embriaguez ao volante reclusão vigência"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 111,
+    "saida": 63
+   },
+   "custo_usd": 0.0001908,
+   "tempo_ms": 1614.167
+  },
+  {
+   "pergunta": "vs-03",
+   "textos": [
+    "Qual lei alterou o Código de Trânsito Brasileiro para classificar como infração gravíssima a conduta de dirigir o veículo segurando ou manipulando telefone celular?",
+    "Infração de celular gravíssima lei",
+    "Lei do celular ao volante infração gravíssima"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 97,
+    "saida": 55
+   },
+   "custo_usd": 0.0001666,
+   "tempo_ms": 1393.155
+  },
+  {
+   "pergunta": "vs-04",
+   "textos": [
+    "Qual lei alterou o limite de pontos para suspensão do direito de dirigir para 20, 30 ou 40 pontos, conforme o número de infrações gravíssimas cometidas no período de 12 meses?",
+    "Mudança na pontuação da CNH para suspensão",
+    "Lei do novo limite de pontos da CNH"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 115,
+    "saida": 70
+   },
+   "custo_usd": 0.0002095,
+   "tempo_ms": 1559.999
+  },
+  {
+   "pergunta": "vs-05",
+   "textos": [
+    "Art. 303, § 1º, c/c art. 302, § 1º, do Código de Trânsito Brasileiro",
+    "Causas de aumento de pena no homicídio culposo e lesão corporal no trânsito",
+    "Homicídio culposo e lesão corporal culposa no trânsito com aumento de pena"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 118,
+    "saida": 78
+   },
+   "custo_usd": 0.0002304,
+   "tempo_ms": 1342.484
+  },
+  {
+   "pergunta": "vs-06",
+   "textos": [
+    "Quais são as penalidades previstas no artigo 165-A do CTB por recusa ao teste do bafômetro",
+    "Quais as penalidades do artigo 165-A",
+    "Quais são as penalidades aplicadas pela recusa de submissão ao teste de alcoolemia"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 112,
+    "saida": 65
+   },
+   "custo_usd": 0.0001961,
+   "tempo_ms": 1350.924
+  },
+  {
+   "pergunta": "vs-07",
+   "textos": [
+    "Qual o prazo previsto no § 1º do art. 293 da Lei nº 9.503/1997, referido no parágrafo único do art. 307, e a que se destina?",
+    "Qual é o prazo para suspensão da permissão ou habilitação?",
+    "Qual é o prazo de suspensão do direito de dirigir decorrente de crime de trânsito?"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 120,
+    "saida": 88
+   },
+   "custo_usd": 0.000256,
+   "tempo_ms": 1461.095
+  },
+  {
+   "pergunta": "vs-08",
+   "textos": [
+    "Art. 162, inciso II, c/c art. 261, § 9º, da Lei nº 9.503/1997",
+    "Dirigir com CNH suspensa",
+    "Infração por dirigir com CNH suspensa e respectiva penalidade"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 131,
+    "saida": 63
+   },
+   "custo_usd": 0.0001968,
+   "tempo_ms": 1410.699
+  },
+  {
+   "pergunta": "vs-09",
+   "textos": [
+    "O que diz o art. 65 da Lei nº 9.503/1997 sobre o uso do cinto de segurança?",
+    "Obrigatoriedade do cinto de segurança",
+    "Deixar de usar o cinto de segurança"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 116,
+    "saida": 52
+   },
+   "custo_usd": 0.0001648,
+   "tempo_ms": 1340.975
+  },
+  {
+   "pergunta": "vs-10",
+   "textos": [
+    "O que o art. 160 do CTB exige para a reabilitação do condutor nos casos de cassação da CNH por condenação judicial previstos no inciso III do art. 263?",
+    "Requisitos do art. 160 do CTB para reabilitação",
+    "Cassação da CNH por condenação judicial e reabilitação"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 125,
+    "saida": 77
+   },
+   "custo_usd": 0.00023,
+   "tempo_ms": 1413.119
+  },
+  {
+   "pergunta": "ir-embora-sem-vitima",
+   "textos": [
+    "Afastar-se o condutor do veículo do local do acidente, fugindo à responsabilidade penal oucivil que lhe possa ser atribuída, com vítima ou sem vítima",
+    "Evadir-se do local de acidente",
+    "Omitir socorro ou fugir após colisão sem vítimas"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 104,
+    "saida": 59
+   },
+   "custo_usd": 0.0001787,
+   "tempo_ms": 1529.383
+  },
+  {
+   "pergunta": "ir-embora-com-vitima",
+   "textos": [
+    "Deixar o local do acidente o condutor do veículo, nos casos de omissão de socorro à vítima, configura crime de trânsito?",
+    "Abandonar local de acidente com vítima",
+    "Omissão de socorro e fuga do local do acidente"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 105,
+    "saida": 51
+   },
+   "custo_usd": 0.000159,
+   "tempo_ms": 1380.998
+  },
+  {
+   "pergunta": "ir-embora-com-bebida",
+   "textos": [
+    "Afastar-se o condutor do veículo do local do acidente, fugindo à responsabilidade penal ou civil que lhe possa ser atribuída, o conduzir veículo com capacidade psicomotora alterada em razão da influência de álcool",
+    "Evadir-se do local de acidente após ingestão de álcool",
+    "O omitir socorro ou evadir-se do local de acidente sob influência de álcool caracteriza crime de trânsito"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 109,
+    "saida": 89
+   },
+   "custo_usd": 0.0002552,
+   "tempo_ms": 1552.987
+  },
+  {
+   "pergunta": "velocidade-10",
+   "textos": [
+    "Exceder a velocidade máxima em até 20 por cento em via regulamentada",
+    "Velocidade acima de 60 km/h em via de 60 km/h",
+    "Transitar em velocidade superior à máxima permitida em até 20%"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 110,
+    "saida": 55
+   },
+   "custo_usd": 0.0001705,
+   "tempo_ms": 1557.479
+  },
+  {
+   "pergunta": "velocidade-30",
+   "textos": [
+    "Transitar em velocidade superior à máxima permitida em mais de 20% até 50%",
+    "Excesso de velocidade",
+    "Velocidade acima de 20% do limite da via"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 110,
+    "saida": 40
+   },
+   "custo_usd": 0.000133,
+   "tempo_ms": 1628.808
+  },
+  {
+   "pergunta": "velocidade-60",
+   "textos": [
+    "Transitar em velocidade superior à máxima permitida em mais de 50 por cento em via arterial",
+    "Excesso de velocidade acima de 50%",
+    "Infração por excesso de velocidade gravíssima"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 110,
+    "saida": 42
+   },
+   "custo_usd": 0.000138,
+   "tempo_ms": 1528.532
+  },
+  {
+   "pergunta": "crime-culposo-ferido",
+   "textos": [
+    "Qual o crime previsto no art. 303 da Lei nº 9.503/1997 para quem praticar lesão corporal culposa na condução de veículo automotor?",
+    "Lesão corporal culposa no trânsito",
+    "Homicídio culposo na direção de veículo automotor"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 108,
+    "saida": 67
+   },
+   "custo_usd": 0.0001999,
+   "tempo_ms": 1529.29
+  },
+  {
+   "pergunta": "crime-culposo-morte",
+   "textos": [
+    "Homicídio culposo na direção de veículo automotor",
+    "Homicídio culposo no trânsito",
+    "Atropelamento com morte por imprudência CTB"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 106,
+    "saida": 36
+   },
+   "custo_usd": 0.0001218,
+   "tempo_ms": 1301.998
+  },
+  {
+   "pergunta": "crime-culposo-morte-bebida",
+   "textos": [
+    "Homicídio culposo cometido na condução de veículo automotor sob a influência de álcool",
+    "Homicídio por embriaguez ao volante",
+    "Praticar homicídio culposo na direção de veículo automotor sob a influência de álcool"
+   ],
+   "caiu_na_original": false,
+   "tokens": {
+    "entrada": 111,
+    "saida": 52
+   },
+   "custo_usd": 0.0001633,
+   "tempo_ms": 1428.154
+  }
+ ],
+ "custo": {
+  "usd": 0.010224299999999993,
+  "fonte": "provedor"
+ },
+ "vetores": {
+  "modelo": "google/gemini-embedding-2",
+  "dimensao": 3072,
+  "arquivo": "vetores/google--gemini-embedding-2/transformacoes/multiplas-r5-v1-gemini-3.5-flash-lite.npz",
+  "sha256": "d283cc0fa189249b4382a9d85afc3487d61d7917b11a1757fc07a9d6bd3ada4a",
+  "custo_usd": 0.0006062
+ }
+}

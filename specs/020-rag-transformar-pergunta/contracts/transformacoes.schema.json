@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transformacoes.schema.json",
+  "title": "Transformações guardadas de uma técnica (R5)",
+  "type": "object",
+  "required": ["tecnica", "prompt", "modelo", "versao_modelo", "versoes", "inclui_hyde", "versao_corpus", "versao_conjunto", "estado", "data", "perguntas", "custo", "vetores"],
+  "additionalProperties": false,
+  "properties": {
+    "tecnica": {"enum": ["reescrita", "multiplas", "hyde"]},
+    "prompt": {"type": "string", "minLength": 1},
+    "modelo": {"type": "string", "minLength": 1},
+    "versao_modelo": {"type": ["string", "null"]},
+    "versoes": {"type": "integer", "minimum": 1, "maximum": 5},
+    "inclui_hyde": {"type": "boolean"},
+    "versao_corpus": {"type": "string"},
+    "versao_conjunto": {"type": ["string", "integer"]},
+    "estado": {"enum": ["completa", "incompleta"]},
+    "data": {"type": "string"},
+    "perguntas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pergunta", "textos", "caiu_na_original", "tokens", "custo_usd", "tempo_ms"],
+        "additionalProperties": false,
+        "properties": {
+          "pergunta": {"type": "string", "minLength": 1},
+          "textos": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+          "caiu_na_original": {"type": "boolean"},
+          "tokens": {
+            "type": "object",
+            "required": ["entrada", "saida"],
+            "additionalProperties": false,
+            "properties": {"entrada": {"type": "integer", "minimum": 0}, "saida": {"type": "integer", "minimum": 0}}
+          },
+          "custo_usd": {"type": "number", "minimum": 0},
+          "tempo_ms": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "custo": {
+      "type": "object",
+      "required": ["usd", "fonte"],
+      "additionalProperties": false,
+      "properties": {"usd": {"type": "number", "minimum": 0}, "fonte": {"enum": ["nenhum", "provedor", "estimado"]}}
+    },
+    "vetores": {
+      "type": ["object", "null"],
+      "required": ["modelo", "dimensao", "arquivo", "sha256", "custo_usd"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo": {"type": "string"},
+        "dimensao": {"type": "integer", "minimum": 1},
+        "arquivo": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "custo_usd": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

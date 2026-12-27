@@ -1,6 +1,6 @@
 {
   "teto_total_usd": 2.0,
-  "gasto_usd": 0.368781,
+  "gasto_usd": 0.405246,
   "lancamentos": [
     {
       "rodada": "2026-12-23-193646-r0-ponto-de-partida",
@@ -118,6 +118,69 @@
       "rodada": "reranquear:r4-voyage-artigo-50:2026-12-27T17:44:44+00:00",
       "custo_usd": 0.04471204999999999,
       "tokens_entrada": 894241,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-reescrita",
+      "custo_usd": 7.93e-05,
+      "tokens_entrada": 81,
+      "tokens_saida": 22,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-multiplas",
+      "custo_usd": 0.0001116,
+      "tokens_entrada": 97,
+      "tokens_saida": 33,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r5-hyde",
+      "custo_usd": 0.0002577,
+      "tokens_entrada": 84,
+      "tokens_saida": 93,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:reescrita-r5-v1-gemini-3.5-flash-lite:2026-12-27T19:37:13+00:00",
+      "custo_usd": 0.007118600000000002,
+      "tokens_entrada": 5262,
+      "tokens_saida": 2216,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:reescrita-r5-v1-gemini-3.5-flash-lite:vetores:2026-12-27T19:37:13+00:00",
+      "custo_usd": 0.0004278,
+      "tokens_entrada": 2139,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:multiplas-r5-v1-gemini-3.5-flash-lite:2026-12-27T19:38:58+00:00",
+      "custo_usd": 0.010224299999999993,
+      "tokens_entrada": 6206,
+      "tokens_saida": 3345,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:multiplas-r5-v1-gemini-3.5-flash-lite:vetores:2026-12-27T19:38:58+00:00",
+      "custo_usd": 0.0006062,
+      "tokens_entrada": 3031,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:hyde-r5-v1-gemini-3.5-flash-lite:2026-12-27T19:40:37+00:00",
+      "custo_usd": 0.0165392,
+      "tokens_entrada": 5439,
+      "tokens_saida": 5963,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "transformar:hyde-r5-v1-gemini-3.5-flash-lite:vetores:2026-12-27T19:40:37+00:00",
+      "custo_usd": 0.0011006,
+      "tokens_entrada": 5503,
       "tokens_saida": 0,
       "fonte": "provedor"
     }
