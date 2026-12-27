@@ -155,7 +155,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - a escolha para os passos seguintes (com reranker ou sem), com o motivo.
 
   Depois, atualizar o veredito no `P/referencias.yaml` se mudar e gerar de novo o `docs/dados/trilha-rag.json`.
-- [ ] T022 Atualizar:
+- [x] T022 Atualizar:
   - `docs/trilha-rag.md`: o R4 feito, os números, a hipótese conferida, a escolha e a discussão do R5 aberta (FR-016);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
