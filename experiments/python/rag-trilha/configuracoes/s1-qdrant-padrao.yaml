@@ -1,0 +1,21 @@
+nome: s1-qdrant-padrao
+# S1: o Qdrant com os padrões puros: na T003 o grafo não foi montado (indexing_threshold de 10.000 KB por segmento), e a busca era exata
+embedding:
+  modelo: google/gemini-embedding-2
+  fornecedor: openrouter
+  # sem tipo de entrada pelo OpenRouter (supported_parameters vazio no catálogo): pergunta e trecho vão puros
+  formato:
+    pergunta: "{texto}"
+    trecho: "{texto}"
+  # preço do catálogo do OpenRouter (/api/v1/embeddings/models), conferido em 2026-12-24
+  preco: {entrada_por_milhao: 0.20}
+  teto_por_indexacao_usd: 0.10
+  # limite de contexto do catálogo (context_length), conferido em 2026-12-24
+  limite_tokens: 8192
+trecho:
+  divisao: dispositivo
+  entrega: artigo
+busca:
+  tipo: densa
+  banco: {nome: qdrant, indice: padrao}
+k_contexto: 10

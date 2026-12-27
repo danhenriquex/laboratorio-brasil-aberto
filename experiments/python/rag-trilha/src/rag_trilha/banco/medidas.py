@@ -59,3 +59,10 @@ def memoria_do_conteiner(servico: str, executar: Callable = subprocess.run) -> f
     if resultado.returncode != 0 or not resultado.stdout.strip():
         return None
     return megabytes_do_docker(resultado.stdout)
+
+
+def tamanho_do_diretorio(pasta) -> int:
+    """Os bytes dos arquivos de um diretório de dados do banco (Qdrant e ChromaDB, research R6 do S1)."""
+    from pathlib import Path
+
+    return sum(f.stat().st_size for f in Path(pasta).rglob("*") if f.is_file())

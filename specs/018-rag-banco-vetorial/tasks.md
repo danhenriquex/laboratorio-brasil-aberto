@@ -115,8 +115,8 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Independent Test**: as rodadas de cada banco comparadas com a densa do R3: vizinhos em comum, recall com 2.000 e 4.000 caracteres e o teste pareado.
 
-- [ ] T008 [P] [US1] O Qdrant:
-  - testes em `P/tests/unit/test_qdrant_filtro.py`, só das funções puras: a coleção com a distância `Cosine`; os parâmetros da busca exata (`exact`), do padrão e do HNSW forçado (`indexing_threshold = 0` e `full_scan_threshold` baixo); o filtro `must` sobre o payload;
+- [x] T008 [P] [US1] O Qdrant:
+  - testes em `P/tests/unit/test_qdrant_filtro.py`, só das funções puras: a coleção com a distância `Cosine`; os parâmetros da busca exata (`exact`), do padrão e do HNSW forçado (`indexing_threshold = 1` e `full_scan_threshold = 10`; a T003 mostrou que 0 desliga a indexação); o filtro `must` sobre o payload;
   - `P/src/rag_trilha/banco/qdrant.py`, com o `qdrant_client` importado só ao conectar; a espera até a coleção ficar `green`; o `indexed_vectors_count` na carga;
   - as configurações `s1-qdrant-exato.yaml`, `s1-qdrant-padrao.yaml` e `s1-qdrant-hnsw.yaml`.
 
