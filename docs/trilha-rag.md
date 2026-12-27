@@ -357,9 +357,13 @@ Levar um embedding comercial ao produto vai pedir uma ADR própria.
 
 Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se for preciso ver a diferença de escala, um corpus sintético maior entra como variante da rodada.
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda** (2026-12-26, antes da medição):
+- **recall:** com 1.910 vetores, o HNSW nos parâmetros padrão acha quase os mesmos vizinhos da busca exata. Pelo menos 99% dos 30 primeiros são os mesmos nos três bancos, e o recall com 2.000 caracteres fica a menos de 0,01 de 0,754. Se algum perder mais, é o ChromaDB, cuja busca padrão olha menos candidatos (`search_ef` baixo, a conferir);
+- **latência:** nenhum banco fica mais rápido que a busca exata em NumPy (1,5 ms). A diferença vem do caminho até o banco: o ChromaDB embutido fica perto, e o pgvector e o Qdrant, atrás de uma conexão local, ficam na casa de alguns milissegundos. Em todos, o tempo continua desprezível perto da chamada do embedding (≈ 630 ms);
+- **dimensões:** o índice HNSW do pgvector não aceita as 3.072 dimensões no tipo `vector` (limite a conferir), e o `halfvec` (meia precisão) resolve, sem perda de recall que passe de 0,005;
+- **para o produto:** o pgvector ganha, porque já está no Postgres (ADR 0012), põe o filtro por vigência e a junção com o resto dos dados na mesma consulta SQL e não liga peça nova. O Qdrant e o ChromaDB não trazem, nesta escala, nada que pague uma peça a mais.
 
-**Situação:** pendente.
+**Situação:** spec em `specs/018-rag-banco-vetorial`.
 
 ## R4, reranker
 
@@ -547,6 +551,13 @@ Perguntas para a hipótese de quem estuda:
 1. Com o índice aproximado (HNSW) nos parâmetros padrão, quanto do recall com 2.000 caracteres (0,754) você acha que se perde? Algum dos três bancos perde mais?
 2. Com 1.910 vetores, a busca exata leva 1,5 ms. Algum banco fica mais rápido que isso, ou a diferença vai ser o caminho até ele (processo, rede, contêiner)?
 3. Para o produto, que já tem o Postgres (ADR 0012), o que pesaria mais: ficar no pgvector, mesmo com o limite de dimensões, ou ligar uma peça nova (Qdrant ou ChromaDB)?
+
+Resposta de quem estuda (2026-12-26): "vamos de recomendado".
+1. O HNSW padrão perde quase nada com 1.910 vetores: o recall com 2.000 caracteres fica a menos de 0,01 de 0,754. Se algum perder mais, é o ChromaDB.
+2. Nenhum banco fica mais rápido que a busca exata; a diferença vem do caminho até ele, e some perto da chamada do embedding.
+3. O pgvector, com `halfvec` para as 3.072 dimensões, ganha para o produto: sem peça nova e com o filtro por vigência em SQL.
+
+A hipótese ficou na seção do S1, acima.
 
 ## Como retomar
 

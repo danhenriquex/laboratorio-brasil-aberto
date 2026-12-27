@@ -1,0 +1,27 @@
+{
+  "configuracao": "s1-pgvector-exato-halfvec",
+  "banco": {
+    "nome": "pgvector",
+    "versao": "18.7",
+    "extensao": "1.0.0",
+    "imagem": "pgvector/pgvector:1.0.0-pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+    "cliente": "psycopg 3.3.11"
+  },
+  "indice": {
+    "tipo": "exato",
+    "precisao": "halfvec",
+    "distancia": "cosseno",
+    "parametros": {}
+  },
+  "vetores": {
+    "enviados": 1910,
+    "no_banco": 1910,
+    "no_grafo": null
+  },
+  "tempo_carga_s": 3.008,
+  "tempo_indice_s": 0.011,
+  "espaco_bytes": 26836992,
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "memoria_repouso_mb": 61.9,
+  "data": "2026-12-27T02:16:56.249353+00:00"
+}

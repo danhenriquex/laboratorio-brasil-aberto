@@ -1,0 +1,37 @@
+{
+  "configuracao": "s1-qdrant-exato",
+  "banco": {
+    "nome": "qdrant",
+    "versao": "1.21.0",
+    "extensao": null,
+    "imagem": "qdrant/qdrant:v1.21.0@sha256:2cbc4543e574deb7df55e41eea0acfe577765ed5c3eebd850e9b6000466aeb23",
+    "cliente": "qdrant-client 1.21.0"
+  },
+  "indice": {
+    "tipo": "exato",
+    "precisao": "float32",
+    "distancia": "cosseno",
+    "parametros": {
+      "m": 16,
+      "ef_construct": 100,
+      "full_scan_threshold": 10000,
+      "indexing_threshold": 10000,
+      "default_segment_number": 0,
+      "segmentos": 4,
+      "busca": {
+        "exact": true
+      }
+    }
+  },
+  "vetores": {
+    "enviados": 1910,
+    "no_banco": 1910,
+    "no_grafo": 0
+  },
+  "tempo_carga_s": 2.616,
+  "tempo_indice_s": 0.017,
+  "espaco_bytes": 66097152,
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "memoria_repouso_mb": 471.3,
+  "data": "2026-12-27T02:22:58.819138+00:00"
+}

@@ -4,6 +4,10 @@ Estados: `em_andamento` → `completa`, ou → `incompleta` (com o motivo e sem 
 nova em `rodadas/<AAAA-MM-DD>-<HHMMSS>-<configuração>/`, com `rodada.json` e `perguntas.jsonl`; uma rodada completa
 não muda depois de gravada. A hora no nome deixa duas rodadas no mesmo dia lado a lado.
 
+No S1, a densa pode vir de um banco de vetores (bloco `banco`): a rodada confere que a carga no banco é a da
+configuração, descarta 5 consultas de aquecimento, mede a latência vista pelo cliente e compara os vizinhos do banco com
+os da busca exata em NumPy, pergunta a pergunta.
+
 Sem `--so-busca`, cada pergunta passa também pelo redator e pelo juiz. Antes de cada chamada, o teto da rodada é
 conferido com o pior caso da chamada; o custo gasto, completa ou incompleta, é lançado no orçamento.
 """
@@ -19,6 +23,12 @@ from pathlib import Path
 import numpy as np
 import yaml
 
+from rag_trilha.banco import DIR_CARGAS, ErroBanco, ler_carga
+from rag_trilha.banco.medidas import (
+    TOLERANCIA_EMPATE,
+    resumo_devolvidos,
+    vizinhos_em_comum,
+)
 from rag_trilha.busca import K_BUSCA, Achado, buscar
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.conjunto import Conjunto, Pergunta
@@ -191,6 +201,8 @@ def rodar(
     dir_rodadas: Path = DIR_RODADAS,
     agora: datetime | None = None,
     cronometro: Callable[[], float] = time.perf_counter,
+    fabrica_banco: Callable | None = None,
+    dir_cargas: Path = DIR_CARGAS,
 ) -> Path:
     so_busca = redator is None
     perguntas = conjunto.aprovadas()
@@ -207,22 +219,34 @@ def rodar(
     # O índice é conferido antes de abrir a pasta da rodada: sem ele, a rodada nem começa.
     if busca.tipo == "hibrida" and divisao.entrega != "artigo":
         raise ErroRodada("a híbrida funde artigos: a densa precisa de entrega: artigo")
-    if busca.tipo == "esparsa":
+    if busca.banco is not None:
+        if fabrica_banco is None:
+            raise ErroRodada("a busca pelo banco precisa da fábrica do banco")
+        buscador = _DensaBanco(configuracao, corpus, divisao, dir_dados, perguntas, busca.banco, fabrica_banco, dir_cargas)
+    elif busca.tipo == "esparsa":
         buscador = _Esparsa(configuracao, corpus, divisao, busca, dir_dados, perguntas)
     elif busca.tipo == "hibrida":
         buscador = _Hibrida(configuracao, corpus, divisao, busca, dir_dados, perguntas)
     else:
         buscador = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
+    try:
+        teto = None
+        if not so_busca:
+            configuracao_de_resposta(configuracao)
+            orcamento.verificar(estimar_rodada(len(perguntas), configuracao, redator, juiz))
+            teto = TetoDaRodada(configuracao["teto_por_rodada_usd"])
+        return _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_busca, teto, redator, juiz, orcamento,
+                          dir_rodadas, agora, cronometro)
+    finally:
+        buscador.fechar()
+
+
+def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_busca, teto, redator, juiz, orcamento,
+               dir_rodadas, agora, cronometro) -> Path:
     trechos = buscador.trechos
     if divisao.entrega == "artigo":
         # busca no pequeno, entrega o grande: o índice é o por dispositivo, e a rodada entrega o artigo de cada achado
         trechos = {t.id: t for t in Divisao("artigo").dividir(corpus)}
-    teto = None
-    if not so_busca:
-        configuracao_de_resposta(configuracao)
-        orcamento.verificar(estimar_rodada(len(perguntas), configuracao, redator, juiz))
-        teto = TetoDaRodada(configuracao["teto_por_rodada_usd"])
-
     agora = agora or datetime.now(UTC)
     pasta = _nova_pasta(dir_rodadas, configuracao["nome"], agora)
     rodada = {
@@ -253,6 +277,7 @@ def rodar(
                 # R2: a ordem inteira, para o orçamento de contexto passar dos 30; os 30 primeiros são os de sempre
                 ordem_inteira = buscador.ordenar(entrada)
                 latencias.append((cronometro() - inicio) * 1000)
+                da_pergunta = buscador.da_pergunta(entrada, ordem_inteira)
                 if divisao.entrega == "artigo":
                     ordem_inteira = artigos_na_ordem(ordem_inteira)
                 achados = ordem_inteira[:K_BUSCA]
@@ -277,6 +302,7 @@ def rodar(
                     "motivo_exclusao": resultado.motivo_exclusao,
                     "essenciais_nos_30": essenciais_nos_30,
                     "latencia_ms": round(latencias[-1], 3),
+                    **da_pergunta,
                 }
                 if pergunta.essenciais:
                     linha.update(_contexto(ordem_inteira, trechos, pergunta.essenciais))
@@ -314,6 +340,7 @@ def rodar(
             metricas["por_tipo"].setdefault(tipo, {})["resposta"] = agregar_resposta(do_tipo)
     rodada["metricas"] = metricas
     rodada["latencia_busca_ms"] = _percentis(latencias)
+    rodada["indice"].update(buscador.resumo())
     if teto is not None:
         rodada["custo"] = _custo_json(teto.gasto)
         orcamento.lancar(rodada["id"], teto.gasto)
@@ -323,11 +350,26 @@ def rodar(
 
 
 def conferir_so_busca(busca: Busca, so_busca: bool) -> None:
+    if busca.banco is not None and not so_busca:
+        raise ErroRodada("a busca pelo banco só roda com --so-busca no S1")
     if busca.tipo != "densa" and not so_busca:
         raise ErroRodada(f"a busca {busca.tipo} só roda com --so-busca até o redator usar o R3")
 
 
-class _Densa:
+class _Buscador:
+    """O que toda busca da rodada faz além de ordenar; só a do banco tem algo a dizer por pergunta e no fim."""
+
+    def da_pergunta(self, entrada, ordem) -> dict:
+        return {}
+
+    def resumo(self) -> dict:
+        return {}
+
+    def fechar(self) -> None:
+        pass
+
+
+class _Densa(_Buscador):
     """A busca densa do R0 ao R2: o índice de vetores guardado e o vetor guardado de cada pergunta."""
 
     def __init__(self, configuracao, corpus, divisao, dir_dados, perguntas) -> None:
@@ -371,7 +413,7 @@ class _Densa:
         return {}
 
 
-class _Esparsa:
+class _Esparsa(_Buscador):
     """O BM25 do R3 sobre a divisão da configuração, pelo índice esparso local; a pergunta entra como texto."""
 
     def __init__(self, configuracao, corpus, divisao, busca, dir_dados, perguntas) -> None:
@@ -400,7 +442,7 @@ class _Esparsa:
         return {"perguntas_sem_termo": self.sem_termo}
 
 
-class _Hibrida:
+class _Hibrida(_Buscador):
     """A RRF da densa do pequeno→grande com a esparsa do bloco `esparsa`, sobre os artigos entregues (R3)."""
 
     def __init__(self, configuracao, corpus, divisao, busca, dir_dados, perguntas) -> None:
@@ -426,6 +468,92 @@ class _Hibrida:
 
     def extras_da_rodada(self) -> dict:
         return self.esparsa.extras_da_rodada()
+
+
+AQUECIMENTO = 5  # consultas descartadas antes de medir: a primeira paga a conexão e o cache frio do banco
+
+
+class _DensaBanco(_Buscador):
+    """A densa do S1: os mesmos vetores do índice guardado, mas os vizinhos vêm do banco.
+
+    A busca exata em NumPy continua à mão, só para contar os vizinhos em comum; ela roda fora do cronômetro.
+    """
+
+    def __init__(self, configuracao, corpus, divisao, dir_dados, perguntas, config_banco, fabrica_banco, dir_cargas) -> None:
+        self.densa = _Densa(configuracao, corpus, divisao, dir_dados, perguntas)
+        self.trechos = self.densa.trechos
+        self.config = config_banco
+        nome = configuracao["nome"]
+        self.banco = fabrica_banco(config_banco)
+        self.banco.conectar()
+        try:
+            atual, self.carga = self.banco.carga_atual(), ler_carga(nome, dir_cargas)
+            if atual is not None and atual != nome:
+                raise ErroBanco(f"o banco {config_banco.nome} tem a carga de {atual}; rode indexar {nome}")
+            if atual is None or self.carga is None:
+                raise ErroBanco(f"o banco {config_banco.nome} não tem carga; rode indexar {nome}")
+            for i in range(AQUECIMENTO):
+                self.banco.vizinhos(self.densa.entrada(perguntas[i % len(perguntas)]), config_banco.vizinhos)
+        except BaseException:
+            self.banco.fechar()
+            raise
+        self.em_comum, self.em_comum_cru, self.devolvidos = {"30": [], "100": []}, {"30": [], "100": []}, []
+
+    def entrada(self, pergunta):
+        return self.densa.entrada(pergunta)
+
+    def ordenar(self, vetor) -> list[Achado]:
+        return self.banco.vizinhos(vetor, self.config.vizinhos)
+
+    def da_pergunta(self, vetor, ordem) -> dict:
+        indice = self.densa.guardado.indice
+        banco = [a.id for a in ordem]
+        exato = [a.id for a in buscar(indice, vetor, k=100)]
+        pontos = indice.matriz @ np.asarray(vetor, dtype=np.float32)
+        notas = dict(zip(indice.ids, pontos.tolist(), strict=True))
+        em_comum, cru = {}, {}
+        for n in self.em_comum:
+            em_comum[n] = round(vizinhos_em_comum(banco, exato, int(n), notas, TOLERANCIA_EMPATE), 4)
+            cru[n] = round(vizinhos_em_comum(banco, exato, int(n)), 4)
+            self.em_comum[n].append(em_comum[n])
+            self.em_comum_cru[n].append(cru[n])
+        self.devolvidos.append(len(banco))
+        return {"vizinhos_em_comum": em_comum, "vizinhos_em_comum_cru": cru, "vizinhos_devolvidos": len(banco)}
+
+    def indice_da_rodada(self) -> dict:
+        carga = self.carga
+        return {
+            **self.densa.indice_da_rodada(),
+            "banco": {
+                "nome": self.config.nome,
+                "indice": self.config.indice,
+                "precisao": self.config.precisao,
+                "vizinhos": self.config.vizinhos,
+                "parametros": carga["indice"]["parametros"],  # os efetivos, lidos do banco na carga
+                "versao": carga["banco"]["versao"],
+                "extensao": carga["banco"].get("extensao"),
+                "imagem": carga["banco"]["imagem"],
+                "carga": carga["data"],
+                "latencia": "cliente",
+                "aquecimento": AQUECIMENTO,
+            },
+        }
+
+    def extras_da_rodada(self) -> dict:
+        return {}
+
+    def resumo(self) -> dict:
+        if not self.devolvidos:
+            return {}
+        return {
+            "vizinhos_em_comum": {n: round(float(np.mean(v)), 4) for n, v in self.em_comum.items()},
+            "vizinhos_em_comum_cru": {n: round(float(np.mean(v)), 4) for n, v in self.em_comum_cru.items()},
+            "tolerancia_empate": TOLERANCIA_EMPATE,
+            "vizinhos_devolvidos": resumo_devolvidos(self.devolvidos),
+        }
+
+    def fechar(self) -> None:
+        self.banco.fechar()
 
 
 def _contexto(ordem_inteira, trechos, essenciais) -> dict:

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/danhenriquex/laboratorio-brasil-aberto/specs/018-rag-banco-vetorial/contracts/carga.schema.json",
+  "title": "Carga de um banco vetorial (S1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "configuracao",
+    "banco",
+    "indice",
+    "vetores",
+    "versao_corpus",
+    "tempo_carga_s",
+    "tempo_indice_s",
+    "espaco_bytes",
+    "memoria_repouso_mb",
+    "data"
+  ],
+  "properties": {
+    "configuracao": {
+      "type": "string",
+      "minLength": 1
+    },
+    "banco": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nome",
+        "versao",
+        "imagem",
+        "cliente"
+      ],
+      "properties": {
+        "nome": {
+          "enum": [
+            "pgvector",
+            "qdrant",
+            "chroma"
+          ]
+        },
+        "versao": {
+          "type": "string"
+        },
+        "extensao": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imagem": {
+          "type": "string",
+          "description": "imagem@digest"
+        },
+        "cliente": {
+          "type": "string",
+          "description": "pacote e versão"
+        }
+      }
+    },
+    "indice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tipo",
+        "precisao",
+        "distancia",
+        "parametros"
+      ],
+      "properties": {
+        "tipo": {
+          "enum": [
+            "exato",
+            "hnsw",
+            "padrao"
+          ]
+        },
+        "precisao": {
+          "enum": [
+            "vector",
+            "halfvec",
+            "float32"
+          ]
+        },
+        "distancia": {
+          "enum": [
+            "cosseno"
+          ]
+        },
+        "parametros": {
+          "type": "object",
+          "description": "os efetivos, lidos do banco"
+        }
+      }
+    },
+    "vetores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enviados",
+        "no_banco"
+      ],
+      "properties": {
+        "enviados": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "no_banco": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_grafo": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "versao_corpus": {
+      "type": "string"
+    },
+    "tempo_carga_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tempo_indice_s": {
+      "type": "number",
+      "minimum": 0
+    },
+    "espaco_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "memoria_repouso_mb": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "data": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
