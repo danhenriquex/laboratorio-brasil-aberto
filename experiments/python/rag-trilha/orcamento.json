@@ -1,6 +1,6 @@
 {
   "teto_total_usd": 2.0,
-  "gasto_usd": 0.257681,
+  "gasto_usd": 0.257739,
   "lancamentos": [
     {
       "rodada": "2026-12-23-193646-r0-ponto-de-partida",
@@ -69,6 +69,20 @@
       "rodada": "indexacao:google/gemini-embedding-2:semantica-364:2026-12-24T14:32:01.306909+00:00",
       "custo_usd": 0.0120912,
       "tokens_entrada": 60456,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r4-cohere",
+      "custo_usd": 2.595e-05,
+      "tokens_entrada": 519,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "2026-12-27-verificacao-r4-mongodb",
+      "custo_usd": 3.205e-05,
+      "tokens_entrada": 641,
       "tokens_saida": 0,
       "fonte": "provedor"
     }

@@ -26,9 +26,28 @@ Na máquina do R0 (Apple M1, 8 GB, CPU), em `experiments/python/rag-trilha`, com
 
   A leitura do artigo passa dos 15 minutos do plano e vai rodar em partes, com `--ate` e pausas. Por pergunta, o reranker aberto leva de 8 a 28 vezes o embedding da pergunta (≈ 630 ms).
 
-### Os comerciais
+### Os comerciais, com aprovação
 
-Pendente: a chamada pequena a cada modelo espera a aprovação de quem estuda.
+Aprovadas por quem estuda em 2026-12-27. Uma chamada a cada modelo pelo `POST /api/v1/rerank` do OpenRouter, com a chave do `.env` (lida pela `Configuracao`, sem aparecer na saída): a pergunta cc-10 (132 caracteres) e os 3 primeiros artigos da densa para ela (art. 252, 210 e 218; 1.767 caracteres), com `top_n` 3.
+
+| | `cohere/rerank-5-pro` | `mongodb/rerank-3` |
+|---|---|---|
+| HTTP | 200 | 200 |
+| modelo devolvido (`model`) | `rerank-v5.0-pro` | `rerank-3` |
+| provedor (`provider`) | Cohere | VoyageAI by MongoDB |
+| `usage` | `total_tokens` 519, `cost` 0,00002595 | `total_tokens` 641, `cost` 0,00003205 |
+| latência (uma chamada, no cliente) | 2.983 ms | 1.280 ms |
+| ordem | art. 252 (0,331), 210 (0,043), 218 (0,017) | art. 252 (0,677), 210 (0,371), 218 (0,350) |
+
+- **O formato:** a resposta tem `id`, `model`, `provider`, `results` e `usage`. Cada resultado traz `index` (a posição do documento enviado), `relevance_score` e `document` com o `text` de volta. Os resultados vêm **ordenados pela nota, não pela ordem enviada**: o adaptador tem de mapear pelo `index`.
+- **O custo vem na resposta** (`usage.cost`), e entra no orçamento com a fonte "provedor", como no R1. Não houve mínimo por chamada: o custo bate com os tokens × US$ 0,05 por milhão.
+- **Os tokens:** 1.899 caracteres deram 519 tokens na Cohere e 641 na Voyage (de 3,0 a 3,7 caracteres por token), que conta a pergunta uma vez por documento. A estimativa da research R5 (3 caracteres por token) fica do lado pessimista.
+- **A versão:** o `model` devolvido é o que fica na `versao` das notas.
+- **A latência** de uma chamada só não decide o item da hipótese ("o comercial fica abaixo de 500 ms"): a primeira chamada inclui conexão nova. A T012 e a T013 medem nas 69 perguntas.
+- **A cc-10:** os dois mantêm o art. 252 em primeiro, como a densa exata. É o essencial que o HNSW perdeu no S1 pelo desempate entre gêmeos; com 3 documentos, a chamada só confere o formato, e não mede ganho.
+- **Gasto:** US$ 0,0000580, lançado no `orcamento.json` (`2026-12-27-verificacao-r4-cohere` e `-mongodb`). O orçamento passou de US$ 0,257681 para US$ 0,257739.
+
+Nada invalida o plano.
 
 ## T005 · A régua
 

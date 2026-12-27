@@ -54,7 +54,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - a pasta `P/notas/`;
   - o `S/contracts/notas.schema.json` copiado em `P/src/rag_trilha/esquemas/`;
   - o bloco opcional `reranker` no `R0/contracts/rodada.schema.json` (o pacote não tem cópia dele: os testes leem o da spec 014; a `ordem_densa` fica nas linhas do `perguntas.jsonl`, que não têm esquema).
-- [ ] T002 **Verificação real** (research R3 e R4), registrada em `S/verificacao-real-<data>.md`, com a fonte de cada número:
+- [x] T002 **Verificação real** (research R3 e R4), registrada em `S/verificacao-real-<data>.md`, com a fonte de cada número:
   - **aberto, sem custo:**
     - baixar o `BAAI/bge-reranker-v2-m3` para `P/dados/modelos/` e anotar a revisão;
     - conferir que o `CrossEncoder` (com `max_length=1024`) dá a mesma ordem do exemplo do cartão do modelo;
