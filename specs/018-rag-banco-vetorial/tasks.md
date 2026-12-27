@@ -228,7 +228,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T025 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T025 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 ---
 
@@ -271,3 +271,7 @@ Issues criadas em 2026-12-26, no projeto 6, com as labels `agentic` e `S1`. Cada
 | Opcionais (mais candidatos e o sintético) | #557 | T016 #558, T017 #559 |
 | US3 (hipótese conferida e o que operar) | #560 | T018 #561, T019 #562, T020 #563 |
 | Fechamento | #564 | T021 #565, T022 #566, T023 #567, T024 #568, T025 #569 |
+
+## Phase 8: Convergence
+
+- [x] T026 Trazer para o `S/RESULTS.md`, por banco, o tempo de carga e o de montar o índice com os 1.910 vetores, ao lado do espaço e da memória em repouso, per FR-009 (partial)

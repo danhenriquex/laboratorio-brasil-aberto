@@ -91,6 +91,8 @@ O produto já tem um Postgres sempre ligado, com o banco `produto` e o `keycloak
 
 | | pgvector | Qdrant | ChromaDB |
 |---|---|---|---|
+| Carga dos 1.910 vetores / montar o HNSW | 2,9 s / 1,8 s | 4,1 s / 1,5 s | 2,5 s, com o índice montado durante a carga |
+| Espaço com o HNSW | 39,9 MB | 69,4 MB | 26,5 MB |
 | Processo novo sempre ligado | nenhum: extensão do Postgres que já existe | um servidor | um servidor (ou embutido no processo, não medido) |
 | Memória em repouso medida | entra no Postgres (62 a 165 MB) | 452 a 495 MB | 140 a 155 MB |
 | Backup | o do Postgres, junto com o resto | snapshots próprios para um bucket | cópia do diretório de dados |
