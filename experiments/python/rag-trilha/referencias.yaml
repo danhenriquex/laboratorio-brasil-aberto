@@ -106,3 +106,32 @@ passos:
       - {rodada: 2026-12-26-131435-r3-hibrida-outra, papel: comparada}
       - {rodada: 2026-12-26-131437-r3-hibrida-k10, papel: comparada}
       - {rodada: 2026-12-26-131438-r3-hibrida-k100, papel: comparada}
+  - id: S1
+    titulo: Onde guardar os vetores (pgvector, Qdrant e ChromaDB)
+    pergunta: Com os mesmos vetores, o índice aproximado de cada banco perde recall, ganha tempo ou muda o que o produto opera?
+    results: specs/018-rag-banco-vetorial/RESULTS.md
+    escolha: pgvector (HNSW em halfvec, ef_search 100, varredura iterativa ligada), atrás de uma porta do produto
+    hipotese:
+      - item: Com 1.910 vetores, o HNSW padrão acha pelo menos 99% dos mesmos 30 vizinhos da exata nos três bancos, e o recall com 2.000 caracteres fica a menos de 0,01 de 0,754; se algum perder mais, é o ChromaDB
+        numero: em comum nos 30, pgvector 0,988, Qdrant 0,997 e ChromaDB 0,998; com 2.000 caracteres, 0,743, 0,743 e 0,709. As perdas vêm do desempate entre dispositivos de texto idêntico, e o grafo muda a cada montagem (Qdrant 0,754 e ChromaDB 0,743 depois)
+        veredito: em parte, o pgvector fica abaixo de 99% e todos passam de 0,01 em alguma montagem
+      - item: Nenhum banco fica mais rápido que a busca exata em NumPy (1,5 ms); a diferença é o caminho até o banco, desprezível perto do embedding (≈ 630 ms)
+        numero: no cliente, p50 de 5,7 ms (Qdrant) a 7,2 ms (ChromaDB); dentro do banco, 2,1 ms (Qdrant) e 3,2 ms (pgvector)
+        veredito: confirmou-se
+      - item: O HNSW do pgvector não aceita 3.072 dimensões em vector, e o halfvec resolve sem perder mais que 0,005 de recall
+        numero: o HNSW em vector vai até 2.000 dimensões; a exata em halfvec dá 0,754 e 0,939, iguais à vector
+        veredito: confirmou-se
+      - item: Para o produto, o pgvector ganha, porque já está no Postgres, faz o filtro e a junção em SQL e não liga peça nova
+        numero: com ef_search 100, o pgvector volta a 0,754 e 0,939 sem custo de tempo; filtro certo só com a varredura iterativa (sem ela, 4 de 30 e 0 de 15); junção com a fonte sem custo medível. O Qdrant só passa a exata em NumPy perto de 20 mil vetores, com 450 MB de memória sempre ligados
+        veredito: confirmou-se, com dois ajustes no pgvector
+    rodadas:
+      - {rodada: 2026-12-24-195147-r2-pequeno-grande, papel: ponto de partida}
+      - {rodada: 2026-12-27-021219-s1-pgvector-exato, papel: comparada}
+      - {rodada: 2026-12-27-021657-s1-pgvector-exato-halfvec, papel: comparada}
+      - {rodada: 2026-12-27-021909-s1-pgvector-hnsw, papel: comparada}
+      - {rodada: 2026-12-27-024455-s1-pgvector-hnsw-ef100, papel: escolhido}
+      - {rodada: 2026-12-27-022259-s1-qdrant-exato, papel: comparada}
+      - {rodada: 2026-12-27-022323-s1-qdrant-padrao, papel: comparada}
+      - {rodada: 2026-12-27-022349-s1-qdrant-hnsw, papel: comparada}
+      - {rodada: 2026-12-27-024604-s1-qdrant-hnsw-ef100, papel: comparada}
+      - {rodada: 2026-12-27-022515-s1-chroma-hnsw, papel: comparada}

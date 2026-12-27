@@ -224,3 +224,62 @@ def test_o_cabecalho_traz_as_colunas_do_r3(medidas):
     cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
     for rotulo in ("busca", "recall com 2.000", "busca p50", "tamanho do índice"):
         assert rotulo in cabecalho
+
+
+# --- S1: o banco de cada rodada (T018 do S1) ------------------------------------------------------------------------
+
+BANCO_HNSW = {"nome": "pgvector", "indice": "hnsw", "precisao": "halfvec", "vizinhos": 100, "carga": "2026-12-27T02:37:47+00:00"}
+
+
+def _rodada_do_banco(pasta, nome, banco=BANCO_HNSW, em_comum=None, no_banco=None):
+    destino = _rodada(pasta, nome, "google/gemini-embedding-2", 0.989)
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    rodada["configuracao"]["nome"] = nome
+    rodada["indice"] = {"modelo": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": "artigo", "banco": banco,
+                        "vizinhos_em_comum": em_comum or {"30": 0.988, "100": 0.979}}
+    rodada["latencia_busca_ms"] = {"p50": 5.951, "p95": 7.324}
+    if no_banco is not None:
+        rodada["latencia_no_banco_ms"] = no_banco
+    (destino / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    return destino
+
+
+def _carga(dir_cargas, nome, espaco_bytes):
+    dir_cargas.mkdir(parents=True, exist_ok=True)
+    (dir_cargas / f"{nome}.json").write_text(json.dumps({"configuracao": nome, "espaco_bytes": espaco_bytes}), encoding="utf-8")
+
+
+def test_a_rodada_do_banco_mostra_o_banco_os_vizinhos_em_comum_e_o_tempo_no_banco(medidas, tmp_path):
+    _, indices = medidas
+    cargas = tmp_path / "cargas"
+    pasta = _rodada_do_banco(tmp_path / "rodadas-s1", "s1-pgvector-hnsw", no_banco={"p50": 3.249, "p95": 3.751})
+    _carga(cargas, "s1-pgvector-hnsw", 39_944_192)
+    linha = linha_da_rodada(pasta, dir_indices=indices, dir_cargas=cargas)
+    assert linha["banco"] == "pgvector hnsw halfvec"
+    assert linha["em_comum"] == "0,988 / 0,979"
+    assert linha["no_banco_p50"] == "3,2 ms" and linha["busca_p50"] == "6,0 ms"
+    assert linha["vetores"] == "39,9 MB"  # o espaço no banco, da carga, e não o arquivo de vetores do índice denso
+
+
+def test_o_banco_que_nao_informa_o_tempo_e_a_carga_ausente_mostram_traco(medidas, tmp_path):
+    _, indices = medidas
+    chroma = {"nome": "chroma", "indice": "hnsw", "precisao": "float32", "vizinhos": 100}
+    pasta = _rodada_do_banco(tmp_path / "rodadas-s1", "s1-chroma-hnsw", banco=chroma)
+    linha = linha_da_rodada(pasta, dir_indices=indices, dir_cargas=tmp_path / "sem-cargas")
+    assert linha["banco"] == "chroma hnsw float32"
+    assert linha["no_banco_p50"] == "—" and linha["vetores"] == "—"
+
+
+def test_a_densa_em_numpy_mostra_memoria_e_traco_nos_vizinhos(medidas, tmp_path):
+    pastas, indices = medidas
+    linha = linha_da_rodada(pastas[1], dir_indices=indices, dir_cargas=tmp_path / "cargas")
+    assert linha["banco"] == "memória"
+    assert linha["em_comum"] == "—" and linha["no_banco_p50"] == "—"
+    assert linha["vetores"] == "24,0 MB"  # o índice denso, como antes
+
+
+def test_o_cabecalho_traz_as_colunas_do_s1(medidas):
+    pastas, indices = medidas
+    cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
+    for rotulo in ("banco", "vizinhos em comum (30 / 100)", "busca no banco p50"):
+        assert rotulo in cabecalho

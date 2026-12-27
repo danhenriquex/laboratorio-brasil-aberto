@@ -49,7 +49,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^R[0-9]+$"
+            "pattern": "^[RS][0-9]+$"
           },
           "titulo": {
             "type": "string",
@@ -110,7 +110,9 @@
           "total",
           "por_tipo",
           "busca_p50_ms",
-          "custo_indice_usd"
+          "custo_indice_usd",
+          "vizinhos_em_comum",
+          "no_banco_p50_ms"
         ],
         "properties": {
           "id": {
@@ -119,7 +121,7 @@
           },
           "passo": {
             "type": "string",
-            "pattern": "^R[0-9]+$"
+            "pattern": "^[RS][0-9]+$"
           },
           "papel": {
             "enum": [
@@ -136,7 +138,8 @@
               "embedding",
               "divisao",
               "entrega",
-              "busca"
+              "busca",
+              "banco"
             ],
             "properties": {
               "nome": {
@@ -186,6 +189,43 @@
                     ]
                   }
                 }
+              },
+              "banco": {
+                "description": "S1: o banco que devolve os vizinhos; null quando a densa ordena em NumPy, na memória",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "nome",
+                  "indice",
+                  "precisao",
+                  "parametros"
+                ],
+                "properties": {
+                  "nome": {
+                    "enum": [
+                      "pgvector",
+                      "qdrant",
+                      "chroma"
+                    ]
+                  },
+                  "indice": {
+                    "enum": [
+                      "exato",
+                      "hnsw",
+                      "padrao"
+                    ]
+                  },
+                  "precisao": {
+                    "type": "string"
+                  },
+                  "parametros": {
+                    "type": "object",
+                    "description": "os efetivos, lidos do banco na carga"
+                  }
+                }
               }
             }
           },
@@ -205,6 +245,29 @@
             ]
           },
           "custo_indice_usd": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "vizinhos_em_comum": {
+            "description": "S1: a fração dos 30 e dos 100 primeiros que estão nos da busca exata em NumPy; null fora do banco",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "30": {
+                "type": "number"
+              },
+              "100": {
+                "type": "number"
+              }
+            }
+          },
+          "no_banco_p50_ms": {
+            "description": "S1: o tempo que o banco informa por consulta (EXPLAIN ANALYZE, time do Qdrant); null quando não informa",
             "type": [
               "number",
               "null"
