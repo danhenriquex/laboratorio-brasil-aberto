@@ -199,3 +199,11 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 ## Board
 
 Issues criadas em 2026-12-27, no projeto 6, com as labels `agentic` e `R5`. Cada issue mãe tem as tarefas da fase como sub-issues.
+
+| Fase | Mãe | Priority | Tarefas (sub-issues) |
+|---|---|---|---|
+| Setup, fundação e US1: a transformação sem reranker | #609 | P0 | T001 #610, T002 #611, T003 #612, T004 #613, T005 #614, T006 #615, T007 #616, T008 #617, T009 #618 |
+| US2: a transformação com o reranker, e o que ele lê | #619 | P0 | T010 #620, T011 #621, T012 #622, T013 #623 |
+| Opcionais: as técnicas somadas e o segundo modelo | #624 | P1 | T014 #625, T015 #626 |
+| US3: hipótese conferida e o que vai para o produto | #627 | P1 | T016 #628, T017 #629, T018 #630 |
+| Fechamento | #631 | P1 | T019 #632, T020 #633, T021 #634, T022 #635, T023 #636 |
