@@ -93,7 +93,7 @@ def test_a_configuracao_resumida_de_cada_busca(trilha):
     rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
     assert rodadas["r1-gemini"]["configuracao"] == {
         "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
-        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}}
+        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None}
     assert rodadas["r1-bge"]["configuracao"]["divisao"] == "dispositivo"  # o R0 e o R1 gravavam o trecho como texto
     assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
     assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}
@@ -160,3 +160,39 @@ def test_comando_sem_referencias_saida_2(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     assert main(["resumo", "--saida", str(tmp_path / "x.json")]) == 2
     assert "referencias.yaml" in capsys.readouterr().err
+
+
+# --- S1: o banco na configuração resumida (T018 do S1) --------------------------------------------------------------
+
+
+def test_a_rodada_do_banco_traz_o_banco_os_vizinhos_em_comum_e_o_tempo_no_banco(trilha):
+    rodada = json.loads((trilha["dir_rodadas"] / "r3-hibrida" / "rodada.json").read_text(encoding="utf-8"))
+    pasta = trilha["dir_rodadas"] / "s1-pgvector-hnsw"
+    pasta.mkdir()
+    rodada.update({
+        "id": "s1-pgvector-hnsw",
+        "configuracao": {"nome": "s1-pgvector-hnsw", **GEMINI, "trecho": {"divisao": "dispositivo", "entrega": "artigo"}},
+        "indice": {"modelo": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": "artigo",
+                   "banco": {"nome": "pgvector", "indice": "hnsw", "precisao": "halfvec", "vizinhos": 100,
+                             "parametros": {"m": 16, "ef_construction": 64, "ef_search": 40}},
+                   "vizinhos_em_comum": {"30": 0.98765, "100": 0.979}},
+        "latencia_busca_ms": {"p50": 5.951, "p95": 7.324},
+        "latencia_no_banco_ms": {"p50": 3.249, "p95": 3.751},
+    })
+    (pasta / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    s1 = {"passos": [*REFERENCIAS["passos"], {
+        "id": "S1", "titulo": "Banco de vetores", "pergunta": "Onde guardar os vetores?",
+        "results": "specs/018-rag-banco-vetorial/RESULTS.md", "escolha": None, "hipotese": [],
+        "rodadas": [{"rodada": "s1-pgvector-hnsw", "papel": "comparada"}]}]}
+    resumo = montar_resumo(s1, **trilha)
+    Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
+    rodadas = _por_id(resumo)
+    banco = rodadas["s1-pgvector-hnsw"]
+    assert banco["configuracao"]["banco"] == {"nome": "pgvector", "indice": "hnsw", "precisao": "halfvec",
+                                              "parametros": {"m": 16, "ef_construction": 64, "ef_search": 40}}
+    assert banco["configuracao"]["busca"]["tipo"] == "densa"
+    assert banco["vizinhos_em_comum"] == {"30": 0.9877, "100": 0.979}
+    assert banco["no_banco_p50_ms"] == 3.249 and banco["busca_p50_ms"] == 5.951
+    antiga = rodadas["r3-hibrida"]
+    assert antiga["configuracao"]["banco"] is None
+    assert antiga["vizinhos_em_comum"] is None and antiga["no_banco_p50_ms"] is None

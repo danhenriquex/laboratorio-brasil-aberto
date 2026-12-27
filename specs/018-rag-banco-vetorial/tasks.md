@@ -191,7 +191,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
 
 **Independent Test**: `tabela` com as rodadas do S1 traz o banco, o índice, os vizinhos em comum e a latência; `resumo` traz o passo S1 e valida contra o contrato.
 
-- [ ] T018 [P] [US3] Testes:
+- [x] T018 [P] [US3] Testes:
   - `P/tests/unit/test_tabela.py`: as colunas banco (nome, índice, precisão) e vizinhos em comum nos 30 e nos 100; a densa em NumPy mostra "memória"; o tamanho do índice vem da carga do banco;
   - `P/tests/unit/test_resumo.py`: a configuração resumida ganha o banco (nulo nas rodadas antigas), e o JSON valida contra o `trilha.schema.json` revisado.
 - [ ] T019 [US3] Implementar as colunas em `P/src/rag_trilha/tabela.py`, o banco no `P/src/rag_trilha/resumo.py` e no `R3/contracts/trilha.schema.json` (e na cópia do pacote). Atualizar `P/README.md`. Rode a suíte inteira.
