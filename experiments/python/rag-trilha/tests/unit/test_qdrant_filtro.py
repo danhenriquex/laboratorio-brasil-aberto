@@ -68,3 +68,21 @@ def test_criar_o_adaptador_nao_importa_o_cliente():
     banco = criar(HNSW)
     assert banco.nome == "qdrant" and banco.config == HNSW
     assert "qdrant_client" not in sys.modules
+
+
+def test_o_tempo_dentro_do_banco_vem_do_time_da_resposta():
+    from rag_trilha.banco.qdrant import corpo_da_consulta, tempo_da_resposta
+
+    # resposta gravada do POST /collections/trechos/points/query (o time vem em segundos)
+    assert tempo_da_resposta({"result": {"points": []}, "status": "ok", "time": 0.001234}) == 1.234
+    assert tempo_da_resposta({"result": {}}) is None
+    corpo = corpo_da_consulta([0.5, 0.5], 30, HNSW_EF100, lei="lei-14071")
+    assert corpo == {"query": [0.5, 0.5], "limit": 30, "params": {"hnsw_ef": 100}, "with_payload": ["id"],
+                     "filter": filtro_alteracoes("lei-14071")}
+    assert "filter" not in corpo_da_consulta([0.5, 0.5], 30, EXATO)
+
+
+def test_o_indice_de_payload_das_alteracoes():
+    from rag_trilha.banco.qdrant import INDICE_PAYLOAD
+
+    assert INDICE_PAYLOAD == {"field_name": "alteracoes", "field_schema": "keyword"}

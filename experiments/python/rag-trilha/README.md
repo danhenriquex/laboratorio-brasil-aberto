@@ -168,14 +168,21 @@ busca:
 
   Os padrões de cada versão estão conferidos em [`verificacao-real-2026-12-26.md`](../../../specs/018-rag-banco-vetorial/verificacao-real-2026-12-26.md).
 - **`indexar`** com banco:
-  - envia os vetores do índice denso guardado, com o artigo e a ordem de cada dispositivo. Não vetoriza nada e não toca o orçamento, e recusa se o índice denso não existe;
-  - grava `bancos/cargas/<configuração>.json`, no contrato [`carga.schema.json`](../../../specs/018-rag-banco-vetorial/contracts/carga.schema.json): versão, imagem, parâmetros efetivos lidos do banco, vetores, tempos, espaço e memória em repouso;
+  - envia os vetores do índice denso guardado, com o artigo, a ordem e as leis que alteraram cada dispositivo (`alteracoes`, lidas das anotações do corpus). Não vetoriza nada e não toca o orçamento, e recusa se o índice denso não existe;
+  - grava `bancos/cargas/<configuração>.json`, no contrato [`carga.schema.json`](../../../specs/018-rag-banco-vetorial/contracts/carga.schema.json): versão, imagem, parâmetros efetivos lidos do banco, vetores, tempos, espaço, memória em repouso e os `metadados` enviados. No pgvector, a carga cria também a tabela `fonte` (norma, versão do corpus e data da cópia), que cada trecho aponta;
   - uma carga já feita não é refeita sem `--refazer`.
 - **`rodar --so-busca`** com banco:
   - recusa o banco desligado (diz como subir), o banco sem carga e o banco com a carga de outra configuração;
   - descarta 5 consultas de aquecimento e mede a latência vista pelo cliente;
   - entrega e mede como o R3, e compara os vizinhos do banco com os da busca exata em NumPy;
-  - registra no `indice` o `banco`, os `vizinhos_em_comum` nos 30 e nos 100 (por conjunto, e o que não veio conta como perdido) e os `vizinhos_devolvidos` (menor e mediana). Cada linha do `perguntas.jsonl` traz os dois por pergunta.
+  - registra no `indice` o `banco`, os `vizinhos_em_comum` nos 30 e nos 100 (por conjunto, e o que não veio conta como perdido) e os `vizinhos_devolvidos` (menor e mediana). Cada linha do `perguntas.jsonl` traz os dois por pergunta;
+  - quando o banco informa o tempo da consulta (o `Execution Time` do `EXPLAIN (ANALYZE)` no pgvector, o `time` da resposta REST no Qdrant), grava `latencia_no_banco_ms` (p50 e p95), numa segunda consulta fora do cronômetro. O ChromaDB não informa.
+- **`filtro <configuração> [--lei <lei>]`** (US2): a busca pelo banco só entre os dispositivos que uma lei alterou, o papel que o filtro por vigência vai ter no produto.
+  - sem `--lei`, roda os dois filtros escolhidos pela contagem antes de medir: o **amplo** (a lei que alterou mais dispositivos) e o **seletivo** (a contagem mais perto de 1% dos dispositivos; no empate, a lei mais recente);
+  - para cada pergunta, compara os 30 do banco com a busca exata em NumPy no mesmo subconjunto: quantos vieram, se todos têm a lei e os vizinhos em comum (com a mesma tolerância de empate da rodada);
+  - no HNSW do pgvector, mede com a varredura iterativa (`strict_order`) e sem ela (`off`), cada uma como uma variante;
+  - grava `bancos/filtros/<configuração>--<lei>.json` com o texto da consulta em cada banco; recusa a carga feita antes do filtro (sem `alteracoes`): `rode indexar <configuração> --refazer`.
+- **`juncao <configuração>`** (US2): no pgvector, os vizinhos com a fonte numa consulta SQL só (os vizinhos numa subconsulta, para o índice continuar no plano), conferidos contra a busca sozinha, com a latência das duas; nos outros, grava o que seria preciso fazer fora do banco. O registro vai para `bancos/filtros/<configuração>--juncao.json`.
 - **Nos testes**, os bancos entram por uma fábrica (`main(..., fabrica_banco=...)`) e o teste usa um banco falso em NumPy (`tests/banco_falso.py`). A trava do `conftest.py` falha a sessão se `psycopg`, `qdrant_client` ou `chromadb` forem importados.
 
 ## Variáveis

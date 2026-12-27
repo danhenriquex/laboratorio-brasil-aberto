@@ -53,11 +53,22 @@ A do R3. O `indice` da rodada ganha:
 
 Cada linha do `perguntas.jsonl` ganha `vizinhos_em_comum` (`{"30": …, "100": …}`) e `vizinhos_devolvidos`. A `latencia_busca_ms` passa a ser a vista pelo cliente, e a `latencia_no_banco_ms` (p50, p95) entra quando o banco informa.
 
-## A consulta com filtro (`bancos/filtros/<configuração>.json`)
+## A consulta com filtro (`bancos/filtros/<configuração>--<lei>.json`)
 
 | Campo | O que é |
 |---|---|
-| `filtro` | a lei, quantos dispositivos ela alterou, e se é o amplo ou o seletivo |
+| `filtro` | a lei, quantos dispositivos ela alterou, e se é o amplo, o seletivo ou a escolhida com `--lei` |
 | `consulta` | o texto da consulta no banco (SQL, filtro do Qdrant, `where` do ChromaDB) |
-| `por_pergunta` | quantos vieram, se todos têm o atributo, os vizinhos em comum com a exata no subconjunto |
+| `variantes` | uma por modo de varredura do banco (no HNSW do pgvector, `strict_order` e `off`; nos outros, `padrao`), cada uma com `por_pergunta`, `resumo` e `latencia_ms` |
+| `por_pergunta` | quantos vieram, se todos têm o atributo, quem veio de fora, os vizinhos em comum com a exata no subconjunto |
 | `resumo` | as médias e o pior caso |
+
+## A junção (`bancos/filtros/<configuração>--juncao.json`)
+
+| Campo | O que é |
+|---|---|
+| `juncao` | se o banco junta a busca à fonte numa consulta só |
+| `consulta` | o SQL da junção, ou nada |
+| `por_pergunta` | se os vizinhos da junção são os da busca sozinha, e a fonte (norma, versão e data da cópia) |
+| `latencia_ms` | p50 e p95 com a fonte e sem ela |
+| `fora_do_banco` | sem junção, o que seria preciso fazer fora do banco |

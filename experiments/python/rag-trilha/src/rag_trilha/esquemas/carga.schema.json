@@ -120,6 +120,13 @@
     "versao_corpus": {
       "type": "string"
     },
+    "metadados": {
+      "type": "array",
+      "description": "US2: os campos enviados com cada vetor; sem alteracoes, a carga não serve ao filtro",
+      "items": {
+        "type": "string"
+      }
+    },
     "tempo_carga_s": {
       "type": "number",
       "minimum": 0

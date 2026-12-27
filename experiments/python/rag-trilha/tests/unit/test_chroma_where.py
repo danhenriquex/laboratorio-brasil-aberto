@@ -48,3 +48,9 @@ def test_criar_o_adaptador_nao_importa_o_chromadb():
     banco = criar(HNSW)
     assert banco.nome == "chroma" and banco.config == HNSW
     assert "chromadb" not in sys.modules
+
+
+def test_a_consulta_filtrada_do_chroma_e_o_texto_do_where():
+    from rag_trilha.banco.chroma import texto_da_consulta_filtrada
+
+    assert texto_da_consulta_filtrada("lei-14071") == 'collection.query(query_embeddings=[…], n_results=30, where={"altera_lei-14071": true})'

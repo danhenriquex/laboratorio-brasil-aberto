@@ -53,6 +53,11 @@
       "type": "object",
       "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
     },
+    "latencia_no_banco_ms": {
+      "type": "object",
+      "description": "S1: o tempo que o banco informa por consulta (EXPLAIN ANALYZE no pgvector, o campo time no Qdrant); ausente quando o banco não informa",
+      "properties": { "p50": { "type": "number" }, "p95": { "type": "number" } }
+    },
     "custo": {
       "type": "object",
       "required": ["usd", "fonte"],

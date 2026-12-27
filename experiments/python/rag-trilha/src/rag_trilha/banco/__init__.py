@@ -104,11 +104,32 @@ class Banco(Protocol):
     def carga_atual(self) -> str | None:
         """O nome da configuração cuja carga está no banco, ou None."""
 
-    def carregar(self, ids: list[str], matriz: np.ndarray, metadados: list[dict], *, configuracao: str) -> dict:
-        """Apaga o que houver, envia os vetores com os metadados (artigo, ordem) e monta o índice até ficar pronto."""
+    def carregar(self, ids: list[str], matriz: np.ndarray, metadados: list[dict], *, configuracao: str, fonte: dict | None = None) -> dict:
+        """Apaga o que houver, envia os vetores com os metadados (artigo, ordem, alteracoes) e monta o índice até ficar pronto.
+        A `fonte` (a versão do corpus) vai para a tabela que o pgvector junta à busca; os outros a ignoram."""
 
     def vizinhos(self, vetor: np.ndarray, k: int) -> list[Achado]:
         """Os k vizinhos mais próximos por cosseno, do mais perto ao mais longe."""
+
+    # --- US2: o filtro, o tempo dentro do banco e a junção (research R6 e R7) ---
+
+    def variantes_do_filtro(self) -> list[str]:
+        """Os modos de varredura do filtro que valem a pena medir; ["padrao"] quando o banco só tem um."""
+
+    def consulta_filtrada(self, lei: str) -> str:
+        """O texto da consulta filtrada, para o registro (como se escreve o filtro neste banco)."""
+
+    def vizinhos_filtrados(self, vetor: np.ndarray, k: int, lei: str, variante: str = "padrao") -> list[Achado]:
+        """Os k vizinhos só entre os dispositivos que a `lei` alterou."""
+
+    def latencia_no_banco(self, vetor: np.ndarray, k: int) -> float | None:
+        """O tempo da consulta medido pelo próprio banco, em ms; None quando o banco não informa."""
+
+    def consulta_com_fonte(self) -> str | None:
+        """O texto da consulta que junta os vizinhos à fonte; None quando o banco não junta."""
+
+    def vizinhos_com_fonte(self, vetor: np.ndarray, k: int) -> list[dict] | None:
+        """Os vizinhos com norma, versão e data da cópia numa consulta só; None quando o banco não junta."""
 
     def memoria_repouso_mb(self) -> float | None:
         """A memória do contêiner com o banco carregado e parado."""

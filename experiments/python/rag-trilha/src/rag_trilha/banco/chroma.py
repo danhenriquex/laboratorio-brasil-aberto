@@ -4,6 +4,7 @@
   `max_neighbors` 16). O ChromaDB não tem busca exata: a referência dele é a densa em NumPy.
 - **Os metadados:** guardam o artigo e a ordem. Os metadados do ChromaDB não guardam lista, então cada lei que alterou o
   dispositivo vira uma chave booleana (`altera_<lei>`), e o filtro é um `where` sobre ela.
+- **O tempo dentro do banco e a junção:** o ChromaDB não informa o tempo da consulta nem junta a busca a outra tabela.
 - **A coleção `carga`:** guarda, nos metadados, a configuração carregada.
 
 A versão 1.x não expõe o estado do HNSW. A carga confere `count()` igual ao enviado e registra como confirmou. A
@@ -12,6 +13,7 @@ configuração e o `where` saem de funções puras, testadas sem banco. O `chrom
 
 from __future__ import annotations
 
+import json
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -59,6 +61,11 @@ def where_alteracoes(lei: str) -> dict:
     return {chave_da_lei(lei): True}
 
 
+def texto_da_consulta_filtrada(lei: str, k: int = 30) -> str:
+    """A chamada do cliente, para o registro do filtro."""
+    return f"collection.query(query_embeddings=[…], n_results={k}, where={json.dumps(where_alteracoes(lei))})"
+
+
 def nota(distancia: float) -> float:
     """O cosseno, a partir da distância de cosseno do ChromaDB (1 − cos)."""
     return 1.0 - float(distancia)
@@ -92,7 +99,7 @@ class Chroma:
             return None
         return (self.cliente.get_collection(COLECAO_CARGA).metadata or {}).get("configuracao")
 
-    def carregar(self, ids, matriz, metadados, *, configuracao: str) -> dict:
+    def carregar(self, ids, matriz, metadados, *, configuracao: str, fonte: dict | None = None) -> dict:
         matriz = np.asarray(matriz, dtype=np.float32)
         for nome in self._colecoes() & {COLECAO, COLECAO_CARGA}:
             self.cliente.delete_collection(nome)
@@ -125,11 +132,35 @@ class Chroma:
             "espaco_bytes": tamanho_do_diretorio(DIR_DADOS) if DIR_DADOS.is_dir() else 0,
         }
 
-    def vizinhos(self, vetor, k: int) -> list[Achado]:
+    def _consultar(self, vetor, k: int, where: dict | None = None) -> list[Achado]:
         if self.colecao is None:
             self.colecao = self.cliente.get_collection(COLECAO, embedding_function=None)
-        resposta = self.colecao.query(query_embeddings=[np.asarray(vetor, dtype=np.float32)], n_results=k, include=["distances"])
+        resposta = self.colecao.query(query_embeddings=[np.asarray(vetor, dtype=np.float32)], n_results=k, where=where,
+                                      include=["distances"])
         return [Achado(i, nota(d)) for i, d in zip(resposta["ids"][0], resposta["distances"][0], strict=True)]
+
+    def vizinhos(self, vetor, k: int) -> list[Achado]:
+        return self._consultar(vetor, k)
+
+    # --- US2: só o filtro; o ChromaDB não informa o tempo nem junta ---
+
+    def variantes_do_filtro(self) -> list[str]:
+        return ["padrao"]
+
+    def consulta_filtrada(self, lei: str) -> str:
+        return texto_da_consulta_filtrada(lei)
+
+    def vizinhos_filtrados(self, vetor, k: int, lei: str, variante: str = "padrao") -> list[Achado]:
+        return self._consultar(vetor, k, where_alteracoes(lei))
+
+    def latencia_no_banco(self, vetor, k: int) -> float | None:
+        return None
+
+    def consulta_com_fonte(self) -> str | None:
+        return None
+
+    def vizinhos_com_fonte(self, vetor, k: int) -> list[dict] | None:
+        return None
 
     def memoria_repouso_mb(self) -> float | None:
         time.sleep(ESPERA_MEMORIA_S)

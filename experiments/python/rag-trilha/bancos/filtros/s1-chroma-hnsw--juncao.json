@@ -1,0 +1,30 @@
+{
+  "configuracao": "s1-chroma-hnsw",
+  "banco": {
+    "nome": "chroma",
+    "indice": "hnsw",
+    "precisao": "float32",
+    "parametros": {
+      "ef_construction": 100,
+      "ef_search": 100,
+      "max_neighbors": 16,
+      "resize_factor": 1.2,
+      "sync_threshold": 1000,
+      "confirmacao_indice": "count() igual ao enviado; o ChromaDB 1.x não expõe o estado do HNSW"
+    },
+    "versao": "1.0.0",
+    "imagem": "chromadb/chroma:1.5.9@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6",
+    "carga": "2026-12-27T02:39:55.233244+00:00"
+  },
+  "data": "2026-12-27T02:40:01.228430+00:00",
+  "juncao": false,
+  "consulta": null,
+  "por_pergunta": [],
+  "latencia_ms": {
+    "sem_fonte": {
+      "p50": 6.32,
+      "p95": 8.901
+    }
+  },
+  "fora_do_banco": "o banco não junta a busca a outra tabela: a fonte (norma, versão e data da cópia) pede uma segunda consulta ao Postgres do produto, pelos ids dos vizinhos, ou a cópia dela no payload de cada vetor, refeita a cada versão nova"
+}

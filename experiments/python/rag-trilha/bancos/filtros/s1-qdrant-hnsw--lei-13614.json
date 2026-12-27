@@ -1,0 +1,606 @@
+{
+  "configuracao": "s1-qdrant-hnsw",
+  "banco": {
+    "nome": "qdrant",
+    "indice": "hnsw",
+    "precisao": "float32",
+    "parametros": {
+      "m": 16,
+      "ef_construct": 100,
+      "full_scan_threshold": 10,
+      "indexing_threshold": 1,
+      "default_segment_number": 0,
+      "segmentos": 4,
+      "busca": {}
+    },
+    "versao": "1.21.0",
+    "imagem": "qdrant/qdrant:v1.21.0@sha256:2cbc4543e574deb7df55e41eea0acfe577765ed5c3eebd850e9b6000466aeb23",
+    "carga": "2026-12-27T02:39:19.798147+00:00"
+  },
+  "filtro": {
+    "lei": "lei-13614",
+    "dispositivos": 15,
+    "tipo": "seletivo"
+  },
+  "consulta": "POST /collections/trechos/points/query {\"query\": [\"…\"], \"limit\": 30, \"params\": {}, \"with_payload\": [\"id\"], \"filter\": {\"must\": [{\"key\": \"alteracoes\", \"match\": {\"any\": [\"lei-13614\"]}}]}}",
+  "k": 30,
+  "tolerancia_empate": 1e-06,
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "data": "2026-12-27T02:39:23.966669+00:00",
+  "variantes": [
+    {
+      "nome": "padrao",
+      "por_pergunta": [
+        {
+          "pergunta": "lit-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "lit-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "par-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vn-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "fora-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "cc-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-01",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-02",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-03",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-04",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-05",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-06",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-07",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-08",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-09",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "vs-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "ir-embora-sem-vitima",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "ir-embora-com-vitima",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "ir-embora-com-bebida",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "velocidade-10",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "velocidade-30",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "velocidade-60",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "crime-culposo-ferido",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "crime-culposo-morte",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        },
+        {
+          "pergunta": "crime-culposo-morte-bebida",
+          "vieram": 15,
+          "esperados": 15,
+          "todos_com_atributo": true,
+          "fora_do_filtro": [],
+          "vizinhos_em_comum": 1.0
+        }
+      ],
+      "resumo": {
+        "perguntas": 69,
+        "vieram_media": 15.0,
+        "vieram_menor": 15,
+        "todos_com_atributo": true,
+        "perguntas_com_fora_do_filtro": 0,
+        "vizinhos_em_comum_media": 1.0,
+        "pior": {
+          "pergunta": "lit-01",
+          "vizinhos_em_comum": 1.0,
+          "vieram": 15
+        }
+      },
+      "latencia_ms": {
+        "p50": 3.954,
+        "p95": 5.138
+      }
+    }
+  ]
+}

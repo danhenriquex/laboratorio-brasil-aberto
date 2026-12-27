@@ -1,0 +1,794 @@
+{
+  "configuracao": "s1-pgvector-hnsw",
+  "banco": {
+    "nome": "pgvector",
+    "indice": "hnsw",
+    "precisao": "halfvec",
+    "parametros": {
+      "m": 16,
+      "ef_construction": 64,
+      "ef_search": 40,
+      "iterative_scan": "strict_order",
+      "forca_indice": true,
+      "plano": "->  Index Scan using trechos_hnsw on trechos"
+    },
+    "versao": "18.7",
+    "imagem": "pgvector/pgvector:1.0.0-pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+    "carga": "2026-12-27T02:38:03.162545+00:00"
+  },
+  "data": "2026-12-27T02:38:46.945996+00:00",
+  "juncao": true,
+  "consulta": "SELECT v.id, v.score, f.norma, f.versao, f.copiada_em FROM (SELECT id, fonte_id, 1 - (embedding::halfvec(3072) <=> %(vetor)s::halfvec(3072)) AS score FROM trechos ORDER BY embedding::halfvec(3072) <=> %(vetor)s::halfvec(3072) LIMIT %(k)s) v JOIN fonte f ON f.id = v.fonte_id ORDER BY v.score DESC",
+  "por_pergunta": [
+    {
+      "pergunta": "lit-01",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-02",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-04",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-06",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-08",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "lit-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-01",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-02",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-04",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-06",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-08",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "par-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-01",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-02",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-04",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-06",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-08",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vn-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-01",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-02",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-04",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-06",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-08",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "fora-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-01",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-02",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-04",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-06",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-08",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "cc-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-01",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-02",
+      "iguais_aos_vizinhos": false,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-03",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-04",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-05",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-06",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-07",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-08",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-09",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "vs-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "ir-embora-sem-vitima",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "ir-embora-com-vitima",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "ir-embora-com-bebida",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "velocidade-10",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "velocidade-30",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "velocidade-60",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "crime-culposo-ferido",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "crime-culposo-morte",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    },
+    {
+      "pergunta": "crime-culposo-morte-bebida",
+      "iguais_aos_vizinhos": true,
+      "mesmo_conjunto": true,
+      "fontes_distintas": 1,
+      "fonte": {
+        "norma": "Código de Trânsito Brasileiro (Lei nº 9.503/1997)",
+        "versao": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+        "copiada_em": "2026-12-27T02:37:47.322548+00:00"
+      }
+    }
+  ],
+  "latencia_ms": {
+    "sem_fonte": {
+      "p50": 4.183,
+      "p95": 5.359
+    },
+    "com_fonte": {
+      "p50": 4.254,
+      "p95": 5.28
+    }
+  },
+  "fora_do_banco": null
+}

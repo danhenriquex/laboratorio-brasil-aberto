@@ -341,6 +341,7 @@ def _rodar_com(buscador, configuracao, conjunto, corpus, divisao, perguntas, so_
     rodada["metricas"] = metricas
     rodada["latencia_busca_ms"] = _percentis(latencias)
     rodada["indice"].update(buscador.resumo())
+    rodada.update(buscador.do_topo())
     if teto is not None:
         rodada["custo"] = _custo_json(teto.gasto)
         orcamento.lancar(rodada["id"], teto.gasto)
@@ -363,6 +364,10 @@ class _Buscador:
         return {}
 
     def resumo(self) -> dict:
+        return {}
+
+    def do_topo(self) -> dict:
+        """Campos que vão para a raiz da rodada, ao lado de `latencia_busca_ms`."""
         return {}
 
     def fechar(self) -> None:
@@ -498,6 +503,7 @@ class _DensaBanco(_Buscador):
             self.banco.fechar()
             raise
         self.em_comum, self.em_comum_cru, self.devolvidos = {"30": [], "100": []}, {"30": [], "100": []}, []
+        self.no_banco: list[float] = []
 
     def entrada(self, pergunta):
         return self.densa.entrada(pergunta)
@@ -518,6 +524,10 @@ class _DensaBanco(_Buscador):
             self.em_comum[n].append(em_comum[n])
             self.em_comum_cru[n].append(cru[n])
         self.devolvidos.append(len(banco))
+        # o tempo que o próprio banco informa (EXPLAIN ANALYZE, o `time` do Qdrant): uma segunda consulta, fora do cronômetro
+        no_banco = self.banco.latencia_no_banco(vetor, self.config.vizinhos)
+        if no_banco is not None:
+            self.no_banco.append(no_banco)
         return {"vizinhos_em_comum": em_comum, "vizinhos_em_comum_cru": cru, "vizinhos_devolvidos": len(banco)}
 
     def indice_da_rodada(self) -> dict:
@@ -551,6 +561,9 @@ class _DensaBanco(_Buscador):
             "tolerancia_empate": TOLERANCIA_EMPATE,
             "vizinhos_devolvidos": resumo_devolvidos(self.devolvidos),
         }
+
+    def do_topo(self) -> dict:
+        return {"latencia_no_banco_ms": _percentis(self.no_banco)} if self.no_banco else {}
 
     def fechar(self) -> None:
         self.banco.fechar()
