@@ -860,7 +860,7 @@ def _reranquear(config: Configuracao, args) -> int:
     if config_reranker.fornecedor == "openrouter":
         print(
             f"{len(faltam)} perguntas, {texto_pares}, ≈ {tokens:_} tokens; ".replace("_", ".")
-            + f"estimativa {reais(estimativa)} (teto da configuração {reais(config_reranker.teto_usd)}; restam {reais(restam)} no orçamento)"
+            + f"estimativa {_usd4(estimativa)} (teto da configuração {reais(config_reranker.teto_usd)}; restam {reais(restam)} no orçamento)"
         )
         if not args.estimar and (ja_gasto + estimativa > config_reranker.teto_usd + 1e-12 or estimativa > restam + 1e-12):
             raise ErroReranker(
@@ -903,14 +903,16 @@ def _reranquear(config: Configuracao, args) -> int:
         pares = sum(len(p["pares"]) for p in feitas)
         reaproveitados = sum(bool(par.get("reaproveitado")) for p in feitas for par in p["pares"])
         if reaproveitados:
-            pares = f"{pares} ({reaproveitados} reaproveitados de {config_reranker.reaproveitar})"
+            pares = f"{pares} pares ({reaproveitados} reaproveitados de {config_reranker.reaproveitar})"
+        else:
+            pares = f"{pares} pares"
         cortados = sum(par["cortado"] for p in feitas for par in p["pares"])
         latencias = sorted(p["latencia_ms"] for p in feitas)
         p50 = latencias[len(latencias) // 2]
         p95 = latencias[min(len(latencias) - 1, int(0.95 * len(latencias)))]
         custo = notas["custo"]
         print(
-            f"notas de {nome} ({notas['estado']}): {len(feitas)} de {len(perguntas)} perguntas, {pares} pares, cortados {cortados}; "
+            f"notas de {nome} ({notas['estado']}): {len(feitas)} de {len(perguntas)} perguntas, {pares}, cortados {cortados}; "
             f"latência p50 {p50:.0f} ms, p95 {p95:.0f} ms; custo US$ {custo['usd']:.4f} ({custo['fonte']})"
         )
     return 0
