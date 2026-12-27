@@ -8,7 +8,7 @@ Em `experiments/python/rag-trilha`, com o `.env` da raiz do laboratório (a `OPE
 uv run rag-trilha rodar r2-pequeno-grande --so-busca
 ```
 
-Confere 0,754 e 0,939 de recall, 0,936 de MRR e 0,565 de nDCG@10 (SC-002).
+Confere 0,754 e 0,939 de recall, 0,936 de MRR e 0,564 de nDCG@10 (SC-002).
 
 ## 2. O reranker aberto
 

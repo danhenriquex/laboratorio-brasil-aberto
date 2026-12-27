@@ -602,12 +602,12 @@ A hipótese ficou na seção do S1, acima.
 
 **S1, fechada em 2026-12-27.** Dos quatro itens da hipótese, três se confirmaram (nenhum banco ganha da exata em NumPy; o `halfvec` resolve as 3.072 dimensões; o pgvector ganha para o produto, com dois ajustes) e um em parte (o HNSW padrão perde um pouco mais que o previsto, pelo desempate entre textos idênticos). O banco escolhido foi o pgvector. A conclusão está na seção do S1, acima.
 
-**R4, reranker, aberta em 2026-12-27.** O ponto de partida é a densa no pgvector (HNSW, `ef_search` 100), com o pequeno→grande. O recall@30 já é 1,000: todo essencial está nos 30 candidatos. O que falta é a ordem. Com 2.000 caracteres entregues, o recall é 0,754; com 4.000, 0,939. No total, o MRR é 0,936 e o nDCG@10 é 0,565:
+**R4, reranker, aberta em 2026-12-27.** O ponto de partida é a densa exata, com o pequeno→grande (o pgvector escolhido no S1 dá o mesmo recall). O recall@30 já é 1,000: todo essencial está nos 30 candidatos. O que falta é a ordem. Com 2.000 caracteres entregues, o recall é 0,754; com 4.000, 0,939. No total, o MRR é 0,936 e o nDCG@10 é 0,564:
 
 | | literal | paráfrase | várias normas | caso concreto | vários saltos |
 |---|---|---|---|---|---|
 | MRR | 1,000 | 0,969 | 0,861 | 0,856 | 1,000 |
-| nDCG@10 | 0,630 | 0,613 | 0,499 | 0,450 | 0,641 |
+| nDCG@10 | 0,630 | 0,613 | 0,499 | 0,445 | 0,641 |
 
 Um reranker não traz nada novo para os 30; ele só pode subir os essenciais que estão no meio da lista, e isso aparece no recall com 2.000 caracteres e no nDCG@10. O S1 deixa uma pergunta para cá: os 371 dispositivos de texto idêntico têm a mesma nota em qualquer reranker que leia só o trecho, mas não se ele ler o artigo entregue.
 

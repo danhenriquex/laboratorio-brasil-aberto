@@ -79,7 +79,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
   - `P/src/rag_trilha/reranker/__init__.py` (o `Protocol` `Reranker`, a configuração e o `ErroReranker`), `leitura.py`, `falso.py` e `notas.py`;
   - o comando `reranquear` com o fornecedor falso, `--ate`, `--refazer` e a retomada, em `P/src/rag_trilha/__main__.py`;
   - a rodada com reranker em `P/src/rag_trilha/rodada.py`: lê as notas, reordena os 30 e registra o bloco `reranker` e a `ordem_densa`; recusa notas incompletas.
-- [ ] T005 Provar a régua: `rodar r2-pequeno-grande --so-busca` com o código novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,565 (SC-002). Registrar na verificação real.
+- [x] T005 Provar a régua: `rodar r2-pequeno-grande --so-busca` com o código novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,564 (SC-002). Registrar na verificação real.
 
 **Checkpoint**: a rodada com reranker funciona com o falso, e o ponto de partida está reproduzido.
 

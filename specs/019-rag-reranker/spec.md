@@ -33,7 +33,7 @@ Como quem estuda, quero reordenar os 30 candidatos da busca densa com um reranke
 
 **Acceptance Scenarios**:
 
-1. **Given** a busca densa e o pequeno→grande, **When** a rodada roda sem reranker, **Then** ela reproduz o ponto de partida: recall de 0,754 com 2.000 caracteres e 0,939 com 4.000, MRR de 0,936 e nDCG@10 de 0,565.
+1. **Given** a busca densa e o pequeno→grande, **When** a rodada roda sem reranker, **Then** ela reproduz o ponto de partida: recall de 0,754 com 2.000 caracteres e 0,939 com 4.000, MRR de 0,936 e nDCG@10 de 0,564.
 2. **Given** os 30 artigos candidatos de uma pergunta, **When** o reranker dá uma nota a cada par (pergunta, candidato), **Then** a entrega segue a nova ordem, e a rodada registra o modelo, a versão, o que ele leu e a nota de cada candidato.
 3. **Given** um reranker, **When** a rodada termina, **Then** o recall@30 é o mesmo da densa (o reranker não traz nem tira candidatos), e as métricas de ordem saem por tipo de pergunta.
 4. **Given** a rodada com reranker e a densa, **When** são comparadas, **Then** a comparação mostra o teste do sinal e o bootstrap pareado no recall com 2.000 caracteres, ao lado do de 4.000, do MRR e do nDCG@10.
@@ -93,7 +93,7 @@ Como quem estuda, quero que o resultado responda, item a item, à hipótese que 
 - **FR-001**: O R4 MUST medir pelo menos um reranker aberto, rodando na máquina, e pelo menos um comercial, por API, todos do tipo *cross-encoder*, sobre os mesmos 30 artigos candidatos de cada pergunta. Os modelos são escolhidos no plano, com a versão, o limite de texto e o preço conferidos na data; modelos Qwen ficam de fora.
 - **FR-002**: Cada reranker MUST ser medido com duas leituras: o dispositivo achado (a nota do artigo é a do melhor dispositivo dele entre os achados) e o artigo entregue (cortado no limite do modelo).
 - **FR-003**: Os candidatos MUST ser os 30 artigos que a densa do R3 entrega pelo pequeno→grande, a partir dos vetores guardados do R1, sem chamar o embedding. O reranker só muda a ordem: os mesmos 30 entram, e a entrega de 2.000, 4.000 e 8.000 caracteres segue a nova ordem.
-- **FR-004**: A rodada sem reranker MUST reproduzir o ponto de partida (0,754 e 0,939; MRR 0,936; nDCG@10 0,565), e servir de referência de todas as comparações.
+- **FR-004**: A rodada sem reranker MUST reproduzir o ponto de partida (0,754 e 0,939; MRR 0,936; nDCG@10 0,564), e servir de referência de todas as comparações.
 - **FR-005**: As notas do reranker MUST ser guardadas por modelo, leitura, pergunta e candidato, para que repetir a rodada ou mudar só a entrega não chame o modelo de novo.
 - **FR-006**: O R4 SHOULD medir também, se couberem no timebox e no orçamento:
   - um reranker de *late interaction* (ColBERT), aberto, para ver onde ele fica entre a densa e o *cross-encoder*;
@@ -128,7 +128,7 @@ Como quem estuda, quero que o resultado responda, item a item, à hipótese que 
 ### Measurable Outcomes
 
 - **SC-001**: Os rerankers são medidos sobre os mesmos 30 candidatos das 59 perguntas com essenciais do conjunto aprovado, na mesma versão do corpus do R0, com o recall@30 igual ao da densa.
-- **SC-002**: A rodada sem reranker reproduz o ponto de partida até a terceira casa decimal: 0,754 e 0,939 de recall, 0,936 de MRR e 0,565 de nDCG@10.
+- **SC-002**: A rodada sem reranker reproduz o ponto de partida até a terceira casa decimal: 0,754 e 0,939 de recall, 0,936 de MRR e 0,564 de nDCG@10.
 - **SC-003**: Repetir uma rodada a partir das notas guardadas dá as mesmas métricas até a terceira casa decimal, sem chamar o modelo.
 - **SC-004**: O R4 gasta menos de US$ 0,50, e o total da trilha fica abaixo de US$ 2,00.
 - **SC-005**: A comparação de qualquer rodada com a densa sai em menos de 1 minuto, a partir das rodadas guardadas.
@@ -139,7 +139,7 @@ Como quem estuda, quero que o resultado responda, item a item, à hipótese que 
 ## Assumptions
 
 - **Conjunto e corpus:** os do R0, sem mudança: 69 perguntas aprovadas (versão 1), 59 com essenciais, e o corpus `1bc08fd5-cf68-4863-a4f6-dfd07874aad1`, com 1.910 dispositivos com texto em 364 artigos.
-- **Ponto de partida:** a densa do R3 com o pequeno→grande do R2, com recall@30 de 1,000, recall de 0,754 com 2.000 caracteres e 0,939 com 4.000, MRR de 0,936 e nDCG@10 de 0,565.
+- **Ponto de partida:** a densa do R3 com o pequeno→grande do R2, com recall@30 de 1,000, recall de 0,754 com 2.000 caracteres e 0,939 com 4.000, MRR de 0,936 e nDCG@10 de 0,564.
 - **Candidatos pela busca exata em memória:** o S1 mostrou que o pgvector escolhido (HNSW, `ef_search` 100) devolve o mesmo recall da busca exata em NumPy. O R4 tira os candidatos da busca exata, para não depender de contêiner ligado e não misturar a variação do grafo com a do reranker; o banco não muda o que o reranker recebe.
 - **Medida principal:** o recall com 2.000 caracteres, como no R3 e no S1, com o MRR e o nDCG@10 ao lado; o de 4.000 continua para comparar com o R2.
 - **Ambiente:** a máquina de quem estuda (8 GB), sem GPU. O modelo aberto roda em CPU; o comercial é chamado pela API do provedor, com a chave do `.env`.

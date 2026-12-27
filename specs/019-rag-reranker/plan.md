@@ -12,7 +12,7 @@ O R4 muda só a ordem dos 30 candidatos. Ficam fixos o Gemini Embedding 2, o peq
 - **A rodada com reranker:** os 30 primeiros artigos da densa são reordenados pelas notas, com o empate na ordem da densa. A entrega, as métricas e a comparação continuam as do R3, e a rodada ganha o bloco `reranker` (modelo, leitura, cortes, latência e custo).
 
 **Rodadas** (todas sobre as 59 perguntas, entregando o artigo):
-- **o ponto de partida:** `r2-pequeno-grande` de novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,565 (SC-002);
+- **o ponto de partida:** `r2-pequeno-grande` de novo, conferindo 0,754, 0,939, MRR 0,936 e nDCG@10 0,564 (SC-002);
 - **aberto:** `r4-bge-dispositivo` e `r4-bge-artigo`;
 - **comerciais:**
   - `r4-cohere-dispositivo` e `r4-cohere-artigo`;
