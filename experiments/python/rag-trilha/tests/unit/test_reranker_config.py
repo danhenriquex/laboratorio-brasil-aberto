@@ -67,3 +67,13 @@ def test_arquitetura_colbert_so_na_maquina():
         ConfigReranker.da_configuracao({**LOCAL, "arquitetura": "bi_encoder"})
     with pytest.raises(ErroReranker, match="colbert"):
         ConfigReranker.da_configuracao({**COMERCIAL, "arquitetura": "colbert"})
+
+
+def test_pergunta_lida_e_reaproveitar_r5():
+    base = {"modelo": "falso", "fornecedor": "falso", "leitura": "artigo", "candidatos": 3, "limite_tokens": 512}
+    config = ConfigReranker.da_configuracao(base)
+    assert config.pergunta == "original" and config.reaproveitar is None
+    config = ConfigReranker.da_configuracao({**base, "pergunta": "transformada", "reaproveitar": "r4-voyage-artigo"})
+    assert config.pergunta == "transformada" and config.reaproveitar == "r4-voyage-artigo"
+    with pytest.raises(ErroReranker, match="pergunta"):
+        ConfigReranker.da_configuracao({**base, "pergunta": "as duas"})
