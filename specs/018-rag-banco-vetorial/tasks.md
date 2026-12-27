@@ -121,7 +121,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - as configurações `s1-qdrant-exato.yaml`, `s1-qdrant-padrao.yaml` e `s1-qdrant-hnsw.yaml`.
 
   Rode a suíte inteira.
-- [ ] T009 [P] [US1] O ChromaDB:
+- [x] T009 [P] [US1] O ChromaDB:
   - testes em `P/tests/unit/test_chroma_where.py`, só das funções puras: a coleção com `cosine` e os parâmetros padrão; a chave booleana por lei no metadado (research R7); o `where`;
   - `P/src/rag_trilha/banco/chroma.py`, com o `chromadb` importado só ao conectar; a espera até o buffer ir para o HNSW, registrando como foi confirmado; a configuração efetiva lida da coleção;
   - a configuração `s1-chroma-hnsw.yaml`.
