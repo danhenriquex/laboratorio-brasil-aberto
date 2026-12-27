@@ -68,7 +68,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Purpose**: a rodada busca com o vetor transformado, a partir de transformações guardadas, com a mesma entrega e as mesmas métricas do R4, e as duas referências reproduzem o ponto de partida. Bloqueia todas as histórias.
 
-- [ ] T003 [P] Escrever os testes da fundação, falhando:
+- [x] T003 [P] Escrever os testes da fundação, falhando:
   - `P/tests/unit/test_transformacao_config.py`: o bloco `transformacao` (técnicas, versões, `k_rrf` só nas múltiplas, recusa de modelo Qwen, `pergunta: transformada` sem transformação);
   - `P/tests/unit/test_transformacao_prompts.py`: os prompts `r5-v1` só com a pergunta; a leitura das versões por linha; o formato inválido;
   - `P/tests/unit/test_transformacoes.py`: gravar, retomar de uma pergunta, validar pelo esquema, recusar outra versão do corpus ou do conjunto, conferir o `sha256` dos vetores, a queda para a original;
