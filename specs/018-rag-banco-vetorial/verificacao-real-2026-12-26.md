@@ -333,3 +333,25 @@ Todos devolveram só dispositivos com a lei.
 - **A junção é a vantagem própria do pgvector:** a procedência (Constituição II) vem na mesma consulta, sem custo medível.
 
 **Desligados:** cada banco com `down -v`, o diretório `dados/bancos/<banco>` apagado, e o `docker ps` vazio depois de cada um.
+
+## T016 · Opcional: o HNSW com 100 candidatos
+
+Cada configuração rodou duas vezes. Para separar o efeito do número de candidatos do acaso da montagem do grafo, o padrão foi montado de novo no mesmo contêiner e também rodou duas vezes. O ChromaDB ficou de fora, como a tarefa prevê: o `ef_search` padrão dele já é 100.
+
+| configuração | vizinhos em comum, 30 / 100 | recall com 2.000 / 4.000 | no banco, p50 | no cliente, p50 / p95 |
+|---|---|---|---|---|
+| exata em NumPy (densa do R3) | 1 / 1 | 0,754 / 0,939 | — | 1,5 ms |
+| pgvector HNSW, `ef_search` 40 (padrão) | 0,992 / 0,987 | 0,743 / 0,928 | 3,2 ms | 5,9 / 7,1–7,5 ms |
+| pgvector HNSW, `ef_search` 100 | **0,999 / 0,991** | **0,754 / 0,939** | 3,3 ms | 6,0–6,3 / 7,1–9,7 ms |
+| Qdrant HNSW, `hnsw_ef` padrão | 0,998 / 1,000 | 0,754 / 0,939 | 2,1 ms | 5,7–5,8 / 7,2–7,8 ms |
+| Qdrant HNSW, `hnsw_ef` 100 | 0,998 / 1,000 | 0,754 / 0,939 | 2,1 ms | 5,7–5,8 / 6,8–7,4 ms |
+
+As duas rodadas de cada configuração deram o mesmo recall e os mesmos vizinhos em comum. A latência variou no máximo 0,3 ms no p50.
+
+- **pgvector:** com 100 candidatos, o recall volta ao da exata. A diferença é uma pergunta só: a cc-10 ganha o essencial (caso concreto 0,590 → 0,641 com 2.000 caracteres; p = 1,0). É o desempate entre gêmeos idênticos da T010. Com mais candidatos, o gêmeo que a exata escolhe entra na lista. O tempo dentro do banco sobe 0,1 ms, menos que a variação entre rodadas.
+- **O grafo do pgvector também muda entre montagens:** os vizinhos em comum do padrão foram 0,988 / 0,979 na T010 e na T015, e agora 0,992 / 0,987. O recall da trilha ficou em 0,743 nas três montagens.
+- **Qdrant:** nenhuma diferença. A explicação provável, não conferida no código, é que o Qdrant busca com um feixe de pelo menos `limit` candidatos. Com `limit` 100, o padrão já vale 100.
+
+**O que isso mostra para o S1:** no pgvector, o `ef_search` 100 devolve a régua sem custo medível de tempo, e é o ajuste a levar para o produto se ele usar o HNSW. No Qdrant e no ChromaDB, o padrão já basta.
+
+**Desligados:** `down -v` em cada banco, os diretórios `dados/bancos/<banco>` apagados e o `docker ps` vazio.

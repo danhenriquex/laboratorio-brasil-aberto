@@ -1,0 +1,39 @@
+{
+  "configuracao": "s1-pgvector-hnsw-ef100",
+  "banco": {
+    "nome": "pgvector",
+    "versao": "18.7",
+    "extensao": "1.0.0",
+    "imagem": "pgvector/pgvector:1.0.0-pg18@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d",
+    "cliente": "psycopg 3.3.11"
+  },
+  "indice": {
+    "tipo": "hnsw",
+    "precisao": "halfvec",
+    "distancia": "cosseno",
+    "parametros": {
+      "m": 16,
+      "ef_construction": 64,
+      "ef_search": 100,
+      "iterative_scan": "strict_order",
+      "forca_indice": true,
+      "plano": "->  Index Scan using trechos_hnsw on trechos"
+    }
+  },
+  "vetores": {
+    "enviados": 1910,
+    "no_banco": 1910,
+    "no_grafo": null
+  },
+  "tempo_carga_s": 2.703,
+  "tempo_indice_s": 1.802,
+  "espaco_bytes": 39944192,
+  "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+  "metadados": [
+    "artigo",
+    "ordem",
+    "alteracoes"
+  ],
+  "memoria_repouso_mb": 82.2,
+  "data": "2026-12-27T02:44:54.677706+00:00"
+}
