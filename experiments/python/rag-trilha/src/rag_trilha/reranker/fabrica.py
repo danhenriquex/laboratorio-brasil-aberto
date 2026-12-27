@@ -11,6 +11,10 @@ def criar_reranker(
     config_reranker: ConfigReranker, config: Configuracao, *, orcamento: Orcamento | None = None, ja_gasto: float = 0.0
 ) -> Reranker:
     """`orcamento` e `ja_gasto` (o que as notas já custaram) só valem para os comerciais, que conferem o teto."""
+    if config_reranker.fornecedor == "local" and config_reranker.arquitetura == "colbert":
+        from rag_trilha.reranker.colbert import RerankerColbert
+
+        return RerankerColbert(config_reranker.modelo, config.dir_dados / "modelos", limite_tokens=config_reranker.limite_tokens)
     if config_reranker.fornecedor == "local":
         from rag_trilha.reranker.cross_encoder import RerankerCrossEncoder
 

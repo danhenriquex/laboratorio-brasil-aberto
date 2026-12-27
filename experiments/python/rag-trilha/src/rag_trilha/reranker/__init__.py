@@ -13,6 +13,7 @@ from rag_trilha.orcamento import Custo
 
 FORNECEDORES = ("local", "openrouter", "falso")
 LEITURAS = ("artigo", "dispositivo")
+ARQUITETURAS = ("cross_encoder", "colbert")  # sem a chave, cross-encoder
 
 
 class ErroReranker(Exception):
@@ -30,6 +31,7 @@ class ConfigReranker:
     limite_tokens: int
     preco_por_milhao: float | None = None
     teto_usd: float | None = None
+    arquitetura: str | None = None  # "colbert" para o late interaction; None é o cross-encoder
 
     @classmethod
     def da_configuracao(cls, bloco: dict | None) -> ConfigReranker | None:
@@ -63,7 +65,14 @@ class ConfigReranker:
             teto = bloco.get("teto_usd")
             if not isinstance(teto, int | float) or teto <= 0:
                 raise ErroReranker("um reranker do openrouter precisa de teto_usd maior que zero")
-        return cls(modelo, fornecedor, leitura, candidatos, limite, preco, teto)
+        arquitetura = bloco.get("arquitetura")
+        if arquitetura is not None and arquitetura not in ARQUITETURAS:
+            raise ErroReranker(f"reranker.arquitetura precisa ser {' ou '.join(ARQUITETURAS)}")
+        if arquitetura == "colbert" and fornecedor != "local":
+            raise ErroReranker("o colbert roda na máquina: use fornecedor local")
+        if arquitetura == "cross_encoder":
+            arquitetura = None
+        return cls(modelo, fornecedor, leitura, candidatos, limite, preco, teto, arquitetura)
 
     def como_dict(self) -> dict:
         return {k: v for k, v in asdict(self).items() if v is not None}

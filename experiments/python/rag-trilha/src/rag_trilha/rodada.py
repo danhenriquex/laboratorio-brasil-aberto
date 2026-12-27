@@ -629,9 +629,11 @@ class _Reordenador:
         pares = [len(p["pares"]) for p in perguntas]
         custo = self.notas["custo"]["usd"]
         conteudo = self.caminho.read_bytes()
+        arquitetura = {"arquitetura": self.config.arquitetura} if self.config.arquitetura else {}
         return {
             "modelo": self.config.modelo,
             "fornecedor": self.config.fornecedor,
+            **arquitetura,
             "versao": self.notas["reranker"].get("versao"),
             "leitura": self.config.leitura,
             "candidatos": self.n,

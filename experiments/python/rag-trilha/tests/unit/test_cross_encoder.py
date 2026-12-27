@@ -83,6 +83,16 @@ def test_revisao_no_cache(tmp_path):
     assert revisao_no_cache(tmp_path, "BAAI/bge-reranker-v2-m3") == "953dc6f"
 
 
+def test_revisao_no_cache_com_duas_revisoes_usa_a_main(tmp_path):
+    pasta = tmp_path / "models--BAAI--bge-m3"
+    for revisao in ("5617a9f", "9a0624b"):
+        (pasta / "snapshots" / revisao).mkdir(parents=True)
+    assert revisao_no_cache(tmp_path, "BAAI/bge-m3") is None
+    (pasta / "refs").mkdir()
+    (pasta / "refs" / "main").write_text("5617a9f", encoding="utf-8")
+    assert revisao_no_cache(tmp_path, "BAAI/bge-m3") == "5617a9f"
+
+
 def test_fabrica_local_nao_carrega(tmp_path):
     config = Configuracao.do_ambiente({"RAG_TRILHA_DIR_DADOS": str(tmp_path)})
     config_reranker = ConfigReranker.da_configuracao(

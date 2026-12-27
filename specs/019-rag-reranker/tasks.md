@@ -122,8 +122,8 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Purpose**: mais candidatos e o *late interaction*. Saem primeiro se o timebox ou o orçamento apertar.
 
-- [ ] T014 Medir o reranker de maior recall com 2.000 caracteres entre as seis rodadas, na mesma leitura, sobre 50 candidatos (`r4-<melhor>-50.yaml`), com a estimativa aprovada antes se for comercial. Registrar se a ordem melhora quando há mais de onde escolher.
-- [ ] T015 Escolher um ColBERT aberto, multilíngue, de licença que permita uso comercial e sem base Qwen, conferindo a licença no cartão. Se houver, medir na leitura do artigo; se não houver, registrar o motivo e encerrar a tarefa sem medir.
+- [x] T014 Medir o reranker de maior recall com 2.000 caracteres entre as seis rodadas, na mesma leitura, sobre 50 candidatos (`r4-<melhor>-50.yaml`), com a estimativa aprovada antes se for comercial. Registrar se a ordem melhora quando há mais de onde escolher.
+- [x] T015 Escolher um ColBERT aberto, multilíngue, de licença que permita uso comercial e sem base Qwen, conferindo a licença no cartão. Se houver, medir na leitura do artigo; se não houver, registrar o motivo e encerrar a tarefa sem medir.
 
 ---
 

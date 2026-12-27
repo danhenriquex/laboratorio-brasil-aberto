@@ -66,6 +66,7 @@
       "properties": {
         "modelo": { "type": "string" },
         "fornecedor": { "enum": ["local", "openrouter", "falso"] },
+        "arquitetura": { "enum": ["colbert"], "description": "o late interaction (T015 do R4); ausente no cross-encoder" },
         "versao": { "type": ["string", "null"], "description": "a revisão do modelo aberto ou o modelo que o provedor devolveu" },
         "leitura": { "enum": ["artigo", "dispositivo"] },
         "candidatos": { "type": "integer", "minimum": 1 },
