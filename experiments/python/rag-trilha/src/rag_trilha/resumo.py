@@ -59,7 +59,15 @@ def _configuracao(rodada: dict) -> dict:
         "divisao": indice.get("divisao") or trecho.get("divisao") or "dispositivo",
         "entrega": indice.get("entrega") or trecho.get("entrega"),
         "busca": {"tipo": indice.get("busca", "densa"), "esparsa": esparsa, "k_rrf": indice.get("k_rrf")},
+        "banco": _banco(indice.get("banco")),
     }
+
+
+def _banco(banco: dict | None) -> dict | None:
+    """S1: o banco da rodada, com os parâmetros efetivos da carga; nulo na densa em NumPy e nas rodadas antigas."""
+    if not banco:
+        return None
+    return {"nome": banco["nome"], "indice": banco["indice"], "precisao": banco["precisao"], "parametros": banco.get("parametros") or {}}
 
 
 def _custo_do_indice(config: dict, dir_indices: Path) -> float | None:
@@ -79,6 +87,7 @@ def _rodada(nome: str, passo: str, papel: str, dir_rodadas: Path, dir_indices: P
     rodada = json.loads(caminho.read_text(encoding="utf-8"))
     metricas = rodada.get("metricas") or {}
     config = _configuracao(rodada)
+    indice = rodada.get("indice") or {}
     return {
         "id": nome,
         "passo": passo,
@@ -88,6 +97,8 @@ def _rodada(nome: str, passo: str, papel: str, dir_rodadas: Path, dir_indices: P
         "por_tipo": {tipo: _medidas(valores) for tipo, valores in (metricas.get("por_tipo") or {}).items()},
         "busca_p50_ms": _numero((rodada.get("latencia_busca_ms") or {}).get("p50")),
         "custo_indice_usd": _custo_do_indice(config, Path(dir_indices)),
+        "vizinhos_em_comum": {n: _numero(v) for n, v in em_comum.items()} if (em_comum := indice.get("vizinhos_em_comum")) else None,
+        "no_banco_p50_ms": _numero((rodada.get("latencia_no_banco_ms") or {}).get("p50")),
     }
 
 

@@ -2,7 +2,8 @@
 
 Lê só os arquivos gravados: o `rodada.json` de cada rodada e o índice da divisão dela, `indices/<modelo>.json` por
 dispositivo e `indices/<modelo>--<divisão>.json` nas outras (R2); a esparsa, `indices/esparso--<nome>.json` (R3).
-Nenhum modelo, nenhum vetor.
+Nenhum modelo, nenhum vetor. No S1, a rodada pelo banco mostra o banco, os vizinhos em comum com a exata e o tempo
+dentro do banco, e o tamanho do índice passa a ser o espaço no banco, lido da carga (`bancos/cargas/<configuração>.json`).
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from rag_trilha.banco import DIR_CARGAS
 from rag_trilha.indice import DIR_INDICES, nome_da_pasta
 
 ORCAMENTO_PRINCIPAL = "4000"
@@ -21,6 +23,7 @@ COLUNAS = (
     ("rodada", "Rodada"),
     ("divisao", "divisão"),
     ("busca", "busca"),
+    ("banco", "banco"),
     ("recall_30", "recall@30"),
     ("literal", "literal"),
     ("parafrase", "paráfrase"),
@@ -31,6 +34,7 @@ COLUNAS = (
     ("sancoes", "sanções nos 30"),
     ("recall_2000", "recall com 2.000 caracteres"),
     ("recall_4000", "recall com 4.000 caracteres"),
+    ("em_comum", "vizinhos em comum (30 / 100)"),
     ("entregue_30", "entregue nos 30 (caracteres)"),
     ("citacao_exata", "citação exata"),
     ("tamanho_medio", "tamanho médio do trecho"),
@@ -39,6 +43,7 @@ COLUNAS = (
     ("tempo", "indexação"),
     ("pergunta_p50", "pergunta p50"),
     ("busca_p50", "busca p50"),
+    ("no_banco_p50", "busca no banco p50"),
     ("custo", "custo de indexar"),
     ("mil_perguntas", "por mil perguntas"),
 )
@@ -96,7 +101,22 @@ def ler_indice_da_divisao(dir_indices: Path, modelo: str, divisao: str = "dispos
     return json.loads(caminho.read_text(encoding="utf-8")) if caminho.is_file() else {}
 
 
-def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
+def _banco(banco: dict | None) -> str:
+    """O banco da rodada (S1); sem ele, a densa ordena em NumPy, na memória do processo."""
+    return "memória" if not banco else f"{banco['nome']} {banco['indice']} {banco['precisao']}"
+
+
+def _em_comum(em_comum: dict | None) -> str:
+    return VAZIO if not em_comum else f"{_decimal(em_comum.get('30'))} / {_decimal(em_comum.get('100'))}"
+
+
+def _espaco_da_carga(dir_cargas: Path, nome: str) -> int | None:
+    """O espaço no banco, da carga atual da configuração; a carga é refeita a cada indexar, e o espaço quase não muda."""
+    caminho = Path(dir_cargas) / f"{nome}.json"
+    return json.loads(caminho.read_text(encoding="utf-8")).get("espaco_bytes") if caminho.is_file() else None
+
+
+def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES, dir_cargas: Path = DIR_CARGAS) -> dict:
     caminho = Path(pasta) / "rodada.json"
     if not caminho.is_file():
         raise ErroTabela(f"rodada {pasta} não encontrada (falta {caminho})")
@@ -118,11 +138,16 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
     orcamento = total.get("orcamento") or {}
     tamanho = (indice.get("tamanho_trechos") or {}).get("media")
     custo = indice.get("custo")
+    banco = da_rodada.get("banco")
+    no_banco_ms = (rodada.get("latencia_no_banco_ms") or {}).get("p50")
+    espaco = _espaco_da_carga(dir_cargas, rodada["configuracao"]["nome"]) if banco else indice.get("bytes_trechos", indice.get("bytes_indice"))
     linha = {
         "modelo": modelo or VAZIO,
         "rodada": rodada.get("id", Path(pasta).name),
         "divisao": divisao + (f", entrega {da_rodada['entrega']}" if da_rodada.get("entrega") else ""),
         "busca": _busca(da_rodada),
+        "banco": _banco(banco),
+        "em_comum": _em_comum(da_rodada.get("vizinhos_em_comum")),
         "recall_30": _decimal(total.get("recall_30")),
         **{tipo: _decimal((por_tipo.get(tipo) or {}).get("recall_30")) for tipo in TIPOS},
         "ndcg_10": _decimal(total.get("ndcg_10")),
@@ -133,18 +158,19 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES) -> dict:
         "citacao_exata": _porcento(total.get("citacao_exata")),
         "tamanho_medio": _milhar(tamanho),
         "dimensao": str(indice["dimensao"]) if "dimensao" in indice else VAZIO,
-        "vetores": _megabytes(indice.get("bytes_trechos", indice.get("bytes_indice"))),
+        "vetores": _megabytes(espaco),
         "tempo": _segundos(indice["tempo_s"]) if "tempo_s" in indice else VAZIO,
         "pergunta_p50": f"{indice['latencia_pergunta_ms']['p50']:.0f} ms" if "latencia_pergunta_ms" in indice else VAZIO,
         "custo": VAZIO if custo is None else ("nenhum" if custo["fonte"] == "nenhum" else _dolares(custo["usd"])),
         "busca_p50": VAZIO if busca_ms is None else f"{_decimal(busca_ms, 1)} ms",
+        "no_banco_p50": VAZIO if no_banco_ms is None else f"{_decimal(no_banco_ms, 1)} ms",
         "mil_perguntas": VAZIO if indice.get("custo_mil_perguntas_usd") is None else _dolares(indice["custo_mil_perguntas_usd"]),
     }
     return linha
 
 
-def montar_tabela(pastas: list[Path], *, dir_indices: Path = DIR_INDICES) -> str:
-    linhas = [linha_da_rodada(p, dir_indices=dir_indices) for p in pastas]
+def montar_tabela(pastas: list[Path], *, dir_indices: Path = DIR_INDICES, dir_cargas: Path = DIR_CARGAS) -> str:
+    linhas = [linha_da_rodada(p, dir_indices=dir_indices, dir_cargas=dir_cargas) for p in pastas]
     texto = ["| " + " | ".join(rotulo for _, rotulo in COLUNAS) + " |", "|" + "---|" * len(COLUNAS)]
     texto += ["| " + " | ".join(linha[chave] for chave, _ in COLUNAS) + " |" for linha in linhas]
     return "\n".join(texto) + "\n"
