@@ -96,7 +96,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - as configurações `P/configuracoes/s1-pgvector-exato.yaml`, `s1-pgvector-exato-halfvec.yaml` e `s1-pgvector-hnsw.yaml`.
 
   Rode a suíte inteira.
-- [ ] T007 **A régua no banco** (verificação real, sem custo): subir o pgvector, rodar `indexar s1-pgvector-exato` e depois `rodar s1-pgvector-exato --so-busca`, e comparar com a densa do R3 (`2026-12-24-195147-r2-pequeno-grande`).
+- [x] T007 **A régua no banco** (verificação real, sem custo): subir o pgvector, rodar `indexar s1-pgvector-exato` e depois `rodar s1-pgvector-exato --so-busca`, e comparar com a densa do R3 (`2026-12-24-195147-r2-pequeno-grande`).
 
   Esperado:
   - 59 empates;

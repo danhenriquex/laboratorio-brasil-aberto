@@ -24,7 +24,11 @@ import numpy as np
 import yaml
 
 from rag_trilha.banco import DIR_CARGAS, ErroBanco, ler_carga
-from rag_trilha.banco.medidas import resumo_devolvidos, vizinhos_em_comum
+from rag_trilha.banco.medidas import (
+    TOLERANCIA_EMPATE,
+    resumo_devolvidos,
+    vizinhos_em_comum,
+)
 from rag_trilha.busca import K_BUSCA, Achado, buscar
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.conjunto import Conjunto, Pergunta
@@ -493,7 +497,7 @@ class _DensaBanco(_Buscador):
         except BaseException:
             self.banco.fechar()
             raise
-        self.em_comum, self.devolvidos = {"30": [], "100": []}, []
+        self.em_comum, self.em_comum_cru, self.devolvidos = {"30": [], "100": []}, {"30": [], "100": []}, []
 
     def entrada(self, pergunta):
         return self.densa.entrada(pergunta)
@@ -502,13 +506,19 @@ class _DensaBanco(_Buscador):
         return self.banco.vizinhos(vetor, self.config.vizinhos)
 
     def da_pergunta(self, vetor, ordem) -> dict:
+        indice = self.densa.guardado.indice
         banco = [a.id for a in ordem]
-        exato = [a.id for a in buscar(self.densa.guardado.indice, vetor, k=100)]
-        em_comum = {n: round(vizinhos_em_comum(banco, exato, int(n)), 4) for n in self.em_comum}
-        for n, valor in em_comum.items():
-            self.em_comum[n].append(valor)
+        exato = [a.id for a in buscar(indice, vetor, k=100)]
+        pontos = indice.matriz @ np.asarray(vetor, dtype=np.float32)
+        notas = dict(zip(indice.ids, pontos.tolist(), strict=True))
+        em_comum, cru = {}, {}
+        for n in self.em_comum:
+            em_comum[n] = round(vizinhos_em_comum(banco, exato, int(n), notas, TOLERANCIA_EMPATE), 4)
+            cru[n] = round(vizinhos_em_comum(banco, exato, int(n)), 4)
+            self.em_comum[n].append(em_comum[n])
+            self.em_comum_cru[n].append(cru[n])
         self.devolvidos.append(len(banco))
-        return {"vizinhos_em_comum": em_comum, "vizinhos_devolvidos": len(banco)}
+        return {"vizinhos_em_comum": em_comum, "vizinhos_em_comum_cru": cru, "vizinhos_devolvidos": len(banco)}
 
     def indice_da_rodada(self) -> dict:
         carga = self.carga
@@ -537,6 +547,8 @@ class _DensaBanco(_Buscador):
             return {}
         return {
             "vizinhos_em_comum": {n: round(float(np.mean(v)), 4) for n, v in self.em_comum.items()},
+            "vizinhos_em_comum_cru": {n: round(float(np.mean(v)), 4) for n, v in self.em_comum_cru.items()},
+            "tolerancia_empate": TOLERANCIA_EMPATE,
             "vizinhos_devolvidos": resumo_devolvidos(self.devolvidos),
         }
 

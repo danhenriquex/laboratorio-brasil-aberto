@@ -114,9 +114,12 @@ def test_o_banco_exato_reproduz_a_densa(indexado, capsys):  # noqa: F811
     for pergunta, linha in linhas_densa.items():
         assert [d["id"] for d in linhas_banco[pergunta]["devolvidos"]] == [d["id"] for d in linha["devolvidos"]]
         assert linhas_banco[pergunta]["vizinhos_em_comum"] == {"30": 1.0, "100": 1.0}
+        assert linhas_banco[pergunta]["vizinhos_em_comum_cru"] == {"30": 1.0, "100": 1.0}
         assert linhas_banco[pergunta]["vizinhos_devolvidos"] == 146
     assert banco["metricas"]["total"] == densa["metricas"]["total"]
     assert banco["indice"]["vizinhos_em_comum"] == {"30": 1.0, "100": 1.0}
+    assert banco["indice"]["vizinhos_em_comum_cru"] == {"30": 1.0, "100": 1.0}
+    assert banco["indice"]["tolerancia_empate"] == 1e-6
     assert banco["indice"]["vizinhos_devolvidos"] == {"menor": 146, "mediana": 146}
 
 

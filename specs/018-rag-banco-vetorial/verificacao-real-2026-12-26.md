@@ -112,3 +112,32 @@ Nenhum padrão invalida o plano: os três bancos devolvem 100 vizinhos. Três aj
 1. **pgvector:** o achado "o padrão devolve só 40" não acontece na 1.0.0. A rodada `s1-pgvector-hnsw` registra os 100 vizinhos e o `hnsw.iterative_scan` em vigor. A variante `ef_search = 100` continua valendo, porque muda quantos candidatos o grafo olha.
 2. **Qdrant:** o HNSW forçado usa `indexing_threshold = 1` e `full_scan_threshold = 10`, não 0.
 3. **ChromaDB:** não há rodada `ef100`, porque o padrão já é 100.
+
+## T007 · A régua no banco (pgvector exato em `vector`)
+
+`indexar s1-pgvector-exato` e `rodar s1-pgvector-exato --so-busca`, comparados com a densa do R3 (`2026-12-24-195147-r2-pequeno-grande`). Rodada: `2026-12-27-021219-s1-pgvector-exato`.
+
+- **Carga** (`bancos/cargas/s1-pgvector-exato.json`):
+  - PostgreSQL 18.7 e pgvector 1.0.0, cliente psycopg 3.3.11;
+  - 1910 vetores enviados e 1910 no banco, em 3,1 s por `COPY`;
+  - 26,8 MB de tabela (`pg_total_relation_size`), sem índice.
+- **Recall: reproduzido.**
+  - 0,754 com 2.000 caracteres e 0,939 com 4.000;
+  - 59 empates nas 59 perguntas, p = 1,000;
+  - sanções 39/39 e demais essenciais 112/112, como na densa.
+- **Vizinhos em comum, primeira rodada (sem tolerância): 0,998 nos 30 e 0,997 nos 100, não 1,000.** Em 11 casos, de 9 perguntas, a lista do banco trocou vizinhos na fronteira:
+  - **as notas:** sempre grupos de sanções de texto quase igual (por exemplo `art231_dpg13` e `art230_dpg7`), cujas notas no NumPy diferem em 6e-8. É 1 ULP do float32 perto de 0,7;
+  - **o arredondamento:** o NumPy e o pgvector somam o produto em ordens diferentes. Onde o NumPy vê 0,70249444 contra 0,70249438, o pgvector vê empate e desempata pela ordem;
+  - **o efeito:** as listas entregues de 7 perguntas mudaram, sem tocar em nenhum essencial.
+- **A decisão de quem estuda (2026-12-26): a tolerância de empate.**
+  - **A regra:** um vizinho do banco fora dos n primeiros da exata conta como em comum quando a nota dele, no NumPy, está a até `1e-6` da nota da n-ésima posição da exata.
+  - **Por quê:** a medida passa a contar o que o índice perde, e não o arredondamento.
+  - **Quando foi fixada:** antes de medir qualquer índice aproximado. A medida crua fica ao lado, em `vizinhos_em_comum_cru`.
+  - **Implementação:** `TOLERANCIA_EMPATE` em `src/rag_trilha/banco/medidas.py`. A rodada da primeira tentativa foi apagada.
+- **Vizinhos em comum, com a tolerância: 1,000 nos 30 e 1,000 nos 100** (SC-002).
+  - Todas as 69 perguntas deram 1,000.
+  - Sem a tolerância, o pior caso é 0,933 nos 30 e 0,960 nos 100.
+- **Vizinhos devolvidos:** 100 em todas as perguntas.
+- **Latência vista pelo cliente:** p50 25,6 ms e p95 26,6 ms, contra 1,5 ms da exata em NumPy no R3. É a primeira leitura; a US2 mede com calma.
+- **Memória em repouso:** 150 MB na primeira carga e 62 MB na segunda, com o banco recém-ligado nas duas. A leitura única do `docker stats` varia; fica para a US2 decidir como medir, com mais de uma leitura.
+- **Desligado:** `down -v`, o diretório `dados/bancos/pgvector` apagado e o `docker ps` vazio.

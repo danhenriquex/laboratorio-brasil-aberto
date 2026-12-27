@@ -70,7 +70,7 @@ Fontes conferidas em 2026-12-26. O grau de verificação segue a Constituição 
 
 ## R6. O que se mede e como
 
-- **Vizinhos em comum:** para cada pergunta, a fração dos 30 e dos 100 primeiros dispositivos do banco que estão nos 30 e nos 100 da busca exata em NumPy (o `recall@k` do índice, como nos benchmarks de ANN). A rodada guarda a média e o valor por pergunta. Empates na exata são raros com float32; a comparação é por conjunto, não por ordem.
+- **Vizinhos em comum:** para cada pergunta, a fração dos 30 e dos 100 primeiros dispositivos do banco que estão nos 30 e nos 100 da busca exata em NumPy (o `recall@k` do índice, como nos benchmarks de ANN). A rodada guarda a média e o valor por pergunta. Empates na exata são raros com float32; a comparação é por conjunto, não por ordem. **Conferido na T007:** não são raros. As sanções de texto quase igual empatam a 1 ULP do float32, e o NumPy e o pgvector arredondam diferente; por decisão de quem estuda, um vizinho que empata com a fronteira da exata (até 1e-6 de nota) conta como em comum, e a medida crua fica registrada ao lado (`vizinhos_em_comum_cru`).
 - **Recall da trilha:** as métricas do R3 sobre a entrega do pequeno→grande, com o `comparar` contra a densa do R3.
 - **Latência:**
   - **vista pelo cliente:** do envio da consulta à lista recebida, p50 e p95, depois de 5 consultas de aquecimento descartadas;

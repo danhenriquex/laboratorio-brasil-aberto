@@ -56,3 +56,20 @@ def test_a_memoria_do_docker_stats_em_mb():
     assert memoria_do_conteiner("qdrant", executar=executar) == 104.9
     assert chamadas[0][-1] == "rag-trilha-s1-qdrant-1"
     assert memoria_do_conteiner("qdrant", executar=lambda *a, **k: _Resultado(1, "")) is None
+
+
+def test_o_empate_de_arredondamento_na_fronteira_nao_conta_como_perda():
+    # o caso da T007: o banco troca, na posição 30, um vizinho por outro com a nota 1 ULP do float32 abaixo
+    from rag_trilha.banco.medidas import TOLERANCIA_EMPATE
+
+    notas = {d: 1.0 - i * 0.001 for i, d in enumerate(EXATO)}
+    notas["empatado"] = notas["d29"] - 6e-8
+    notas["longe"] = notas["d29"] - 1e-3
+    banco = EXATO[:29] + ["empatado"]
+    assert vizinhos_em_comum(banco, EXATO, 30) == pytest.approx(29 / 30)  # cru
+    assert vizinhos_em_comum(banco, EXATO, 30, notas, TOLERANCIA_EMPATE) == 1.0
+    # um vizinho de verdade mais longe continua sendo perda
+    assert vizinhos_em_comum(EXATO[:29] + ["longe"], EXATO, 30, notas, TOLERANCIA_EMPATE) == pytest.approx(29 / 30)
+    # repetido não conta duas vezes
+    assert vizinhos_em_comum(EXATO[:29] + ["d0"], EXATO, 30, notas, TOLERANCIA_EMPATE) == pytest.approx(29 / 30)
+    assert TOLERANCIA_EMPATE == 1e-6

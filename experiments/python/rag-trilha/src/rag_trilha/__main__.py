@@ -283,7 +283,7 @@ def _indexar_banco(config: Configuracao, configuracao: dict, banco_cfg: ConfigBa
     DIR_CARGAS.mkdir(parents=True, exist_ok=True)
     (DIR_CARGAS / f"{nome}.json").write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     b, i = registro["banco"], registro["indice"]
-    parametros = ", ".join(f"{k} {v}" for k, v in i["parametros"].items())
+    parametros = ", ".join(f"{k} {v}" for k, v in i["parametros"].items()) or "sem parâmetros de índice"
     memoria = registro["memoria_repouso_mb"]
     print(
         f"banco {b['nome']} {b['versao']}: {registro['vetores']['no_banco']} vetores, índice {i['tipo']} {i['precisao']} "
@@ -406,7 +406,11 @@ def _rodar(config: Configuracao, args) -> int:
         )
     if "vizinhos_em_comum" in rodada["indice"]:  # S1: a densa pelo banco, contra a exata em NumPy
         em_comum, devolvidos = rodada["indice"]["vizinhos_em_comum"], rodada["indice"]["vizinhos_devolvidos"]
-        print("vizinhos em comum com a exata: " + "  ".join(f"{n} {_virgula(v)}" for n, v in em_comum.items()))
+        cru = rodada["indice"].get("vizinhos_em_comum_cru") or {}
+        print(
+            "vizinhos em comum com a exata: " + "  ".join(f"{n} {_virgula(v)}" for n, v in em_comum.items())
+            + (" (sem a tolerância de empate: " + "  ".join(f"{n} {_virgula(v)}" for n, v in cru.items()) + ")" if cru else "")
+        )
         print(f"vizinhos devolvidos: menor {devolvidos['menor']}, mediana {devolvidos['mediana']}")
     latencia = rodada["latencia_busca_ms"]
     for nome, rotulo in (("sancoes", "sanções nos 30"), ("outros", "demais essenciais nos 30")):
