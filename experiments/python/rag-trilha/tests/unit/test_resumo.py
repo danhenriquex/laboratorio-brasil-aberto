@@ -93,7 +93,7 @@ def test_a_configuracao_resumida_de_cada_busca(trilha):
     rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
     assert rodadas["r1-gemini"]["configuracao"] == {
         "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
-        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None}
+        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None, "reranker": None}
     assert rodadas["r1-bge"]["configuracao"]["divisao"] == "dispositivo"  # o R0 e o R1 gravavam o trecho como texto
     assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
     assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}
@@ -196,3 +196,36 @@ def test_a_rodada_do_banco_traz_o_banco_os_vizinhos_em_comum_e_o_tempo_no_banco(
     antiga = rodadas["r3-hibrida"]
     assert antiga["configuracao"]["banco"] is None
     assert antiga["vizinhos_em_comum"] is None and antiga["no_banco_p50_ms"] is None
+
+
+# --- R4: o reranker na configuração resumida (T016 do R4) ----------------------------------------------------------
+
+
+def test_a_rodada_com_reranker_traz_o_reranker_o_tempo_e_o_custo_dele(trilha):
+    reranker = {"modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "versao": "rerank-3", "leitura": "artigo",
+                "candidatos": 30, "limite_tokens": 32000, "notas": {"arquivo": "notas/r4.json", "sha256": "0" * 64},
+                "pares_por_pergunta": {"media": 30, "menor": 30, "maior": 30}, "cortados": 0,
+                "latencia_ms": {"p50": 883.901, "p95": 1159.122}, "custo_mil_perguntas_usd": 0.40223}
+    _rodada(trilha["dir_rodadas"], "r4-voyage", {**GEMINI, "trecho": {"divisao": "dispositivo", "entrega": "artigo"}, "busca": "densa_exata"},
+            indice={"modelo": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": "artigo"})
+    caminho = trilha["dir_rodadas"] / "r4-voyage" / "rodada.json"
+    rodada = json.loads(caminho.read_text(encoding="utf-8"))
+    caminho.write_text(json.dumps({**rodada, "reranker": reranker}), encoding="utf-8")
+    colbert = {**reranker, "modelo": "BAAI/bge-m3", "fornecedor": "local", "arquitetura": "colbert", "custo_mil_perguntas_usd": 0.0}
+    _rodada(trilha["dir_rodadas"], "r4-colbert", {**GEMINI, "busca": "densa_exata"}, indice={"modelo": "google/gemini-embedding-2"})
+    caminho = trilha["dir_rodadas"] / "r4-colbert" / "rodada.json"
+    caminho.write_text(json.dumps({**json.loads(caminho.read_text(encoding="utf-8")), "reranker": colbert}), encoding="utf-8")
+    referencias = {"passos": [*REFERENCIAS["passos"], {
+        "id": "R4", "titulo": "Reranker", "pergunta": "Reordenar os 30?", "results": "specs/019-rag-reranker/RESULTS.md",
+        "escolha": None, "hipotese": [],
+        "rodadas": [{"rodada": "r4-voyage", "papel": "escolhido"}, {"rodada": "r4-colbert", "papel": "comparada"}]}]}
+    resumo = montar_resumo(referencias, **trilha)
+    Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
+    rodadas = _por_id(resumo)
+    assert rodadas["r4-voyage"]["configuracao"]["reranker"] == {
+        "modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "arquitetura": "cross_encoder", "leitura": "artigo", "candidatos": 30}
+    assert rodadas["r4-voyage"]["reranker_p50_ms"] == 883.901
+    assert rodadas["r4-voyage"]["reranker_mil_perguntas_usd"] == 0.40223
+    assert rodadas["r4-colbert"]["configuracao"]["reranker"]["arquitetura"] == "colbert"
+    sem = rodadas["r1-gemini"]
+    assert sem["configuracao"]["reranker"] is None and sem["reranker_p50_ms"] is None and sem["reranker_mil_perguntas_usd"] is None

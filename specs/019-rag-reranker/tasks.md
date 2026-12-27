@@ -133,7 +133,7 @@ description: "Lista de tarefas do R4 — Reranker sobre os 30 primeiros"
 
 **Independent Test**: `tabela` e `resumo` mostram o reranker e a leitura; o `docs/dados/trilha-rag.json` tem o passo R4.
 
-- [ ] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py` e `P/tests/unit/test_resumo.py`: as colunas do reranker, da leitura e da latência dele; o bloco `reranker` na configuração do resumo; `—` nas rodadas sem reranker.
+- [x] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py` e `P/tests/unit/test_resumo.py`: as colunas do reranker, da leitura e da latência dele; o bloco `reranker` na configuração do resumo; `—` nas rodadas sem reranker.
 - [ ] T017 [US3] Implementar em `P/src/rag_trilha/tabela.py` e `P/src/rag_trilha/resumo.py`, e gerar `S/tabela.md` com o ponto de partida e as rodadas do R4.
 - [ ] T018 [US3] Registrar o passo R4 em `P/referencias.yaml` (as rodadas de referência, a hipótese item a item com o número e o veredito, e a escolha) e gerar de novo `docs/dados/trilha-rag.json` com `rag-trilha resumo`.
 
