@@ -10,7 +10,9 @@ Os comandos rodam em `experiments/python/rag-trilha`. Os bancos sobem com `docke
 | carga de outra configuração no banco | `rodar s1-qdrant-hnsw` | `o banco qdrant tem a carga de s1-qdrant-exato; rode indexar s1-qdrant-hnsw` | 2 |
 | rodada pelo banco | `rodar s1-qdrant-hnsw --so-busca` | as linhas do R3, mais `vizinhos em comum com a exata: 30 0,997  100 0,990` e `vizinhos devolvidos: menor 100, mediana 100` | 0 |
 | rodada sem `--so-busca` | `rodar s1-chroma-hnsw` | `a busca pelo banco só roda com --so-busca no S1` | 2 |
-| consulta com filtro | `filtro s1-pgvector-hnsw --lei <lei>` | `filtro <lei> (N dispositivos): vieram em média X de 30, todos com o atributo: sim; vizinhos em comum: Y` | 0 |
+| consulta com filtro | `filtro s1-pgvector-hnsw [--lei <lei>]` | `filtro <lei> (N dispositivos, amplo\|seletivo\|escolhida) [variante]: vieram em média X de E, todos com o atributo: sim; vizinhos em comum: Y; latência p50 Z ms` (E: os esperados, até 30) | 0 |
+| carga feita antes do filtro | `filtro s1-qdrant-hnsw` | `a carga de s1-qdrant-hnsw não tem as alteracoes; rode indexar s1-qdrant-hnsw --refazer` | 2 |
+| junção | `juncao s1-pgvector-hnsw` | `junção numa consulta: sim; vizinhos iguais aos da busca sozinha em N de N; latência p50 X ms com a fonte, Y ms sem` (nos outros: `junção numa consulta: não; …`) | 0 |
 | banco desconhecido ou parâmetro que o banco não tem | qualquer | `banco desconhecido: X` / `o banco qdrant não conhece o parâmetro ef_search` | 2 |
 | `halfvec` fora do pgvector, ou `hnsw` em `vector` no pgvector | `indexar` | `o hnsw do pgvector só indexa 3072 dimensões em halfvec` | 2 |
 

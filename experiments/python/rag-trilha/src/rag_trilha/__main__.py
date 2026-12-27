@@ -21,6 +21,15 @@ from rag_trilha.banco import (
     criar_banco,
     ler_carga,
 )
+from rag_trilha.banco.filtro import (
+    K_FILTRO,
+    contar_leis,
+    escolher_filtros,
+    leis_por_trecho,
+    medir_filtro,
+    medir_juncao,
+)
+from rag_trilha.banco.medidas import TOLERANCIA_EMPATE
 from rag_trilha.busca_config import Busca, ErroBusca, ler_busca
 from rag_trilha.comparacao import ErroComparacao, comparar, formatar, ler_linhas
 from rag_trilha.concordancia import (
@@ -81,6 +90,7 @@ from rag_trilha.resumo import (
     montar_resumo,
 )
 from rag_trilha.rodada import (
+    AQUECIMENTO,
     ErroRodada,
     conferir_so_busca,
     configuracao_de_resposta,
@@ -115,6 +125,11 @@ def _montar_parser() -> argparse.ArgumentParser:
     rodar = sub.add_parser("rodar", help="roda a configuração sobre as perguntas aprovadas")
     rodar.add_argument("configuracao")
     rodar.add_argument("--so-busca", action="store_true")
+    filtro = sub.add_parser("filtro", help="S1: a busca pelo banco com filtro pelas leis que alteraram o dispositivo")
+    filtro.add_argument("configuracao")
+    filtro.add_argument("--lei", help="uma lei só (ex.: lei-14071); sem ela, roda o filtro amplo e o seletivo")
+    juncao = sub.add_parser("juncao", help="S1: a busca junta à fonte numa consulta só, ou o que seria preciso fora do banco")
+    juncao.add_argument("configuracao")
     tabela = sub.add_parser("tabela", help="tabela lado a lado das rodadas, com as medidas e o custo de cada índice")
     tabela.add_argument("rodadas", nargs="+")
     tabela.add_argument("--saida", help="grava o markdown neste arquivo em vez de mostrar")
@@ -268,12 +283,14 @@ def _indexar_banco(config: Configuracao, configuracao: dict, banco_cfg: ConfigBa
             print(f"banco {banco_cfg.nome} já carregado com o índice {banco_cfg.indice}; use --refazer para refazer")
             return 0
         indice = guardado.indice
-        metadados = [{"artigo": artigo_de(i), "ordem": o} for i, o in zip(indice.ids, indice.ordens, strict=True)]
-        carga = banco.carregar(list(indice.ids), indice.matriz, metadados, configuracao=nome)
+        leis = leis_por_trecho(guardado.trechos, corpus)
+        metadados = [{"artigo": artigo_de(i), "ordem": o, "alteracoes": leis[i]} for i, o in zip(indice.ids, indice.ordens, strict=True)]
+        carga = banco.carregar(list(indice.ids), indice.matriz, metadados, configuracao=nome, fonte={"versao": corpus.versao})
         registro = {
             "configuracao": nome,
             **carga,
             "versao_corpus": corpus.versao,
+            "metadados": list(metadados[0]) if metadados else ["artigo", "ordem", "alteracoes"],
             "memoria_repouso_mb": banco.memoria_repouso_mb(),
             "data": datetime.now(UTC).isoformat(),
         }
@@ -292,6 +309,123 @@ def _indexar_banco(config: Configuracao, configuracao: dict, banco_cfg: ConfigBa
     )
     if registro["vetores"].get("no_grafo") is not None:
         print(f"vetores no grafo: {registro['vetores']['no_grafo']}")
+    return 0
+
+
+DIR_FILTROS = Path("bancos") / "filtros"
+
+
+def _banco_da_configuracao(config: Configuracao, nome_configuracao: str, fabrica_banco, *, pede_alteracoes: bool):
+    """Para o filtro e a junção: o índice guardado, os vetores das aprovadas e o banco conectado com a carga desta configuração."""
+    configuracao = ler_configuracao(nome_configuracao)
+    busca = ler_busca(configuracao.get("busca"))
+    nome = configuracao["nome"]
+    if busca.banco is None:
+        raise ErroComando(f"a configuração {nome} não usa banco; o filtro e a junção são do S1")
+    carga = ler_carga(nome)
+    if carga is None:
+        raise ErroBanco(f"o banco {busca.banco.nome} não tem carga; rode indexar {nome}")
+    if pede_alteracoes and "alteracoes" not in carga.get("metadados", []):
+        raise ErroBanco(f"a carga de {nome} não tem as alteracoes; rode indexar {nome} --refazer")
+    conjunto, corpus = _conjunto_conferido(config)
+    aprovadas = conjunto.aprovadas()
+    if not aprovadas:
+        raise ErroRodada("nenhuma pergunta aprovada; rode aprovar")
+    guardado = carregar_indice(
+        corpus=corpus, perguntas=aprovadas, modelo=configuracao["embedding"]["modelo"], dir_dados=config.dir_dados,
+        formato=Formato.da_configuracao(configuracao["embedding"].get("formato")), nome_configuracao=nome,
+        divisao=ler_divisao(configuracao.get("trecho")),
+    )
+    vetores = {p.id: guardado.vetor_da_pergunta(p) for p in aprovadas}
+    banco = fabrica_banco(busca.banco)
+    banco.conectar()
+    try:
+        atual = banco.carga_atual()
+        if atual != nome:
+            raise ErroBanco(f"o banco {busca.banco.nome} tem a carga de {atual}; rode indexar {nome}" if atual
+                            else f"o banco {busca.banco.nome} não tem carga; rode indexar {nome}")
+    except BaseException:
+        banco.fechar()
+        raise
+    return configuracao, busca.banco, carga, corpus, guardado, vetores, banco
+
+
+def _gravar_filtro(nome_arquivo: str, registro: dict) -> None:
+    DIR_FILTROS.mkdir(parents=True, exist_ok=True)
+    (DIR_FILTROS / nome_arquivo).write_text(json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _banco_do_registro(banco_cfg: ConfigBanco, carga: dict) -> dict:
+    return {"nome": banco_cfg.nome, "indice": banco_cfg.indice, "precisao": banco_cfg.precisao,
+            "parametros": carga["indice"]["parametros"], "versao": carga["banco"]["versao"], "imagem": carga["banco"]["imagem"],
+            "carga": carga["data"]}
+
+
+def _filtro(config: Configuracao, args) -> int:
+    configuracao, banco_cfg, carga, corpus, guardado, vetores, banco = _banco_da_configuracao(
+        config, args.configuracao, args.fabrica_banco, pede_alteracoes=True)
+    try:
+        leis = leis_por_trecho(guardado.trechos, corpus)
+        contagem = contar_leis(leis)
+        if args.lei is not None:
+            if args.lei not in contagem:
+                raise ErroComando(f"nenhum dispositivo do corpus foi alterado por {args.lei}")
+            filtros = [{"lei": args.lei, "dispositivos": contagem[args.lei], "tipo": "escolhida"}]
+        else:
+            escolhidos = escolher_filtros(contagem, len(leis))
+            filtros = [{**escolhidos[tipo], "tipo": tipo} for tipo in ("amplo", "seletivo")]
+        for filtro in filtros:
+            lei = filtro["lei"]
+            permitidos = {i for i, l in leis.items() if lei in l}
+            variantes = medir_filtro(banco, guardado.indice, vetores, permitidos, lei, tolerancia=TOLERANCIA_EMPATE,
+                                     aquecimento=AQUECIMENTO, cronometro=time.perf_counter)
+            registro = {
+                "configuracao": configuracao["nome"],
+                "banco": _banco_do_registro(banco_cfg, carga),
+                "filtro": filtro,
+                "consulta": banco.consulta_filtrada(lei),
+                "k": K_FILTRO,
+                "tolerancia_empate": TOLERANCIA_EMPATE,
+                "versao_corpus": corpus.versao,
+                "data": datetime.now(UTC).isoformat(),
+                "variantes": variantes,
+            }
+            _gravar_filtro(f"{configuracao['nome']}--{lei}.json", registro)
+            for variante in variantes:
+                r = variante["resumo"]
+                esperados = sum(p["esperados"] for p in variante["por_pergunta"]) / len(variante["por_pergunta"])
+                rotulo = "" if variante["nome"] == "padrao" else f" {variante['nome']}"
+                print(
+                    f"filtro {lei} ({filtro['dispositivos']} dispositivos, {filtro['tipo']}){rotulo}: "
+                    f"vieram em média {_virgula(r['vieram_media'], 1)} de {_virgula(esperados, 0) if esperados.is_integer() else _virgula(esperados, 1)}, "
+                    f"todos com o atributo: {'sim' if r['todos_com_atributo'] else 'não'}; "
+                    f"vizinhos em comum: {_virgula(r['vizinhos_em_comum_media'])}; "
+                    f"latência p50 {_virgula(variante['latencia_ms']['p50'], 1)} ms"
+                )
+    finally:
+        banco.fechar()
+    return 0
+
+
+def _juncao(config: Configuracao, args) -> int:
+    configuracao, banco_cfg, carga, _corpus, _guardado, vetores, banco = _banco_da_configuracao(
+        config, args.configuracao, args.fabrica_banco, pede_alteracoes=False)
+    try:
+        medida = medir_juncao(banco, vetores, aquecimento=AQUECIMENTO, cronometro=time.perf_counter)
+    finally:
+        banco.fechar()
+    registro = {"configuracao": configuracao["nome"], "banco": _banco_do_registro(banco_cfg, carga),
+                "data": datetime.now(UTC).isoformat(), **medida}
+    _gravar_filtro(f"{configuracao['nome']}--juncao.json", registro)
+    latencia = medida["latencia_ms"]
+    if medida["juncao"]:
+        iguais = sum(p["iguais_aos_vizinhos"] for p in medida["por_pergunta"])
+        print(
+            f"junção numa consulta: sim; vizinhos iguais aos da busca sozinha em {iguais} de {len(medida['por_pergunta'])}; "
+            f"latência p50 {_virgula(latencia['com_fonte']['p50'], 1)} ms com a fonte, {_virgula(latencia['sem_fonte']['p50'], 1)} ms sem"
+        )
+    else:
+        print(f"junção numa consulta: não; {medida['fora_do_banco']}")
     return 0
 
 
@@ -516,6 +650,8 @@ COMANDOS = {
     "aprovar": _aprovar,
     "indexar": _indexar,
     "rodar": _rodar,
+    "filtro": _filtro,
+    "juncao": _juncao,
     "comparar": _comparar,
     "tabela": _tabela,
     "resumo": _resumo,

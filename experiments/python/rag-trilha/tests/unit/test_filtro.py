@@ -6,6 +6,7 @@ from collections import Counter
 
 import numpy as np
 import pytest
+
 from rag_trilha.banco.filtro import (
     contar_leis,
     escolher_filtros,
@@ -15,7 +16,6 @@ from rag_trilha.banco.filtro import (
     registro_da_pergunta,
     resumir,
 )
-
 from rag_trilha.busca import Indice
 
 

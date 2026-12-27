@@ -38,7 +38,7 @@ class BancoFalso:
     def carga_atual(self) -> str | None:
         return (self.estado.get(self.nome) or {}).get("configuracao")
 
-    def carregar(self, ids: list[str], matriz: np.ndarray, metadados: list[dict], *, configuracao: str) -> dict:
+    def carregar(self, ids: list[str], matriz: np.ndarray, metadados: list[dict], *, configuracao: str, fonte: dict | None = None) -> dict:
         self.estado[self.nome] = {
             "configuracao": configuracao,
             "indice": Indice(list(ids), np.asarray(matriz, dtype=np.float32), [m["ordem"] for m in metadados]),
