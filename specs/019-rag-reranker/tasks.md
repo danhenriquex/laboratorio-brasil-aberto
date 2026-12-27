@@ -205,3 +205,7 @@ Issues criadas em 2026-12-27, no projeto 6, com as labels `agentic` e `R4`. Cada
 | Opcionais (50 candidatos e ColBERT) | #590 | T014 #591, T015 #592 |
 | US3 (hipótese conferida e o que vai para o produto) | #593 | T016 #594, T017 #595, T018 #596 |
 | Fechamento | #597 | T019 #598, T020 #599, T021 #600, T022 #601, T023 #602 |
+
+## Phase 8: Convergence
+
+- [x] T024 Pôr o MRR no `comparar` (`P/src/rag_trilha/comparacao.py`), no total e por tipo, ao lado do recall e do nDCG@10, com teste per FR-009 (partial)
