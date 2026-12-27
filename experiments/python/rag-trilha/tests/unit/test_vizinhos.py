@@ -73,3 +73,13 @@ def test_o_empate_de_arredondamento_na_fronteira_nao_conta_como_perda():
     # repetido não conta duas vezes
     assert vizinhos_em_comum(EXATO[:29] + ["d0"], EXATO, 30, notas, TOLERANCIA_EMPATE) == pytest.approx(29 / 30)
     assert TOLERANCIA_EMPATE == 1e-6
+
+
+def test_o_espaco_conta_os_blocos_ocupados_e_nao_o_tamanho_aparente(tmp_path):
+    from rag_trilha.banco.medidas import tamanho_do_diretorio
+
+    (tmp_path / "cheio.bin").write_bytes(b"x" * 100_000)
+    with (tmp_path / "esparso.bin").open("wb") as f:  # como o WAL do Qdrant: 32 MB aparentes, quase nada ocupado
+        f.truncate(32 * 1024 * 1024)
+    tamanho = tamanho_do_diretorio(tmp_path)
+    assert 100_000 <= tamanho < 1_000_000

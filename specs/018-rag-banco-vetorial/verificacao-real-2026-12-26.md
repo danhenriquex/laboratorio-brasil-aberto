@@ -207,3 +207,43 @@ Cada configuração rodou duas vezes, com medidas iguais nas duas (SC-003). As c
   - O índice ganha da varredura dentro do banco, mas ainda perde do NumPy em memória.
 
 **Desligado:** `down -v`, o diretório `dados/bancos/pgvector` apagado e o `docker ps` vazio.
+
+## T011 · Qdrant: exato, padrão e HNSW forçado
+
+Cada configuração rodou duas vezes sobre a mesma carga, com medidas iguais nas duas (SC-003).
+
+### O espaço: blocos ocupados, não tamanho aparente (correção no meio da tarefa)
+
+- **O problema:** a primeira carga registrou 587 MB para o exato e o padrão, e 474 MB para o HNSW.
+  - O `du` mostrou 64 MB ocupados e 452 MB aparentes: o Qdrant pré-aloca arquivos **esparsos** de 32 MB, como o WAL (`wal/open-1`, `open-2`) e o `payload_storage/page_0.dat` de cada segmento.
+  - O adaptador também somava a coleção de controle `carga`.
+- **A correção:**
+  - `tamanho_do_diretorio` passa a contar os blocos alocados (`st_blocks × 512`), como o `du`, com um teste de arquivo esparso;
+  - o Qdrant mede só `collections/trechos`.
+- **O que foi refeito:** as 6 rodadas da primeira tentativa foram apagadas e as cargas e rodadas refeitas. Os números abaixo são da segunda.
+
+### Resultados
+
+| configuração | rodadas | vetores no grafo | vizinhos em comum 30 / 100 (crus) | recall 2.000 / 4.000 | latência p50 / p95 | espaço | memória em repouso |
+|---|---|---|---|---|---|---|---|
+| `s1-qdrant-exato` | `022259`, `022301` | 0 | 1,000 / 1,000 (0,912 / 0,965) | 0,754 / 0,939 | 6,7 / 8,2 ms | 66,1 MB | 471 MB |
+| `s1-qdrant-padrao` | `022323`, `022324` | **0** | 1,000 / 1,000 (0,906 / 0,967) | 0,754 / 0,939 | 6,6 / 8,4 ms | 66,1 MB | 483 MB |
+| `s1-qdrant-hnsw` | `022349`, `022350` | 1.910 | **0,997 / 0,999** (0,903 / 0,961) | **0,743 / 0,928** | 5,8 / 6,8 ms | 60,9 MB | 495 MB |
+
+- **Os pareados contra a exata do pgvector:**
+  - o exato e o padrão empatam nas 59 perguntas (p = 1,000);
+  - o HNSW perde uma, a **cc-10**, e empata 58 (p = 1,000; −0,011 [−0,034; +0,000]).
+- **O padrão é exato:** confirma a research R4 e a T003. Com 1.910 vetores em 4 segmentos, nenhum passa do `indexing_threshold` de 10.000 KB, e o grafo não é montado (0 no grafo). O padrão do Qdrant, nesse tamanho, é a busca exata, como o do pgvector (T010).
+- **O exato do Qdrant leva 6,7 ms**, contra 25,6 ms da varredura do pgvector. Os dois varrem os 1.910 vetores, mas o Qdrant guarda float32 contíguo e responde por REST com JSON, enquanto o pgvector lê as tuplas e manda o vetor da pergunta como texto. A US2 separa o tempo de dentro do banco.
+- **O HNSW forçado:**
+  - perde menos que o do pgvector: 0,997 contra 0,988 nos 30, e 0,999 contra 0,979 nos 100;
+  - só 5 das 69 perguntas têm perda real nos 30, a pior com 0,99 (caso concreto).
+
+  Diferenças de construção que explicam a vantagem: `ef_construct` 100 contra 64, e uma busca que, pelo padrão do Qdrant, olha ao menos `ef_construct` candidatos, contra o `ef_search` 40 do pgvector.
+- **A cc-10 de novo, pelo desempate.** Os vizinhos em comum dela dão 1,000. A perda é a mesma do pgvector HNSW: um gêmeo idêntico de outro artigo no lugar do dispositivo do art. 252.
+  - O recall dela depende de qual gêmeo cada banco escolhe.
+  - Na primeira montagem do grafo (a tentativa apagada), o HNSW tinha dado 0,754 e 0,939. Na segunda, 0,743 e 0,928.
+  - **O grafo do Qdrant não é determinístico entre montagens** (indexação paralela). Dentro de uma montagem, as duas rodadas são idênticas.
+- **As listas de artigos mudam em 48 a 51 perguntas** contra a exata do pgvector, mesmo no exato do Qdrant. É sempre o desempate entre gêmeos, porque o Qdrant não desempata pela ordem.
+- **Memória em repouso:** 470 a 495 MB, contra 62 a 78 MB do pgvector.
+- **Desligado:** `down -v`, o diretório `dados/bancos/qdrant` apagado e o `docker ps` vazio.

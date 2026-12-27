@@ -132,7 +132,7 @@ description: "Lista de tarefas do S1 — Onde guardar os vetores: pgvector, Chro
   - `comparar` cada uma com a exata em `vector` e com a densa do R3;
   - registrar quantos vizinhos o HNSW padrão devolveu (o achado possível do `ef_search` 40) e quantos artigos a entrega encheu;
   - desligar o banco e registrar.
-- [ ] T011 [US1] **Qdrant** (verificação real, sem custo):
+- [x] T011 [US1] **Qdrant** (verificação real, sem custo):
   - rodar duas vezes cada uma: `s1-qdrant-exato`, `s1-qdrant-padrao` e `s1-qdrant-hnsw`;
   - registrar o `indexed_vectors_count` de cada carga: se o padrão montou o grafo ou buscou de forma exata;
   - comparar com a densa do R3; desligar o banco e registrar.

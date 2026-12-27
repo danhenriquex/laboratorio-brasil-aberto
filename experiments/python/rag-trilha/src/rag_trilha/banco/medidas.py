@@ -62,7 +62,11 @@ def memoria_do_conteiner(servico: str, executar: Callable = subprocess.run) -> f
 
 
 def tamanho_do_diretorio(pasta) -> int:
-    """Os bytes dos arquivos de um diretório de dados do banco (Qdrant e ChromaDB, research R6 do S1)."""
+    """Os bytes ocupados no disco por um diretório de dados do banco (Qdrant e ChromaDB, research R6 do S1).
+
+    Conta os blocos alocados, como o `du`, e não o tamanho aparente: o Qdrant pré-aloca arquivos esparsos de 32 MB (o WAL
+    e as páginas de payload), e o tamanho aparente dava 587 MB para uns 60 MB ocupados (T011).
+    """
     from pathlib import Path
 
-    return sum(f.stat().st_size for f in Path(pasta).rglob("*") if f.is_file())
+    return sum(f.stat().st_blocks * 512 for f in Path(pasta).rglob("*") if f.is_file())

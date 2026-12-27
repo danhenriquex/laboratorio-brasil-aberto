@@ -35,7 +35,7 @@ PRAZO_S = 30
 PRAZO_INDICE_S = 300
 ESPERA_GRAVACAO_S = 6  # o flush_interval_sec padrão é 5: espera o disco refletir a carga antes de medir o espaço
 ESPERA_MEMORIA_S = 10
-DIR_DADOS = Path("dados") / "bancos" / "qdrant"
+DIR_DADOS = Path("dados") / "bancos" / "qdrant" / "collections" / COLECAO  # só a coleção dos vetores, sem a de controle
 
 
 def parametros_colecao(config: ConfigBanco, dimensao: int) -> dict:
