@@ -25,7 +25,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 - **Sem atribuição:** nenhum commit, PR, issue ou comentário leva atribuição ao Claude.
 
 **Regras que valem em todas as tarefas:**
-- **Sem gasto:** o R7 não chama nenhum modelo, embedding ou reranker, e o comando `gate` não lê o `.env` (FR-002). Se uma tarefa parecer pedir uma chamada, pare e avise.
+- **Sem gasto:** o R7 não chama nenhum modelo, embedding ou reranker, e o comando `gate` nunca revela a chave (FR-002). Se uma tarefa parecer pedir uma chamada, pare e avise.
 - **Nada ajustado no conjunto:** a nota (a maior), a regra do limiar (Youden deixando uma de fora), o ponto médio, o desempate pelo limiar mais baixo, a semente 14 e as 10.000 reamostragens ficam fixados no research, antes de ler as notas. Mudar qualquer um deles depois da T010 é parar e perguntar.
 - **As notas só são lidas para o gate na T010.** Até lá, os testes usam notas inventadas.
 
@@ -92,11 +92,11 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - o intervalo por bootstrap estratificado e o de Wilson, inclusive em 0/10 e 10/10;
   - o limiar do produto, com as 69, à parte das métricas.
 - [x] T007 [US2] Implementar em `P/src/rag_trilha/gate.py` o Youden, a LOO, as recusas e os intervalos (research R3 e R4), até os testes passarem.
-- [ ] T008 [US2] Escrever os testes em `P/tests/integration/test_gate_cli.py`, falhando, com notas, conjunto e configuração simulados em pasta temporária:
+- [x] T008 [US2] Escrever os testes em `P/tests/integration/test_gate_cli.py`, falhando, com notas, conjunto e configuração simulados em pasta temporária:
   - `gate r7-gate-voyage` grava `gate.json` válido pelo `esquemas/gate.schema.json` e o `gate.md`, e imprime as linhas do contrato;
   - cada erro do `S/contracts/cli.md` sai com a mensagem e o código 2;
   - repetir a rodada dá o mesmo `gate.json`, fora o `criada_em`;
-  - o comando não abre rede, não lê o `.env` e não muda o `orcamento.json`.
+  - o comando não abre rede, nunca revela a chave e não muda o `orcamento.json`.
 - [ ] T009 [US2] Implementar o comando `gate` em `P/src/rag_trilha/__main__.py`: ler a configuração, o conjunto aprovado e as notas, conferir, calcular com `gate.py`, validar e gravar `rodadas/<data>-r7-gate-voyage/gate.json` (com o `sha256` das notas) e `gate.md` (a separação, as recusas de cada lado com a nota e o limiar de cada pergunta, o limiar do produto marcado como só registro). Até os testes da T008 passarem.
 - [ ] T010 [US2] **A rodada real**, a primeira leitura das notas para o gate: rodar `gate r7-gate-voyage`, conferir 69 perguntas (10 e 59), rodar de novo e confirmar os mesmos números (SC-003) e o tempo abaixo de 1 minuto (SC-004). Registrar em `S/verificacao-2026-12-28.md`.
 

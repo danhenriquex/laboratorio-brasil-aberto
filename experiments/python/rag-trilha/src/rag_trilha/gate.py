@@ -25,6 +25,8 @@ _CAMPOS = ("notas", "nota", "limiar", "reamostragens", "semente")
 class ErroGate(Exception):
     """Configuração ou notas que não servem para o gate."""
 
+    saida = 2
+
 
 @dataclass(frozen=True)
 class ConfigGate:
@@ -208,6 +210,8 @@ def medir(linhas: Sequence[dict], *, reamostragens: int, semente: int) -> dict:
     """
     notas = [float(linha["nota"]) for linha in linhas]
     recusar = [linha["comportamento"] == NAO_ENCONTREI for linha in linhas]
+    if min(sum(recusar), len(recusar) - sum(recusar)) < 2:
+        raise ErroGate("o gate precisa de pelo menos duas perguntas de cada lado, para a LOO ter os dois grupos")
     limiares = limiares_loo(notas, recusar)
     perguntas = [
         dict(linha) | {"nota": nota, "limiar": limiar, "recusada": nota < limiar}
