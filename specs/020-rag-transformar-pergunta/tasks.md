@@ -147,7 +147,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 **Purpose**: o quickstart conferido, nada ligado, o resultado escrito e a trilha atualizada.
 
 - [x] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as transformações e as notas já existem), e corrigir o que divergir.
-- [ ] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede; nenhum processo do experimento rodando; o `orcamento.json` com o R5 abaixo de US$ 0,50 (SC-004); nenhuma chave nas transformações, notas, rodadas e orçamento. Registrar na verificação real.
+- [x] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede; nenhum processo do experimento rodando; o `orcamento.json` com o R5 abaixo de US$ 0,50 (SC-004); nenhuma chave nas transformações, notas, rodadas e orçamento. Registrar na verificação real.
 - [ ] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
