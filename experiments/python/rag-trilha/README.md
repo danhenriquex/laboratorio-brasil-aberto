@@ -56,6 +56,9 @@ Rode em `experiments/python/rag-trilha/`, com `uv run rag-trilha <comando>`.
 | `r4-voyage-artigo` e `r4-voyage-dispositivo` | R4: o mesmo com o `mongodb/rerank-3` (Voyage) pelo OpenRouter; o artigo é o escolhido |
 | `r4-colbert-artigo` | R4, opcional: o ColBERT do `BAAI/bge-m3` (late interaction), na máquina |
 | `r4-voyage-artigo-50` | R4, opcional: a Voyage lendo o artigo sobre os 50 primeiros |
+| `r5-reescrita`, `r5-multiplas` e `r5-hyde` | R5: o pequeno→grande com a pergunta transformada pelo `google/gemini-3.5-flash-lite` (prompts `r5-v1`), sem reranker; as múltiplas fundem a original e as três versões pela RRF (k 60) |
+| `r5-<técnica>-original` | R5: o mesmo com a Voyage lendo a pergunta original, reaproveitando as notas do `r4-voyage-artigo` |
+| `r5-<técnica>-transformada` | R5: o mesmo com a Voyage lendo o texto transformado; nas múltiplas, cada versão, com a maior nota para o artigo |
 
 A versão do prompt (`prompt.versao`) escolhe as instruções do redator e do juiz; as anteriores continuam no código, para reproduzir as rodadas gravadas.
 
@@ -208,6 +211,17 @@ O bloco `reranker` da configuração ([data-model](../../../specs/019-rag-rerank
   - nos comerciais, estima pelo pior caso (3 caracteres por token, com a pergunta contada em cada par), recusa o que passar do teto da configuração ou do que resta no orçamento, tenta de novo 3 vezes nos 429 e 5xx e lança o gasto no `orcamento.json`.
 - **`rodar --so-busca`** com reranker lê só as notas guardadas, sem chamar o modelo, e reordena os candidatos de forma estável (empate mantém a ordem da densa); do 31º em diante, a ordem é a da densa. Recusa notas incompletas ou de outra versão do corpus ou do conjunto. A rodada traz o bloco `reranker` e, em cada linha, a `ordem_densa`.
 - **Os adaptadores** importam `torch`, `sentence_transformers` e `transformers` só ao carregar, com 4 threads e lotes de 8. O ColBERT codifica cada artigo uma vez só. Nos testes, o reranker entra por uma fábrica (`main(..., fabrica_reranker=...)`), e o OpenRouter é simulado com `respx`.
+
+## A transformação da pergunta (R5)
+
+O bloco `transformacao` da configuração ([data-model](../../../specs/020-rag-transformar-pergunta/data-model.md)) diz a técnica (`reescrita`, `multiplas` ou `hyde`), o prompt, o modelo, as versões, o `k_rrf` das múltiplas, o raciocínio (`effort: minimal`, porque o provedor não deixa desligar), o preço e o teto. Modelos Qwen são recusados.
+
+- **`transformar`** chama o modelo uma vez por pergunta com essenciais e grava `transformacoes/<técnica>-<prompt>-<modelo>.json`, no contrato [`transformacoes.schema.json`](../../../specs/020-rag-transformar-pergunta/contracts/transformacoes.schema.json):
+  - grava a cada pergunta e retoma de onde parou; o Markdown da resposta é tirado no código, e um formato errado tenta de novo uma vez e cai para a pergunta original;
+  - estima o pior caso (`max_tokens` inteiro na saída), recusa sem chamar o que passar do teto ou do que resta no orçamento, tenta de novo com espera de 2 s e 8 s nos erros passageiros e lança o gasto mesmo na falha;
+  - depois vetoriza os textos com o embedding da configuração, em `dados/vetores/<modelo>/transformacoes/`, com o sha256 guardado. As três formas de uma técnica dividem o mesmo arquivo.
+- **`rodar --so-busca`** busca com o vetor do texto transformado no lugar do da pergunta (nas múltiplas, a RRF da original e das versões) e grava o bloco `transformacao` na rodada, com o tempo e o custo por mil perguntas de cada etapa. Recusa transformações incompletas ou vetores que não batem com o sha256.
+- **`reranquear`** com transformação tira os candidatos da busca transformada e lê a pergunta original ou o texto transformado (`reranker.pergunta`). Com `reranker.reaproveitar`, os pares (pergunta original, artigo) já pagos nessas notas vêm sem chamada, só com o mesmo reranker e versão; o custo deles entra na rodada pelo que custaram na origem.
 
 ## Variáveis
 
