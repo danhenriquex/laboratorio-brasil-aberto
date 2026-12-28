@@ -523,19 +523,32 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** as métricas de busca e de resposta do R0, e o custo de gerar o contexto dos 2.453 dispositivos, que acontece uma vez por versão do corpus.
 
-**Situação:** não será medido, por decisão de quem estuda em 2026-12-27, ao encurtar a trilha. O pai e filho já foi medido no R2 e resolveu as sanções repetidas, e o R4 e o R5 mostraram que todos os essenciais já estão nos 30. Um contexto escrito no trecho dificilmente muda isso. **Gatilho para medir:** o recall@30 cair abaixo de 1,000, ou um corpus com várias leis, em que "de que norma é este trecho" passa a importar.
+**Situação:** não será medido, por decisão de quem estuda em 2026-12-27, ao encurtar a trilha. O pai e filho já foi medido no R2 e resolveu as sanções repetidas, e o R4 e o R5 mostraram que todos os essenciais já estão nos 30. Um contexto escrito no trecho dificilmente muda isso. **Gatilho para medir:** o recall@30 cair abaixo de 1,000, ou um corpus com várias leis, em que "de que norma é este trecho" passa a importar. No backlog: [#641](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/641).
 
 ## R7, gate de abstenção
 
 **Conceito.** O modelo tende a responder mesmo sem evidência. O gate decide, antes de gerar, se o que foi recuperado basta para responder: por uma nota mínima da busca ou do reranker, ou por um juiz que lê a pergunta e os trechos. Sem evidência, a resposta é "não encontrei", com o que o serviço cobre (como no E10).
 
-**O que muda:** sem gate, gate por nota mínima e gate por juiz. **Fixo:** o melhor do R1 ao R6.
+**Escopo enxuto, por decisão de quem estuda em 2026-12-28:** só o gate por nota mínima do reranker, medido nas notas da Voyage já guardadas no R4 (`notas/r4-voyage-artigo.json`), sem chamada nova e sem custo.
 
-**Como medir:** a abstenção correta nas perguntas fora do escopo e de caso concreto, e o custo dela nas perguntas respondíveis: quantas passam a ser recusadas sem motivo.
+**O que muda:** sem gate contra gate pela maior nota da Voyage entre os 30. **Fixo:** a configuração do R4 (artigo inteiro, Voyage relendo os 30, sem transformação da pergunta).
 
-**Hipótese de quem estuda:** a registrar (ver a "Discussão em andamento").
+**Como medir:**
+- quantas das 10 perguntas fora do escopo o gate recusa (abstenção correta);
+- quantas das 59 que pedem resposta (46 para responder e 13 de caso concreto, que pedem citar e delimitar) ele recusa sem motivo;
+- o limiar nunca é ajustado no conjunto inteiro: vem de validação cruzada, e o número relatado é o das perguntas deixadas de fora.
 
-**Situação:** a seguir. É o último passo medido antes da nota para o produto.
+**Fica no backlog** ([#642](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/642)): o gate por juiz e a medição da resposta com o gate, que pedem o redator e o juiz do R0 de novo e são pagos.
+
+**Hipótese de quem estuda** (2026-12-28, antes de olhar as notas):
+- **separação:** a maior nota separa só em parte. As 10 fora do escopo são de trânsito, e o CTB que a Voyage acha para elas fica perto do assunto; a nota delas se mistura com a das paráfrases e das de vários saltos. AUC entre 0,75 e 0,85;
+- **recusas:** com o limiar da validação cruzada, o gate recusa de 4 a 6 das 10 fora do escopo e de 2 a 5 das 59 sem motivo, a maior parte em caso concreto e paráfrase;
+- **limiar:** escolhido deixando uma pergunta de fora, pelo maior índice de Youden nas outras 68, e aplicado à que ficou de fora; com só 10 fora do escopo, o resultado vem com o intervalo de confiança por reamostragem;
+- **critério para o produto:** adotar o gate se ele recusar pelo menos 5 das 10 fora do escopo e no máximo 2 das 59 (≈ 3%). Abaixo disso, o "não encontrei" continua com o redator, e o gate por juiz ([#642](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/642)) vira o candidato quando o chat existir. Em tema jurídico, inventar pesa mais que recusar, mas recusar o que tem resposta também tira a confiança no produto.
+
+**Medida principal:** as recusas certas (das 10) e as recusas sem motivo (das 59), na validação cruzada, com a AUC ao lado.
+
+**Situação:** em andamento, na spec [`021-rag-gate-abstencao`](../specs/021-rag-gate-abstencao/spec.md). É o último passo medido antes da nota para o produto.
 
 ## R8, RAG agêntico
 
@@ -545,7 +558,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** as métricas de resposta do R0, sobretudo nas perguntas de várias normas, e o número de chamadas, a latência e o custo por pergunta.
 
-**Situação:** adiado, por decisão de quem estuda em 2026-12-27. Fica para depois de o chat do produto existir, se as perguntas reais de várias normas pedirem mais de uma busca.
+**Situação:** adiado, por decisão de quem estuda em 2026-12-27. Fica para depois de o chat do produto existir, se as perguntas reais de várias normas pedirem mais de uma busca. No backlog: [#643](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/643).
 
 ## R9 e S2, GraphRAG e onde guardar o grafo: Neo4j e Postgres
 
@@ -571,7 +584,7 @@ O GraphRAG guarda o corpus também como grafo, com os dispositivos e as normas c
 - o tamanho e a clareza das consultas;
 - o custo de manter o grafo a cada versão do corpus.
 
-**Situação:** adiado, por decisão de quem estuda em 2026-12-27. O grafo e o Neo4j são peças novas, e as perguntas de vários saltos já têm 0,800 com 2.000 caracteres no R4. Fica para depois de o chat existir, se as perguntas reais pedirem relações entre normas.
+**Situação:** adiado, por decisão de quem estuda em 2026-12-27. O grafo e o Neo4j são peças novas, e as perguntas de vários saltos já têm 0,800 com 2.000 caracteres no R4. Fica para depois de o chat existir, se as perguntas reais pedirem relações entre normas. No backlog: [#644](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/644).
 
 ## O que vai para o produto
 
@@ -707,7 +720,7 @@ A hipótese ficou na seção do R5, acima.
 
 **R5, fechada em 2026-12-28.** Dos cinco itens da hipótese, dois se confirmaram (a reescrita empata e o HyDE perde com o reranker lendo a transformada; o custo e o tempo), um em parte (menos de 0,01 com o reranker lendo a original vale para a reescrita e as múltiplas, não para o HyDE), um foi refutado (as múltiplas sem reranker foram as piores), e o critério do produto não foi atingido. A escolha foi não transformar a pergunta. A conclusão está na seção do R5, acima.
 
-**Trilha encurtada em 2026-12-27.** Depois do R5, só o R7 e a nota para o produto. O R6 não será medido, e o R8 e o R9 com S2 ficam para depois de o chat existir (o motivo está na seção de cada um).
+**Trilha encurtada em 2026-12-27.** Depois do R5, só o R7 enxuto e a nota para o produto. O R6, o complemento do R7, o R8 e o R9 com S2 viraram issues de backlog no board, cada uma com o gatilho para medir: [#641](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/641), [#642](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/642), [#643](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/643) e [#644](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/644).
 
 **R7, gate de abstenção, aberta em 2026-12-28.** É o primeiro passo desde o R0 que mede a resposta, e não só a busca. O conjunto tem três comportamentos esperados:
 
@@ -719,12 +732,14 @@ A hipótese ficou na seção do R5, acima.
 
 Hoje, com a Voyage, os 30 primeiros sempre trazem algum artigo, mesmo nas 10 perguntas fora do escopo: a busca nunca diz "não há nada". Quem decide é o redator, e no R0 ele errou dos dois lados. O juiz aceitava "não encontrei" quando a pergunta pedia resposta (25 de 59), e 22 erros eram da busca, escondidos atrás da recusa.
 
-As notas do R4 já guardam a nota da Voyage de cada par nas 69 perguntas. Um gate por nota mínima pode ser medido nelas sem chamada nova; o gate por juiz e a resposta pedem o redator e o juiz do R0 de novo, que são pagos.
+As notas do R4 já guardam a nota da Voyage de cada par nas 69 perguntas. O R7 enxuto mede só o gate por nota mínima nelas, sem chamada nova; o gate por juiz e a resposta com o gate ficaram no backlog ([#642](https://github.com/danhenriquex/laboratorio-brasil-aberto/issues/642)).
 
 Perguntas para a hipótese de quem estuda:
-1. A maior nota da Voyage separa as perguntas fora do escopo das respondíveis? Que limiar, e quantas respondíveis seriam recusadas sem motivo? O limiar não pode ser ajustado no conjunto: ou vem de antes, ou de validação cruzada.
-2. Um gate por juiz (um modelo lê a pergunta e os trechos e diz se bastam) ganha do gate por nota? Quanto custa em tempo e dinheiro por pergunta?
-3. O que pesa mais no produto: responder uma pergunta fora do escopo (inventar) ou recusar uma respondível? Quantas recusas sem motivo são aceitáveis para cada invenção evitada?
+1. A maior nota da Voyage separa as perguntas fora do escopo das que pedem resposta? As 10 fora do escopo são todas de trânsito (cadeirinha, IPVA, estacionamento, seguro obrigatório), perto do CTB.
+2. Com o limiar escolhido por validação cruzada, quantas das 10 o gate recusa, e quantas das 59 recusa sem motivo?
+3. O que pesa mais no produto: responder uma pergunta fora do escopo (inventar) ou recusar uma respondível? Quantas recusas sem motivo são aceitáveis para cada invenção evitada? Isso define o critério para adotar o gate.
+
+A hipótese ficou na seção do R7, acima.
 
 ## Como retomar
 
