@@ -1,11 +1,21 @@
-"""O gate de abstenção do R7 (gate.py): a configuração e a conferência das notas (T002)."""
+"""O gate de abstenção do R7 (gate.py): a configuração e a conferência das notas (T002), e a separação (T004)."""
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 import yaml
 
-from rag_trilha.gate import ConfigGate, ErroGate, conferir_notas
+from rag_trilha.gate import (
+    ConfigGate,
+    ErroGate,
+    auc,
+    auc_ic95,
+    conferir_notas,
+    distribuicao,
+    indices_estratificados,
+    maior_nota,
+)
 from tests.conftest import PROJETO
 
 CORPUS = "corpus-x"
@@ -95,3 +105,86 @@ def test_pergunta_sem_pares():
     notas["perguntas"][1]["pares"] = []
     with pytest.raises(ErroGate, match="faltam notas para: b"):
         conferir_notas(notas, nome="n", versao_corpus=CORPUS, versao_conjunto=1, ids=["a", "b"])
+
+
+# --- a maior nota (US1) -----------------------------------------------------------------------------------------
+
+
+def test_maior_nota_com_o_artigo_e_o_corte():
+    pergunta = {"pergunta": "a", "pares": [
+        {"id": "1", "artigo": "art1", "nota": 0.20, "cortado": False},
+        {"id": "2", "artigo": "art2", "nota": 0.71, "cortado": True},
+        {"id": "3", "artigo": "art3", "nota": 0.40, "cortado": False},
+    ]}
+    assert maior_nota(pergunta) == {"nota": 0.71, "artigo": "art2", "cortado": True}
+
+
+def test_maior_nota_empatada_fica_com_o_primeiro_par():
+    pergunta = {"pergunta": "a", "pares": [
+        {"id": "1", "artigo": "art9", "nota": 0.5, "cortado": False},
+        {"id": "2", "artigo": "art1", "nota": 0.5, "cortado": False},
+    ]}
+    assert maior_nota(pergunta)["artigo"] == "art9"
+
+
+# --- a AUC (US1) ------------------------------------------------------------------------------------------------
+
+
+def test_auc_com_separacao_perfeita():
+    assert auc([0.1, 0.2], [0.5, 0.6, 0.9]) == 1.0
+
+
+def test_auc_ao_contrario():
+    assert auc([0.8, 0.9], [0.1, 0.2]) == 0.0
+
+
+def test_auc_com_notas_iguais():
+    assert auc([0.5, 0.5], [0.5, 0.5, 0.5]) == 0.5
+
+
+def test_auc_conta_empate_como_meio():
+    # pares (fora, resposta): (0,2 × 0,2) empate = 0,5; (0,2 × 0,6) = 1; (0,7 × 0,2) = 0; (0,7 × 0,6) = 0
+    assert auc([0.2, 0.7], [0.2, 0.6]) == pytest.approx(1.5 / 4)
+
+
+def test_auc_sem_um_dos_grupos():
+    with pytest.raises(ErroGate, match="a AUC precisa dos dois grupos"):
+        auc([], [0.1])
+
+
+def test_reamostragem_estratificada_mantem_cada_grupo():
+    fora, resposta = indices_estratificados(3, 7, reamostragens=50, semente=14)
+    assert fora.shape == (50, 3) and resposta.shape == (50, 7)
+    assert fora.min() >= 0 and fora.max() < 3
+    assert resposta.min() >= 0 and resposta.max() < 7
+
+
+def test_reamostragem_com_a_mesma_semente_repete():
+    a = indices_estratificados(3, 7, reamostragens=20, semente=14)
+    b = indices_estratificados(3, 7, reamostragens=20, semente=14)
+    assert all(np.array_equal(x, y) for x, y in zip(a, b, strict=True))
+
+
+def test_intervalo_da_auc():
+    fora, resposta = [0.1, 0.3, 0.55], [0.2, 0.5, 0.6, 0.7, 0.9]
+    baixo, alto = auc_ic95(fora, resposta, reamostragens=2_000, semente=14)
+    assert 0.0 <= baixo <= auc(fora, resposta) <= alto <= 1.0
+    assert auc_ic95(fora, resposta, reamostragens=2_000, semente=14) == [baixo, alto]
+
+
+def test_intervalo_da_auc_com_separacao_perfeita_e_um_ponto():
+    assert auc_ic95([0.1, 0.2], [0.5, 0.6], reamostragens=200, semente=14) == [1.0, 1.0]
+
+
+# --- a distribuição (US1) ---------------------------------------------------------------------------------------
+
+
+def test_distribuicao_por_grupo():
+    linhas = [
+        {"tipo": "literal", "nota": 0.9}, {"tipo": "literal", "nota": 0.7}, {"tipo": "literal", "nota": 0.8},
+        {"tipo": "fora_do_escopo", "nota": 0.2}, {"tipo": "fora_do_escopo", "nota": 0.4},
+    ]
+    assert distribuicao(linhas, "tipo") == {
+        "fora_do_escopo": {"n": 2, "minimo": 0.2, "mediana": pytest.approx(0.3), "maximo": 0.4},
+        "literal": {"n": 3, "minimo": 0.7, "mediana": 0.8, "maximo": 0.9},
+    }
