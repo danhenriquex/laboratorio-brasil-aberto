@@ -472,8 +472,9 @@ class _DensaTransformada(_Buscador):
     """A densa com o vetor do texto transformado no lugar do da pergunta; nas múltiplas, a RRF da original e das versões (R5)."""
 
     def __init__(self, densa: _Densa, config: ConfigTransformacao, dados: dict, vetores: dict, caminho: Path, ordem: dict,
-                 custo_reranker: float | None) -> None:
+                 custo_reranker: float | None, pergunta_lida: str | None = None) -> None:
         self.densa = densa
+        self.pergunta_lida = pergunta_lida
         self.config = config
         self.dados = dados
         self.vetores = vetores
@@ -496,7 +497,8 @@ class _DensaTransformada(_Buscador):
             raise ErroRodada(str(erro)) from None
         ordem = {t.id: t.ordem for t in Divisao("artigo").dividir(corpus)}
         custo_reranker = reordenador.resumo()["custo_mil_perguntas_usd"] if reordenador else None
-        return cls(densa, config, dados, vetores, caminho, ordem, custo_reranker)
+        pergunta_lida = reordenador.config.pergunta if reordenador else None
+        return cls(densa, config, dados, vetores, caminho, ordem, custo_reranker, pergunta_lida)
 
     def entrada(self, pergunta):
         original = self.densa.entrada(pergunta)
@@ -541,6 +543,8 @@ class _DensaTransformada(_Buscador):
         if self.config.tecnica == "multiplas":
             hyde = " e do HyDE" if self.config.inclui_hyde else ""
             bloco["regra_multiplas"] = f"RRF k = {self.config.k_rrf} da original e das {self.config.versoes} versões{hyde}"
+            if self.pergunta_lida == "transformada":
+                bloco["regra_multiplas"] += f"; o reranker dá ao artigo {REGRA_VERSOES}"
         return {"transformacao": bloco}
 
 
@@ -695,6 +699,9 @@ class _DensaBanco(_Buscador):
         self.banco.fechar()
 
 
+REGRA_VERSOES = "a maior nota entre as versões e a original"
+
+
 class _Reordenador:
     """Os primeiros artigos da densa reordenados pelas notas guardadas do reranker (R4)."""
 
@@ -736,6 +743,14 @@ class _Reordenador:
         custo = self.notas["custo"]["usd"]
         conteudo = self.caminho.read_bytes()
         arquitetura = {"arquitetura": self.config.arquitetura} if self.config.arquitetura else {}
+        # R5: os pares reaproveitados contam pelo que custaram nas notas de origem, para o custo ser o do produto
+        custo += sum(p.get("custo_reaproveitado_usd", 0.0) for p in perguntas)
+        lida = self.notas["reranker"].get("pergunta")
+        r5 = {}
+        if lida is not None:
+            r5 = {"pergunta": lida, "reaproveitados": sum(bool(par.get("reaproveitado")) for p in perguntas for par in p["pares"])}
+            if any("versao" in par for p in perguntas for par in p["pares"]):
+                r5["regra_versoes"] = REGRA_VERSOES
         return {
             "modelo": self.config.modelo,
             "fornecedor": self.config.fornecedor,
@@ -749,6 +764,7 @@ class _Reordenador:
             "cortados": sum(par["cortado"] for p in perguntas for par in p["pares"]),
             "latencia_ms": _percentis([p["latencia_ms"] for p in perguntas]),
             "custo_mil_perguntas_usd": round(custo / len(perguntas) * 1000, 6),
+            **r5,
         }
 
 

@@ -1,6 +1,6 @@
 {
   "teto_total_usd": 2.0,
-  "gasto_usd": 0.405246,
+  "gasto_usd": 0.571913,
   "lancamentos": [
     {
       "rodada": "2026-12-23-193646-r0-ponto-de-partida",
@@ -181,6 +181,48 @@
       "rodada": "transformar:hyde-r5-v1-gemini-3.5-flash-lite:vetores:2026-12-27T19:40:37+00:00",
       "custo_usd": 0.0011006,
       "tokens_entrada": 5503,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-reescrita-original:2026-12-27T20:12:54+00:00",
+      "custo_usd": 0.0063862000000000025,
+      "tokens_entrada": 127724,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-multiplas-original:2026-12-27T20:13:33+00:00",
+      "custo_usd": 0.005305450000000001,
+      "tokens_entrada": 106109,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-hyde-original:2026-12-27T20:14:18+00:00",
+      "custo_usd": 0.011637250000000002,
+      "tokens_entrada": 232745,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-reescrita-transformada:2026-12-27T20:15:23+00:00",
+      "custo_usd": 0.030757549999999995,
+      "tokens_entrada": 615151,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-hyde-transformada:2026-12-27T20:16:27+00:00",
+      "custo_usd": 0.03842840000000001,
+      "tokens_entrada": 768568,
+      "tokens_saida": 0,
+      "fonte": "provedor"
+    },
+    {
+      "rodada": "reranquear:r5-multiplas-transformada:2026-12-27T20:19:41+00:00",
+      "custo_usd": 0.07415229999999999,
+      "tokens_entrada": 1483046,
       "tokens_saida": 0,
       "fonte": "provedor"
     }

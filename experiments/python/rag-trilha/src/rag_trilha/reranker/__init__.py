@@ -13,6 +13,7 @@ from rag_trilha.orcamento import Custo
 
 FORNECEDORES = ("local", "openrouter", "falso")
 LEITURAS = ("artigo", "dispositivo")
+PERGUNTAS_LIDAS = ("original", "transformada")  # R5: o que o reranker lê no lugar da pergunta
 ARQUITETURAS = ("cross_encoder", "colbert")  # sem a chave, cross-encoder
 
 
@@ -32,6 +33,8 @@ class ConfigReranker:
     preco_por_milhao: float | None = None
     teto_usd: float | None = None
     arquitetura: str | None = None  # "colbert" para o late interaction; None é o cross-encoder
+    pergunta: str = "original"  # R5: a original ou o texto transformado
+    reaproveitar: str | None = None  # R5: as notas de onde vêm os pares (pergunta original, artigo) já pagos
 
     @classmethod
     def da_configuracao(cls, bloco: dict | None) -> ConfigReranker | None:
@@ -72,7 +75,13 @@ class ConfigReranker:
             raise ErroReranker("o colbert roda na máquina: use fornecedor local")
         if arquitetura == "cross_encoder":
             arquitetura = None
-        return cls(modelo, fornecedor, leitura, candidatos, limite, preco, teto, arquitetura)
+        pergunta = bloco.get("pergunta", "original")
+        if pergunta not in PERGUNTAS_LIDAS:
+            raise ErroReranker(f"reranker.pergunta precisa ser {' ou '.join(PERGUNTAS_LIDAS)}")
+        reaproveitar = bloco.get("reaproveitar")
+        if reaproveitar is not None and (not isinstance(reaproveitar, str) or not reaproveitar.strip()):
+            raise ErroReranker("reranker.reaproveitar precisa ser o nome de uma configuração com notas")
+        return cls(modelo, fornecedor, leitura, candidatos, limite, preco, teto, arquitetura, pergunta, reaproveitar)
 
     def como_dict(self) -> dict:
         return {k: v for k, v in asdict(self).items() if v is not None}

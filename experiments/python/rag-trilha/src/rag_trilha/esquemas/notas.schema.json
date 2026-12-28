@@ -57,7 +57,8 @@
             }
           },
           "latencia_ms": {"type": "number", "minimum": 0},
-          "custo_usd": {"type": "number", "minimum": 0}
+          "custo_usd": {"type": "number", "minimum": 0},
+          "custo_reaproveitado_usd": {"type": "number", "minimum": 0, "description": "R5: o que os pares reaproveitados custaram nas notas de origem, pela fração dos pares"}
         }
       }
     },
