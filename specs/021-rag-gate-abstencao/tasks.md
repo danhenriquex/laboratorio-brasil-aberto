@@ -75,7 +75,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - a AUC de Mann–Whitney: 1 com separação perfeita, 0,5 com notas iguais, empate valendo meio;
   - o bootstrap estratificado: toda reamostragem mantém o número de cada grupo; a mesma semente dá o mesmo intervalo;
   - o mínimo, a mediana e o máximo por comportamento e por tipo.
-- [ ] T005 [US1] Implementar em `P/src/rag_trilha/gate.py` a maior nota, a AUC, o intervalo e a distribuição (research R1 e R2), até os testes passarem.
+- [x] T005 [US1] Implementar em `P/src/rag_trilha/gate.py` a maior nota, a AUC, o intervalo e a distribuição (research R1 e R2), até os testes passarem.
 
 ---
 
