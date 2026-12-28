@@ -93,7 +93,7 @@ def test_a_configuracao_resumida_de_cada_busca(trilha):
     rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
     assert rodadas["r1-gemini"]["configuracao"] == {
         "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
-        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None, "reranker": None}
+        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None, "reranker": None, "transformacao": None}
     assert rodadas["r1-bge"]["configuracao"]["divisao"] == "dispositivo"  # o R0 e o R1 gravavam o trecho como texto
     assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
     assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}
@@ -223,9 +223,45 @@ def test_a_rodada_com_reranker_traz_o_reranker_o_tempo_e_o_custo_dele(trilha):
     Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
     rodadas = _por_id(resumo)
     assert rodadas["r4-voyage"]["configuracao"]["reranker"] == {
-        "modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "arquitetura": "cross_encoder", "leitura": "artigo", "candidatos": 30}
+        "modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "arquitetura": "cross_encoder", "leitura": "artigo", "candidatos": 30,
+        "pergunta": "original"}
     assert rodadas["r4-voyage"]["reranker_p50_ms"] == 883.901
     assert rodadas["r4-voyage"]["reranker_mil_perguntas_usd"] == 0.40223
     assert rodadas["r4-colbert"]["configuracao"]["reranker"]["arquitetura"] == "colbert"
     sem = rodadas["r1-gemini"]
     assert sem["configuracao"]["reranker"] is None and sem["reranker_p50_ms"] is None and sem["reranker_mil_perguntas_usd"] is None
+
+
+# --- R5: a transformação na configuração resumida, a pergunta lida, o tempo e o custo dela (T016 do R5) --------------
+
+
+def test_a_rodada_com_transformacao_traz_a_tecnica_a_pergunta_lida_o_tempo_e_o_custo(trilha):
+    reranker = {"modelo": "mongodb/rerank-3", "fornecedor": "openrouter", "versao": "rerank-3", "leitura": "artigo",
+                "candidatos": 30, "limite_tokens": 32000, "notas": {"arquivo": "notas/r5.json", "sha256": "0" * 64},
+                "pares_por_pergunta": {"media": 30, "menor": 30, "maior": 30}, "cortados": 0,
+                "latencia_ms": {"p50": 858.0, "p95": 1096.0}, "custo_mil_perguntas_usd": 0.445762,
+                "pergunta": "transformada", "reaproveitados": 0}
+    transformacao = {
+        "tecnica": "reescrita", "prompt": "r5-v1", "modelo": "google/gemini-3.5-flash-lite", "versao_modelo": "google/gemini-3.5-flash-lite",
+        "versoes": 1, "inclui_hyde": False, "arquivo": "transformacoes/x.json", "sha256": "0" * 64, "caiu_na_original": 0,
+        "latencia_ms": {"p50": 1522.539, "p95": 2124.717},
+        "custo_mil_perguntas_usd": {"transformacao": 0.120654, "embedding": 0.007251, "reranker": 0.445762, "total": 0.573667},
+    }
+    _rodada(trilha["dir_rodadas"], "r5-reescrita", {**GEMINI, "busca": "densa_exata"}, indice={"modelo": "google/gemini-embedding-2"})
+    caminho = trilha["dir_rodadas"] / "r5-reescrita" / "rodada.json"
+    rodada = json.loads(caminho.read_text(encoding="utf-8"))
+    caminho.write_text(json.dumps({**rodada, "reranker": reranker, "transformacao": transformacao}), encoding="utf-8")
+    referencias = {"passos": [*REFERENCIAS["passos"], {
+        "id": "R5", "titulo": "Transformar a pergunta", "pergunta": "Reescrever ajuda?", "results": "specs/020/RESULTS.md",
+        "escolha": None, "hipotese": [], "rodadas": [{"rodada": "r5-reescrita", "papel": "comparada"}]}]}
+    resumo = montar_resumo(referencias, **trilha)
+    Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
+    rodadas = _por_id(resumo)
+    r5 = rodadas["r5-reescrita"]
+    assert r5["configuracao"]["transformacao"] == {"tecnica": "reescrita", "modelo": "google/gemini-3.5-flash-lite", "prompt": "r5-v1", "versoes": 1}
+    assert r5["configuracao"]["reranker"]["pergunta"] == "transformada"
+    assert r5["transformacao_p50_ms"] == 1522.539
+    assert r5["transformacao_mil_perguntas_usd"] == 0.127905  # a transformação e o embedding do texto transformado
+    sem = rodadas["r1-gemini"]
+    assert sem["configuracao"]["transformacao"] is None
+    assert sem["transformacao_p50_ms"] is None and sem["transformacao_mil_perguntas_usd"] is None

@@ -336,3 +336,62 @@ def test_o_cabecalho_traz_as_colunas_do_r4(medidas):
     cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
     for rotulo in ("reranker", "leitura", "MRR", "reranker p50", "reranker por mil perguntas"):
         assert rotulo in cabecalho
+
+
+# --- R5: a transformação da pergunta, a pergunta lida, o tempo e o custo dela (T016 do R5) --------------------------
+
+TRANSFORMACAO = {
+    "tecnica": "reescrita", "prompt": "r5-v1", "modelo": "google/gemini-3.5-flash-lite", "versao_modelo": "google/gemini-3.5-flash-lite",
+    "versoes": 1, "inclui_hyde": False, "arquivo": "transformacoes/reescrita-r5-v1-gemini-3.5-flash-lite.json", "sha256": "0" * 64,
+    "caiu_na_original": 0, "latencia_ms": {"p50": 1522.5, "p95": 2124.7},
+    "custo_mil_perguntas_usd": {"transformacao": 0.120654, "embedding": 0.007251, "reranker": 0.445762, "total": 0.573667},
+}
+
+
+def _rodada_r5(pasta, nome, reranker, transformacao):
+    destino = _rodada_r4(pasta, nome, reranker)
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    rodada["transformacao"] = transformacao
+    (destino / "rodada.json").write_text(json.dumps(rodada), encoding="utf-8")
+    return destino
+
+
+def test_a_linha_traz_a_transformacao_a_pergunta_lida_o_tempo_e_o_custo(medidas, tmp_path):
+    _, indices = medidas
+    reranker = {**VOYAGE, "pergunta": "transformada", "reaproveitados": 0}
+    linha = linha_da_rodada(_rodada_r5(tmp_path / "r5", "r5-reescrita-transformada", reranker, TRANSFORMACAO), dir_indices=indices)
+    assert linha["transformacao"] == "reescrita (r5-v1, gemini-3.5-flash-lite)"
+    assert linha["pergunta_lida"] == "transformada"
+    assert linha["transformacao_p50"] == "1,5 s"
+    assert linha["transformacao_mil"] == "US$ 0,127905"  # a transformação e o embedding do texto transformado
+    assert linha["total_mil"] == "US$ 0,573667"
+
+
+def test_sem_reranker_a_pergunta_lida_e_traco_e_nas_multiplas_aparecem_as_versoes(medidas, tmp_path):
+    _, indices = medidas
+    multiplas = {**TRANSFORMACAO, "tecnica": "multiplas", "versoes": 3, "custo_mil_perguntas_usd": {
+        "transformacao": 0.173293, "embedding": 0.010275, "reranker": None, "total": 0.183568}}
+    destino = _rodada_r2(tmp_path / "r5", "r5-multiplas", "dispositivo", entrega="artigo")
+    rodada = json.loads((destino / "rodada.json").read_text(encoding="utf-8"))
+    (destino / "rodada.json").write_text(json.dumps({**rodada, "transformacao": multiplas}), encoding="utf-8")
+    linha = linha_da_rodada(destino, dir_indices=indices)
+    assert linha["transformacao"] == "multiplas, 3 versões (r5-v1, gemini-3.5-flash-lite)"
+    assert linha["pergunta_lida"] == "—"
+    assert linha["total_mil"] == "US$ 0,183568"
+
+
+def test_rodada_do_r4_le_a_original_e_rodada_sem_transformacao_tem_traco(medidas, tmp_path):
+    pastas, indices = medidas
+    linha = linha_da_rodada(_rodada_r4(tmp_path / "r4", "r4-voyage", VOYAGE), dir_indices=indices)
+    assert linha["pergunta_lida"] == "original"
+    assert linha["transformacao"] == "—" and linha["transformacao_p50"] == "—" and linha["transformacao_mil"] == "—"
+    assert linha["total_mil"] == "—"
+    sem = linha_da_rodada(pastas[1], dir_indices=indices)
+    assert sem["transformacao"] == "—" and sem["pergunta_lida"] == "—"
+
+
+def test_o_cabecalho_traz_as_colunas_do_r5(medidas):
+    pastas, indices = medidas
+    cabecalho = montar_tabela(pastas[:1], dir_indices=indices).splitlines()[0]
+    for rotulo in ("transformação", "pergunta lida", "transformação p50", "transformação por mil perguntas", "total por mil perguntas"):
+        assert rotulo in cabecalho

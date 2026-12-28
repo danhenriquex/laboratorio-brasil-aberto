@@ -125,8 +125,8 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Purpose**: as técnicas somadas e o segundo modelo. Saem primeiro se o timebox ou o orçamento apertar.
 
-- [ ] T014 Medir as múltiplas consultas com o HyDE como uma das versões (`r5-multiplas-hyde.yaml`, nas formas que valerem pela US1 e pela US2), com a estimativa aprovada antes. Registrar se as duas técnicas somam.
-- [ ] T015 Medir a reescrita com o `deepseek/deepseek-v4.1-flash-1214` (preço conferido na data), nas formas que valerem, com a estimativa aprovada antes. Registrar se o resultado depende do modelo que transforma.
+- [x] ~~T014 Medir as múltiplas consultas com o HyDE como uma das versões (`r5-multiplas-hyde.yaml`, nas formas que valerem pela US1 e pela US2), com a estimativa aprovada antes. Registrar se as duas técnicas somam.~~ **Não medida, por decisão do usuário em 2026-12-27:** com o reranker, nenhuma das três técnicas saiu do empate, e o recall@30 já era 1,000; somar técnicas ou trocar o modelo que transforma não muda esse limite.
+- [x] ~~T015 Medir a reescrita com o `deepseek/deepseek-v4.1-flash-1214` (preço conferido na data), nas formas que valerem, com a estimativa aprovada antes. Registrar se o resultado depende do modelo que transforma.~~ **Não medida, por decisão do usuário em 2026-12-27:** com o reranker, nenhuma das três técnicas saiu do empate, e o recall@30 já era 1,000; somar técnicas ou trocar o modelo que transforma não muda esse limite.
 
 ---
 
@@ -136,9 +136,9 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Independent Test**: `tabela`, `resumo` e `pagina` mostram a técnica, a forma de leitura e o custo de cada etapa; o `docs/dados/trilha-rag.json` tem o passo R5.
 
-- [ ] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py`, `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`: as colunas da técnica, da pergunta lida, da latência e do custo da transformação; o bloco `transformacao` na configuração do resumo e os dois campos novos da rodada; `—` e `null` nas rodadas sem transformação.
-- [ ] T017 [US3] Implementar em `P/src/rag_trilha/tabela.py`, `P/src/rag_trilha/resumo.py` e `P/src/rag_trilha/pagina.py`, com o contrato da trilha (`specs/017-rag-busca-hibrida/contracts/trilha.schema.json` e a cópia do pacote) atualizado, e gerar `S/tabela.md` com as referências e as rodadas do R5.
-- [ ] T018 [US3] Registrar o passo R5 em `P/referencias.yaml` (as rodadas de referência, a hipótese item a item com o número e o veredito, e a escolha) e gerar de novo `docs/dados/trilha-rag.json` com `rag-trilha resumo` e `docs/painel/trilha-rag.html` com `rag-trilha pagina`.
+- [x] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py`, `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`: as colunas da técnica, da pergunta lida, da latência e do custo da transformação; o bloco `transformacao` na configuração do resumo e os dois campos novos da rodada; `—` e `null` nas rodadas sem transformação.
+- [x] T017 [US3] Implementar em `P/src/rag_trilha/tabela.py`, `P/src/rag_trilha/resumo.py` e `P/src/rag_trilha/pagina.py`, com o contrato da trilha (`specs/017-rag-busca-hibrida/contracts/trilha.schema.json` e a cópia do pacote) atualizado, e gerar `S/tabela.md` com as referências e as rodadas do R5.
+- [x] T018 [US3] Registrar o passo R5 em `P/referencias.yaml` (as rodadas de referência, a hipótese item a item com o número e o veredito, e a escolha) e gerar de novo `docs/dados/trilha-rag.json` com `rag-trilha resumo` e `docs/painel/trilha-rag.html` com `rag-trilha pagina`.
 
 ---
 

@@ -126,3 +126,27 @@ def test_o_comando_recusa_sem_o_resumo(tmp_path, capsys):
 def test_r0_e_r1_usam_o_recall_30(passo):
     assert medida(passo) == "recall_30"
     assert medida("R4") == "recall_2000"
+
+
+# --- R5: a transformação na linha da configuração e no detalhe (T016 do R5) ----------------------------------------
+
+
+def test_descrever_e_detalhe_com_a_transformacao():
+    from rag_trilha.pagina import detalhe
+
+    rodada = copy.deepcopy(RESUMO["rodadas"][2])
+    rodada["passo"] = "R5"
+    rodada["configuracao"]["transformacao"] = {"tecnica": "reescrita", "modelo": "google/gemini-3.5-flash-lite", "prompt": "r5-v1", "versoes": 1}
+    rodada["configuracao"]["reranker"] = {**RERANKER, "pergunta": "transformada"}
+    rodada["transformacao_p50_ms"] = 1522.5
+    rodada["transformacao_mil_perguntas_usd"] = 0.127905
+    assert descrever(rodada["configuracao"]) == (
+        "gemini-embedding-2 · busca por dispositivo, entrega o artigo · reescrita da pergunta (gemini-3.5-flash-lite)"
+        " · rerank rerank-3 lendo o artigo e a pergunta transformada, 30 candidatos"
+    )
+    assert detalhe(rodada) == "MRR 0,983 · transformação p50 1,5 s · rerank p50 884 ms · US$ 0,53 por mil perguntas"
+    multiplas = {**rodada["configuracao"], "transformacao": {**rodada["configuracao"]["transformacao"], "tecnica": "multiplas", "versoes": 3},
+                 "reranker": None}
+    assert "múltiplas consultas, 3 versões (gemini-3.5-flash-lite)" in descrever(multiplas)
+    # sem a chave transformacao (resumos antigos) e com o reranker que lê a original, a linha é a do R4
+    assert descrever(RESUMO["rodadas"][2]["configuracao"]).endswith("rerank rerank-3 lendo o artigo, 30 candidatos")
