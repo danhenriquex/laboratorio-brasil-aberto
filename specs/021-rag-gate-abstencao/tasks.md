@@ -91,7 +91,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - as recusas certas e sem motivo, por comportamento e por tipo, com a lista das perguntas;
   - o intervalo por bootstrap estratificado e o de Wilson, inclusive em 0/10 e 10/10;
   - o limiar do produto, com as 69, à parte das métricas.
-- [ ] T007 [US2] Implementar em `P/src/rag_trilha/gate.py` o Youden, a LOO, as recusas e os intervalos (research R3 e R4), até os testes passarem.
+- [x] T007 [US2] Implementar em `P/src/rag_trilha/gate.py` o Youden, a LOO, as recusas e os intervalos (research R3 e R4), até os testes passarem.
 - [ ] T008 [US2] Escrever os testes em `P/tests/integration/test_gate_cli.py`, falhando, com notas, conjunto e configuração simulados em pasta temporária:
   - `gate r7-gate-voyage` grava `gate.json` válido pelo `esquemas/gate.schema.json` e o `gate.md`, e imprime as linhas do contrato;
   - cada erro do `S/contracts/cli.md` sai com a mensagem e o código 2;
