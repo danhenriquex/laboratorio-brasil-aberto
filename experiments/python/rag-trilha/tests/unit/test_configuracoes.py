@@ -1,8 +1,12 @@
-"""As configurações versionadas são válidas, e cada modelo do R1 tem o formato do research R3 (T008)."""
+"""As configurações versionadas são válidas, e cada modelo do R1 tem o formato do research R3 (T008).
+
+As do gate do R7 não são de busca: o test_gate as confere.
+"""
 
 from __future__ import annotations
 
 import pytest
+import yaml
 
 from rag_trilha.busca_config import ler_busca
 from rag_trilha.embeddings import Formato
@@ -10,7 +14,7 @@ from rag_trilha.rodada import ler_configuracao
 from tests.conftest import PROJETO
 
 PASTA = PROJETO / "configuracoes"
-NOMES = sorted(p.stem for p in PASTA.glob("*.yaml"))
+NOMES = sorted(p.stem for p in PASTA.glob("*.yaml") if "gate" not in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}))
 
 
 @pytest.mark.parametrize("nome", NOMES)

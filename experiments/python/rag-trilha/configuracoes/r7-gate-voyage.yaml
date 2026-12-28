@@ -1,0 +1,10 @@
+nome: r7-gate-voyage
+# R7: o gate de abstenção pela maior nota da Voyage entre os 30 candidatos, lida das notas guardadas do R4, sem chamada
+# nova. O limiar de cada pergunta vem das outras 68 (Youden, deixando uma de fora). Tudo fixado no research do R7,
+# antes de ler as notas.
+gate:
+  notas: r4-voyage-artigo
+  nota: maior
+  limiar: youden-loo
+  reamostragens: 10000
+  semente: 14

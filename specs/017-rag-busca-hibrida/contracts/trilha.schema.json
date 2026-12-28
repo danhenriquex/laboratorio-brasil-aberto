@@ -93,6 +93,95 @@
               "string",
               "null"
             ]
+          },
+          "gate": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "R7: o gate de abstenção do passo, lido da rodada apontada em gate no referencias.yaml; null nos outros passos. ic95 das recusas é o do bootstrap estratificado.",
+            "additionalProperties": false,
+            "required": [
+              "rodada",
+              "auc",
+              "auc_ic95",
+              "recusas_certas",
+              "recusas_sem_motivo",
+              "limiar_do_produto"
+            ],
+            "properties": {
+              "rodada": {
+                "type": "string"
+              },
+              "auc": {
+                "type": "number"
+              },
+              "auc_ic95": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "recusas_certas": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "n",
+                  "de",
+                  "ic95"
+                ],
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "de": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ic95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "recusas_sem_motivo": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "n",
+                  "de",
+                  "ic95"
+                ],
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "de": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ic95": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "limiar_do_produto": {
+                "type": "number"
+              }
+            }
           }
         }
       }
