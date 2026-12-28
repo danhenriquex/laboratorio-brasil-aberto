@@ -134,15 +134,15 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
-- [ ] T018 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T018 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
 
 ---
 
 ## Phase 7: Convergence
 
-- [ ] T019 Registrar em `S/contracts/cli.md` as duas mensagens que o comando `gate` já dá e os testes já cobrem: `configuração <nome> não encontrada em <caminho>` e `o gate precisa de pelo menos duas perguntas de cada lado, para a LOO ter os dois grupos`, per plan: Constitution VI (partial)
-- [ ] T020 Acrescentar em `P/tests/unit/test_gate.py` o teste de que `S/contracts/gate.schema.json` e a cópia do pacote são iguais, como o da trilha, per plan: Structure "igual ao contracts/" (partial)
+- [x] T019 Registrar em `S/contracts/cli.md` as duas mensagens que o comando `gate` já dá e os testes já cobrem: `configuração <nome> não encontrada em <caminho>` e `o gate precisa de pelo menos duas perguntas de cada lado, para a LOO ter os dois grupos`, per plan: Constitution VI (partial)
+- [x] T020 Acrescentar em `P/tests/unit/test_gate.py` o teste de que `S/contracts/gate.schema.json` e a cópia do pacote são iguais, como o da trilha, per plan: Structure "igual ao contracts/" (partial)
 ---
 
 ## Dependencies & Execution Order
