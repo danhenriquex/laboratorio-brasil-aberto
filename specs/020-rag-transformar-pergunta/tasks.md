@@ -158,7 +158,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - a escolha para os passos seguintes (com transformação ou sem), com o motivo.
 
   Depois, atualizar o veredito no `P/referencias.yaml` se mudar e gerar de novo o JSON e a página da trilha.
-- [ ] T022 Atualizar:
+- [x] T022 Atualizar:
   - `docs/trilha-rag.md`: o R5 feito, os números, a hipótese conferida, a escolha e a discussão do R6 aberta (FR-016);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
