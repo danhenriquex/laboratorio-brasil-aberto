@@ -155,6 +155,13 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **O modelo traz o que sabe:** citando artigo de memória, ele parece melhorar a busca num corpus que decorou. É vazamento de conhecimento, e não vale para um corpus que ele não conhece.
 
   No produto, nada muda: a busca segue sem transformação, e nenhuma ADR foi criada. [RESULTS](../specs/020-rag-transformar-pergunta/RESULTS.md)
+- **R7 da trilha de RAG (2026-12-28):** o gate de abstenção pela maior nota da Voyage, com o limiar escolhido deixando cada pergunta de fora, sobre as notas guardadas do R4:
+  - **Decidir com um sinal que já existe:** a nota do reranker já era calculada para ordenar. Usada para decidir se há resposta, separou as fora do escopo quase por completo (AUC 0,998), sem chamada nem tempo a mais. Vale olhar os sinais do caminho antes de pôr uma peça nova (um juiz).
+  - **Limiar calibrado é um contrato com a versão do modelo:** 0,627 só vale para aquela escala de nota. Trocar o reranker sem recalibrar quebra o gate em silêncio.
+  - **Validação cruzada honesta perto da fronteira:** as duas perguntas que erram são as que mudam o próprio limiar ao sair da conta. O número da LOO é o que o produto teria com uma pergunta nova.
+  - **Critério antes do número:** fixar "pelo menos 5 de 10 e no máximo 2 de 59" antes de medir tornou a decisão mecânica.
+
+  No produto, o gate entra pela nota para o produto (ADR 0012), com o limiar preso à versão do reranker e o redator como reserva quando o reranker cai. [RESULTS](../specs/021-rag-gate-abstencao/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 

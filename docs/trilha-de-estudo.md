@@ -96,7 +96,7 @@ Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`t
 | R4 | Reranker | feito em 2026-12-27 ([RESULTS](../specs/019-rag-reranker/RESULTS.md)): lendo o artigo, a Voyage leva o recall com 2.000 caracteres de 0,754 a 0,842 sem perder nenhuma pergunta (p = 0,004); ler o dispositivo nunca ganha; o ColBERT fica abaixo da densa; a Voyage escolhida, com a Cohere como segunda opção |
 | R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | feito em 2026-12-28 ([RESULTS](../specs/020-rag-transformar-pergunta/RESULTS.md)): nenhuma técnica passa do acaso, com ou sem reranker (a melhor, a reescrita com a Voyage lendo o texto transformado, 0,852 contra 0,842); sem reranker, as múltiplas consultas pioram a densa (0,694); escolha: sem transformação |
 | R6 | Contexto no trecho (pai e filho, *contextual retrieval*) | não será medido (trilha encurtada em 2026-12-27): o pai e filho já veio no R2, e os essenciais já estão nos 30 |
-| R7 | Gate de abstenção | próximo: hipótese em discussão; último passo antes da nota para o produto |
+| R7 | Gate de abstenção | feito em 2026-12-28 ([RESULTS](../specs/021-rag-gate-abstencao/RESULTS.md)), no escopo enxuto, só sobre as notas guardadas do R4: a maior nota da Voyage separa as fora do escopo (AUC 0,998); com o limiar escolhido deixando uma de fora, recusa 9 de 10 fora do escopo e 2 de 59 sem motivo; escolha: o gate vai para o produto, com limiar de 0,627. Próximo: a nota para o produto (ADR 0012) |
 | R8 | RAG agêntico | adiado para depois de o chat existir |
 | R9 e S2 | GraphRAG e onde guardar o grafo: Neo4j e Postgres | adiado para depois de o chat existir |
 
