@@ -265,3 +265,48 @@ def test_a_rodada_com_transformacao_traz_a_tecnica_a_pergunta_lida_o_tempo_e_o_c
     sem = rodadas["r1-gemini"]
     assert sem["configuracao"]["transformacao"] is None
     assert sem["transformacao_p50_ms"] is None and sem["transformacao_mil_perguntas_usd"] is None
+
+
+# --- o gate do R7 (T011 do R7) ----------------------------------------------------------------------------------
+
+GATE = {
+    "passo": "R7",
+    "separacao": {"auc": 0.9983050847, "auc_ic95": [0.98983, 1.0]},
+    "gate": {
+        "recusas_certas": {"n": 9, "de": 10, "taxa": 0.9, "ic95_bootstrap": [0.7, 1.0], "ic95_wilson": [0.596, 0.982]},
+        "recusas_sem_motivo": {"n": 2, "de": 59, "taxa": 0.0339, "ic95_bootstrap": [0.0, 0.0847457], "ic95_wilson": [0.009, 0.115]},
+        "limiar_do_produto": {"valor": 0.62712345, "nota": "só registro"},
+    },
+}
+
+
+def _com_r7(trilha, gate="r7-gate"):
+    pasta = trilha["dir_rodadas"] / "r7-gate"
+    pasta.mkdir()
+    (pasta / "gate.json").write_text(json.dumps(GATE), encoding="utf-8")
+    passo = {"id": "R7", "titulo": "Gate de abstenção", "pergunta": "A nota separa?", "results": "specs/021/RESULTS.md",
+             "escolha": "gate pela maior nota", "hipotese": [], "gate": gate,
+             "rodadas": [{"rodada": "r1-gemini", "papel": "ponto de partida"}]}
+    return {"passos": [*REFERENCIAS["passos"], passo]}
+
+
+def test_o_passo_com_gate_traz_a_separacao_e_as_recusas(trilha):
+    resumo = montar_resumo(_com_r7(trilha), **trilha)
+    Draft202012Validator(ESQUEMA_TRILHA).validate(resumo)
+    r7 = resumo["passos"][-1]
+    assert r7["gate"] == {
+        "rodada": "r7-gate", "auc": 0.9983, "auc_ic95": [0.9898, 1.0],
+        "recusas_certas": {"n": 9, "de": 10, "ic95": [0.7, 1.0]},
+        "recusas_sem_motivo": {"n": 2, "de": 59, "ic95": [0.0, 0.0847]},
+        "limiar_do_produto": 0.6271,
+    }
+
+
+def test_passo_sem_gate_fica_como_antes(trilha):
+    resumo = montar_resumo(_com_r7(trilha), **trilha)
+    assert all("gate" not in p for p in resumo["passos"][:-1])
+
+
+def test_rodada_do_gate_ausente_e_recusada(trilha):
+    with pytest.raises(ErroResumo, match="rodada do gate r7-nada do R7 não encontrada"):
+        montar_resumo(_com_r7(trilha, gate="r7-nada"), **trilha)

@@ -142,6 +142,28 @@ def _rodada(nome: str, passo: str, papel: str, dir_rodadas: Path, dir_indices: P
     }
 
 
+def _gate(nome: str, passo: str, dir_rodadas: Path) -> dict:
+    """R7: a separação e as recusas da rodada do gate; o intervalo das recusas é o do bootstrap estratificado."""
+    caminho = Path(dir_rodadas) / nome / "gate.json"
+    if not caminho.is_file():
+        raise ErroResumo(f"rodada do gate {nome} do {passo} não encontrada (falta {caminho})")
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    sep, gate = dados["separacao"], dados["gate"]
+
+    def recusas(chave: str) -> dict:
+        r = gate[chave]
+        return {"n": r["n"], "de": r["de"], "ic95": [_numero(x) for x in r["ic95_bootstrap"]]}
+
+    return {
+        "rodada": nome,
+        "auc": _numero(sep["auc"]),
+        "auc_ic95": [_numero(x) for x in sep["auc_ic95"]],
+        "recusas_certas": recusas("recusas_certas"),
+        "recusas_sem_motivo": recusas("recusas_sem_motivo"),
+        "limiar_do_produto": _numero(gate["limiar_do_produto"]["valor"]),
+    }
+
+
 def montar_resumo(
     referencias: dict,
     *,
@@ -152,13 +174,15 @@ def montar_resumo(
     passos, rodadas = [], []
     for passo in referencias.get("passos") or []:
         passos.append({chave: passo.get(chave) for chave in ("id", "titulo", "pergunta", "results", "escolha")}
-                      | {"hipotese": list(passo.get("hipotese") or [])})
+                      | {"hipotese": list(passo.get("hipotese") or [])}
+                      | ({"gate": _gate(passo["gate"], passo["id"], dir_rodadas)} if passo.get("gate") else {}))
         rodadas += [_rodada(r["rodada"], passo["id"], r["papel"], dir_rodadas, dir_indices) for r in passo.get("rodadas") or []]
     orcamento = json.loads(Path(arquivo_orcamento).read_text(encoding="utf-8"))
     return {
         "versao": 1,
         "orcamento": {"teto_usd": orcamento["teto_total_usd"], "gasto_usd": orcamento["gasto_usd"]},
-        "passos": [{chave: p[chave] for chave in ("id", "titulo", "pergunta", "results", "hipotese", "escolha")} for p in passos],
+        "passos": [{chave: p[chave] for chave in ("id", "titulo", "pergunta", "results", "hipotese", "escolha", "gate") if chave in p}
+                   for p in passos],
         "rodadas": rodadas,
     }
 

@@ -226,6 +226,60 @@
         }
       ],
       "escolha": "nenhuma transformação; segue a configuração do R4 (Voyage lendo o artigo, sobre os 30 primeiros da densa), sem a chamada a mais ao modelo"
+    },
+    {
+      "id": "R7",
+      "titulo": "Gate de abstenção pela maior nota do reranker",
+      "pergunta": "A maior nota que a Voyage dá entre os 30 candidatos separa as perguntas fora do escopo das que pedem resposta, e um limiar escolhido sem a pergunta medida basta para dizer \"não encontrei\" antes de responder?",
+      "results": "specs/021-rag-gate-abstencao/RESULTS.md",
+      "hipotese": [
+        {
+          "item": "A maior nota separa só em parte, com AUC entre 0,75 e 0,85; as 10 fora do escopo, de trânsito, se misturam com as paráfrases e as de vários saltos",
+          "numero": "AUC 0,998 [0,990, 1,000]; fora do escopo de 0,404 a 0,613, as que pedem resposta de 0,591 a 0,941; só se misturam de 0,583 a 0,641",
+          "veredito": "refutada; a nota separa quase por completo, e a pouca mistura é com uma paráfrase e uma de vários saltos"
+        },
+        {
+          "item": "Com o limiar da validação cruzada, o gate recusa de 4 a 6 das 10 fora do escopo e de 2 a 5 das 59 sem motivo, a maior parte em caso concreto e paráfrase",
+          "numero": "9 de 10 [0,70, 1,00]; 2 de 59 [0,00, 0,085] (par-10 e vs-01); caso concreto 0 de 13",
+          "veredito": "em parte; as certas passaram da faixa, as sem motivo ficaram na ponta de baixo e nenhuma é de caso concreto"
+        },
+        {
+          "item": "O limiar vem do Youden nas outras 68, deixando cada pergunta de fora, com o intervalo por reamostragem",
+          "numero": "limiares de 0,587 a 0,645, mediana 0,627; as duas erradas (fora-01 e vs-01) são as que mudam o próprio limiar ao sair da conta",
+          "veredito": "confirmou-se; o limiar fica estável, e o erro vem da fronteira"
+        },
+        {
+          "item": "Adotar o gate se ele recusar pelo menos 5 das 10 fora do escopo e no máximo 2 das 59",
+          "numero": "9 de 10 e 2 de 59",
+          "veredito": "atingido, com as recusas sem motivo no limite"
+        }
+      ],
+      "escolha": "gate pela maior nota da Voyage, pelo critério registrado na hipótese; o limiar das 69 perguntas (0,627) vai para a nota do produto, preso à versão do reranker; abaixo dele, a resposta é \"não encontrei\"",
+      "gate": {
+        "rodada": "2026-12-28-145416-r7-gate-voyage",
+        "auc": 0.9983,
+        "auc_ic95": [
+          0.9898,
+          1.0
+        ],
+        "recusas_certas": {
+          "n": 9,
+          "de": 10,
+          "ic95": [
+            0.7,
+            1.0
+          ]
+        },
+        "recusas_sem_motivo": {
+          "n": 2,
+          "de": 59,
+          "ic95": [
+            0.0,
+            0.0847
+          ]
+        },
+        "limiar_do_produto": 0.627
+      }
     }
   ],
   "rodadas": [
@@ -5907,6 +5961,123 @@
       "reranker_mil_perguntas_usd": 0.556933,
       "transformacao_p50_ms": 1672.887,
       "transformacao_mil_perguntas_usd": 0.298979
+    },
+    {
+      "id": "2026-12-27-192715-r4-voyage-artigo",
+      "passo": "R7",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r4-voyage-artigo",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9901,
+        "recall_10": 0.9944,
+        "recall_30": 1.0,
+        "mrr": 0.9831,
+        "ndcg_10": 0.6089,
+        "recall_2000": 0.8418,
+        "recall_4000": 0.9816,
+        "recall_8000": 0.9944,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9635,
+          "recall_10": 0.9792,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6243,
+          "recall_2000": 0.8229,
+          "recall_4000": 0.9792,
+          "recall_8000": 0.9792,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.5636,
+          "recall_2000": 0.8167,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.5485,
+          "recall_2000": 0.7949,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.554,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 883.901,
+      "reranker_mil_perguntas_usd": 0.40223,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     }
   ]
 }

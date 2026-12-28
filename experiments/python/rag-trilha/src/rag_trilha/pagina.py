@@ -174,6 +174,27 @@ def _hipotese(itens: list[dict]) -> str:
     )
 
 
+def _gate(g: dict | None) -> str:
+    """R7: a separação pela maior nota e as recusas do gate, com o intervalo de 95% (bootstrap estratificado)."""
+    if not g:
+        return ""
+    certas, sem = g["recusas_certas"], g["recusas_sem_motivo"]
+
+    def ic(par: list[float]) -> str:
+        return f"[{numero(par[0])}, {numero(par[1])}]"
+
+    return (
+        "<h3>O gate de abstenção, com o limiar escolhido deixando cada pergunta de fora</h3>"
+        '<div class="figs">'
+        f"<div><b>{certas['n']} de {certas['de']}</b><span>fora do escopo recusadas {ic(certas['ic95'])}</span></div>"
+        f"<div><b>{sem['n']} de {sem['de']}</b><span>recusadas sem motivo {ic(sem['ic95'])}</span></div>"
+        f"<div><b>{numero(g['auc'])}</b><span>AUC {numero(g['auc'])} {ic(g['auc_ic95'])}</span></div>"
+        "</div>"
+        f'<p class="nota">Sem gate, nenhuma é recusada. O limiar {numero(g["limiar_do_produto"])}, escolhido com todas as '
+        "perguntas, fica só como registro do valor que iria para o produto; os números acima são da validação cruzada.</p>"
+    )
+
+
 def montar_pagina(resumo: dict) -> str:
     passos = resumo["passos"]
     rodadas = resumo["rodadas"]
@@ -208,7 +229,7 @@ def montar_pagina(resumo: dict) -> str:
             f'<p class="perg">{_e(p["pergunta"])}</p>'
             f'<div class="escolha"><span>Ficou</span><p>{_e(p["escolha"])}</p></div>'
             f"<h3>As rodadas, pelo {_e(rotulo)}</h3>{_rodadas(rs, m, partida is not None)}"
-            f"{tipos}{_hipotese(p['hipotese'])}"
+            f"{_gate(p.get('gate'))}{tipos}{_hipotese(p['hipotese'])}"
             f'<p class="fonte">Resultados completos em <a href="{GITHUB}{_e(p["results"])}">{_e(p["results"])}</a></p>'
             "</div></section>"
         )

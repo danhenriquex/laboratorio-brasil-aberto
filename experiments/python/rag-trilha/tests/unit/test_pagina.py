@@ -150,3 +150,25 @@ def test_descrever_e_detalhe_com_a_transformacao():
     assert "múltiplas consultas, 3 versões (gemini-3.5-flash-lite)" in descrever(multiplas)
     # sem a chave transformacao (resumos antigos) e com o reranker que lê a original, a linha é a do R4
     assert descrever(RESUMO["rodadas"][2]["configuracao"]).endswith("rerank rerank-3 lendo o artigo, 30 candidatos")
+
+
+def test_o_passo_com_gate_mostra_a_separacao_e_as_recusas():
+    resumo = copy.deepcopy(RESUMO)
+    resumo["passos"].append({
+        "id": "R7", "titulo": "Gate de abstenção", "pergunta": "A nota separa?", "results": "specs/021/RESULTS.md",
+        "hipotese": [], "escolha": "gate pela maior nota",
+        "gate": {"rodada": "r7-gate", "auc": 0.9983, "auc_ic95": [0.9898, 1.0],
+                 "recusas_certas": {"n": 9, "de": 10, "ic95": [0.7, 1.0]},
+                 "recusas_sem_motivo": {"n": 2, "de": 59, "ic95": [0.0, 0.0847]}, "limiar_do_produto": 0.6271},
+    })
+    resumo["rodadas"].append(_rodada("R7", "ponto de partida", "r4-voyage-artigo", reranker=RERANKER, recall_2000=0.8418, mrr=0.9831))
+    html = montar_pagina(resumo)
+    assert 'id="r7"' in html and "O gate de abstenção" in html
+    assert "AUC 0,998 [0,990, 1,000]" in html
+    assert "9 de 10" in html and "fora do escopo recusadas" in html
+    assert "2 de 59" in html and "recusadas sem motivo" in html
+    assert "limiar 0,627" in html
+
+
+def test_o_passo_sem_gate_nao_mostra_o_bloco():
+    assert "O gate de abstenção" not in montar_pagina(RESUMO)
