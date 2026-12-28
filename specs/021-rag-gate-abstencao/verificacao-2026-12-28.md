@@ -41,3 +41,10 @@ rodada gravada em rodadas/2026-12-28-145416-r7-gate-voyage
 As duas que erram são as que mudam o próprio limiar ao sair da conta. Isso é esperado da LOO perto da fronteira, e é o número que o produto teria com uma pergunta nova.
 - **fora-01:** sem ela, o Youden das outras 68 desce para 0,587, logo abaixo da nota dela (0,613), e ela passa.
 - **vs-01:** sem ela, o limiar sobe para 0,645, logo acima da nota dela (0,641), e ela é recusada.
+
+## T015 — sem gasto e sem rede
+
+- **SC-002, sem gasto:** a última mudança do `orcamento.json` é a `7d29538` (2026-12-27, as notas do reranker do R5). O md5 segue `089d6280e88d4c70a2489d705cd933e9`, e o `rag-trilha orcamento` mostra US$ 0,57 de US$ 2,00, com US$ 1,43 livres.
+- **SC-006, testes sem rede:** a suíte inteira passa (791 testes), com a trava do `conftest.py` recusando conexão fora do loopback. Os testes do `gate` usam notas e conjunto simulados, e falham se a chave for revelada.
+- **Nenhuma chave** na rodada do gate nem na configuração (busca por `sk-or`).
+- **Nada ligado:** nenhum processo do `rag-trilha` rodando.
