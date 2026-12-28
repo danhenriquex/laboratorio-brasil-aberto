@@ -202,3 +202,25 @@ passos:
       - {rodada: 2026-12-27-201950-r5-reescrita-transformada, papel: comparada}
       - {rodada: 2026-12-27-201951-r5-multiplas-transformada, papel: comparada}
       - {rodada: 2026-12-27-201952-r5-hyde-transformada, papel: comparada}
+
+  - id: R7
+    titulo: Gate de abstenção pela maior nota do reranker
+    pergunta: A maior nota que a Voyage dá entre os 30 candidatos separa as perguntas fora do escopo das que pedem resposta, e um limiar escolhido sem a pergunta medida basta para dizer "não encontrei" antes de responder?
+    results: specs/021-rag-gate-abstencao/RESULTS.md
+    escolha: gate pela maior nota da Voyage, pelo critério registrado na hipótese; o limiar das 69 perguntas (0,627) vai para a nota do produto, preso à versão do reranker; abaixo dele, a resposta é "não encontrei"
+    gate: 2026-12-28-145416-r7-gate-voyage
+    hipotese:
+      - item: A maior nota separa só em parte, com AUC entre 0,75 e 0,85; as 10 fora do escopo, de trânsito, se misturam com as paráfrases e as de vários saltos
+        numero: AUC 0,998 [0,990, 1,000]; fora do escopo de 0,404 a 0,613, as que pedem resposta de 0,591 a 0,941; só se misturam de 0,583 a 0,641
+        veredito: refutada; a nota separa quase por completo, e a pouca mistura é com uma paráfrase e uma de vários saltos
+      - item: Com o limiar da validação cruzada, o gate recusa de 4 a 6 das 10 fora do escopo e de 2 a 5 das 59 sem motivo, a maior parte em caso concreto e paráfrase
+        numero: 9 de 10 [0,70, 1,00]; 2 de 59 [0,00, 0,085] (par-10 e vs-01); caso concreto 0 de 13
+        veredito: em parte; as certas passaram da faixa, as sem motivo ficaram na ponta de baixo e nenhuma é de caso concreto
+      - item: O limiar vem do Youden nas outras 68, deixando cada pergunta de fora, com o intervalo por reamostragem
+        numero: limiares de 0,587 a 0,645, mediana 0,627; as duas erradas (fora-01 e vs-01) são as que mudam o próprio limiar ao sair da conta
+        veredito: confirmou-se; o limiar fica estável, e o erro vem da fronteira
+      - item: Adotar o gate se ele recusar pelo menos 5 das 10 fora do escopo e no máximo 2 das 59
+        numero: 9 de 10 e 2 de 59
+        veredito: atingido, com as recusas sem motivo no limite
+    rodadas:
+      - {rodada: 2026-12-27-192715-r4-voyage-artigo, papel: ponto de partida}
