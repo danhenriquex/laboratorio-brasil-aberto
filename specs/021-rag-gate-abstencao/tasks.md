@@ -57,7 +57,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 **Purpose**: ler a configuração do gate e recusar notas que não servem, antes de qualquer conta.
 
-- [ ] T002 Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
+- [x] T002 Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
   - a leitura do bloco `gate`: recusa campos desconhecidos, `nota` diferente de `maior` e `limiar` diferente de `youden-loo`;
   - a conferência das notas: incompletas, de outra versão do corpus ou do conjunto, ou faltando alguma pergunta aprovada, cada uma com a mensagem do `S/contracts/cli.md`.
 - [ ] T003 Implementar em `P/src/rag_trilha/gate.py` a configuração do gate (`ConfigGate`) e a conferência das notas (sobre o dicionário já lido, sem E/S), até os testes da T002 passarem.
