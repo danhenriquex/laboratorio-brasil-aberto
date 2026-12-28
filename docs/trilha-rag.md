@@ -627,6 +627,8 @@ Ao fim da trilha, uma nota para a ADR 0012 com a configuração vencedora e os n
 
 Uma técnica que ganha pouco e pede uma peça nova pode perder para uma que ganha menos sem peça nenhuma.
 
+**Feita em 2026-12-28:** a [revisão da ADR 0012](adr/0012-parte-agentica-do-produto.md#revisão-em-2026-12-28-o-que-a-trilha-de-rag-mediu) traz a configuração que ganhou em cada camada, com o número que decidiu, o tempo e o custo, o que muda nas decisões da ADR e o gatilho para revisitar. O próximo passo é a revisão da ADR 0010 do produto.
+
 ## Discussão em andamento
 
 **R0, o conjunto de avaliação, aberta e fechada em 2026-12-23.** As três perguntas tiveram estas respostas de quem estuda:
@@ -798,6 +800,17 @@ Perguntas para quem estuda:
    - a segunda opção é a Cohere, e quando as duas falham, vale a ordem da densa;
    - entra assim na revisão, com o custo atrás da cota do chat?
 4. **Quando o RAG entra no produto?** Pela decisão de 2026-12-28, a primeira versão do chat usa só CVM e SGS. O RAG das normas (o CTB, a ferramenta `dispositivo_norma` e o gate) fica numa spec própria, depois da 004?
+
+**Nota para o produto, fechada em 2026-12-28.** As respostas foram registradas na revisão da ADR 0012:
+1. **Uma revisão na própria ADR 0012,** como a ADR 0010 do produto fez para o RDS, com uma tabela por camada.
+2. **A busca híbrida sai:** só a densa, no pgvector, sem o `tsvector` no RAG.
+3. **A Voyage entra como chamada externa:**
+   - a segunda opção é a Cohere, e a ordem da densa vale quando as duas falham;
+   - o custo fica atrás do login e da cota do chat;
+   - o gate só decide com a nota da Voyage, e nos outros casos o "não encontrei" volta ao redator.
+4. **O RAG das normas vem numa spec própria, depois da 004,** que começa só com CVM e SGS.
+
+A parte medida da trilha acabou. O que falta (R6, o complemento do R7, R8 e R9 com S2) está no backlog, com o gatilho de cada um, e o próximo passo é no produto: a revisão da ADR 0010.
 
 ## Como retomar
 
