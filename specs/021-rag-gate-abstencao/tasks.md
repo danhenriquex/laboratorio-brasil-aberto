@@ -108,7 +108,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 **Independent Test**: o resumo e a página trazem o bloco do gate do R7 a partir da rodada guardada.
 
-- [ ] T011 [US3] Escrever os testes do bloco `gate` em `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`, falhando: o resumo lê o `gate` do passo no `referencias.yaml` e a rodada do gate; um passo sem `gate` fica como antes; a página mostra a AUC, as recusas de cada lado e os intervalos no passo R7.
+- [x] T011 [US3] Escrever os testes do bloco `gate` em `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`, falhando: o resumo lê o `gate` do passo no `referencias.yaml` e a rodada do gate; um passo sem `gate` fica como antes; a página mostra a AUC, as recusas de cada lado e os intervalos no passo R7.
 - [ ] T012 [US3] Implementar o bloco `gate` em `P/src/rag_trilha/resumo.py` e `P/src/rag_trilha/pagina.py`, validado pelo schema da trilha, até os testes passarem.
 - [ ] T013 [US3] Registrar o passo R7 em `P/referencias.yaml` (a `r4-voyage-artigo` como ponto de partida, o `gate` apontando a rodada da T010, a hipótese item a item com o número e o veredito, e a escolha) e gerar de novo `docs/dados/trilha-rag.json` com `rag-trilha resumo` e `docs/painel/trilha-rag.html` com `rag-trilha pagina`.
 
