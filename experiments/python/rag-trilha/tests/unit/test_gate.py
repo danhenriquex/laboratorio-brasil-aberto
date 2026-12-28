@@ -1,4 +1,5 @@
-"""O gate de abstenção do R7 (gate.py): a configuração e a conferência das notas (T002), e a separação (T004)."""
+"""O gate de abstenção do R7 (gate.py): a configuração e a conferência das notas (T002), a separação (T004)
+e o limiar e as recusas (T006)."""
 
 from __future__ import annotations
 
@@ -11,10 +12,16 @@ from rag_trilha.gate import (
     ErroGate,
     auc,
     auc_ic95,
+    candidatos_a_limiar,
     conferir_notas,
     distribuicao,
     indices_estratificados,
+    limiares_loo,
     maior_nota,
+    medir,
+    recusas_ic95,
+    wilson,
+    youden,
 )
 from tests.conftest import PROJETO
 
@@ -188,3 +195,136 @@ def test_distribuicao_por_grupo():
         "fora_do_escopo": {"n": 2, "minimo": 0.2, "mediana": pytest.approx(0.3), "maximo": 0.4},
         "literal": {"n": 3, "minimo": 0.7, "mediana": 0.8, "maximo": 0.9},
     }
+
+
+# --- o limiar (US2) ---------------------------------------------------------------------------------------------
+
+
+def test_candidatos_sao_pontos_medios_e_as_duas_pontas():
+    assert candidatos_a_limiar([0.2, 0.6, 0.4, 0.6]) == pytest.approx([-0.8, 0.3, 0.5, 1.6])
+
+
+def test_youden_com_separacao_perfeita():
+    # fora do escopo (recusar) com 0,1 e 0,2; as que pedem resposta com 0,5 e 0,9
+    assert youden([0.1, 0.5, 0.2, 0.9], [True, False, True, False]) == pytest.approx(0.35)
+
+
+def test_youden_no_empate_fica_com_o_mais_baixo():
+    # fora do escopo com 0,1 e 0,7; as que pedem resposta com 0,4, 0,5, 0,9 e 0,95
+    # limiar 0,25: recusa 1 de 2 fora e 0 de 4 → J = 0,5; limiar 0,8: recusa 2 de 2 e 2 de 4 → J = 0,5
+    notas = [0.1, 0.4, 0.7, 0.5, 0.9, 0.95]
+    recusar = [True, False, True, False, False, False]
+    assert youden(notas, recusar) == pytest.approx(0.25)
+
+
+def test_youden_sem_separacao_nao_recusa_nada():
+    assert youden([0.5, 0.5, 0.5], [True, False, False]) == pytest.approx(-0.5)
+
+
+def test_loo_nao_usa_a_pergunta_medida():
+    notas = [0.1, 0.15, 0.3, 0.5, 0.6, 0.7, 0.8]
+    recusar = [True, True, True, False, False, False, False]
+    antes = limiares_loo(notas, recusar)
+    # mudar a nota e o comportamento da pergunta 2 não muda o limiar dela, só o das outras
+    notas2, recusar2 = list(notas), list(recusar)
+    notas2[2], recusar2[2] = 0.95, False
+    depois = limiares_loo(notas2, recusar2)
+    assert depois[2] == pytest.approx(antes[2])
+    assert len(antes) == len(notas)
+
+
+def test_loo_igual_ao_youden_sem_a_pergunta():
+    notas = [0.1, 0.15, 0.3, 0.5, 0.6, 0.7, 0.8]
+    recusar = [True, True, True, False, False, False, False]
+    limiares = limiares_loo(notas, recusar)
+    for i in range(len(notas)):
+        assert limiares[i] == pytest.approx(youden(notas[:i] + notas[i + 1:], recusar[:i] + recusar[i + 1:]))
+
+
+# --- os intervalos (US2) ----------------------------------------------------------------------------------------
+
+
+def test_wilson_no_meio():
+    baixo, alto = wilson(5, 10)
+    assert baixo == pytest.approx(0.2366, abs=1e-4) and alto == pytest.approx(0.7634, abs=1e-4)
+
+
+def test_wilson_nas_pontas_nao_vira_ponto():
+    baixo0, alto0 = wilson(0, 10)
+    baixo10, alto10 = wilson(10, 10)
+    assert baixo0 == 0.0 and alto0 == pytest.approx(0.2775, abs=1e-4)
+    assert baixo10 == pytest.approx(0.7225, abs=1e-4) and alto10 == pytest.approx(1.0)
+
+
+def test_wilson_sem_nada():
+    with pytest.raises(ErroGate, match="o intervalo precisa de pelo menos uma pergunta"):
+        wilson(0, 0)
+
+
+def test_recusas_ic95_por_reamostragem():
+    fora = [True, True, False, False, True]
+    resposta = [False] * 8 + [True, False]
+    ic_fora, ic_resposta = recusas_ic95(fora, resposta, reamostragens=2_000, semente=14)
+    assert 0.0 <= ic_fora[0] <= 0.6 <= ic_fora[1] <= 1.0
+    assert 0.0 <= ic_resposta[0] <= 0.1 <= ic_resposta[1] <= 1.0
+    assert recusas_ic95(fora, resposta, reamostragens=2_000, semente=14) == (ic_fora, ic_resposta)
+
+
+def test_recusas_ic95_em_zero_vira_ponto():
+    ic_fora, _ = recusas_ic95([False] * 4, [False] * 6, reamostragens=100, semente=14)
+    assert ic_fora == [0.0, 0.0]
+
+
+# --- a medição inteira (US2) ------------------------------------------------------------------------------------
+
+
+def _linhas() -> list[dict]:
+    base = [
+        ("fora-1", "fora_do_escopo", "nao_encontrei", 0.10), ("fora-2", "fora_do_escopo", "nao_encontrei", 0.20),
+        ("fora-3", "fora_do_escopo", "nao_encontrei", 0.65),
+        ("lit-1", "literal", "responder", 0.90), ("lit-2", "literal", "responder", 0.85),
+        ("par-1", "parafrase", "responder", 0.60), ("par-2", "parafrase", "responder", 0.15),
+        ("cc-1", "caso_concreto", "citar_e_delimitar", 0.70), ("cc-2", "caso_concreto", "citar_e_delimitar", 0.55),
+    ]
+    return [{"pergunta": i, "tipo": t, "comportamento": c, "nota": n, "artigo": "art1", "cortado": i == "lit-1"}
+            for i, t, c, n in base]
+
+
+def test_medir_monta_a_separacao_e_o_gate():
+    resultado = medir(_linhas(), reamostragens=500, semente=14)
+    linhas = resultado["perguntas"]
+    assert [linha["pergunta"] for linha in linhas] == [linha["pergunta"] for linha in _linhas()]
+    assert all(linha["recusada"] == (linha["nota"] < linha["limiar"]) for linha in linhas)
+
+    sep = resultado["separacao"]
+    assert sep["auc"] == pytest.approx(auc([0.10, 0.20, 0.65], [0.90, 0.85, 0.60, 0.15, 0.70, 0.55]))
+    assert set(sep["por_comportamento"]) == {"nao_encontrei", "responder", "citar_e_delimitar"}
+
+    gate = resultado["gate"]
+    assert gate["sem_gate"] == {"recusas_certas": 0, "recusas_sem_motivo": 0}
+    certas, sem_motivo = gate["recusas_certas"], gate["recusas_sem_motivo"]
+    assert certas["de"] == 3 and sem_motivo["de"] == 6
+    recusadas = {linha["pergunta"] for linha in linhas if linha["recusada"]}
+    assert set(certas["perguntas"]) == recusadas & {"fora-1", "fora-2", "fora-3"}
+    assert set(sem_motivo["perguntas"]) == recusadas - {"fora-1", "fora-2", "fora-3"}
+    assert certas["n"] == len(certas["perguntas"]) and certas["taxa"] == pytest.approx(certas["n"] / 3)
+    assert sum(c["de"] for c in sem_motivo["por_comportamento"].values()) == 6
+    assert set(sem_motivo["por_tipo"]) == {"literal", "parafrase", "caso_concreto"}
+    assert certas["ic95_wilson"] == pytest.approx(wilson(certas["n"], 3))
+    assert resultado["maior_nota_cortada"] == 1
+
+
+def test_medir_guarda_o_limiar_do_produto_a_parte():
+    resultado = medir(_linhas(), reamostragens=200, semente=14)
+    linhas = _linhas()
+    esperado = youden([x["nota"] for x in linhas], [x["comportamento"] == "nao_encontrei" for x in linhas])
+    produto = resultado["gate"]["limiar_do_produto"]
+    assert produto["valor"] == pytest.approx(esperado)
+    assert "não entra nas métricas" in produto["nota"]
+    limiares = [linha["limiar"] for linha in resultado["perguntas"]]
+    assert resultado["gate"]["limiares"]["minimo"] == min(limiares)
+    assert resultado["gate"]["limiares"]["maximo"] == max(limiares)
+
+
+def test_medir_repete_igual():
+    assert medir(_linhas(), reamostragens=300, semente=14) == medir(_linhas(), reamostragens=300, semente=14)

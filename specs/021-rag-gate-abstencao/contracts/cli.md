@@ -12,6 +12,6 @@ Os comandos rodam em `experiments/python/rag-trilha`.
 | configuração sem bloco gate | `gate r4-voyage-artigo` | `a configuração r4-voyage-artigo não tem o bloco gate` | 2 |
 | regra desconhecida | `gate` | `o R7 mede só nota: maior e limiar: youden-loo` | 2 |
 
-O `gate` não chama nenhum modelo, não lê o `.env` e não lança gasto no orçamento.
+O `gate` não chama nenhum modelo, nunca revela a chave (a configuração comum da linha de comando carrega o `.env`, mas o comando não a usa) e não lança gasto no orçamento.
 
 O `resumo` lê, além das rodadas, o `gate` de cada passo no `referencias.yaml`, e a `pagina` mostra o bloco do gate no passo R7. A tabela e a comparação não mudam.

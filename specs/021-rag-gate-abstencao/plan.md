@@ -71,7 +71,7 @@ O R7 enxuto lê as notas que a Voyage já deu no R4 e não chama nenhum modelo. 
 | VI. Contrato como fronteira | A linha de comando em `contracts/cli.md`, a rodada em `contracts/gate.schema.json`, o bloco `gate` opcional no schema da trilha | ✅ |
 | VII. Privacidade | Nada sai da máquina | ✅ |
 | VIII. Cautela jurídica | O gate só decide entre responder e dizer "não encontrei"; o resultado não afirma nada sobre a lei | ✅ |
-| IX. Segredos | O comando não lê o `.env` nem usa chave | ✅ |
+| IX. Segredos | O comando nunca revela a chave: a configuração comum da linha de comando carrega o `.env`, mas o `gate` não a usa (o teste falha se ela for revelada) | ✅ |
 | X. Simplicidade | Um módulo puro, um comando e uma configuração; nenhuma dependência nova; o gate por juiz ficou no backlog (#642) | ✅ |
 
 Pós-design: sem mudança. Nada a justificar em Complexity Tracking.

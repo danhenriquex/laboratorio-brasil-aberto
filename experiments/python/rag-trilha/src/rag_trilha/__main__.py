@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -77,6 +78,7 @@ from rag_trilha.esparsa import (
     montar_indice,
     nome_do_indice,
 )
+from rag_trilha.gate import ConfigGate, ErroGate, conferir_notas, maior_nota, medir
 from rag_trilha.indice import (
     DIR_INDICES,
     ErroIndice,
@@ -100,6 +102,7 @@ from rag_trilha.reranker.fabrica import criar_reranker
 from rag_trilha.reranker.leitura import candidatos
 from rag_trilha.reranker.leitura import pares as pares_da_leitura
 from rag_trilha.reranker.notas import (
+    DIR_NOTAS,
     Leitura,
     caminho_das_notas,
     carregar_reaproveitadas,
@@ -117,9 +120,12 @@ from rag_trilha.resumo import (
 )
 from rag_trilha.rodada import (
     AQUECIMENTO,
+    DIR_CONFIGURACOES,
+    DIR_RODADAS,
     ErroRodada,
     _Densa,
     _DensaTransformada,
+    _nova_pasta,
     conferir_so_busca,
     configuracao_de_resposta,
     ler_configuracao,
@@ -196,6 +202,8 @@ def _montar_parser() -> argparse.ArgumentParser:
     rerank.add_argument("--ate", type=int, help="para depois da N-ésima pergunta (o resto fica para a retomada)")
     rerank.add_argument("--refazer", action="store_true", help="refaz notas já completas ou de outra versão")
     rerank.add_argument("--estimar", action="store_true", help="só mostra quantos pares e quanto custaria, sem chamar o modelo")
+    gate = sub.add_parser("gate", help="R7: o gate de abstenção pela maior nota do reranker, sobre as notas guardadas")
+    gate.add_argument("configuracao")
     posicao = sub.add_parser("posicao", help="R4: em que posição ficou cada essencial, antes e depois do reranker")
     posicao.add_argument("rodadas", nargs="+")
     posicao.add_argument("--perguntas", required=True, help="ids separados por vírgula, como par-07,cc-10,vs-03")
@@ -927,6 +935,131 @@ def _lancar_gasto(orcamento: Orcamento, nome: str, reranker) -> bool:
     return True
 
 
+ESQUEMA_GATE = json.loads((Path(__file__).resolve().parent / "esquemas" / "gate.schema.json").read_text(encoding="utf-8"))
+NOMES_DOS_COMPORTAMENTOS = {"responder": "responder", "citar_e_delimitar": "citar e delimitar", "nao_encontrei": "não encontrei"}
+
+
+def _intervalo(ic: list[float]) -> str:
+    return f"[{_virgula(ic[0])}, {_virgula(ic[1])}]"
+
+
+def _gate_md(nome: str, gate: dict) -> str:
+    sep, g = gate["separacao"], gate["gate"]
+    certas, sem_motivo = g["recusas_certas"], g["recusas_sem_motivo"]
+    linhas = [
+        f"# Gate de abstenção: {nome}",
+        "",
+        (f"A maior nota de `{gate['notas']['reranker']}` entre os candidatos de cada pergunta, lida de "
+         f"`notas/{gate['notas']['nome']}.json` (sha256 `{gate['notas']['sha256'][:12]}…`). O limiar de cada pergunta "
+         "vem das outras (Youden, deixando uma de fora); a pergunta é recusada quando a nota fica abaixo dele."),
+        "",
+        "## Separação",
+        "",
+        (f"AUC {_virgula(sep['auc'])} {_intervalo(sep['auc_ic95'])} (bootstrap estratificado, {gate['reamostragens']} "
+         f"reamostragens, semente {gate['semente']})."),
+        "",
+        "| Grupo | n | mínimo | mediana | máximo |",
+        "|---|---|---|---|---|",
+    ]
+    for chave, nomes in (("por_comportamento", NOMES_DOS_COMPORTAMENTOS), ("por_tipo", {})):
+        for grupo, d in sep[chave].items():
+            linhas.append(f"| {nomes.get(grupo, grupo)} | {d['n']} | {_virgula(d['minimo'])} | {_virgula(d['mediana'])} | {_virgula(d['maximo'])} |")
+    linhas += [
+        "",
+        "## Recusas",
+        "",
+        "| | recusadas | taxa | IC 95% bootstrap | IC 95% Wilson |",
+        "|---|---|---|---|---|",
+        f"| sem gate | 0 de {certas['de']} e 0 de {sem_motivo['de']} | | | |",
+        (f"| certas (fora do escopo) | {certas['n']} de {certas['de']} | {_virgula(certas['taxa'])} | "
+         f"{_intervalo(certas['ic95_bootstrap'])} | {_intervalo(certas['ic95_wilson'])} |"),
+        (f"| sem motivo (pedem resposta) | {sem_motivo['n']} de {sem_motivo['de']} | {_virgula(sem_motivo['taxa'])} | "
+         f"{_intervalo(sem_motivo['ic95_bootstrap'])} | {_intervalo(sem_motivo['ic95_wilson'])} |"),
+        "",
+        "Sem motivo, por comportamento: " + "; ".join(
+            f"{NOMES_DOS_COMPORTAMENTOS.get(c, c)} {d['n']} de {d['de']}" for c, d in sem_motivo["por_comportamento"].items()) + ".",
+        "",
+        "Sem motivo, por tipo: " + "; ".join(f"{t} {d['n']} de {d['de']}" for t, d in sem_motivo["por_tipo"].items()) + ".",
+        "",
+        (f"Limiares da LOO: de {_virgula(g['limiares']['minimo'])} a {_virgula(g['limiares']['maximo'])}, mediana "
+         f"{_virgula(g['limiares']['mediana'])}."),
+        "",
+        f"Limiar do produto: {_virgula(g['limiar_do_produto']['valor'])} (só registro: {g['limiar_do_produto']['nota']}).",
+        "",
+        "## Pergunta a pergunta",
+        "",
+        "Da menor nota para a maior.",
+        "",
+        "| Pergunta | Tipo | Comportamento | Maior nota | Artigo | Limiar | Decisão |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for p in sorted(gate["perguntas"], key=lambda p: (p["nota"], p["pergunta"])):
+        fora = p["comportamento"] == "nao_encontrei"
+        if p["recusada"]:
+            decisao = "recusada, certo" if fora else "recusada sem motivo"
+        else:
+            decisao = "passou, devia recusar" if fora else "passou"
+        artigo = p["artigo"] + (" (cortado)" if p["cortado"] else "")
+        linhas.append(f"| {p['pergunta']} | {p['tipo']} | {NOMES_DOS_COMPORTAMENTOS.get(p['comportamento'], p['comportamento'])} | "
+                      f"{_virgula(p['nota'])} | {artigo} | {_virgula(p['limiar'])} | {decisao} |")
+    return "\n".join(linhas) + "\n"
+
+
+def _gate(_config: Configuracao, args) -> int:
+    """R7: a separação e o gate a partir das notas guardadas, sem chamar nenhum modelo nem usar a chave."""
+    nome = args.configuracao
+    caminho = DIR_CONFIGURACOES / f"{nome}.yaml"
+    if not caminho.is_file():
+        raise ErroComando(f"configuração {nome} não encontrada em {caminho}")
+    dados = yaml.safe_load(caminho.read_text(encoding="utf-8")) or {}
+    config = ConfigGate.da_configuracao(dados)
+    arquivo_notas = DIR_NOTAS / f"{config.notas}.json"
+    if not arquivo_notas.is_file():
+        raise ErroGate(f"as notas {config.notas} não estão em notas/")
+    if not ARQUIVO_CONJUNTO.is_file():
+        raise ErroComando(f"não encontrei {ARQUIVO_CONJUNTO}; rode os comandos em experiments/python/rag-trilha")
+    bruto = arquivo_notas.read_bytes()
+    notas = json.loads(bruto)
+    conjunto = ler_conjunto(ARQUIVO_CONJUNTO)
+    aprovadas = conjunto.aprovadas()
+    conferir_notas(notas, nome=config.notas, versao_corpus=conjunto.corpus["versao"], versao_conjunto=conjunto.versao,
+                   ids=[p.id for p in aprovadas])
+    por_id = {p["pergunta"]: p for p in notas["perguntas"]}
+    linhas = [{"pergunta": p.id, "tipo": p.tipo, "comportamento": p.comportamento, **maior_nota(por_id[p.id])} for p in aprovadas]
+    resultado = medir(linhas, reamostragens=config.reamostragens, semente=config.semente)
+    agora = datetime.now(UTC)
+    gate = {
+        "passo": "R7",
+        "configuracao": dados,
+        "notas": {
+            "nome": config.notas,
+            "sha256": hashlib.sha256(bruto).hexdigest(),
+            "reranker": (notas.get("reranker") or {}).get("modelo", ""),
+            "versao_corpus": notas["versao_corpus"],
+            "versao_conjunto": notas["versao_conjunto"],
+        },
+        **resultado,
+        "reamostragens": config.reamostragens,
+        "semente": config.semente,
+        "criada_em": agora.isoformat(timespec="seconds"),
+    }
+    Draft202012Validator(ESQUEMA_GATE).validate(gate)
+    pasta = _nova_pasta(DIR_RODADAS, nome, agora)
+    (pasta / "gate.json").write_text(json.dumps(gate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (pasta / "gate.md").write_text(_gate_md(nome, gate), encoding="utf-8")
+    sep, g = gate["separacao"], gate["gate"]
+    certas, sem_motivo = g["recusas_certas"], g["recusas_sem_motivo"]
+    print(f"gate {nome} sobre {config.notas}: {len(linhas)} perguntas ({certas['de']} fora do escopo, "
+          f"{sem_motivo['de']} que pedem resposta)")
+    print(f"AUC {_virgula(sep['auc'])} {_intervalo(sep['auc_ic95'])}")
+    print(f"recusas certas {certas['n']} de {certas['de']} {_intervalo(certas['ic95_bootstrap'])}; "
+          f"sem motivo {sem_motivo['n']} de {sem_motivo['de']} {_intervalo(sem_motivo['ic95_bootstrap'])}")
+    print(f"limiares de {_virgula(g['limiares']['minimo'])} a {_virgula(g['limiares']['maximo'])}; "
+          f"limiar do produto {_virgula(g['limiar_do_produto']['valor'])} (só registro)")
+    print(f"rodada gravada em {DIR_RODADAS.as_posix()}/{pasta.name}")
+    return 0
+
+
 def _posicao(_config: Configuracao, args) -> int:
     ids = [i.strip() for i in args.perguntas.split(",") if i.strip()]
     linhas_por_rodada = {}
@@ -1050,6 +1183,7 @@ COMANDOS = {
     "sintetico": _sintetico,
     "reranquear": _reranquear,
     "transformar": _transformar,
+    "gate": _gate,
     "posicao": _posicao,
     "comparar": _comparar,
     "tabela": _tabela,
@@ -1074,7 +1208,7 @@ def main(argv: list[str] | None = None, *, fabrica_embedding=None, fabrica_model
         return 1
     try:
         return comando(Configuracao.carregar(), args)
-    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia, ErroReranker, ErroTransformacao) as erro:
+    except (ErroCorpus, ErroConjunto, ErroComando, ErroConfiguracaoComercial, ErroTabela, ErroResumo, ErroDivisao, ErroIndice, ErroEsparsa, ErroBusca, ErroBanco, ErroRodada, ErroComparacao, ErroOrcamento, ErroModelo, ErroChaveAusente, ErroConcordancia, ErroReranker, ErroTransformacao, ErroGate) as erro:
         print(str(erro), file=sys.stderr)
         return erro.saida
     except ValueError as erro:

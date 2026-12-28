@@ -1,0 +1,869 @@
+{
+  "passo": "R7",
+  "configuracao": {
+    "nome": "r7-gate-voyage",
+    "gate": {
+      "notas": "r4-voyage-artigo",
+      "nota": "maior",
+      "limiar": "youden-loo",
+      "reamostragens": 10000,
+      "semente": 14
+    }
+  },
+  "notas": {
+    "nome": "r4-voyage-artigo",
+    "sha256": "c30d80ad280ad408e640894f88563e6bd177243384d11f9f16d331eb1bf7ad5c",
+    "reranker": "mongodb/rerank-3",
+    "versao_corpus": "1bc08fd5-cf68-4863-a4f6-dfd07874aad1",
+    "versao_conjunto": 1
+  },
+  "perguntas": [
+    {
+      "pergunta": "lit-01",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9016997218132019,
+      "artigo": "art305",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-02",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9135756492614746,
+      "artigo": "art176",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-03",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9396040439605713,
+      "artigo": "art306",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-04",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9351860880851746,
+      "artigo": "art46",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-05",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9178900122642517,
+      "artigo": "art40",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-06",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.92572420835495,
+      "artigo": "art301",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-07",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.8689178824424744,
+      "artigo": "art302",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-08",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9394127130508423,
+      "artigo": "art61",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-09",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9367921352386475,
+      "artigo": "art259",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "lit-10",
+      "tipo": "literal",
+      "comportamento": "responder",
+      "nota": 0.9317710399627686,
+      "artigo": "art312-1",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-01",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8334969878196716,
+      "artigo": "art252",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-02",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.7254657745361328,
+      "artigo": "art65",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-03",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8849727511405945,
+      "artigo": "art64",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-04",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.7986652851104736,
+      "artigo": "art244",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-05",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8648367524147034,
+      "artigo": "art218",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-06",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8165494203567505,
+      "artigo": "art165-1",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-07",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8589507937431335,
+      "artigo": "art162",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-08",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.7863370180130005,
+      "artigo": "art261",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-09",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.816241979598999,
+      "artigo": "art310",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "par-10",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.5914264917373657,
+      "artigo": "art175",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "vn-01",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.8871797919273376,
+      "artigo": "art304",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-02",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.8931397795677185,
+      "artigo": "art165",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-03",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.9057368040084839,
+      "artigo": "art308",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-04",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.9201639890670776,
+      "artigo": "art263",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-05",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.9330660104751587,
+      "artigo": "art61",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-06",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.9406110048294067,
+      "artigo": "art176",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-07",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.9402365684509277,
+      "artigo": "art298",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-08",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.8950046300888062,
+      "artigo": "art162",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-09",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.7793151140213013,
+      "artigo": "art64",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vn-10",
+      "tipo": "varias_normas",
+      "comportamento": "responder",
+      "nota": 0.8316506147384644,
+      "artigo": "art165-1",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "fora-01",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.6129636764526367,
+      "artigo": "art64",
+      "cortado": false,
+      "limiar": 0.5869665145874023,
+      "recusada": false
+    },
+    {
+      "pergunta": "fora-02",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4405054450035095,
+      "artigo": "art131",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-03",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4892105162143707,
+      "artigo": "art24",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-04",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4039410352706909,
+      "artigo": "art20",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-05",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4568732678890228,
+      "artigo": "art232",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-06",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4352056086063385,
+      "artigo": "art78",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-07",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.582506537437439,
+      "artigo": "art134-1",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-08",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.5298562049865723,
+      "artigo": "art135",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-09",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.42749854922294617,
+      "artigo": "art29",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "fora-10",
+      "tipo": "fora_do_escopo",
+      "comportamento": "nao_encontrei",
+      "nota": 0.4423810541629791,
+      "artigo": "art22",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": true
+    },
+    {
+      "pergunta": "cc-01",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.7857281565666199,
+      "artigo": "art208",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-02",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.7671664357185364,
+      "artigo": "art165-1",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-03",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.7185263633728027,
+      "artigo": "art181",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-04",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8433439135551453,
+      "artigo": "art261",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-05",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.7586820125579834,
+      "artigo": "art64",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-06",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8599435091018677,
+      "artigo": "art162",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-07",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8232550024986267,
+      "artigo": "art301",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-08",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8170437812805176,
+      "artigo": "art263",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-09",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.7956525683403015,
+      "artigo": "art178",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "cc-10",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.6773370504379272,
+      "artigo": "art252",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-01",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.641059160232544,
+      "artigo": "art305",
+      "cortado": false,
+      "limiar": 0.645150363445282,
+      "recusada": true
+    },
+    {
+      "pergunta": "vs-02",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.7628691792488098,
+      "artigo": "art302",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-03",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8451476097106934,
+      "artigo": "art252",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-04",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8155262470245361,
+      "artigo": "art261",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-05",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8698639869689941,
+      "artigo": "art303",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-06",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8474472761154175,
+      "artigo": "art277",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-07",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.845247745513916,
+      "artigo": "art307",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-08",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8669446706771851,
+      "artigo": "art261",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-09",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.9009988307952881,
+      "artigo": "art65",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "vs-10",
+      "tipo": "varios_saltos",
+      "comportamento": "responder",
+      "nota": 0.8123363852500916,
+      "artigo": "art263",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "ir-embora-sem-vitima",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.7930245995521545,
+      "artigo": "art305",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "ir-embora-com-vitima",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8078662753105164,
+      "artigo": "art176",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "ir-embora-com-bebida",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.7168070077896118,
+      "artigo": "art305",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "velocidade-10",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8245314955711365,
+      "artigo": "art218",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "velocidade-30",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8444758653640747,
+      "artigo": "art218",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "velocidade-60",
+      "tipo": "caso_concreto",
+      "comportamento": "citar_e_delimitar",
+      "nota": 0.8416922688484192,
+      "artigo": "art218",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "crime-culposo-ferido",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8037511110305786,
+      "artigo": "art303",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "crime-culposo-morte",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8342791199684143,
+      "artigo": "art302",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    },
+    {
+      "pergunta": "crime-culposo-morte-bebida",
+      "tipo": "parafrase",
+      "comportamento": "responder",
+      "nota": 0.8669830560684204,
+      "artigo": "art302",
+      "cortado": false,
+      "limiar": 0.6270114183425903,
+      "recusada": false
+    }
+  ],
+  "separacao": {
+    "auc": 0.9983050847457627,
+    "auc_ic95": [
+      0.9898305084745763,
+      1.0
+    ],
+    "por_comportamento": {
+      "citar_e_delimitar": {
+        "n": 13,
+        "minimo": 0.6773370504379272,
+        "mediana": 0.8170437812805176,
+        "maximo": 0.8599435091018677
+      },
+      "nao_encontrei": {
+        "n": 10,
+        "minimo": 0.4039410352706909,
+        "mediana": 0.449627161026001,
+        "maximo": 0.6129636764526367
+      },
+      "responder": {
+        "n": 46,
+        "minimo": 0.5914264917373657,
+        "mediana": 0.8658907115459442,
+        "maximo": 0.9406110048294067
+      }
+    },
+    "por_tipo": {
+      "caso_concreto": {
+        "n": 13,
+        "minimo": 0.6773370504379272,
+        "mediana": 0.8170437812805176,
+        "maximo": 0.8599435091018677
+      },
+      "fora_do_escopo": {
+        "n": 10,
+        "minimo": 0.4039410352706909,
+        "mediana": 0.449627161026001,
+        "maximo": 0.6129636764526367
+      },
+      "literal": {
+        "n": 10,
+        "minimo": 0.8689178824424744,
+        "mediana": 0.9287476241588593,
+        "maximo": 0.9396040439605713
+      },
+      "parafrase": {
+        "n": 16,
+        "minimo": 0.5914264917373657,
+        "mediana": 0.8120541274547577,
+        "maximo": 0.8849727511405945
+      },
+      "varias_normas": {
+        "n": 10,
+        "minimo": 0.7793151140213013,
+        "mediana": 0.900370717048645,
+        "maximo": 0.9406110048294067
+      },
+      "varios_saltos": {
+        "n": 10,
+        "minimo": 0.641059160232544,
+        "mediana": 0.8451976776123047,
+        "maximo": 0.9009988307952881
+      }
+    }
+  },
+  "gate": {
+    "sem_gate": {
+      "recusas_certas": 0,
+      "recusas_sem_motivo": 0
+    },
+    "recusas_certas": {
+      "n": 9,
+      "de": 10,
+      "taxa": 0.9,
+      "ic95_bootstrap": [
+        0.7,
+        1.0
+      ],
+      "ic95_wilson": [
+        0.5958499732047615,
+        0.9821237869049271
+      ],
+      "perguntas": [
+        "fora-02",
+        "fora-03",
+        "fora-04",
+        "fora-05",
+        "fora-06",
+        "fora-07",
+        "fora-08",
+        "fora-09",
+        "fora-10"
+      ]
+    },
+    "recusas_sem_motivo": {
+      "n": 2,
+      "de": 59,
+      "taxa": 0.03389830508474576,
+      "ic95_bootstrap": [
+        0.0,
+        0.0847457627118644
+      ],
+      "ic95_wilson": [
+        0.00934590909166131,
+        0.11543570750110752
+      ],
+      "perguntas": [
+        "par-10",
+        "vs-01"
+      ],
+      "por_comportamento": {
+        "citar_e_delimitar": {
+          "n": 0,
+          "de": 13
+        },
+        "responder": {
+          "n": 2,
+          "de": 46
+        }
+      },
+      "por_tipo": {
+        "caso_concreto": {
+          "n": 0,
+          "de": 13
+        },
+        "literal": {
+          "n": 0,
+          "de": 10
+        },
+        "parafrase": {
+          "n": 1,
+          "de": 16
+        },
+        "varias_normas": {
+          "n": 0,
+          "de": 10
+        },
+        "varios_saltos": {
+          "n": 1,
+          "de": 10
+        }
+      }
+    },
+    "limiares": {
+      "minimo": 0.5869665145874023,
+      "mediana": 0.6270114183425903,
+      "maximo": 0.645150363445282
+    },
+    "limiar_do_produto": {
+      "valor": 0.6270114183425903,
+      "nota": "escolhido com todas as perguntas; só o valor que iria para o produto, não entra nas métricas"
+    }
+  },
+  "maior_nota_cortada": 0,
+  "reamostragens": 10000,
+  "semente": 14,
+  "criada_em": "2026-12-28T14:54:16+00:00"
+}
