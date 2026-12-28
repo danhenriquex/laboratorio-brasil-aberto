@@ -125,8 +125,8 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Purpose**: as técnicas somadas e o segundo modelo. Saem primeiro se o timebox ou o orçamento apertar.
 
-- [ ] T014 Medir as múltiplas consultas com o HyDE como uma das versões (`r5-multiplas-hyde.yaml`, nas formas que valerem pela US1 e pela US2), com a estimativa aprovada antes. Registrar se as duas técnicas somam.
-- [ ] T015 Medir a reescrita com o `deepseek/deepseek-v4.1-flash-1214` (preço conferido na data), nas formas que valerem, com a estimativa aprovada antes. Registrar se o resultado depende do modelo que transforma.
+- [x] ~~T014 Medir as múltiplas consultas com o HyDE como uma das versões (`r5-multiplas-hyde.yaml`, nas formas que valerem pela US1 e pela US2), com a estimativa aprovada antes. Registrar se as duas técnicas somam.~~ **Não medida, por decisão do usuário em 2026-12-27:** com o reranker, nenhuma das três técnicas saiu do empate, e o recall@30 já era 1,000; somar técnicas ou trocar o modelo que transforma não muda esse limite.
+- [x] ~~T015 Medir a reescrita com o `deepseek/deepseek-v4.1-flash-1214` (preço conferido na data), nas formas que valerem, com a estimativa aprovada antes. Registrar se o resultado depende do modelo que transforma.~~ **Não medida, por decisão do usuário em 2026-12-27:** com o reranker, nenhuma das três técnicas saiu do empate, e o recall@30 já era 1,000; somar técnicas ou trocar o modelo que transforma não muda esse limite.
 
 ---
 
