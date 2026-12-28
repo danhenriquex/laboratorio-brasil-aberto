@@ -808,7 +808,7 @@ Perguntas para quem estuda:
    - a segunda opção é a Cohere, e a ordem da densa vale quando as duas falham;
    - o custo fica atrás do login e da cota do chat;
    - o gate só decide com a nota da Voyage, e nos outros casos o "não encontrei" volta ao redator.
-4. **O RAG das normas vem numa spec própria, depois da 004,** que começa só com CVM e SGS.
+4. **A primeira versão do chat (spec 004) é a do CTB,** com o que a trilha provou. CVM e SGS vêm numa versão seguinte, depois de uma prova pequena de chamada de ferramenta no laboratório. A ordem mudou por decisão de quem estuda em 2026-12-28; antes, CVM e SGS vinham primeiro.
 
 A parte medida da trilha acabou. O que falta (R6, o complemento do R7, R8 e R9 com S2) está no backlog, com o gatilho de cada um, e o próximo passo é no produto: a revisão da ADR 0010.
 

@@ -70,11 +70,13 @@ O corpus é a compilação do E10, com 1.910 dispositivos com texto. O gasto foi
 O contexto no trecho (R6), o complemento do gate (gate por juiz e a resposta com o gate), o RAG agêntico (R8) e o GraphRAG (R9, com onde guardar o grafo) ficam no backlog, cada um com o gatilho para medir: issues #641 a #644 do laboratório.
 
 **Ordem no produto (decisão de 2026-12-28):**
-- **A primeira versão do chat (spec 004)** usa só os dados que o produto já tem (CVM e SGS), pelas ferramentas sobre o `api.py`.
-- **O RAG das normas vem numa spec própria, depois:**
+- **A primeira versão do chat (spec 004) responde sobre o CTB,** com o que a trilha provou:
   - a carga do CTB por dispositivo, com os vetores no RDS;
   - a ferramenta `dispositivo_norma` no MCP;
   - o reranker e o gate.
+- **CVM e SGS entram numa versão seguinte,** pelas ferramentas sobre o `api.py` de `empresas` e `economia`. Elas pedem antes uma prova pequena no laboratório: o modelo chamando ferramentas, o MCP em memória e o framework do agente.
+
+Esta ordem substitui a de 2026-12-23, que punha CVM e SGS primeiro e as normas depois.
 
 **Revisitar se:**
 - **o recall@30 cair abaixo de 1,000,** com um corpus maior ou com várias leis. Isso reabre o R5 e o R6;
