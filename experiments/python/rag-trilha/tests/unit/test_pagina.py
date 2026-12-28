@@ -144,7 +144,7 @@ def test_descrever_e_detalhe_com_a_transformacao():
         "gemini-embedding-2 · busca por dispositivo, entrega o artigo · reescrita da pergunta (gemini-3.5-flash-lite)"
         " · rerank rerank-3 lendo o artigo e a pergunta transformada, 30 candidatos"
     )
-    assert detalhe(rodada) == "MRR — · transformação p50 1,5 s · rerank p50 884 ms · US$ 0,53 por mil perguntas"
+    assert detalhe(rodada) == "MRR 0,983 · transformação p50 1,5 s · rerank p50 884 ms · US$ 0,53 por mil perguntas"
     multiplas = {**rodada["configuracao"], "transformacao": {**rodada["configuracao"]["transformacao"], "tecnica": "multiplas", "versoes": 3},
                  "reranker": None}
     assert "múltiplas consultas, 3 versões (gemini-3.5-flash-lite)" in descrever(multiplas)

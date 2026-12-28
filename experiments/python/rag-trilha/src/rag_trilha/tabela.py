@@ -5,7 +5,8 @@ dispositivo e `indices/<modelo>--<divisão>.json` nas outras (R2); a esparsa, `i
 Nenhum modelo, nenhum vetor. No S1, a rodada pelo banco mostra o banco, os vizinhos em comum com a exata e o tempo
 dentro do banco, e o tamanho do índice passa a ser o espaço no banco, lido da carga (`bancos/cargas/<configuração>.json`).
 No R4, a rodada com reranker mostra o modelo e os candidatos, a leitura, o tempo e o custo dele, lidos do bloco
-`reranker` da rodada.
+`reranker` da rodada. No R5, a rodada com transformação mostra a técnica, a pergunta que o reranker leu, o tempo da
+transformação e o custo dela (com o embedding do texto transformado) e o total por mil perguntas.
 """
 
 from __future__ import annotations
@@ -53,6 +54,11 @@ COLUNAS = (
     ("mil_perguntas", "por mil perguntas"),
     ("reranker_p50", "reranker p50"),
     ("reranker_mil", "reranker por mil perguntas"),
+    ("transformacao", "transformação"),
+    ("pergunta_lida", "pergunta lida"),
+    ("transformacao_p50", "transformação p50"),
+    ("transformacao_mil", "transformação por mil perguntas"),
+    ("total_mil", "total por mil perguntas"),
 )
 
 
@@ -132,6 +138,27 @@ def _reranker(reranker: dict | None) -> dict:
     }
 
 
+def _tempo(ms: float) -> str:
+    return f"{ms:.0f} ms" if ms < 1000 else f"{_decimal(ms / 1000, 1)} s"
+
+
+def _transformacao(transformacao: dict | None, reranker: dict | None) -> dict:
+    """As colunas do R5; a pergunta lida é a do reranker (o R4 lia a original) e traço sem reranker."""
+    lida = (reranker.get("pergunta") or "original") if reranker else VAZIO
+    if not transformacao:
+        return {"transformacao": VAZIO, "pergunta_lida": lida, "transformacao_p50": VAZIO, "transformacao_mil": VAZIO,
+                "total_mil": VAZIO}
+    versoes = f", {transformacao['versoes']} versões" if transformacao["tecnica"] == "multiplas" else ""
+    custo = transformacao["custo_mil_perguntas_usd"]
+    return {
+        "transformacao": f"{transformacao['tecnica']}{versoes} ({transformacao['prompt']}, {transformacao['modelo'].split('/')[-1]})",
+        "pergunta_lida": lida,
+        "transformacao_p50": _tempo(transformacao["latencia_ms"]["p50"]),
+        "transformacao_mil": _dolares(round(custo["transformacao"] + custo["embedding"], 6)),
+        "total_mil": _dolares(custo["total"]),
+    }
+
+
 def _espaco_da_carga(dir_cargas: Path, nome: str) -> int | None:
     """O espaço no banco, da carga atual da configuração; a carga é refeita a cada indexar, e o espaço quase não muda."""
     caminho = Path(dir_cargas) / f"{nome}.json"
@@ -189,6 +216,7 @@ def linha_da_rodada(pasta: Path, *, dir_indices: Path = DIR_INDICES, dir_cargas:
         "no_banco_p50": VAZIO if no_banco_ms is None else f"{_decimal(no_banco_ms, 1)} ms",
         "mil_perguntas": VAZIO if indice.get("custo_mil_perguntas_usd") is None else _dolares(indice["custo_mil_perguntas_usd"]),
         **_reranker(rodada.get("reranker")),
+        **_transformacao(rodada.get("transformacao"), rodada.get("reranker")),
     }
     return linha
 

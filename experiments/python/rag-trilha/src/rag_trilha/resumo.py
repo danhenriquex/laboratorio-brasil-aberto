@@ -66,7 +66,23 @@ def _configuracao(rodada: dict) -> dict:
         "busca": {"tipo": indice.get("busca", "densa"), "esparsa": esparsa, "k_rrf": indice.get("k_rrf")},
         "banco": _banco(indice.get("banco")),
         "reranker": _reranker(rodada.get("reranker")),
+        "transformacao": _transformacao(rodada.get("transformacao")),
     }
+
+
+def _transformacao(transformacao: dict | None) -> dict | None:
+    """R5: a transformação da pergunta; nula nas rodadas sem ela."""
+    if not transformacao:
+        return None
+    return {k: transformacao[k] for k in ("tecnica", "modelo", "prompt", "versoes")}
+
+
+def _custo_da_transformacao(transformacao: dict | None) -> float | None:
+    """R5: a transformação e o embedding do texto transformado, por mil perguntas; o reranker tem o campo dele."""
+    if not transformacao:
+        return None
+    custo = transformacao["custo_mil_perguntas_usd"]
+    return _dolares(custo["transformacao"] + custo["embedding"])
 
 
 def _reranker(reranker: dict | None) -> dict | None:
@@ -79,6 +95,7 @@ def _reranker(reranker: dict | None) -> dict | None:
         "arquitetura": reranker.get("arquitetura", "cross_encoder"),
         "leitura": reranker["leitura"],
         "candidatos": reranker["candidatos"],
+        "pergunta": reranker.get("pergunta", "original"),  # o R4 lia a pergunta original
     }
 
 
@@ -120,6 +137,8 @@ def _rodada(nome: str, passo: str, papel: str, dir_rodadas: Path, dir_indices: P
         "no_banco_p50_ms": _numero((rodada.get("latencia_no_banco_ms") or {}).get("p50")),
         "reranker_p50_ms": _numero((rodada.get("reranker") or {}).get("latencia_ms", {}).get("p50")),
         "reranker_mil_perguntas_usd": _dolares((rodada.get("reranker") or {}).get("custo_mil_perguntas_usd")),
+        "transformacao_p50_ms": _numero(((rodada.get("transformacao") or {}).get("latencia_ms") or {}).get("p50")),
+        "transformacao_mil_perguntas_usd": _custo_da_transformacao(rodada.get("transformacao")),
     }
 
 

@@ -114,7 +114,9 @@
           "vizinhos_em_comum",
           "no_banco_p50_ms",
           "reranker_p50_ms",
-          "reranker_mil_perguntas_usd"
+          "reranker_mil_perguntas_usd",
+          "transformacao_p50_ms",
+          "transformacao_mil_perguntas_usd"
         ],
         "properties": {
           "id": {
@@ -142,7 +144,8 @@
               "entrega",
               "busca",
               "banco",
-              "reranker"
+              "reranker",
+              "transformacao"
             ],
             "properties": {
               "nome": {
@@ -242,7 +245,8 @@
                   "fornecedor",
                   "arquitetura",
                   "leitura",
-                  "candidatos"
+                  "candidatos",
+                  "pergunta"
                 ],
                 "properties": {
                   "modelo": {
@@ -268,6 +272,46 @@
                     ]
                   },
                   "candidatos": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "pergunta": {
+                    "enum": [
+                      "original",
+                      "transformada"
+                    ],
+                    "description": "R5: o que o reranker leu no lugar da pergunta; original no R4"
+                  }
+                }
+              },
+              "transformacao": {
+                "description": "R5: a transformação da pergunta (técnica, modelo, prompt e versões); null nas rodadas sem transformação",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "tecnica",
+                  "modelo",
+                  "prompt",
+                  "versoes"
+                ],
+                "properties": {
+                  "tecnica": {
+                    "enum": [
+                      "reescrita",
+                      "multiplas",
+                      "hyde"
+                    ]
+                  },
+                  "modelo": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string"
+                  },
+                  "versoes": {
                     "type": "integer",
                     "minimum": 1
                   }
@@ -328,6 +372,20 @@
           },
           "reranker_mil_perguntas_usd": {
             "description": "R4: o custo do reranker por mil perguntas (zero no aberto, na máquina); null sem reranker",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "transformacao_p50_ms": {
+            "description": "R5: o tempo da chamada de transformação por pergunta; null sem transformação",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "transformacao_mil_perguntas_usd": {
+            "description": "R5: a transformação e o embedding do texto transformado, por mil perguntas (o reranker tem o campo dele); null sem transformação",
             "type": [
               "number",
               "null"

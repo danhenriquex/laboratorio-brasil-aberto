@@ -25,6 +25,9 @@ POR_TRECHOS = ("R0", "R1")  # medem o recall@30; do R2 em diante, o recall com 2
 EXTENSO = {1: "Um", 2: "Dois", 3: "Três", 4: "Quatro", 5: "Cinco", 6: "Seis", 7: "Sete", 8: "Oito", 9: "Nove", 10: "Dez"}
 
 
+TECNICAS = {"reescrita": "reescrita da pergunta", "multiplas": "múltiplas consultas", "hyde": "HyDE"}
+
+
 def _e(texto: object) -> str:
     return escape(str(texto))
 
@@ -64,10 +67,16 @@ def descrever(c: dict) -> str:
         p = b.get("parametros") or {}
         ef = p.get("ef_search") or (p.get("busca") or {}).get("hnsw_ef")
         partes.append(f"{b['nome']} {b['indice']} {b['precisao']}" + (f", ef {ef}" if ef else ""))
+    if c.get("transformacao"):
+        t = c["transformacao"]
+        nome = TECNICAS.get(t["tecnica"], t["tecnica"])
+        versoes = f", {t['versoes']} versões" if t["tecnica"] == "multiplas" else ""
+        partes.append(f"{nome}{versoes} ({t['modelo'].split('/')[-1]})")
     if c.get("reranker"):
         r = c["reranker"]
         arq = " (ColBERT)" if r.get("arquitetura") == "colbert" else ""
-        partes.append(f"rerank {r['modelo'].split('/')[-1]}{arq} lendo o {r['leitura']}, {r['candidatos']} candidatos")
+        lida = " e a pergunta transformada" if r.get("pergunta") == "transformada" else ""
+        partes.append(f"rerank {r['modelo'].split('/')[-1]}{arq} lendo o {r['leitura']}{lida}, {r['candidatos']} candidatos")
     return " · ".join(partes)
 
 
@@ -83,6 +92,10 @@ def detalhe(r: dict) -> str:
     if p == "S1":
         nb = r.get("no_banco_p50_ms")
         return f"busca p50 {tempo(r['busca_p50_ms'])}" + (f" · no banco {tempo(nb)}" if nb else "")
+    if r["configuracao"].get("transformacao"):
+        custo = (r.get("transformacao_mil_perguntas_usd") or 0) + (r.get("reranker_mil_perguntas_usd") or 0)
+        rerank = f" · rerank p50 {tempo(r.get('reranker_p50_ms'))}" if r["configuracao"].get("reranker") else ""
+        return f"{mrr} · transformação p50 {tempo(r.get('transformacao_p50_ms'))}{rerank} · {dolares(custo)} por mil perguntas"
     if r["configuracao"].get("reranker"):
         return (
             f"{mrr} · rerank p50 {tempo(r.get('reranker_p50_ms'))}"

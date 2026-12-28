@@ -93,7 +93,7 @@ def test_a_configuracao_resumida_de_cada_busca(trilha):
     rodadas = _por_id(montar_resumo(REFERENCIAS, **trilha))
     assert rodadas["r1-gemini"]["configuracao"] == {
         "nome": "r1-gemini", "embedding": "google/gemini-embedding-2", "divisao": "dispositivo", "entrega": None,
-        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None, "reranker": None}
+        "busca": {"tipo": "densa", "esparsa": None, "k_rrf": None}, "banco": None, "reranker": None, "transformacao": None}
     assert rodadas["r1-bge"]["configuracao"]["divisao"] == "dispositivo"  # o R0 e o R1 gravavam o trecho como texto
     assert rodadas["r3-esparsa"]["configuracao"]["embedding"] is None
     assert rodadas["r3-esparsa"]["configuracao"]["busca"] == {"tipo": "esparsa", "esparsa": "artigo", "k_rrf": None}

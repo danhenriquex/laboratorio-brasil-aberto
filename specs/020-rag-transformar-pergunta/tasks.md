@@ -136,7 +136,7 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Independent Test**: `tabela`, `resumo` e `pagina` mostram a técnica, a forma de leitura e o custo de cada etapa; o `docs/dados/trilha-rag.json` tem o passo R5.
 
-- [ ] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py`, `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`: as colunas da técnica, da pergunta lida, da latência e do custo da transformação; o bloco `transformacao` na configuração do resumo e os dois campos novos da rodada; `—` e `null` nas rodadas sem transformação.
+- [x] T016 [P] [US3] Escrever os testes, falhando, em `P/tests/unit/test_tabela.py`, `P/tests/unit/test_resumo.py` e `P/tests/unit/test_pagina.py`: as colunas da técnica, da pergunta lida, da latência e do custo da transformação; o bloco `transformacao` na configuração do resumo e os dois campos novos da rodada; `—` e `null` nas rodadas sem transformação.
 - [ ] T017 [US3] Implementar em `P/src/rag_trilha/tabela.py`, `P/src/rag_trilha/resumo.py` e `P/src/rag_trilha/pagina.py`, com o contrato da trilha (`specs/017-rag-busca-hibrida/contracts/trilha.schema.json` e a cópia do pacote) atualizado, e gerar `S/tabela.md` com as referências e as rodadas do R5.
 - [ ] T018 [US3] Registrar o passo R5 em `P/referencias.yaml` (as rodadas de referência, a hipótese item a item com o número e o veredito, e a escolha) e gerar de novo `docs/dados/trilha-rag.json` com `rag-trilha resumo` e `docs/painel/trilha-rag.html` com `rag-trilha pagina`.
 
