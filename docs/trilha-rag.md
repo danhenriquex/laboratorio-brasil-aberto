@@ -72,7 +72,7 @@ flowchart LR
 | Relações | E as perguntas de vários saltos? | R9 |
 | Armazenamento | Onde guardar, e como achar rápido? | S1, S2 |
 
-**Ordem combinada:** R0 → R1 → R2 → R3 → S1 → R4 → R5 → R6 → R7 → R8 → R9 com S2. **Encurtada em 2026-12-27:** depois do R5, só o R7 e a nota para o produto; o R6 não será medido, e o R8 e o R9 com S2 ficam para depois de o chat existir. Primeiro a base (medir, representar, cortar), depois o que refina em cima dela. O S1 vem logo depois do R3, porque é com a busca híbrida que os bancos se diferenciam no tipo de consulta. O S2 anda junto do R9, porque o grafo só tem sentido com as relações entre leis.
+**Ordem combinada:** R0 → R1 → R2 → R3 → S1 → R4 → R5 → R6 → R7 → R8 → R9 com S2. **Encurtada em 2026-12-27:** depois do R5, só o R7 e a nota para o produto (o R7 ficou pronto em 2026-12-28); o R6 não será medido, e o R8 e o R9 com S2 ficam para depois de o chat existir. Primeiro a base (medir, representar, cortar), depois o que refina em cima dela. O S1 vem logo depois do R3, porque é com a busca híbrida que os bancos se diferenciam no tipo de consulta. O S2 anda junto do R9, porque o grafo só tem sentido com as relações entre leis.
 
 ## R0, conjunto de avaliação e medição
 
@@ -548,7 +548,38 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Medida principal:** as recusas certas (das 10) e as recusas sem motivo (das 59), na validação cruzada, com a AUC ao lado.
 
-**Situação:** em andamento, na spec [`021-rag-gate-abstencao`](../specs/021-rag-gate-abstencao/spec.md). É o último passo medido antes da nota para o produto.
+**Situação:** feito em 2026-12-28, na spec [`021-rag-gate-abstencao`](../specs/021-rag-gate-abstencao/spec.md) ([RESULTS](../specs/021-rag-gate-abstencao/RESULTS.md)).
+
+**Resultado.** A maior nota da Voyage nas 69 perguntas, com o limiar de cada pergunta escolhido pelo Youden nas outras 68:
+
+| | sem gate | gate pela maior nota | IC 95% (Wilson) |
+|---|---|---|---|
+| fora do escopo recusadas | 0 de 10 | **9 de 10** | [0,60, 0,98] |
+| pedem resposta, recusadas sem motivo | 0 de 59 | **2 de 59** | [0,01, 0,12] |
+| AUC da maior nota | | 0,998 [0,990, 1,000] | |
+
+- **A nota separa quase por completo.** A maior nota das fora do escopo vai de 0,404 a 0,613, e a das que pedem resposta de 0,591 a 0,941. Os dois lados só se misturam entre 0,583 e 0,641.
+- **Os dois erros são de fronteira:**
+  - a fora-01 (cadeirinha) passa, porque o art. 64 trata do assunto;
+  - a par-10 (racha) e a vs-01 (que lei deu a redação ao art. 305) são recusadas sem motivo.
+
+  As duas que erram são as que mudam o próprio limiar ao sair da conta.
+- **Nenhum caso concreto foi recusado.**
+- **Custo:** zero, e nenhum tempo a mais. O gate usa a nota que o reranker já dá.
+
+**A hipótese, conferida:**
+- **"Separa só em parte, AUC de 0,75 a 0,85":** refutada, para melhor (0,998).
+- **"De 4 a 6 recusas certas e de 2 a 5 sem motivo, a maior parte em caso concreto e paráfrase":** em parte. Foram 9 certas e 2 sem motivo, nenhuma de caso concreto.
+- **"Limiar pelo Youden deixando uma de fora":** confirmou-se. Os limiares ficam entre 0,587 e 0,645.
+- **Critério do produto:** atingido, com as recusas sem motivo no limite (2 de 59).
+
+**Escolha: o gate pela maior nota da Voyage vai para o produto,** pelo critério registrado antes de medir (2026-12-28):
+- **Limiar:** 0,627, escolhido com as 69 perguntas e preso à versão do reranker.
+- **Abaixo dele:** a resposta é "não encontrei", sem chamar o redator.
+- **Reranker fora do ar:** não há nota, e o "não encontrei" volta a ficar com o redator.
+- **Gatilho para revisitar:**
+  - as perguntas reais do chat mostrarem outra faixa de nota fora do escopo;
+  - trocar o reranker, a leitura ou o número de candidatos.
 
 ## R8, RAG agêntico
 
@@ -740,6 +771,33 @@ Perguntas para a hipótese de quem estuda:
 3. O que pesa mais no produto: responder uma pergunta fora do escopo (inventar) ou recusar uma respondível? Quantas recusas sem motivo são aceitáveis para cada invenção evitada? Isso define o critério para adotar o gate.
 
 A hipótese ficou na seção do R7, acima.
+
+**R7, fechada em 2026-12-28.** Dos quatro itens da hipótese:
+- **dois se confirmaram:** o limiar pelo Youden e o critério do produto;
+- **um foi em parte:** as recusas;
+- **um foi refutado, para melhor:** a separação. A AUC foi 0,998, contra 0,75 a 0,85.
+
+O gate pela maior nota vai para o produto. A conclusão está na seção do R7, acima.
+
+**Nota para o produto, aberta em 2026-12-28.** A trilha medida acabou. A configuração que ganhou do R1 ao R7:
+- **busca:**
+  - Gemini Embedding 2;
+  - pequeno→grande (busca pelo dispositivo, entrega o artigo);
+  - busca densa;
+  - pgvector com HNSW em `halfvec`;
+- **ordenação:** Voyage lendo o artigo sobre os 30 primeiros, sem transformar a pergunta;
+- **abstenção:** gate pela maior nota, com limiar de 0,627.
+
+A nota vai para a ADR 0012 do laboratório ([`0012-parte-agentica-do-produto.md`](adr/0012-parte-agentica-do-produto.md)), com os números de cada camada, e daí para a revisão da ADR 0010 do produto.
+
+Perguntas para quem estuda:
+1. **Revisão ou ADR nova?** A ADR 0012 ganha uma seção de revisão com o que a trilha mediu, como a 0010 do produto fez para o RDS? Ou cada camada vira uma decisão própria?
+2. **A busca híbrida sai?** A ADR 0010 do produto diz "RAG híbrido" (pgvector com `tsvector`). O R3 escolheu só a densa, com o pequeno→grande. Tirar o `tsvector` deixa uma peça a menos para manter.
+3. **O reranker comercial:**
+   - a Voyage é uma chamada externa a cada pergunta, de ≈ 884 ms e US$ 0,40 por mil perguntas;
+   - a segunda opção é a Cohere, e quando as duas falham, vale a ordem da densa;
+   - entra assim na revisão, com o custo atrás da cota do chat?
+4. **Quando o RAG entra no produto?** Pela decisão de 2026-12-28, a primeira versão do chat usa só CVM e SGS. O RAG das normas (o CTB, a ferramenta `dispositivo_norma` e o gate) fica numa spec própria, depois da 004?
 
 ## Como retomar
 

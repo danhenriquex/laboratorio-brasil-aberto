@@ -120,7 +120,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 - [x] T014 [P] Conferir o `S/quickstart.md` e o `P/README.md` (com a seção do R7) contra os comandos reais e corrigir o que divergir.
 - [x] T015 [P] Conferir o SC-002 e o SC-006: o `orcamento.json` sem gasto novo; a suíte inteira sem rede. Registrar em `S/verificacao-2026-12-28.md`.
-- [ ] T016 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T016 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-005);
   - as perguntas recusadas de cada lado, e por quê, olhando o artigo da maior nota;
