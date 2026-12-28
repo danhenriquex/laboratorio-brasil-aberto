@@ -165,7 +165,15 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+
+---
+
+## Phase 8: Convergence
+
+- [x] T024 Registrar nas limitações do `S/RESULTS.md` que o teto do R5 (US$ 0,50) foi garantido pelo teto de cada configuração, pela trava do orçamento da trilha e pela aprovação de cada etapa paga, sem uma trava própria do R5 no código (a soma dos tetos das configurações dá US$ 0,53), per Edge case "Teto do orçamento" e FR-011 (partial)
+
+A discussão aberta na trilha é a do R7, e não a do R6 que o FR-016 previa, por decisão de quem estuda ao encurtar a trilha em 2026-12-27. Isso está registrado na trilha e no RESULTS, sem tarefa.
 
 ---
 

@@ -173,6 +173,7 @@ O passo a passo completo está no [quickstart](quickstart.md).
 - **O tempo do reranker nas formas com a original saiu menor** (de 640 a 805 ms), porque a chamada nova leva só os pares que faltavam. No produto, ele leria os 30 pares numa chamada só, como no R4 (≈ 884 ms). As contas de tempo acima já usam o do R4.
 - **As chamadas são feitas uma a uma,** como seria no chat. Nas múltiplas, as quatro leituras do reranker poderiam ir em paralelo, mas o custo não muda.
 - **Nenhum parâmetro foi ajustado olhando o conjunto:** os prompts, o k da RRF (60, o do R3) e o modelo foram fixados antes de medir.
+- **O teto do R5 (US$ 0,50) não tem trava própria no código.** Ele foi garantido pelo teto de cada configuração, pela trava do orçamento da trilha (o que resta dos US$ 2,00) e pela aprovação de cada etapa paga, com a estimativa antes. A soma dos tetos das configurações dá US$ 0,53, um pouco acima do teto do passo; o gasto real ficou em US$ 0,2031.
 
 ## Checklist de conclusão
 
