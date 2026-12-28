@@ -10,7 +10,11 @@ fixadas no research antes de ler as notas:
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from statistics import median
+
+import numpy as np
 
 NOTAS = ("maior",)
 LIMIARES = ("youden-loo",)
@@ -61,3 +65,56 @@ def conferir_notas(notas: dict, *, nome: str, versao_corpus: str, versao_conjunt
     faltam = [i for i in ids if i not in com_pares]
     if faltam:
         raise ErroGate(f"faltam notas para: {', '.join(faltam)}")
+
+
+# --- a separação (US1) ------------------------------------------------------------------------------------------
+
+
+def maior_nota(pergunta: dict) -> dict:
+    """A maior nota entre os pares da pergunta, com o artigo e o corte; no empate, o primeiro par."""
+    melhor = max(pergunta["pares"], key=lambda par: par["nota"])  # max devolve o primeiro dos empatados
+    return {"nota": float(melhor["nota"]), "artigo": melhor["artigo"], "cortado": bool(melhor["cortado"])}
+
+
+def _auc_matriz(fora: np.ndarray, resposta: np.ndarray) -> np.ndarray:
+    """AUC sobre o último par de eixos: fora (..., n_f) contra resposta (..., n_r)."""
+    menor = fora[..., :, None] < resposta[..., None, :]
+    igual = fora[..., :, None] == resposta[..., None, :]
+    return (menor + 0.5 * igual).mean(axis=(-2, -1))
+
+
+def auc(fora: Sequence[float], resposta: Sequence[float]) -> float:
+    """Mann–Whitney: a fração dos pares (fora do escopo, que pede resposta) em que a fora tem nota menor; empate vale meio."""
+    if not len(fora) or not len(resposta):
+        raise ErroGate("a AUC precisa dos dois grupos")
+    return float(_auc_matriz(np.asarray(fora, dtype=float), np.asarray(resposta, dtype=float)))
+
+
+def indices_estratificados(n_a: int, n_b: int, *, reamostragens: int, semente: int) -> tuple[np.ndarray, np.ndarray]:
+    """Reamostra cada grupo dentro dele, com reposição: toda reamostragem mantém n_a e n_b (research R2)."""
+    rng = np.random.default_rng(semente)
+    return rng.integers(0, n_a, size=(reamostragens, n_a)), rng.integers(0, n_b, size=(reamostragens, n_b))
+
+
+def _percentis(valores: np.ndarray) -> list[float]:
+    return [float(np.percentile(valores, 2.5)), float(np.percentile(valores, 97.5))]
+
+
+def auc_ic95(fora: Sequence[float], resposta: Sequence[float], *, reamostragens: int, semente: int) -> list[float]:
+    """O intervalo de 95% da AUC, pelos percentis 2,5 e 97,5 do bootstrap estratificado."""
+    f, r = np.asarray(fora, dtype=float), np.asarray(resposta, dtype=float)
+    if not f.size or not r.size:
+        raise ErroGate("a AUC precisa dos dois grupos")
+    i_f, i_r = indices_estratificados(f.size, r.size, reamostragens=reamostragens, semente=semente)
+    return _percentis(_auc_matriz(f[i_f], r[i_r]))
+
+
+def distribuicao(linhas: Sequence[dict], chave: str) -> dict:
+    """O mínimo, a mediana e o máximo da nota em cada grupo da chave (comportamento ou tipo)."""
+    grupos: dict[str, list[float]] = {}
+    for linha in linhas:
+        grupos.setdefault(linha[chave], []).append(float(linha["nota"]))
+    return {
+        grupo: {"n": len(notas), "minimo": min(notas), "mediana": float(median(notas)), "maximo": max(notas)}
+        for grupo, notas in sorted(grupos.items())
+    }

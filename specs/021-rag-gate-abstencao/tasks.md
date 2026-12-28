@@ -70,7 +70,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 **Independent Test**: com notas inventadas de resultado conhecido, a AUC e a distribuição saem como esperado.
 
-- [ ] T004 [US1] Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
+- [x] T004 [US1] Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
   - a maior nota de cada pergunta, com o artigo e se o par foi cortado;
   - a AUC de Mann–Whitney: 1 com separação perfeita, 0,5 com notas iguais, empate valendo meio;
   - o bootstrap estratificado: toda reamostragem mantém o número de cada grupo; a mesma semente dá o mesmo intervalo;
