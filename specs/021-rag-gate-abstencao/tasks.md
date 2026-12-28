@@ -129,13 +129,20 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - as limitações (10 fora do escopo, todas de trânsito; um só reranker; sem medir a resposta escrita).
 
   Depois, atualizar o veredito no `P/referencias.yaml` se mudar e gerar de novo o JSON e a página da trilha.
-- [ ] T017 Atualizar:
+- [x] T017 Atualizar:
   - `docs/trilha-rag.md`: o R7 feito, os números, a hipótese conferida, a escolha e a discussão da nota para o produto aberta (FR-012);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
 - [ ] T018 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
 
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T019 Registrar em `S/contracts/cli.md` as duas mensagens que o comando `gate` já dá e os testes já cobrem: `configuração <nome> não encontrada em <caminho>` e `o gate precisa de pelo menos duas perguntas de cada lado, para a LOO ter os dois grupos`, per plan: Constitution VI (partial)
+- [ ] T020 Acrescentar em `P/tests/unit/test_gate.py` o teste de que `S/contracts/gate.schema.json` e a cópia do pacote são iguais, como o da trilha, per plan: Structure "igual ao contracts/" (partial)
 ---
 
 ## Dependencies & Execution Order
