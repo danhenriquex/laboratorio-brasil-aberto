@@ -19,7 +19,7 @@ Decisões tomadas antes de olhar as notas. Nenhuma depende do resultado.
 ## R3. Como escolher o limiar
 
 **Decisão:** validação cruzada deixando uma de fora (LOO), com o índice de Youden nas outras 68.
-- **Candidatos a limiar:** os pontos médios entre notas vizinhas distintas das 68, mais um abaixo da menor (não recusa nada) e um acima da maior (recusa tudo).
+- **Candidatos a limiar:** os pontos médios entre notas vizinhas distintas das 68, mais um abaixo da menor (não recusa nada) e um acima da maior (recusa tudo), a uma unidade de distância delas. As duas pontas dão J = 0, e só ganham quando nenhum limiar separa.
 - **Recusa:** nota menor que o limiar.
 - **Youden:** J = (fora do escopo recusadas / fora do escopo) − (que pedem resposta recusadas / que pedem resposta).
 - **Empate em J:** o limiar mais baixo, que recusa menos.

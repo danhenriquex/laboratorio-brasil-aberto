@@ -85,7 +85,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 **Independent Test**: com notas inventadas, a LOO não usa a pergunta medida, e as recusas, os intervalos e a rodada saem como o contrato.
 
-- [ ] T006 [US2] Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
+- [x] T006 [US2] Escrever os testes em `P/tests/unit/test_gate.py`, falhando, para:
   - o Youden com os candidatos a limiar do research R3 (pontos médios, abaixo da menor e acima da maior) e o desempate pelo mais baixo;
   - a LOO: mudar a nota ou o comportamento da pergunta medida não muda o limiar dela;
   - as recusas certas e sem motivo, por comportamento e por tipo, com a lista das perguntas;
