@@ -46,7 +46,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
 
 **Purpose**: a configuração e os contratos.
 
-- [ ] T001 Criar:
+- [x] T001 Criar:
   - `P/configuracoes/r7-gate-voyage.yaml`, com o bloco `gate` do `S/data-model.md`;
   - a cópia de `S/contracts/gate.schema.json` em `P/src/rag_trilha/esquemas/`;
   - o campo opcional `gate` do passo em `R3/contracts/trilha.schema.json` e na cópia do pacote.
