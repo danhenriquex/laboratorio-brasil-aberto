@@ -98,7 +98,7 @@ description: "Lista de tarefas do R7 — Gate de abstenção por nota mínima"
   - repetir a rodada dá o mesmo `gate.json`, fora o `criada_em`;
   - o comando não abre rede, nunca revela a chave e não muda o `orcamento.json`.
 - [x] T009 [US2] Implementar o comando `gate` em `P/src/rag_trilha/__main__.py`: ler a configuração, o conjunto aprovado e as notas, conferir, calcular com `gate.py`, validar e gravar `rodadas/<data>-r7-gate-voyage/gate.json` (com o `sha256` das notas) e `gate.md` (a separação, as recusas de cada lado com a nota e o limiar de cada pergunta, o limiar do produto marcado como só registro). Até os testes da T008 passarem.
-- [ ] T010 [US2] **A rodada real**, a primeira leitura das notas para o gate: rodar `gate r7-gate-voyage`, conferir 69 perguntas (10 e 59), rodar de novo e confirmar os mesmos números (SC-003) e o tempo abaixo de 1 minuto (SC-004). Registrar em `S/verificacao-2026-12-28.md`.
+- [x] T010 [US2] **A rodada real**, a primeira leitura das notas para o gate: rodar `gate r7-gate-voyage`, conferir 69 perguntas (10 e 59), rodar de novo e confirmar os mesmos números (SC-003) e o tempo abaixo de 1 minuto (SC-004). Registrar em `S/verificacao-2026-12-28.md`.
 
 ---
 
