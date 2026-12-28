@@ -3,6 +3,8 @@ e o limiar e as recusas (T006)."""
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 import yaml
@@ -328,3 +330,9 @@ def test_medir_guarda_o_limiar_do_produto_a_parte():
 
 def test_medir_repete_igual():
     assert medir(_linhas(), reamostragens=300, semente=14) == medir(_linhas(), reamostragens=300, semente=14)
+
+
+def test_o_contrato_da_spec_e_o_do_pacote_sao_iguais():
+    spec = PROJETO.parents[2] / "specs/021-rag-gate-abstencao/contracts/gate.schema.json"
+    pacote = PROJETO / "src/rag_trilha/esquemas/gate.schema.json"
+    assert json.loads(spec.read_text(encoding="utf-8")) == json.loads(pacote.read_text(encoding="utf-8"))
