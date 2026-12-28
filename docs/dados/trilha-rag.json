@@ -2,7 +2,7 @@
   "versao": 1,
   "orcamento": {
     "teto_usd": 2.0,
-    "gasto_usd": 0.368781
+    "gasto_usd": 0.571913
   },
   "passos": [
     {
@@ -192,6 +192,40 @@
         }
       ],
       "escolha": "Voyage (mongodb/rerank-3) lendo o artigo, sobre os 30 primeiros; a Cohere (rerank-5-pro) como segunda opção, e o bge-reranker-v2-m3 para rodar na máquina"
+    },
+    {
+      "id": "R5",
+      "titulo": "Transformar a pergunta (reescrita, múltiplas consultas e HyDE)",
+      "pergunta": "Transformar a pergunta com um modelo antes de buscar sobe o recall com pouco texto entregue, com e sem o reranker, e o que o reranker deve ler?",
+      "results": "specs/020-rag-transformar-pergunta/RESULTS.md",
+      "hipotese": [
+        {
+          "item": "Com o reranker lendo a pergunta original, a transformação fica a menos de 0,01 de 0,842 em qualquer técnica",
+          "numero": "reescrita 0,831 (−0,011), múltiplas 0,842 (0) e HyDE 0,816 (−0,025, com dois essenciais fora dos 30)",
+          "veredito": "em parte, vale para as múltiplas e quase para a reescrita; o HyDE troca os candidatos e perde"
+        },
+        {
+          "item": "Com o reranker lendo a pergunta transformada, a reescrita empata (a menos de 0,02) e o HyDE perde de 0,02 a 0,05; as literais não sobem e podem cair",
+          "numero": "reescrita 0,852 (+0,010, 2 a 1, p = 1,000), HyDE 0,818 (−0,024), múltiplas 0,835 (−0,007); literais 1,000 nas três",
+          "veredito": "confirmou-se, e as literais não caíram"
+        },
+        {
+          "item": "Sem reranker, as múltiplas consultas sobem de +0,03 a +0,06 sobre 0,754 e passam do acaso; o HyDE vem em segundo e a reescrita ganha pouco",
+          "numero": "múltiplas 0,694 (−0,061, intervalo −0,131 a +0,001), HyDE 0,711 (−0,043) e reescrita 0,757 (+0,003)",
+          "veredito": "refutada; as múltiplas foram as piores, porque na RRF a original pesa um quarto"
+        },
+        {
+          "item": "A chamada a mais custa menos de US$ 0,30 por mil perguntas e acrescenta de 1 a 2 s por pergunta (p50)",
+          "numero": "transformação e embedding de US$ 0,128 (reescrita) a US$ 0,299 (HyDE) por mil perguntas; 1,5 a 1,7 s no p50",
+          "veredito": "confirmou-se, com o HyDE no limite"
+        },
+        {
+          "item": "Só vai para o produto se passar de +0,03 sobre a configuração de hoje e do acaso; se o ganho vier só sem reranker, vira reforço do modo degradado",
+          "numero": "nenhuma técnica passa de +0,03 nem do acaso, com ou sem reranker; o único ganho grande (vs-08, 0 → 0,75) vem do número de artigo que o modelo escreve de memória",
+          "veredito": "não atingido; a transformação não vai para o produto, nem para o modo degradado"
+        }
+      ],
+      "escolha": "nenhuma transformação; segue a configuração do R4 (Voyage lendo o artigo, sobre os 30 primeiros da densa), sem a chamada a mais ao modelo"
     }
   ],
   "rodadas": [
@@ -210,7 +244,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -310,7 +345,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-020830-r1-bge-m3",
@@ -327,7 +364,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -417,7 +455,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-021832-r1-e5-large",
@@ -434,7 +474,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -524,7 +565,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-022248-r1-arctic-l-v2",
@@ -541,7 +584,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -631,7 +675,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-025225-r1-openai-3-large",
@@ -648,7 +694,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -738,7 +785,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-025231-r1-voyage-4-large",
@@ -755,7 +804,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -845,7 +895,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-025228-r1-gemini-2",
@@ -862,7 +914,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -952,7 +1005,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-142403-r1-gemini-2",
@@ -969,7 +1024,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1059,7 +1115,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-142404-r2-artigo",
@@ -1076,7 +1134,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1166,7 +1225,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-142406-r2-tamanho-fixo",
@@ -1183,7 +1244,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1273,7 +1335,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-143219-r2-semantica",
@@ -1290,7 +1354,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1380,7 +1445,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-143222-r2-pequeno-grande",
@@ -1397,7 +1464,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1487,7 +1555,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-195147-r2-pequeno-grande",
@@ -1504,7 +1574,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1594,7 +1665,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-201744-r3-esparsa-dispositivo",
@@ -1611,7 +1684,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1701,7 +1775,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-201745-r3-esparsa-artigo",
@@ -1718,7 +1794,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1808,7 +1885,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-25-000741-r3-hibrida",
@@ -1825,7 +1904,8 @@
           "k_rrf": 60
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -1915,7 +1995,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-26-131435-r3-hibrida-outra",
@@ -1932,7 +2014,8 @@
           "k_rrf": 60
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2022,7 +2105,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-26-131437-r3-hibrida-k10",
@@ -2039,7 +2124,8 @@
           "k_rrf": 10
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2129,7 +2215,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-26-131438-r3-hibrida-k100",
@@ -2146,7 +2234,8 @@
           "k_rrf": 100
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2236,7 +2325,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-24-195147-r2-pequeno-grande",
@@ -2253,7 +2344,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2343,7 +2435,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-021219-s1-pgvector-exato",
@@ -2365,7 +2459,8 @@
           "precisao": "vector",
           "parametros": {}
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2458,7 +2553,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-021657-s1-pgvector-exato-halfvec",
@@ -2480,7 +2577,8 @@
           "precisao": "halfvec",
           "parametros": {}
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2573,7 +2671,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-021909-s1-pgvector-hnsw",
@@ -2602,7 +2702,8 @@
             "plano": "->  Index Scan using trechos_hnsw on trechos"
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2695,7 +2796,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-024455-s1-pgvector-hnsw-ef100",
@@ -2724,7 +2827,8 @@
             "plano": "->  Index Scan using trechos_hnsw on trechos"
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2817,7 +2921,9 @@
       },
       "no_banco_p50_ms": 3.275,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-022259-s1-qdrant-exato",
@@ -2849,7 +2955,8 @@
             }
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -2942,7 +3049,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-022323-s1-qdrant-padrao",
@@ -2972,7 +3081,8 @@
             "busca": {}
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3065,7 +3175,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-022349-s1-qdrant-hnsw",
@@ -3095,7 +3207,8 @@
             "busca": {}
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3188,7 +3301,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-024604-s1-qdrant-hnsw-ef100",
@@ -3220,7 +3335,8 @@
             }
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3313,7 +3429,9 @@
       },
       "no_banco_p50_ms": 2.069,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-022515-s1-chroma-hnsw",
@@ -3342,7 +3460,8 @@
             "confirmacao_indice": "count() igual ao enviado; o ChromaDB 1.x não expõe o estado do HNSW"
           }
         },
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3435,7 +3554,9 @@
       },
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-124707-r2-pequeno-grande",
@@ -3452,7 +3573,8 @@
           "k_rrf": null
         },
         "banco": null,
-        "reranker": null
+        "reranker": null,
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3542,7 +3664,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": null,
-      "reranker_mil_perguntas_usd": null
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-142757-r4-bge-artigo",
@@ -3564,8 +3688,10 @@
           "fornecedor": "local",
           "arquitetura": "cross_encoder",
           "leitura": "artigo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3655,7 +3781,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 16280.629,
-      "reranker_mil_perguntas_usd": 0.0
+      "reranker_mil_perguntas_usd": 0.0,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-142757-r4-bge-dispositivo",
@@ -3677,8 +3805,10 @@
           "fornecedor": "local",
           "arquitetura": "cross_encoder",
           "leitura": "dispositivo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3768,7 +3898,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 3201.99,
-      "reranker_mil_perguntas_usd": 0.0
+      "reranker_mil_perguntas_usd": 0.0,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-160923-r4-cohere-artigo",
@@ -3790,8 +3922,10 @@
           "fornecedor": "openrouter",
           "arquitetura": "cross_encoder",
           "leitura": "artigo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3881,7 +4015,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 811.764,
-      "reranker_mil_perguntas_usd": 0.32707
+      "reranker_mil_perguntas_usd": 0.32707,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-160924-r4-cohere-dispositivo",
@@ -3903,8 +4039,10 @@
           "fornecedor": "openrouter",
           "arquitetura": "cross_encoder",
           "leitura": "dispositivo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -3994,7 +4132,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 731.292,
-      "reranker_mil_perguntas_usd": 0.10732
+      "reranker_mil_perguntas_usd": 0.10732,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-161157-r4-voyage-artigo",
@@ -4016,8 +4156,10 @@
           "fornecedor": "openrouter",
           "arquitetura": "cross_encoder",
           "leitura": "artigo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -4107,7 +4249,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 883.901,
-      "reranker_mil_perguntas_usd": 0.40223
+      "reranker_mil_perguntas_usd": 0.40223,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-161157-r4-voyage-dispositivo",
@@ -4129,8 +4273,10 @@
           "fornecedor": "openrouter",
           "arquitetura": "cross_encoder",
           "leitura": "dispositivo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -4220,7 +4366,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 658.01,
-      "reranker_mil_perguntas_usd": 0.124681
+      "reranker_mil_perguntas_usd": 0.124681,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-164458-r4-colbert-artigo",
@@ -4242,8 +4390,10 @@
           "fornecedor": "local",
           "arquitetura": "colbert",
           "leitura": "artigo",
-          "candidatos": 30
-        }
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -4333,7 +4483,9 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 1056.185,
-      "reranker_mil_perguntas_usd": 0.0
+      "reranker_mil_perguntas_usd": 0.0,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
     },
     {
       "id": "2026-12-27-174445-r4-voyage-artigo-50",
@@ -4355,8 +4507,10 @@
           "fornecedor": "openrouter",
           "arquitetura": "cross_encoder",
           "leitura": "artigo",
-          "candidatos": 50
-        }
+          "candidatos": 50,
+          "pergunta": "original"
+        },
+        "transformacao": null
       },
       "total": {
         "perguntas": 59,
@@ -4446,7 +4600,1313 @@
       "vizinhos_em_comum": null,
       "no_banco_p50_ms": null,
       "reranker_p50_ms": 1019.03,
-      "reranker_mil_perguntas_usd": 0.648001
+      "reranker_mil_perguntas_usd": 0.648001,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
+    },
+    {
+      "id": "2026-12-27-192715-r2-pequeno-grande",
+      "passo": "R5",
+      "papel": "ponto de partida",
+      "configuracao": {
+        "nome": "r2-pequeno-grande",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": null,
+        "transformacao": null
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.935,
+        "recall_10": 0.9689,
+        "recall_30": 1.0,
+        "mrr": 0.9362,
+        "ndcg_10": 0.5642,
+        "recall_2000": 0.7542,
+        "recall_4000": 0.9393,
+        "recall_8000": 0.9732,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6297,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9688,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6127,
+          "recall_2000": 0.8021,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.85,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.8611,
+          "ndcg_10": 0.4992,
+          "recall_2000": 0.5833,
+          "recall_4000": 0.85,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 0.9744,
+          "recall_30": 1.0,
+          "mrr": 0.8558,
+          "ndcg_10": 0.4449,
+          "recall_2000": 0.641,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6414,
+          "recall_2000": 0.75,
+          "recall_4000": 0.875,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.54,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": null,
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
+    },
+    {
+      "id": "2026-12-27-194408-r5-reescrita",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-reescrita",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": null,
+        "transformacao": {
+          "tecnica": "reescrita",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9266,
+        "recall_10": 0.9605,
+        "recall_30": 1.0,
+        "mrr": 0.9283,
+        "ndcg_10": 0.5586,
+        "recall_2000": 0.7571,
+        "recall_4000": 0.9223,
+        "recall_8000": 0.9732,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6183,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9375,
+          "recall_10": 0.9375,
+          "recall_30": 1.0,
+          "mrr": 0.9375,
+          "ndcg_10": 0.595,
+          "recall_2000": 0.7135,
+          "recall_4000": 0.9375,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.85,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 0.8643,
+          "ndcg_10": 0.5028,
+          "recall_2000": 0.7,
+          "recall_4000": 0.85,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 0.9744,
+          "recall_30": 1.0,
+          "mrr": 0.8558,
+          "ndcg_10": 0.447,
+          "recall_2000": 0.6154,
+          "recall_4000": 0.8974,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6414,
+          "recall_2000": 0.825,
+          "recall_4000": 0.925,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.563,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": null,
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": 1522.539,
+      "transformacao_mil_perguntas_usd": 0.127905
+    },
+    {
+      "id": "2026-12-27-194408-r5-multiplas",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-multiplas",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": null,
+        "transformacao": {
+          "tecnica": "multiplas",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 3
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9181,
+        "recall_10": 0.9689,
+        "recall_30": 1.0,
+        "mrr": 0.8558,
+        "ndcg_10": 0.5292,
+        "recall_2000": 0.6935,
+        "recall_4000": 0.8997,
+        "recall_8000": 0.9732,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 0.9,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.8643,
+          "ndcg_10": 0.5543,
+          "recall_2000": 0.9,
+          "recall_4000": 0.9,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 0.9688,
+          "recall_30": 1.0,
+          "mrr": 0.9375,
+          "ndcg_10": 0.5979,
+          "recall_2000": 0.7135,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.9,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.8643,
+          "ndcg_10": 0.5124,
+          "recall_2000": 0.5167,
+          "recall_4000": 0.9167,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.8974,
+          "recall_10": 0.9744,
+          "recall_30": 1.0,
+          "mrr": 0.7419,
+          "ndcg_10": 0.4018,
+          "recall_2000": 0.641,
+          "recall_4000": 0.8205,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 0.9,
+          "recall_10": 0.9,
+          "recall_30": 1.0,
+          "mrr": 0.8562,
+          "ndcg_10": 0.5767,
+          "recall_2000": 0.7,
+          "recall_4000": 0.875,
+          "recall_8000": 0.9,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 9.05,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": null,
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": 1480.332,
+      "transformacao_mil_perguntas_usd": 0.183568
+    },
+    {
+      "id": "2026-12-27-194409-r5-hyde",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-hyde",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": null,
+        "transformacao": {
+          "tecnica": "hyde",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9647,
+        "recall_10": 0.9816,
+        "recall_30": 0.9859,
+        "mrr": 0.8616,
+        "ndcg_10": 0.5524,
+        "recall_2000": 0.711,
+        "recall_4000": 0.952,
+        "recall_8000": 0.9816,
+        "citacao_exata": 0.0338,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 38
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.8,
+          "ndcg_10": 0.5451,
+          "recall_2000": 0.8,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9531,
+          "recall_10": 0.9844,
+          "recall_30": 1.0,
+          "mrr": 0.9271,
+          "ndcg_10": 0.6134,
+          "recall_2000": 0.8073,
+          "recall_4000": 0.9531,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.9,
+          "recall_10": 0.95,
+          "recall_30": 0.95,
+          "mrr": 0.8,
+          "ndcg_10": 0.497,
+          "recall_2000": 0.7167,
+          "recall_4000": 0.95,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.9744,
+          "recall_10": 0.9744,
+          "recall_30": 0.9744,
+          "mrr": 0.8846,
+          "ndcg_10": 0.4796,
+          "recall_2000": 0.5897,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.85,
+          "ndcg_10": 0.6125,
+          "recall_2000": 0.62,
+          "recall_4000": 0.875,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.613,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": null,
+      "reranker_mil_perguntas_usd": null,
+      "transformacao_p50_ms": 1672.887,
+      "transformacao_mil_perguntas_usd": 0.298979
+    },
+    {
+      "id": "2026-12-27-192715-r4-voyage-artigo",
+      "passo": "R5",
+      "papel": "escolhido",
+      "configuracao": {
+        "nome": "r4-voyage-artigo",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": null
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9901,
+        "recall_10": 0.9944,
+        "recall_30": 1.0,
+        "mrr": 0.9831,
+        "ndcg_10": 0.6089,
+        "recall_2000": 0.8418,
+        "recall_4000": 0.9816,
+        "recall_8000": 0.9944,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9635,
+          "recall_10": 0.9792,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6243,
+          "recall_2000": 0.8229,
+          "recall_4000": 0.9792,
+          "recall_8000": 0.9792,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.5636,
+          "recall_2000": 0.8167,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.5485,
+          "recall_2000": 0.7949,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.554,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 883.901,
+      "reranker_mil_perguntas_usd": 0.40223,
+      "transformacao_p50_ms": null,
+      "transformacao_mil_perguntas_usd": null
+    },
+    {
+      "id": "2026-12-27-201948-r5-reescrita-original",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-reescrita-original",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": {
+          "tecnica": "reescrita",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9901,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 0.9802,
+        "ndcg_10": 0.6095,
+        "recall_2000": 0.8305,
+        "recall_4000": 0.9774,
+        "recall_8000": 0.9944,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9635,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9583,
+          "ndcg_10": 0.6268,
+          "recall_2000": 0.7812,
+          "recall_4000": 0.9635,
+          "recall_8000": 0.9792,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.5632,
+          "recall_2000": 0.8167,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.5485,
+          "recall_2000": 0.7949,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.485,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 656.779,
+      "reranker_mil_perguntas_usd": 0.415577,
+      "transformacao_p50_ms": 1522.539,
+      "transformacao_mil_perguntas_usd": 0.127905
+    },
+    {
+      "id": "2026-12-27-201949-r5-multiplas-original",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-multiplas-original",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": {
+          "tecnica": "multiplas",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 3
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9901,
+        "recall_10": 0.9944,
+        "recall_30": 1.0,
+        "mrr": 0.9831,
+        "ndcg_10": 0.6089,
+        "recall_2000": 0.8418,
+        "recall_4000": 0.9774,
+        "recall_8000": 0.9944,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9635,
+          "recall_10": 0.9792,
+          "recall_30": 1.0,
+          "mrr": 0.9688,
+          "ndcg_10": 0.6238,
+          "recall_2000": 0.8229,
+          "recall_4000": 0.9635,
+          "recall_8000": 0.9792,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.5643,
+          "recall_2000": 0.8167,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.5485,
+          "recall_2000": 0.7949,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 8.626,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 640.088,
+      "reranker_mil_perguntas_usd": 0.41167,
+      "transformacao_p50_ms": 1480.332,
+      "transformacao_mil_perguntas_usd": 0.183568
+    },
+    {
+      "id": "2026-12-27-201950-r5-hyde-original",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-hyde-original",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "original"
+        },
+        "transformacao": {
+          "tecnica": "hyde",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.976,
+        "recall_10": 0.9859,
+        "recall_30": 0.9859,
+        "mrr": 0.9788,
+        "ndcg_10": 0.6022,
+        "recall_2000": 0.8164,
+        "recall_4000": 0.9633,
+        "recall_8000": 0.9859,
+        "citacao_exata": 0.0338,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 38
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9635,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9531,
+          "ndcg_10": 0.6284,
+          "recall_2000": 0.7812,
+          "recall_4000": 0.9635,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.95,
+          "recall_10": 0.95,
+          "recall_30": 0.95,
+          "mrr": 0.95,
+          "ndcg_10": 0.5352,
+          "recall_2000": 0.7667,
+          "recall_4000": 0.95,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.9744,
+          "recall_10": 0.9744,
+          "recall_30": 0.9744,
+          "mrr": 1.0,
+          "ndcg_10": 0.5348,
+          "recall_2000": 0.7692,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.8,
+          "recall_4000": 0.925,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.575,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 805.216,
+      "reranker_mil_perguntas_usd": 0.434148,
+      "transformacao_p50_ms": 1672.887,
+      "transformacao_mil_perguntas_usd": 0.298979
+    },
+    {
+      "id": "2026-12-27-201950-r5-reescrita-transformada",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-reescrita-transformada",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "transformada"
+        },
+        "transformacao": {
+          "tecnica": "reescrita",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9958,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 0.9746,
+        "ndcg_10": 0.6069,
+        "recall_2000": 0.8517,
+        "recall_4000": 0.9746,
+        "recall_8000": 1.0,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6423,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9844,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6399,
+          "recall_2000": 0.8229,
+          "recall_4000": 0.9844,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9,
+          "ndcg_10": 0.5425,
+          "recall_2000": 0.8,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9615,
+          "ndcg_10": 0.5363,
+          "recall_2000": 0.7949,
+          "recall_4000": 0.9231,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.875,
+          "recall_4000": 0.975,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.542,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 857.947,
+      "reranker_mil_perguntas_usd": 0.445762,
+      "transformacao_p50_ms": 1522.539,
+      "transformacao_mil_perguntas_usd": 0.127905
+    },
+    {
+      "id": "2026-12-27-201951-r5-multiplas-transformada",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-multiplas-transformada",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "transformada"
+        },
+        "transformacao": {
+          "tecnica": "multiplas",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 3
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.9915,
+        "recall_10": 1.0,
+        "recall_30": 1.0,
+        "mrr": 0.9661,
+        "ndcg_10": 0.5996,
+        "recall_2000": 0.8347,
+        "recall_4000": 0.9915,
+        "recall_8000": 1.0,
+        "citacao_exata": 0.0331,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 39
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6373,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9375,
+          "ndcg_10": 0.6221,
+          "recall_2000": 0.8229,
+          "recall_4000": 0.9844,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.95,
+          "ndcg_10": 0.5547,
+          "recall_2000": 0.8,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9615,
+          "ndcg_10": 0.5195,
+          "recall_2000": 0.7179,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.0294,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6749,
+          "recall_2000": 0.875,
+          "recall_4000": 0.975,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 8.615,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 3141.601,
+      "reranker_mil_perguntas_usd": 1.40945,
+      "transformacao_p50_ms": 1480.332,
+      "transformacao_mil_perguntas_usd": 0.183568
+    },
+    {
+      "id": "2026-12-27-201952-r5-hyde-transformada",
+      "passo": "R5",
+      "papel": "comparada",
+      "configuracao": {
+        "nome": "r5-hyde-transformada",
+        "embedding": "google/gemini-embedding-2",
+        "divisao": "dispositivo",
+        "entrega": "artigo",
+        "busca": {
+          "tipo": "densa",
+          "esparsa": null,
+          "k_rrf": null
+        },
+        "banco": null,
+        "reranker": {
+          "modelo": "mongodb/rerank-3",
+          "fornecedor": "openrouter",
+          "arquitetura": "cross_encoder",
+          "leitura": "artigo",
+          "candidatos": 30,
+          "pergunta": "transformada"
+        },
+        "transformacao": {
+          "tecnica": "hyde",
+          "modelo": "google/gemini-3.5-flash-lite",
+          "prompt": "r5-v1",
+          "versoes": 1
+        }
+      },
+      "total": {
+        "perguntas": 59,
+        "recall_5": 0.952,
+        "recall_10": 0.9859,
+        "recall_30": 0.9859,
+        "mrr": 0.9887,
+        "ndcg_10": 0.6039,
+        "recall_2000": 0.8178,
+        "recall_4000": 0.9675,
+        "recall_8000": 0.9816,
+        "citacao_exata": 0.0338,
+        "sancoes": {
+          "essenciais": 39,
+          "nos_30": 38
+        }
+      },
+      "por_tipo": {
+        "literal": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6347,
+          "recall_2000": 1.0,
+          "recall_4000": 1.0,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.1176,
+          "sancoes": null
+        },
+        "parafrase": {
+          "perguntas": 16,
+          "recall_5": 0.9688,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 0.9583,
+          "ndcg_10": 0.6453,
+          "recall_2000": 0.7917,
+          "recall_4000": 0.9688,
+          "recall_8000": 0.9844,
+          "citacao_exata": 0.0278,
+          "sancoes": null
+        },
+        "varias_normas": {
+          "perguntas": 10,
+          "recall_5": 0.8667,
+          "recall_10": 0.95,
+          "recall_30": 0.95,
+          "mrr": 1.0,
+          "ndcg_10": 0.5522,
+          "recall_2000": 0.8,
+          "recall_4000": 0.9167,
+          "recall_8000": 0.95,
+          "citacao_exata": 0.0,
+          "sancoes": null
+        },
+        "caso_concreto": {
+          "perguntas": 13,
+          "recall_5": 0.9231,
+          "recall_10": 0.9744,
+          "recall_30": 0.9744,
+          "mrr": 1.0,
+          "ndcg_10": 0.5254,
+          "recall_2000": 0.7179,
+          "recall_4000": 0.9744,
+          "recall_8000": 0.9744,
+          "citacao_exata": 0.0303,
+          "sancoes": null
+        },
+        "varios_saltos": {
+          "perguntas": 10,
+          "recall_5": 1.0,
+          "recall_10": 1.0,
+          "recall_30": 1.0,
+          "mrr": 1.0,
+          "ndcg_10": 0.6607,
+          "recall_2000": 0.825,
+          "recall_4000": 0.975,
+          "recall_8000": 1.0,
+          "citacao_exata": 0.037,
+          "sancoes": null
+        }
+      },
+      "busca_p50_ms": 1.556,
+      "custo_indice_usd": 0.0117016,
+      "vizinhos_em_comum": null,
+      "no_banco_p50_ms": null,
+      "reranker_p50_ms": 893.765,
+      "reranker_mil_perguntas_usd": 0.556933,
+      "transformacao_p50_ms": 1672.887,
+      "transformacao_mil_perguntas_usd": 0.298979
     }
   ]
 }

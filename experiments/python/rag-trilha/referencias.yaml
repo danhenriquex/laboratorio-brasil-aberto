@@ -169,3 +169,36 @@ passos:
       - {rodada: 2026-12-27-161157-r4-voyage-dispositivo, papel: comparada}
       - {rodada: 2026-12-27-164458-r4-colbert-artigo, papel: comparada}
       - {rodada: 2026-12-27-174445-r4-voyage-artigo-50, papel: comparada}
+  - id: R5
+    titulo: Transformar a pergunta (reescrita, múltiplas consultas e HyDE)
+    pergunta: Transformar a pergunta com um modelo antes de buscar sobe o recall com pouco texto entregue, com e sem o reranker, e o que o reranker deve ler?
+    results: specs/020-rag-transformar-pergunta/RESULTS.md
+    escolha: nenhuma transformação; segue a configuração do R4 (Voyage lendo o artigo, sobre os 30 primeiros da densa), sem a chamada a mais ao modelo
+    hipotese:
+      - item: Com o reranker lendo a pergunta original, a transformação fica a menos de 0,01 de 0,842 em qualquer técnica
+        numero: reescrita 0,831 (−0,011), múltiplas 0,842 (0) e HyDE 0,816 (−0,025, com dois essenciais fora dos 30)
+        veredito: em parte, vale para as múltiplas e quase para a reescrita; o HyDE troca os candidatos e perde
+      - item: Com o reranker lendo a pergunta transformada, a reescrita empata (a menos de 0,02) e o HyDE perde de 0,02 a 0,05; as literais não sobem e podem cair
+        numero: reescrita 0,852 (+0,010, 2 a 1, p = 1,000), HyDE 0,818 (−0,024), múltiplas 0,835 (−0,007); literais 1,000 nas três
+        veredito: confirmou-se, e as literais não caíram
+      - item: Sem reranker, as múltiplas consultas sobem de +0,03 a +0,06 sobre 0,754 e passam do acaso; o HyDE vem em segundo e a reescrita ganha pouco
+        numero: múltiplas 0,694 (−0,061, intervalo −0,131 a +0,001), HyDE 0,711 (−0,043) e reescrita 0,757 (+0,003)
+        veredito: refutada; as múltiplas foram as piores, porque na RRF a original pesa um quarto
+      - item: A chamada a mais custa menos de US$ 0,30 por mil perguntas e acrescenta de 1 a 2 s por pergunta (p50)
+        numero: transformação e embedding de US$ 0,128 (reescrita) a US$ 0,299 (HyDE) por mil perguntas; 1,5 a 1,7 s no p50
+        veredito: confirmou-se, com o HyDE no limite
+      - item: Só vai para o produto se passar de +0,03 sobre a configuração de hoje e do acaso; se o ganho vier só sem reranker, vira reforço do modo degradado
+        numero: nenhuma técnica passa de +0,03 nem do acaso, com ou sem reranker; o único ganho grande (vs-08, 0 → 0,75) vem do número de artigo que o modelo escreve de memória
+        veredito: não atingido; a transformação não vai para o produto, nem para o modo degradado
+    rodadas:
+      - {rodada: 2026-12-27-192715-r2-pequeno-grande, papel: ponto de partida}
+      - {rodada: 2026-12-27-194408-r5-reescrita, papel: comparada}
+      - {rodada: 2026-12-27-194408-r5-multiplas, papel: comparada}
+      - {rodada: 2026-12-27-194409-r5-hyde, papel: comparada}
+      - {rodada: 2026-12-27-192715-r4-voyage-artigo, papel: escolhido}
+      - {rodada: 2026-12-27-201948-r5-reescrita-original, papel: comparada}
+      - {rodada: 2026-12-27-201949-r5-multiplas-original, papel: comparada}
+      - {rodada: 2026-12-27-201950-r5-hyde-original, papel: comparada}
+      - {rodada: 2026-12-27-201950-r5-reescrita-transformada, papel: comparada}
+      - {rodada: 2026-12-27-201951-r5-multiplas-transformada, papel: comparada}
+      - {rodada: 2026-12-27-201952-r5-hyde-transformada, papel: comparada}
