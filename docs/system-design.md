@@ -147,6 +147,14 @@ Uma entrada por experimento concluído: o conceito exercitado e a lição, com o
   - **Degradação graciosa:** um provedor externo no caminho da busca precisa de saída quando cair. Aqui a saída é a ordem da densa, que já é a régua.
 
   No produto, o reranker comercial entra como uma chamada externa, sem peça ligada, com a Cohere como segunda opção e a ordem da densa quando os dois falharem. É uma revisão da ADR 0010 do produto, a fazer com aprovação. [RESULTS](../specs/019-rag-reranker/RESULTS.md)
+- **R5 da trilha de RAG (2026-12-28):** a pergunta transformada por um modelo antes da busca (reescrita, múltiplas consultas e HyDE), sem reranker e com a Voyage lendo a original ou o texto transformado:
+  - **O ganho de uma camada depende do que as anteriores deixaram:** com todos os essenciais nos 30 e um reranker forte, transformar a pergunta só pode mudar a ordem, e o reranker já ordena melhor. Nenhuma técnica passou do acaso.
+  - **Latência no caminho crítico:** uma chamada a um modelo de linguagem antes da busca soma de 1,5 a 1,7 s a cada pergunta; só se paga com um ganho que o usuário perceba.
+  - **Cache por chave de conteúdo:** a nota de um par (pergunta, artigo) depende só do par e da versão do modelo. Guardada assim, valeu para todas as variantes com a pergunta original, e 6.329 pares saíram sem chamada.
+  - **Fusão dilui a fonte mais confiável:** a RRF dá o mesmo peso à pergunta da pessoa e às três versões do modelo, e as versões trouxeram vizinhos que empurraram o essencial para baixo.
+  - **O modelo traz o que sabe:** citando artigo de memória, ele parece melhorar a busca num corpus que decorou. É vazamento de conhecimento, e não vale para um corpus que ele não conhece.
+
+  No produto, nada muda: a busca segue sem transformação, e nenhuma ADR foi criada. [RESULTS](../specs/020-rag-transformar-pergunta/RESULTS.md)
 
 ## 7. Conceitos discutidos na trilha
 

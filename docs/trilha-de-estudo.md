@@ -94,12 +94,11 @@ Trilha própria, com passos medidos pelo Spec Kit, explicada e registrada em [`t
 | R3 | Busca densa, esparsa e híbrida (RRF) | feito em 2026-12-26 ([RESULTS](../specs/017-rag-busca-hibrida/RESULTS.md)): com 2.000 caracteres, densa 0,754, esparsa 0,483 e híbrida 0,633; a densa escolhida |
 | S1 | Onde guardar os vetores: pgvector, ChromaDB e Qdrant | feito em 2026-12-27 ([RESULTS](../specs/018-rag-banco-vetorial/RESULTS.md)): com busca exata, os três reproduzem 0,754; o HNSW perde só no desempate entre textos idênticos; o pgvector escolhido (`halfvec`, `ef_search` 100) |
 | R4 | Reranker | feito em 2026-12-27 ([RESULTS](../specs/019-rag-reranker/RESULTS.md)): lendo o artigo, a Voyage leva o recall com 2.000 caracteres de 0,754 a 0,842 sem perder nenhuma pergunta (p = 0,004); ler o dispositivo nunca ganha; o ColBERT fica abaixo da densa; a Voyage escolhida, com a Cohere como segunda opção |
-| R5 | Transformar a pergunta | próximo: hipótese em discussão |
-| R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | pendente |
-| R6 | Contexto no trecho (pai e filho, *contextual retrieval*) | pendente |
-| R7 | Gate de abstenção | pendente |
-| R8 | RAG agêntico | pendente |
-| R9 e S2 | GraphRAG e onde guardar o grafo: Neo4j e Postgres | pendente |
+| R5 | Transformar a pergunta (reescrita, múltiplas consultas, HyDE) | feito em 2026-12-28 ([RESULTS](../specs/020-rag-transformar-pergunta/RESULTS.md)): nenhuma técnica passa do acaso, com ou sem reranker (a melhor, a reescrita com a Voyage lendo o texto transformado, 0,852 contra 0,842); sem reranker, as múltiplas consultas pioram a densa (0,694); escolha: sem transformação |
+| R6 | Contexto no trecho (pai e filho, *contextual retrieval*) | não será medido (trilha encurtada em 2026-12-27): o pai e filho já veio no R2, e os essenciais já estão nos 30 |
+| R7 | Gate de abstenção | próximo: hipótese em discussão; último passo antes da nota para o produto |
+| R8 | RAG agêntico | adiado para depois de o chat existir |
+| R9 e S2 | GraphRAG e onde guardar o grafo: Neo4j e Postgres | adiado para depois de o chat existir |
 
 ## Discussão em andamento
 

@@ -146,9 +146,9 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
 
 **Purpose**: o quickstart conferido, nada ligado, o resultado escrito e a trilha atualizada.
 
-- [ ] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as transformações e as notas já existem), e corrigir o que divergir.
-- [ ] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede; nenhum processo do experimento rodando; o `orcamento.json` com o R5 abaixo de US$ 0,50 (SC-004); nenhuma chave nas transformações, notas, rodadas e orçamento. Registrar na verificação real.
-- [ ] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
+- [x] T019 [P] Conferir o `S/quickstart.md` e o `P/README.md` contra os comandos reais, sem chamada paga (as transformações e as notas já existem), e corrigir o que divergir.
+- [x] T020 [P] Conferir o SC-007 e o SC-008: a suíte inteira sem rede; nenhum processo do experimento rodando; o `orcamento.json` com o R5 abaixo de US$ 0,50 (SC-004); nenhuma chave nas transformações, notas, rodadas e orçamento. Registrar na verificação real.
+- [x] T021 Escrever `S/RESULTS.md` no modelo `docs/templates/RESULTS.md`:
   - a resposta à pergunta e a tabela;
   - o veredito de cada item da hipótese, com o número (SC-006);
   - as três formas e as perguntas que mais mudaram;
@@ -158,14 +158,22 @@ description: "Lista de tarefas do R5 — Transformar a pergunta"
   - a escolha para os passos seguintes (com transformação ou sem), com o motivo.
 
   Depois, atualizar o veredito no `P/referencias.yaml` se mudar e gerar de novo o JSON e a página da trilha.
-- [ ] T022 Atualizar:
+- [x] T022 Atualizar:
   - `docs/trilha-rag.md`: o R5 feito, os números, a hipótese conferida, a escolha e a discussão do R6 aberta (FR-016);
   - a seção 8 de `docs/trilha-de-estudo.md`;
   - `docs/roteiro.md`;
   - o "Diário por experimento" de `docs/system-design.md`.
 
   Uma ADR só se surgir decisão que valha para o produto.
-- [ ] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+- [x] T023 Rodar `/speckit-converge` e repetir implement e converge até `Converged`.
+
+---
+
+## Phase 8: Convergence
+
+- [x] T024 Registrar nas limitações do `S/RESULTS.md` que o teto do R5 (US$ 0,50) foi garantido pelo teto de cada configuração, pela trava do orçamento da trilha e pela aprovação de cada etapa paga, sem uma trava própria do R5 no código (a soma dos tetos das configurações dá US$ 0,53), per Edge case "Teto do orçamento" e FR-011 (partial)
+
+A discussão aberta na trilha é a do R7, e não a do R6 que o FR-016 previa, por decisão de quem estuda ao encurtar a trilha em 2026-12-27. Isso está registrado na trilha e no RESULTS, sem tarefa.
 
 ---
 

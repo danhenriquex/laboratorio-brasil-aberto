@@ -72,7 +72,7 @@ flowchart LR
 | Relações | E as perguntas de vários saltos? | R9 |
 | Armazenamento | Onde guardar, e como achar rápido? | S1, S2 |
 
-**Ordem combinada:** R0 → R1 → R2 → R3 → S1 → R4 → R5 → R6 → R7 → R8 → R9 com S2. Primeiro a base (medir, representar, cortar), depois o que refina em cima dela. O S1 vem logo depois do R3, porque é com a busca híbrida que os bancos se diferenciam no tipo de consulta. O S2 anda junto do R9, porque o grafo só tem sentido com as relações entre leis.
+**Ordem combinada:** R0 → R1 → R2 → R3 → S1 → R4 → R5 → R6 → R7 → R8 → R9 com S2. **Encurtada em 2026-12-27:** depois do R5, só o R7 e a nota para o produto; o R6 não será medido, e o R8 e o R9 com S2 ficam para depois de o chat existir. Primeiro a base (medir, representar, cortar), depois o que refina em cima dela. O S1 vem logo depois do R3, porque é com a busca híbrida que os bancos se diferenciam no tipo de consulta. O S2 anda junto do R9, porque o grafo só tem sentido com as relações entre leis.
 
 ## R0, conjunto de avaliação e medição
 
@@ -478,7 +478,38 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Medida principal:** o recall com 2.000 caracteres entregues, como no R3 e no R4, com o MRR e o nDCG@10 ao lado.
 
-**Situação:** em andamento, na spec [`020-rag-transformar-pergunta`](../specs/020-rag-transformar-pergunta/spec.md).
+**Situação:** feito em 2026-12-28, na spec [`020-rag-transformar-pergunta`](../specs/020-rag-transformar-pergunta/spec.md) ([RESULTS](../specs/020-rag-transformar-pergunta/RESULTS.md)).
+
+**Resultado.** A pergunta transformada pelo `gemini-3.5-flash-lite`, nas 59 perguntas com essenciais, em três formas: sem reranker, com a Voyage lendo a pergunta original e com ela lendo o texto transformado. Recall com 2.000 caracteres:
+
+| | sem reranker (densa 0,754) | Voyage lê a original (R4 0,842) | Voyage lê a transformada (R4 0,842) | por pergunta | por mil perguntas |
+|---|---|---|---|---|---|
+| reescrita | 0,757 (+0,003) | 0,831 (−0,011) | **0,852 (+0,010, p = 1,000)** | +1,5 s | US$ 0,13 |
+| múltiplas consultas | 0,694 (−0,061) | 0,842 (0) | 0,835 (−0,007) | +1,5 s (+3,7 s lendo as versões) | US$ 0,18 (US$ 1,19 lendo as versões) |
+| HyDE | 0,711 (−0,043) | 0,816 (−0,025) | 0,818 (−0,024) | +1,7 s | US$ 0,30 |
+
+- **Nenhuma técnica passa do acaso,** com ou sem reranker. O critério do produto (+0,03 e além do acaso) não foi atingido.
+- **Sem reranker, as múltiplas consultas foram as piores:** na RRF, a original pesa um quarto da fusão, e as versões empurram o essencial para baixo (MRR de 0,936 para 0,856).
+- **Com o reranker lendo a original, quase nada muda:** o recall@30 já era 1,000, e a nota de um par não depende de quem o trouxe. De 1.312 a 1.700 dos 2.070 pares de cada forma foram reaproveitados das notas do R4, sem chamada.
+- **O modelo cita artigo de memória,** em até 18 das 59 perguntas. O único ganho grande (`vs-08`, 0 → 0,75) vem daí: a versão "Art. 162, inciso II, c/c art. 261, § 9º" traz os dois essenciais. É o que o modelo sabe do CTB, e não a busca.
+- **Custo:** US$ 0,2031 no R5. O orçamento segue em US$ 0,57 de US$ 2,00.
+
+**A hipótese, conferida:**
+- **"Com o reranker lendo a original, menos de 0,01 de diferença":** em parte. Vale para as múltiplas e quase para a reescrita (−0,011); o HyDE troca os candidatos e perde (−0,025).
+- **"Com o reranker lendo a transformada, a reescrita empata e o HyDE perde de 0,02 a 0,05":** confirmou-se (+0,010 e −0,024), e as literais não caíram.
+- **"Sem reranker, as múltiplas sobem de +0,03 a +0,06":** refutada; foram as piores (−0,061).
+- **"Menos de US$ 0,30 por mil e de 1 a 2 s a mais":** confirmou-se, com o HyDE no limite (US$ 0,299).
+- **"Só vai para o produto com +0,03 e além do acaso":** não atingido, nem para o modo degradado.
+
+**O que o R5 ensinou:**
+- **O ganho de uma camada depende do que as anteriores deixaram.** Com todos os essenciais nos 30 e um reranker forte, mexer na pergunta só pode mudar a ordem, e o reranker já ordena melhor.
+- **Fundir várias consultas dilui a original.** A RRF dá o mesmo peso a cada lista, e versões geradas por um modelo trazem vizinhos.
+- **O modelo que transforma traz o que sabe.** Num corpus que ele decorou, isso parece ganho de busca; num corpus que ele não conhece, pode virar citação errada.
+- **Guardar a nota de cada par barateia as variantes.** Com as notas do R4 reaproveitadas, as três formas com a pergunta original custaram de US$ 0,005 a US$ 0,012 cada.
+
+**Escolha para os passos seguintes: sem transformação da pergunta,** por escolha de quem estuda em 2026-12-28. Segue a configuração do R4.
+- **Motivo:** nenhuma técnica passa de +0,03 nem do acaso, e todas somam de 1,5 a 3,7 s e de US$ 0,13 a US$ 1,19 por mil perguntas.
+- **Gatilho para revisitar:** o recall@30 cair abaixo de 1,000 (um corpus maior ou várias leis); as perguntas reais do chat mostrarem muita conversa, em que reescrever com o histórico é outro problema; ou um modelo de transformação abaixo de 300 ms.
 
 ## R6, contexto no trecho
 
@@ -492,9 +523,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** as métricas de busca e de resposta do R0, e o custo de gerar o contexto dos 2.453 dispositivos, que acontece uma vez por versão do corpus.
 
-**Hipótese de quem estuda:** a registrar.
-
-**Situação:** pendente.
+**Situação:** não será medido, por decisão de quem estuda em 2026-12-27, ao encurtar a trilha. O pai e filho já foi medido no R2 e resolveu as sanções repetidas, e o R4 e o R5 mostraram que todos os essenciais já estão nos 30. Um contexto escrito no trecho dificilmente muda isso. **Gatilho para medir:** o recall@30 cair abaixo de 1,000, ou um corpus com várias leis, em que "de que norma é este trecho" passa a importar.
 
 ## R7, gate de abstenção
 
@@ -504,9 +533,9 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** a abstenção correta nas perguntas fora do escopo e de caso concreto, e o custo dela nas perguntas respondíveis: quantas passam a ser recusadas sem motivo.
 
-**Hipótese de quem estuda:** a registrar.
+**Hipótese de quem estuda:** a registrar (ver a "Discussão em andamento").
 
-**Situação:** pendente.
+**Situação:** a seguir. É o último passo medido antes da nota para o produto.
 
 ## R8, RAG agêntico
 
@@ -516,9 +545,7 @@ Com 2.453 dispositivos, tudo cabe na memória. Escala não decide nada aqui; se 
 
 **Como medir:** as métricas de resposta do R0, sobretudo nas perguntas de várias normas, e o número de chamadas, a latência e o custo por pergunta.
 
-**Hipótese de quem estuda:** a registrar.
-
-**Situação:** pendente.
+**Situação:** adiado, por decisão de quem estuda em 2026-12-27. Fica para depois de o chat do produto existir, se as perguntas reais de várias normas pedirem mais de uma busca.
 
 ## R9 e S2, GraphRAG e onde guardar o grafo: Neo4j e Postgres
 
@@ -544,9 +571,7 @@ O GraphRAG guarda o corpus também como grafo, com os dispositivos e as normas c
 - o tamanho e a clareza das consultas;
 - o custo de manter o grafo a cada versão do corpus.
 
-**Hipótese de quem estuda:** a registrar.
-
-**Situação:** pendente.
+**Situação:** adiado, por decisão de quem estuda em 2026-12-27. O grafo e o Neo4j são peças novas, e as perguntas de vários saltos já têm 0,800 com 2.000 caracteres no R4. Fica para depois de o chat existir, se as perguntas reais pedirem relações entre normas.
 
 ## O que vai para o produto
 
@@ -679,6 +704,27 @@ A hipótese ficou na seção do R4, acima.
 Cada técnica acrescenta uma chamada a um modelo de linguagem por pergunta, antes da busca: custo e tempo que o R4 não tinha.
 
 A hipótese ficou na seção do R5, acima.
+
+**R5, fechada em 2026-12-28.** Dos cinco itens da hipótese, dois se confirmaram (a reescrita empata e o HyDE perde com o reranker lendo a transformada; o custo e o tempo), um em parte (menos de 0,01 com o reranker lendo a original vale para a reescrita e as múltiplas, não para o HyDE), um foi refutado (as múltiplas sem reranker foram as piores), e o critério do produto não foi atingido. A escolha foi não transformar a pergunta. A conclusão está na seção do R5, acima.
+
+**Trilha encurtada em 2026-12-27.** Depois do R5, só o R7 e a nota para o produto. O R6 não será medido, e o R8 e o R9 com S2 ficam para depois de o chat existir (o motivo está na seção de cada um).
+
+**R7, gate de abstenção, aberta em 2026-12-28.** É o primeiro passo desde o R0 que mede a resposta, e não só a busca. O conjunto tem três comportamentos esperados:
+
+| Comportamento | Tipo | Perguntas |
+|---|---|---|
+| responder | literal, paráfrase, várias normas, vários saltos | 46 |
+| citar e delimitar | caso concreto | 13 |
+| dizer "não encontrei" | fora do escopo | 10 |
+
+Hoje, com a Voyage, os 30 primeiros sempre trazem algum artigo, mesmo nas 10 perguntas fora do escopo: a busca nunca diz "não há nada". Quem decide é o redator, e no R0 ele errou dos dois lados. O juiz aceitava "não encontrei" quando a pergunta pedia resposta (25 de 59), e 22 erros eram da busca, escondidos atrás da recusa.
+
+As notas do R4 já guardam a nota da Voyage de cada par nas 69 perguntas. Um gate por nota mínima pode ser medido nelas sem chamada nova; o gate por juiz e a resposta pedem o redator e o juiz do R0 de novo, que são pagos.
+
+Perguntas para a hipótese de quem estuda:
+1. A maior nota da Voyage separa as perguntas fora do escopo das respondíveis? Que limiar, e quantas respondíveis seriam recusadas sem motivo? O limiar não pode ser ajustado no conjunto: ou vem de antes, ou de validação cruzada.
+2. Um gate por juiz (um modelo lê a pergunta e os trechos e diz se bastam) ganha do gate por nota? Quanto custa em tempo e dinheiro por pergunta?
+3. O que pesa mais no produto: responder uma pergunta fora do escopo (inventar) ou recusar uma respondível? Quantas recusas sem motivo são aceitáveis para cada invenção evitada?
 
 ## Como retomar
 

@@ -1,5 +1,7 @@
 # Quickstart: R5 — Transformar a pergunta
 
+Conferido em 2026-12-28 contra os comandos reais (T019): as 11 rodadas se repetem com as mesmas medidas, sem chamada paga, e o `--estimar` com tudo feito mostra 0 perguntas e US$ 0,0000.
+
 Tudo roda em `experiments/python/rag-trilha`, com a chave do OpenRouter no `.env` da raiz do laboratório. Nenhuma chamada paga sai sem a estimativa aprovada antes.
 
 ## 1. As referências (sem custo)

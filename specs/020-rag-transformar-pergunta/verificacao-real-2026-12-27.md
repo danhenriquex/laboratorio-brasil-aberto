@@ -155,3 +155,15 @@ Nas seis, as literais ficam em 1,000, como no R4.
 - Com o reranker lendo a original, a transformação muda pouco o recall: −0,011 na reescrita, 0 nas múltiplas e −0,025 no HyDE, que perde dois essenciais nos 30. A hipótese dizia "menos de 0,01"; a reescrita passa por um fio e o HyDE passa mais.
 - Com o reranker lendo o texto transformado: a reescrita empata (+0,010, dentro de 0,02), como a hipótese previa; o HyDE perde 0,024, dentro da faixa prevista (0,02 a 0,05); as múltiplas ficam em −0,007, e o recall com 4.000 sobe para 0,992.
 - Nenhuma passa de +0,03 nem do acaso. O critério do produto não é atingido, e cada técnica soma de 1,2 a 3,7 s e de US$ 0,14 a US$ 1,19 por mil perguntas ao R4.
+
+## T020: nada ligado, sem rede nos testes, gasto e chaves (2026-12-28)
+
+- **SC-007, testes sem rede:** a suíte inteira passa (732 testes). O `conftest.py` bloqueia a rede e os imports do `litellm`, do `torch` e dos clientes dos bancos; o modelo, o embedding e o reranker são falsos.
+- **SC-008, nada ligado:** nenhum processo do `rag-trilha` rodando e nenhum contêiner dos bancos do S1 de pé. O R5 não sobe peça nenhuma: as transformações e as notas ficam em arquivos, e as rodadas só os leem.
+- **SC-004, gasto:** 15 lançamentos do R5 no `orcamento.json`, somando **US$ 0,2031** de US$ 0,50:
+  - verificação real (T002): US$ 0,0004;
+  - transformações e vetores (T008): US$ 0,0360;
+  - notas do reranker (T012): US$ 0,1667.
+
+  A trilha inteira está em US$ 0,5719 de US$ 2,00.
+- **Chaves:** nenhuma chave (`sk-or-v1`, `OPENROUTER_API_KEY=` ou `Bearer`) nas transformações, nas notas, nas rodadas nem no orçamento.
